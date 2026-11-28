@@ -26,7 +26,7 @@
         "newCollectionAddByArtistBody": "{{name}} добавил вас в коллекцию",
         "newAlbumPurchaseTitle": "Покупка альбома",
         "newAlbumPurchaseBody": "Ваш альбом «{{title}}» был куплен",
-        "viewAll": "Все уведомления →",
+        "viewAll": "Все уведомления",
         "loadMore": "Показать ещё",
         "loadError": "Не удалось загрузить уведомления."
       },

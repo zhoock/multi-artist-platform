@@ -29,34 +29,27 @@
 .universe3d-card__media {
   position: relative;
   display: block;
+  width: 100%;
+  margin: 0;
   color: inherit;
+  background: transparent;
+  border: none;
+  border-radius: var(--ms-0) var(--ms-0) 0 0;
+  box-shadow: none;
   overflow: hidden;
   text-decoration: none;
-  border: none;
   outline: none;
-  box-shadow: none;
 
   &:is(a) {
     cursor: pointer;
   }
 
-  &:not(.universe3d-card__media--empty) {
-    width: 100%;
-    margin: 0;
-    background: transparent;
-    border-radius: var(--ms-0) var(--ms-0) 0 0;
-  }
-
   &--empty {
-    width: calc(100% - 2 * var(--ms-0));
-    margin: var(--ms-0) auto 0;
     background: color-mix(
       in srgb,
       var(--extra-background-color, #101015) 88%,
       rgb(var(--dark-greenish-yellow-rgb) / 8%)
     );
-    border: 1px solid color-mix(in srgb, var(--hr-color, #4b4d55) 60%, transparent);
-    border-radius: calc(var(--ms-01) + var(--ms-02));
   }
 }
 

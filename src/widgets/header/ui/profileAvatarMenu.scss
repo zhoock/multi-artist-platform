@@ -32,14 +32,9 @@
   inset-block-start: calc(100% + var(--ms-01));
   inset-inline-end: 0;
   inline-size: min(100vw - var(--ms-2), 16.5rem);
-  margin: 0;
-  padding: var(--ms-01);
   list-style: none;
-  background: rgb(var(--extra-background-color-rgb, 32 32 30) / 96%);
-  border: 1px solid rgb(255 255 255 / 12%);
-  border-radius: var(--ms-0);
-  box-shadow: 0 8px 32px rgb(0 0 0 / 45%);
-  backdrop-filter: blur(12px);
+
+  @include public-floating-menu-shell;
 
   @include breakpoint(desktops) {
     inline-size: 17.5rem;
@@ -81,22 +76,14 @@
     --links-header-color-hover,
     --links-header-color-active
   );
-
-  &:hover {
-    background: rgb(255 255 255 / 6%);
-  }
+  @include public-floating-menu-item-hover-focus;
 
   &:focus-visible {
-    outline: none;
     box-shadow: inset 0 0 0 2px var(--links-header-color, currentcolor);
   }
 
   &--active {
-    background: rgb(255 255 255 / 10%);
-
-    &:hover {
-      background: rgb(255 255 255 / 10%);
-    }
+    @include public-floating-menu-item-active;
   }
 
   &--danger {

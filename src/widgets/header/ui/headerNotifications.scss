@@ -53,14 +53,10 @@
   inset-block-start: calc(var(--ms-1) * 2 + var(--ms-01));
   inset-inline: var(--ms-1);
   inline-size: auto;
-  padding: var(--ms-01);
   letter-spacing: normal;
   text-transform: none;
-  background: rgb(var(--extra-background-color-rgb, 32 32 30) / 96%);
-  border: 1px solid rgb(255 255 255 / 12%);
-  border-radius: var(--ms-0);
-  box-shadow: 0 8px 32px rgb(0 0 0 / 45%);
-  backdrop-filter: blur(12px);
+
+  @include public-floating-menu-shell;
 
   @include breakpoint(tablet) {
     position: absolute;
@@ -68,18 +64,6 @@
     inset-inline: auto 0;
     inline-size: min(100vw - var(--ms-2), 22rem);
   }
-}
-
-.header__notifications-panel-title {
-  margin: 0 0 var(--ms-01);
-  padding-inline: var(--ms-01);
-  color: var(--white, #ffffff);
-  font-family: var(--base-accent-font);
-  font-size: 0.9375rem;
-  font-weight: var(--semibold, 600);
-  line-height: 1.2;
-  letter-spacing: normal;
-  text-transform: none;
 }
 
 .header__notifications-empty {
@@ -115,11 +99,7 @@
     border-block-start: none;
   }
 
-  &:hover,
-  &:focus-visible {
-    background: rgb(255 255 255 / 4%);
-    outline: none;
-  }
+  @include public-floating-menu-item-hover-focus;
 }
 
 .header__notifications-row-icon {

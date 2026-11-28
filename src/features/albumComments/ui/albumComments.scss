@@ -677,22 +677,18 @@ a.album-comments__mention-link {
   display: inline-grid;
   grid-auto-flow: row;
   justify-items: stretch;
-  box-sizing: border-box;
   inline-size: max-content;
   width: max-content;
   max-inline-size: max-content;
   min-inline-size: calc(var(--ms-1) * 4);
-  padding: 0.25rem;
-  background: var(--graphite-green, #2a2926);
-  border: 1px solid var(--hr-color, #3d3c3a);
-  border-radius: var(--ms-01);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+
+  @include public-floating-menu-shell;
 
   .album-comments__menu-item {
     display: block;
     box-sizing: border-box;
     margin: 0;
-    padding: 0.45rem;
+    padding: var(--ms-01) var(--ms-0);
     color: var(--link-color-hover, #ffffff);
     font-size: var(--dashboard-font-size);
     font-weight: inherit;
@@ -701,7 +697,7 @@ a.album-comments__mention-link {
     white-space: nowrap;
     background: transparent;
     border: 0;
-    border-radius: var(--public-btn-radius);
+    border-radius: var(--ms-02);
     cursor: pointer;
     appearance: none;
 
@@ -709,9 +705,7 @@ a.album-comments__mention-link {
       color: var(--soft-red, #d17a6d);
     }
 
-    &:hover {
-      background: rgb(255 255 255 / 6%);
-    }
+    @include public-floating-menu-item-hover-focus;
   }
 }
 

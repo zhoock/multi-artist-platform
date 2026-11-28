@@ -149,12 +149,6 @@
     &--empty {
       padding: 0;
     }
-
-    &.scene-chrome-menu {
-      background: var(--scene-glass-surface-bg);
-      border: 1px solid var(--scene-glass-surface-border);
-      backdrop-filter: var(--scene-glass-surface-backdrop);
-    }
   }
 
   &__options {
@@ -216,6 +210,7 @@
   }
 
   &__sub {
+    margin-block-start: calc(-1 * var(--ms-02));
     color: rgb(var(--white-rgb) / 48%);
     font-size: 0.75rem;
     overflow: hidden;

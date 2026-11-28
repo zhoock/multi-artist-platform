@@ -337,16 +337,10 @@
   display: flex;
   flex-direction: column;
   gap: var(--ms-02);
-  box-sizing: border-box;
-  margin: 0;
-  padding: var(--ms-01);
   max-inline-size: min(20rem, calc(100vw - var(--ms-2)));
   color: var(--mini-player-text, var(--white, #ffffff));
-  background: var(--scene-glass-surface-bg);
-  border: 1px solid var(--scene-glass-surface-border);
-  border-radius: var(--ms-0);
-  box-shadow: 0 8px 32px rgb(0 0 0 / 45%);
-  backdrop-filter: var(--scene-glass-surface-backdrop);
+
+  @include public-floating-menu-shell;
 
   &__item {
     display: flex;
@@ -372,8 +366,10 @@
       opacity: 0.45;
     }
 
-    &:hover:not(:disabled) {
-      background: rgb(255 255 255 / 6%);
+    &:hover:not(:disabled),
+    &:focus-visible:not(:disabled) {
+      background: var(--public-floating-menu-item-hover-bg, rgb(255 255 255 / 4%));
+      outline: none;
     }
 
     &--danger {
@@ -381,7 +377,6 @@
 
       &:hover {
         color: var(--error-color, #cf807d);
-        background: rgb(255 255 255 / 6%);
       }
     }
   }

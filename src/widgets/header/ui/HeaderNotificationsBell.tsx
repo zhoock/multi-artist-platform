@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useId, useRef, useState } from 'react';
-import { Bell as BellIcon } from 'lucide-react';
+import { Bell as BellIcon, ChevronRight as ChevronRightIcon } from 'lucide-react';
+import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
 import { useLang } from '@app/providers/lang';
 import { useAppSelector } from '@shared/lib/hooks/useAppSelector';
 import { selectUiDictionaryFirst } from '@shared/model/uiDictionary';
@@ -141,7 +142,7 @@ function HeaderNotificationsBellComponent({
   const panelTitle = copy?.title ?? 'Notifications';
   const emptyCopy = copy?.pageEmpty ?? copy?.empty ?? 'No notifications';
   const listCopy = headerNotificationsToRowCopy(copy);
-  const viewAllLabel = copy?.viewAll ?? 'View all notifications →';
+  const viewAllLabel = copy?.viewAll ?? 'View all notifications';
 
   const showEmpty = !loading && notifications.length === 0;
 
@@ -172,7 +173,6 @@ function HeaderNotificationsBellComponent({
           role="region"
           aria-label={panelTitle}
         >
-          <p className="header__notifications-panel-title">{panelTitle}</p>
           {showEmpty ? <p className="header__notifications-empty">{emptyCopy}</p> : null}
           {notifications.length > 0 ? (
             <UserNotificationList
@@ -190,7 +190,13 @@ function HeaderNotificationsBellComponent({
                       setAllModalOpen(true);
                     }}
                   >
-                    {viewAllLabel}
+                    <span>{viewAllLabel}</span>
+                    <ChevronRightIcon
+                      {...dashboardActionIconProps({
+                        size: 14,
+                        className: 'user-notification-list__view-all-chevron',
+                      })}
+                    />
                   </button>
                 ) : undefined
               }

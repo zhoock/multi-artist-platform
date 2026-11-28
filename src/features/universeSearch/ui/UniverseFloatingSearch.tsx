@@ -97,6 +97,13 @@ export function UniverseFloatingSearch({
     inputRef.current?.blur();
   }, []);
 
+  const dismissSearch = useCallback(() => {
+    setQuery('');
+    setActiveIndex(-1);
+    onSearchMatchesChange(null);
+    collapse();
+  }, [collapse, onSearchMatchesChange]);
+
   const clearSearch = useCallback(() => {
     setQuery('');
     setActiveIndex(-1);
@@ -143,13 +150,13 @@ export function UniverseFloatingSearch({
 
     const onPointerDown = (event: MouseEvent) => {
       if (!shellRef.current?.contains(event.target as Node)) {
-        if (!hasQuery) collapse();
+        dismissSearch();
       }
     };
 
     document.addEventListener('mousedown', onPointerDown);
     return () => document.removeEventListener('mousedown', onPointerDown);
-  }, [collapse, expanded, hasQuery]);
+  }, [dismissSearch, expanded]);
 
   const showResultsPanel = expanded && hasQuery;
   const showSuggestions = showResultsPanel && suggestions.length > 0;

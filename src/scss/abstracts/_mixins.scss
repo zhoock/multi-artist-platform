@@ -595,6 +595,36 @@ $desktops: 'width >= 1024px';
   }
 }
 
+// Shared outer shell for header / scene floating menus (profile, notifications, mini-player, universe search).
+@mixin public-floating-menu-shell($padding: var(--ms-01)) {
+  box-sizing: border-box;
+  margin: 0;
+  padding: $padding;
+  background: rgb(var(--extra-background-color-rgb, 32 32 30) / 96%);
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: var(--ms-0);
+  box-shadow: 0 8px 32px rgb(0 0 0 / 45%);
+  backdrop-filter: blur(12px);
+}
+
+@mixin public-floating-menu-item-hover-focus {
+  &:hover,
+  &:focus-visible {
+    background: var(--public-floating-menu-item-hover-bg, rgb(255 255 255 / 4%));
+    outline: none;
+  }
+}
+
+@mixin public-floating-menu-item-active {
+  background: var(--public-floating-menu-item-hover-bg, rgb(255 255 255 / 4%));
+
+  &:hover,
+  &:focus-visible {
+    background: var(--public-floating-menu-item-hover-bg, rgb(255 255 255 / 4%));
+    outline: none;
+  }
+}
+
 // https://designmodo.com/vertical-rhythm/
 
 // Функция для настройки размера шрифта с учетом базовой линии

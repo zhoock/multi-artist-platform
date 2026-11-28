@@ -26,7 +26,7 @@
         "newCollectionAddByArtistBody": "{{name}} added you to their collection",
         "newAlbumPurchaseTitle": "Album purchase",
         "newAlbumPurchaseBody": "Your album “{{title}}” was purchased",
-        "viewAll": "View all notifications →",
+        "viewAll": "View all notifications",
         "loadMore": "Show more",
         "loadError": "Failed to load notifications."
       },

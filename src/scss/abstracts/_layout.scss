@@ -6,6 +6,9 @@
   --scene-glass-surface-border: rgb(255 255 255 / 12%);
   --scene-glass-surface-backdrop: blur(20px) saturate(0.8%);
 
+  // Item hover/focus/active in public floating menus (header notifications et al.).
+  --public-floating-menu-item-hover-bg: rgb(255 255 255 / 4%);
+
   // Public-site buttons: full pill shape (mini-player bar principle); dashboard uses --dashboard-btn-radius.
   --public-btn-radius-pill: 999px;
   --public-btn-radius: var(--public-btn-radius-pill);

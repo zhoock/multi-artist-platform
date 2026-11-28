@@ -37,11 +37,11 @@
     border-block-start: none;
   }
 
+  @include public-floating-menu-item-hover-focus;
+
   &:hover,
   &:focus-visible {
-    background: rgb(255 255 255 / 4%);
-    border-radius: 8px;
-    outline: none;
+    border-radius: var(--ms-02);
   }
 
   &--static {
@@ -150,8 +150,9 @@
 }
 
 .user-notification-list__footer {
-  padding-block: 0;
+  padding-block: var(--ms-01);
   padding-inline: var(--ms-01);
+  margin-block-end: calc(-1 * var(--ms-01));
   border-block-start: 1px solid rgb(255 255 255 / 8%);
   text-align: center;
 }
@@ -160,13 +161,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--ms-01);
   width: 100%;
-  padding-block: var(--ms-02);
+  padding-block: 0;
   padding-inline: var(--ms-01);
   color: var(--links-header-color, #dddddd);
   font-family: inherit;
   font-size: 0.8125rem;
   font-weight: var(--regular, 400);
+  line-height: 1;
   text-decoration: none;
   background: transparent;
   border: none;
@@ -178,6 +181,17 @@
     color: var(--links-header-color-hover, #ffffff);
     outline: none;
   }
+
+  > span {
+    display: block;
+    line-height: 1;
+  }
+}
+
+.user-notification-list__view-all-chevron {
+  display: block;
+  flex-shrink: 0;
+  color: currentcolor;
 }
 
 .user-notifications-inbox__more {

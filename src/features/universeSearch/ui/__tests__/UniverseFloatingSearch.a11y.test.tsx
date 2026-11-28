@@ -61,4 +61,32 @@ describe('UniverseFloatingSearch combobox semantics', () => {
     expect(combobox).toHaveAttribute('aria-expanded', 'true');
     expect(combobox).toHaveAttribute('aria-controls');
   });
+
+  test('click outside closes expanded search and results panel', async () => {
+    const onSearchMatchesChange = jest.fn();
+    const user = userEvent.setup();
+    const { container } = render(
+      <div>
+        <UniverseFloatingSearch
+          artists={artists}
+          onSearchMatchesChange={onSearchMatchesChange}
+          onNavigateToArtist={jest.fn()}
+        />
+        <button type="button">Outside</button>
+      </div>
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Search artists...' }));
+    const combobox = screen.getByRole('combobox');
+    await user.type(combobox, 'beat');
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Outside' }));
+
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Search artists...' })).toBeInTheDocument();
+    expect(onSearchMatchesChange).toHaveBeenLastCalledWith(null);
+    expect(container.querySelector('.universe-search__shell--expanded')).toBeNull();
+  });
 });
