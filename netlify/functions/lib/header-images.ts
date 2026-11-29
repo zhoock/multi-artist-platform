@@ -9,6 +9,9 @@
 
 import { assertPublicProxyImagePath, ProxyImagePathError } from './proxy-image-path';
 
+/** Keep in sync with `src/shared/lib/headerImagesProfile.ts` — `MAX_DESKTOP_HEADER_IMAGES`. */
+export const MAX_DESKTOP_HEADER_IMAGES = 1;
+
 /** Pathnames served by the proxy-image function: direct, and via the `/api` redirect. */
 const PROXY_IMAGE_PATHNAMES = new Set(['/api/proxy-image', '/.netlify/functions/proxy-image']);
 
@@ -96,6 +99,23 @@ function normalizeEntry(raw: unknown, ownerId: string): string | null {
   return storagePath;
 }
 
+/** Reads at most one desktop hero pointer (legacy DB rows may still list more). */
+export function normalizeHeaderImagesForRead(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  for (const entry of value) {
+    if (typeof entry === 'string' && entry.trim()) {
+      return [entry.trim()];
+    }
+  }
+  return [];
+}
+
+export function normalizeMobileHeaderImageForRead(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  return trimmed || null;
+}
+
 /**
  * Validates a client-supplied `headerImages` array and returns the canonical values to persist.
  * Throws {@link HeaderImagesValidationError} on anything that cannot be reduced to a storage path
@@ -122,5 +142,26 @@ export function normalizeHeaderImagesForSave(value: unknown, ownerId: string): s
     }
   });
 
+  if (normalized.length > MAX_DESKTOP_HEADER_IMAGES) {
+    throw new HeaderImagesValidationError(
+      `headerImages must contain at most ${MAX_DESKTOP_HEADER_IMAGES} image`
+    );
+  }
+
   return normalized;
+}
+
+/** Validates `users.mobile_header_image` on save; blank clears the column. */
+export function normalizeMobileHeaderImageForSave(value: unknown, ownerId: string): string | null {
+  if (value === null) return null;
+  if (value === undefined) {
+    throw new HeaderImagesValidationError('mobileHeaderImage must be a string or null');
+  }
+  if (typeof value !== 'string') {
+    throw new HeaderImagesValidationError('mobileHeaderImage must be a string or null');
+  }
+  if (!value.trim()) return null;
+  const storagePath = normalizeEntry(value, ownerId);
+  if (!storagePath) return null;
+  return storagePath;
 }

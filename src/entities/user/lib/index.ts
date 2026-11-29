@@ -5,6 +5,7 @@ import { buildApiUrl } from '@shared/lib/artistQuery';
 import { fetchWithAuthSession } from '@shared/lib/authFetch';
 import { fetchPublicArtistUserProfile } from '@shared/lib/publicArtistUserProfile';
 import { parseSocialLinksFromApi, type SocialLinks } from '@shared/constants/socialLinks';
+import { desktopHeaderImagesFromStored } from '@shared/lib/headerImagesProfile';
 
 export interface UserProfile {
   theBand: string[];
@@ -16,6 +17,7 @@ export interface UserProfileResponse {
   data?: {
     theBand: string[];
     headerImages?: string[];
+    mobileHeaderImage?: string | null;
     socialLinks?: SocialLinks;
     profileAvatarPath?: string | null;
   } | null;
@@ -184,11 +186,9 @@ export async function loadHeaderImagesFromDatabase(
 
     const result: UserProfileResponse = await response.json();
 
-    if (result.success && result.data && result.data.headerImages) {
-      // Returned verbatim: the Dashboard edits these values and saves them back, so prefixing the
-      // current origin here would persist a dev/prod host into users.header_images. Browser URLs
-      // are built at the render boundary (see HeaderImagesUpload) instead.
-      return result.data.headerImages.map((value) => String(value));
+    if (result.success && result.data) {
+      const raw = result.data.headerImages ?? [];
+      return desktopHeaderImagesFromStored(raw.map((value) => String(value)));
     }
 
     console.warn('⚠️ [loadHeaderImagesFromDatabase] Header images не найдены в ответе');
@@ -261,6 +261,72 @@ export async function loadSocialLinksFromDatabase(
 /**
  * Сохраняет изображения для шапки (header images) в БД для текущего пользователя
  */
+export type HeaderImagesProfileLoad = {
+  desktop: string[];
+  mobile: string | null;
+};
+
+export async function loadHeaderImagesProfileFromDatabase(
+  useAuth: boolean = false,
+  options: UserProfileLoadOptions = {}
+): Promise<HeaderImagesProfileLoad> {
+  try {
+    const includeArtist = options.includeArtist ?? true;
+    const slug = await resolvePublicArtistSlugForProfile(options);
+    if (includeArtist && !useAuth && !slug?.trim()) {
+      return { desktop: [], mobile: null };
+    }
+
+    if (!useAuth && includeArtist && slug?.trim()) {
+      const profile = await fetchPublicArtistUserProfile(slug, { lang: options.lang });
+      const desktop = desktopHeaderImagesFromStored(profile?.headerImages);
+      return { desktop, mobile: null };
+    }
+
+    let authHeader = {};
+    if (useAuth) {
+      const { getAuthHeader } = await import('@shared/lib/auth');
+      authHeader = getAuthHeader();
+    }
+
+    const response = await fetchWithAuthSession(
+      buildApiUrl('/api/user-profile', {}, { includeArtist, artistSlugOverride: slug }),
+      {
+        cache: 'no-cache',
+        headers: {
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          Pragma: 'no-cache',
+          Expires: '0',
+          ...authHeader,
+        },
+      }
+    );
+
+    if (!response.ok) {
+      return { desktop: [], mobile: null };
+    }
+
+    const contentType = response.headers.get('content-type');
+    if (!contentType || !contentType.includes('application/json')) {
+      return { desktop: [], mobile: null };
+    }
+
+    const result: UserProfileResponse = await response.json();
+    if (!result.success || !result.data) {
+      return { desktop: [], mobile: null };
+    }
+
+    const desktop = desktopHeaderImagesFromStored(
+      (result.data.headerImages ?? []).map((value) => String(value))
+    );
+    const mobileRaw = result.data.mobileHeaderImage;
+    const mobile = typeof mobileRaw === 'string' && mobileRaw.trim() ? mobileRaw.trim() : null;
+    return { desktop, mobile };
+  } catch {
+    return { desktop: [], mobile: null };
+  }
+}
+
 export async function saveHeaderImagesToDatabase(
   headerImages: string[]
 ): Promise<{ success: boolean; message?: string; error?: string }> {

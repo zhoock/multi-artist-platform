@@ -102,13 +102,12 @@ describe('buildHeroCoverFallbackUrls', () => {
     expect(buildHeroCoverFallbackUrls([], 'seed')).toEqual([]);
   });
 
-  test('starts with primary pick then remaining images', () => {
+  test('returns the single canonical desktop hero', () => {
     const images = [HERO_JPG, HERO_B_JPG];
     const key = buildHeroVisualKey('/en', 'test-artist');
     const ordered = buildHeroCoverFallbackUrls(images, key);
-    expect(ordered.length).toBe(2);
+    expect(ordered).toEqual([HERO_JPG]);
     expect(ordered[0]).toBe(pickHeroCoverSources(images, key)?.jpg);
-    expect(ordered).toEqual(expect.arrayContaining([HERO_JPG, HERO_B_JPG]));
   });
 });
 
@@ -126,43 +125,25 @@ describe('pickHeroCoverSources', () => {
     expect(first?.webp).toMatch(/-1920\.webp$/);
   });
 
-  test('multiple images: stable across calls in the same page load (same slug in visual key)', () => {
+  test('uses the first valid desktop image only', () => {
     const images = [HERO_JPG, HERO_B_JPG];
     const key = buildHeroVisualKey('/en', 'test-artist');
     const first = pickHeroCoverSources(images, key);
     const second = pickHeroCoverSources(images, key);
-    expect(first?.jpg).toBe(second?.jpg);
-    expect([HERO_JPG, HERO_B_JPG]).toContain(first?.jpg ?? '');
+    expect(first?.jpg).toBe(HERO_JPG);
+    expect(second?.jpg).toBe(HERO_JPG);
   });
 
-  test('multiple images: new page load can pick a different cover (cache cleared)', () => {
-    const images = [HERO_JPG, HERO_B_JPG];
-    const key = buildHeroVisualKey('/en', 'test-artist');
-
-    let firstJpg: string | undefined;
-    let secondJpg: string | undefined;
-    for (let attempt = 0; attempt < 40; attempt++) {
-      resetHeroCoverPickCacheForTests();
-      firstJpg = pickHeroCoverSources(images, key)?.jpg;
-      resetHeroCoverPickCacheForTests();
-      secondJpg = pickHeroCoverSources(images, key)?.jpg;
-      if (firstJpg !== secondJpg) break;
-    }
-    expect(firstJpg).toBeDefined();
-    expect(secondJpg).toBeDefined();
-    expect(firstJpg).not.toBe(secondJpg);
-  });
-
-  test('multiple images: pathname in visual key does not change the pick (preload vs Hero pathname)', () => {
-    const images = [HERO_JPG, HERO_B_JPG];
+  test('pathname in visual key does not change the pick (preload vs Hero pathname)', () => {
+    const images = [HERO_JPG];
     const slugKey = 'test-artist';
     const a = pickHeroCoverSources(images, buildHeroVisualKey('/?artist=foo', slugKey));
     const b = pickHeroCoverSources(images, buildHeroVisualKey('/ru?artist=foo', slugKey));
     expect(a?.jpg).toBe(b?.jpg);
   });
 
-  test('multiple images: preload and Hero share the same chosen base jpg', () => {
-    const images = [HERO_JPG, HERO_B_JPG];
+  test('preload and Hero share the same chosen base jpg', () => {
+    const images = [HERO_JPG];
     const key = buildHeroVisualKey('/en', 'test-artist');
     const fromPick = pickHeroCoverSources(images, key);
     expect(fromPick).not.toBeNull();

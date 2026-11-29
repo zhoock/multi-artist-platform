@@ -16,7 +16,13 @@ import {
 } from './lib/api-helpers';
 import { classifyAuthorizationHeader } from './lib/jwt';
 import { assertArtistVisibleToViewer } from './lib/artist-publication';
-import { HeaderImagesValidationError, normalizeHeaderImagesForSave } from './lib/header-images';
+import {
+  HeaderImagesValidationError,
+  normalizeHeaderImagesForRead,
+  normalizeHeaderImagesForSave,
+  normalizeMobileHeaderImageForRead,
+  normalizeMobileHeaderImageForSave,
+} from './lib/header-images';
 import {
   PublicArtistResolverError,
   fetchPublicArtistProfileBySlug,
@@ -78,6 +84,7 @@ interface UserProfileRow {
   public_slug?: string | null;
   the_band: any; // JSONB
   header_images?: any; // JSONB
+  mobile_header_image?: string | null;
   social_links?: any; // JSONB
   site_name?: string | null;
   genre_code?: string | null;
@@ -91,6 +98,7 @@ interface GetUserProfileResponse {
     publicSlug?: string | null;
     theBand: string[];
     headerImages?: string[];
+    mobileHeaderImage?: string | null;
     siteName?: string | null;
     /** Canonical genre for catalog / clustering (`users.genre_code`). */
     genreCode?: string;
@@ -109,6 +117,7 @@ interface SaveUserProfileRequest {
   theBandRu?: string[];
   theBandEn?: string[];
   headerImages?: string[];
+  mobileHeaderImage?: string | null;
   siteName?: string;
   publicSlug?: string;
   genreCode?: string;
@@ -211,7 +220,7 @@ export const handler: Handler = async (
         user = prefetchedPublicArtist;
       } else {
         const result = await query<UserProfileRow>(
-          `SELECT id, name, public_slug, the_band, header_images, social_links, site_name, genre_code, profile_avatar_path
+          `SELECT id, name, public_slug, the_band, header_images, mobile_header_image, social_links, site_name, genre_code, profile_avatar_path
            FROM users WHERE id = $1 AND is_active = true`,
           [targetUserId],
           0
@@ -241,11 +250,8 @@ export const handler: Handler = async (
         fallbackToOtherLang: !noBandFallback,
       });
 
-      const headerImages = user.header_images
-        ? Array.isArray(user.header_images)
-          ? user.header_images
-          : []
-        : [];
+      const headerImages = normalizeHeaderImagesForRead(user.header_images);
+      const mobileHeaderImage = normalizeMobileHeaderImageForRead(user.mobile_header_image);
       const profileName = (user as any).name || null;
       const siteName = (user as any).site_name || profileName || null;
       const publicSlug = (user as any).public_slug || null;
@@ -273,6 +279,7 @@ export const handler: Handler = async (
         publicSlug,
         theBand,
         headerImages,
+        mobileHeaderImage,
         siteName,
         genreCode,
         socialLinks,
@@ -486,6 +493,28 @@ export const handler: Handler = async (
 
         updateFields.push(`header_images = $${paramIndex++}::jsonb`);
         updateValues.push(JSON.stringify(headerImages));
+      }
+
+      if (data.mobileHeaderImage !== undefined) {
+        let mobileHeaderImage: string | null;
+        try {
+          mobileHeaderImage = normalizeMobileHeaderImageForSave(data.mobileHeaderImage, userId);
+        } catch (error) {
+          if (error instanceof HeaderImagesValidationError) {
+            return {
+              statusCode: error.statusCode,
+              headers,
+              body: JSON.stringify({
+                success: false,
+                error: error.message,
+              } as SaveUserProfileResponse),
+            };
+          }
+          throw error;
+        }
+
+        updateFields.push(`mobile_header_image = $${paramIndex++}`);
+        updateValues.push(mobileHeaderImage);
       }
 
       if (data.socialLinks !== undefined) {

@@ -1304,7 +1304,7 @@
           "primaryGenreCatalog": "Этот жанр используется для отображения артиста в каталоге",
           "publicSlug": "Изменение slug может повлиять на существующие публичные ссылки.",
           "aboutBand": "Каждая строка будет отдельным параграфом в описании группы",
-          "headerImages": "Можно загрузить до 10 изображений для шапки сайта",
+          "headerImages": "Изображения для страницы артиста и мобильной карточки.",
           "coverImage": "Рекомендуемое разрешение: 2560 × 1522\nМинимум: 1920 × 1140\nФормат: JPG, PNG, WEBP, GIF, AVIF, HEIC/HEIF"
         },
         "buttons": {
@@ -1325,6 +1325,21 @@
           "coverUploadError": "Ошибка загрузки обложки",
           "mobileAreaVisible": "Эта область видна на мобильных устройствах",
           "desktopAreaVisible": "Эта область видна на компьютерах"
+        },
+        "headerImagesCards": {
+          "sectionDescription": "Изображения для страницы артиста и мобильной карточки.",
+          "desktopTitle": "Desktop",
+          "addImage": "Добавить изображение",
+          "desktopCaption": "Основное изображение для страницы артиста.",
+          "desktopRecommended": "Рекомендуемый: 2560 × 1522",
+          "desktopMinimum": "Минимум: 1920 × 1140",
+          "mobileTitle": "Mobile",
+          "mobileCaption": "Изображение для мобильной карточки.",
+          "mobileRecommended": "Рекомендуемый: 1600 × 2000",
+          "mobileMinimum": "Минимум: 800 × 1000",
+          "replace": "Заменить",
+          "remove": "Удалить изображение",
+          "supportedFormats": "Поддерживаемые форматы: JPG, PNG, WEBP, AVIF, HEIC/HEIF."
         },
         "validation": {
           "enterCurrentPassword": "Введите текущий пароль",

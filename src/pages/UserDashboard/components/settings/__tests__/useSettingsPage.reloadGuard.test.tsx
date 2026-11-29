@@ -28,12 +28,13 @@ type SaveResult = { success: boolean; error?: string };
 
 const saveTheBandToDatabaseMock = jest.fn<(...args: unknown[]) => Promise<SaveResult>>();
 const loadTheBandFromDatabaseMock = jest.fn<(lang: string) => Promise<string[] | null>>();
-const loadHeaderImagesFromDatabaseMock = jest.fn<() => Promise<string[]>>();
+const loadHeaderImagesProfileFromDatabaseMock =
+  jest.fn<() => Promise<{ desktop: string[]; mobile: string | null }>>();
 
 jest.mock('@entities/user/lib', () => ({
   saveTheBandToDatabase: (...args: unknown[]) => saveTheBandToDatabaseMock(...args),
   loadTheBandFromDatabase: (lang: string) => loadTheBandFromDatabaseMock(lang),
-  loadHeaderImagesFromDatabase: () => loadHeaderImagesFromDatabaseMock(),
+  loadHeaderImagesProfileFromDatabase: () => loadHeaderImagesProfileFromDatabaseMock(),
 }));
 
 jest.mock('@shared/lib/publicSurfaceSync', () => ({
@@ -127,7 +128,7 @@ describe('useSettingsPage — tab re-entry must not clobber unsaved edits', () =
     fetchWithAuthSessionMock.mockReset();
     saveTheBandToDatabaseMock.mockReset();
     loadTheBandFromDatabaseMock.mockReset();
-    loadHeaderImagesFromDatabaseMock.mockReset();
+    loadHeaderImagesProfileFromDatabaseMock.mockReset();
 
     serverProfile = { siteName: 'Band A', publicSlug: 'band-a', genreCode: 'rock' };
     postFails = false;
@@ -153,7 +154,7 @@ describe('useSettingsPage — tab re-entry must not clobber unsaved edits', () =
     loadTheBandFromDatabaseMock.mockImplementation(async (lang) =>
       lang === 'ru' ? [RU_ABOUT] : [EN_ABOUT]
     );
-    loadHeaderImagesFromDatabaseMock.mockResolvedValue([]);
+    loadHeaderImagesProfileFromDatabaseMock.mockResolvedValue({ desktop: [], mobile: null });
     saveTheBandToDatabaseMock.mockResolvedValue({ success: true });
   });
 

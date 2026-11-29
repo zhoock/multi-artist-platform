@@ -1,11 +1,24 @@
-// src/pages/UserDashboard/components/HeaderImagesUpload.tsx
-import React, { useId, useState, useRef, useEffect } from 'react';
-import { X as XIcon, Upload as UploadIcon, Plus as PlusIcon } from 'lucide-react';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import clsx from 'clsx';
+import {
+  X as XIcon,
+  Monitor as MonitorIcon,
+  Smartphone as SmartphoneIcon,
+  Replace as ReplaceIcon,
+  Plus as PlusIcon,
+  Info as InfoIcon,
+} from 'lucide-react';
 import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
+import { DashboardButton } from '@shared/ui/dashboard';
 import { useAppSelector } from '@shared/lib/hooks/useAppSelector';
 import { selectUiDictionaryFirst } from '@shared/model/uiDictionary';
 import { useLang } from '@app/providers/lang';
-import { CoverImageCropModal } from '../modals/cover/CoverImageCropModal';
+import {
+  CoverImageCropModal,
+  DESKTOP_HEADER_CROP_PRESET,
+  MOBILE_HEADER_CROP_PRESET,
+  type CoverImageCropPreset,
+} from '../modals/cover/CoverImageCropModal';
 import {
   extractStoragePathFromProxyInput,
   normalizeProxyImageUrl,
@@ -24,18 +37,17 @@ import { getUser } from '@shared/lib/auth';
 import { uniqueUploadFileSuffix } from '@shared/lib/uniqueUploadFileSuffix';
 import './HeaderImagesUpload.style.scss';
 
+export type HeaderImageSlot = 'desktop' | 'mobile';
+
 interface HeaderImagesUploadProps {
-  currentImages?: string[];
-  /** Returns false when profile/header_images persistence failed (Storage may still be updated). */
-  onImagesUpdated?: (urls: string[]) => void | Promise<boolean>;
-  layout?: 'stacked' | 'inline';
+  desktopImage?: string | null;
+  mobileImage?: string | null;
+  onDesktopChange?: (storagePath: string | null) => void | Promise<boolean>;
+  onMobileChange?: (storagePath: string | null) => void | Promise<boolean>;
   onUploadingChange?: (uploading: boolean) => void;
 }
 
-// Валидация файла
-const MAX_FILE_SIZE = 15 * 1024 * 1024; // 15 MB
-const MIN_WIDTH = 1920;
-const MIN_HEIGHT = 1140;
+const MAX_FILE_SIZE = 15 * 1024 * 1024;
 const ALLOWED_TYPES = [
   'image/jpeg',
   'image/jpg',
@@ -46,175 +58,182 @@ const ALLOWED_TYPES = [
   'image/heic',
   'image/heif',
 ];
-const MAX_IMAGES = 10; // Максимальное количество изображений
 
-/**
- * Единственная точка, где сохранённое значение превращается в URL для <img src>.
- *
- * Список хранит канонические storage paths (`users/<uid>/hero/<file>`), поэтому URL строится
- * здесь, а не при загрузке. normalizeProxyImageUrl также чинит унаследованные localhost URL,
- * которые могли остаться в уже загруженном client state.
- *
- * @param imageSetOrUrl - storagePath, простой URL или image-set() строка
- * @returns простой URL для превью
- */
+type SlotConfig = {
+  slot: HeaderImageSlot;
+  minWidth: number;
+  minHeight: number;
+  cropPreset: CoverImageCropPreset;
+  fileNamePrefix: string;
+  previewAspect: string;
+};
+
+const DESKTOP_SLOT: SlotConfig = {
+  slot: 'desktop',
+  minWidth: 1920,
+  minHeight: 1140,
+  cropPreset: DESKTOP_HEADER_CROP_PRESET,
+  fileNamePrefix: 'hero',
+  previewAspect: '16 / 9',
+};
+
+const MOBILE_SLOT: SlotConfig = {
+  slot: 'mobile',
+  minWidth: 800,
+  minHeight: 1000,
+  cropPreset: MOBILE_HEADER_CROP_PRESET,
+  fileNamePrefix: 'hero-mobile',
+  previewAspect: '4 / 5',
+};
+
 function extractPreviewUrl(imageSetOrUrl: string): string {
-  // Извлекаем первый URL из image-set()
-  // Паттерн: url('/images/hero/2.avif') или url('/images/hero/2.jpg')
   if (imageSetOrUrl.includes('image-set')) {
     const urlMatch = imageSetOrUrl.match(/url\(['"]([^'"]+)['"]\)/);
-    // Если не удалось извлечь, возвращаем как есть (на случай ошибки)
     return urlMatch?.[1] ? normalizeProxyImageUrl(urlMatch[1]) : imageSetOrUrl;
   }
-
   return normalizeProxyImageUrl(imageSetOrUrl);
 }
 
-function validateImageFile(file: File): Promise<{ valid: boolean; error?: string }> {
+function validateImageFile(
+  file: File,
+  minWidth: number,
+  minHeight: number
+): Promise<{ valid: boolean; error?: string }> {
   return new Promise((resolve) => {
-    // Проверка типа файла
     if (!ALLOWED_TYPES.includes(file.type.toLowerCase())) {
-      resolve({
-        valid: false,
-        error: 'invalidFileType',
-      });
+      resolve({ valid: false, error: 'invalidFileType' });
       return;
     }
-
-    // Проверка размера файла
     if (file.size > MAX_FILE_SIZE) {
-      resolve({
-        valid: false,
-        error: 'fileTooLarge',
-      });
+      resolve({ valid: false, error: 'fileTooLarge' });
       return;
     }
 
-    // Проверка размеров изображения
     const img = new Image();
     const objectUrl = URL.createObjectURL(file);
     img.onload = () => {
       URL.revokeObjectURL(objectUrl);
-      if (img.width < MIN_WIDTH || img.height < MIN_HEIGHT) {
-        resolve({
-          valid: false,
-          error: 'imageTooSmall',
-        });
+      if (img.width < minWidth || img.height < minHeight) {
+        resolve({ valid: false, error: 'imageTooSmall' });
       } else {
         resolve({ valid: true });
       }
     };
     img.onerror = () => {
       URL.revokeObjectURL(objectUrl);
-      resolve({
-        valid: false,
-        error: 'uploadError',
-      });
+      resolve({ valid: false, error: 'uploadError' });
     };
     img.src = objectUrl;
   });
 }
 
 export function HeaderImagesUpload({
-  currentImages = [],
-  onImagesUpdated,
-  layout = 'stacked',
+  desktopImage = null,
+  mobileImage = null,
+  onDesktopChange,
+  onMobileChange,
   onUploadingChange,
 }: HeaderImagesUploadProps) {
   const { lang } = useLang();
   const ui = useAppSelector((state) => selectUiDictionaryFirst(state, lang));
+  const copy = ui?.dashboard?.settingsModal?.headerImagesCards;
+  const validation = ui?.dashboard?.settingsModal?.validation;
 
-  const [images, setImages] = useState<string[]>(currentImages);
+  const [desktop, setDesktop] = useState<string | null>(desktopImage);
+  const [mobile, setMobile] = useState<string | null>(mobileImage);
+  const [activeSlot, setActiveSlot] = useState<HeaderImageSlot | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isCropModalOpen, setIsCropModalOpen] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [uploadingIndex, setUploadingIndex] = useState<number | null>(null);
+
+  const desktopInputRef = useRef<HTMLInputElement>(null);
+  const mobileInputRef = useRef<HTMLInputElement>(null);
+  const desktopInputId = useId();
+  const mobileInputId = useId();
 
   useEffect(() => {
     onUploadingChange?.(isUploading);
   }, [isUploading, onUploadingChange]);
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const fileInputId = useId();
-  const uploadCoverLabel =
-    ui?.dashboard?.settingsModal?.buttons?.uploadCover ?? 'Загрузить изображение';
-
-  // Синхронизируем images с currentImages при изменении пропсов
   useEffect(() => {
-    setImages(currentImages);
-  }, [currentImages]);
+    setDesktop(desktopImage?.trim() || null);
+  }, [desktopImage]);
 
-  const handleFileSelect = async (file: File) => {
+  useEffect(() => {
+    setMobile(mobileImage?.trim() || null);
+  }, [mobileImage]);
+
+  const slotConfig = (slot: HeaderImageSlot): SlotConfig =>
+    slot === 'desktop' ? DESKTOP_SLOT : MOBILE_SLOT;
+
+  const resolveValidationMessage = (
+    code: string | undefined,
+    minWidth: number,
+    minHeight: number
+  ): string => {
+    switch (code) {
+      case 'invalidFileType':
+        return validation?.invalidFileType ?? 'Unsupported file format';
+      case 'fileTooLarge':
+        return (validation?.fileTooLarge ?? 'File is too large').replace('{size}', '15');
+      case 'imageTooSmall':
+        return (validation?.imageTooSmall ?? 'Image is too small')
+          .replace('{width}', String(minWidth))
+          .replace('{height}', String(minHeight));
+      default:
+        return validation?.uploadError ?? 'Upload error';
+    }
+  };
+
+  const beginFileSelect = async (file: File, slot: HeaderImageSlot) => {
     setError(null);
-
-    // Проверяем лимит
-    if (images.length >= MAX_IMAGES) {
-      const errorMessage = (
-        ui?.dashboard?.settingsModal?.validation?.maxImages ??
-        'Можно загрузить до {count} изображений'
-      ).replace('{count}', String(MAX_IMAGES));
-      setError(errorMessage);
+    const config = slotConfig(slot);
+    const result = await validateImageFile(file, config.minWidth, config.minHeight);
+    if (!result.valid) {
+      setError(resolveValidationMessage(result.error, config.minWidth, config.minHeight));
       return;
     }
-
-    const validation = await validateImageFile(file);
-    if (!validation.valid) {
-      let errorMessage = '';
-      switch (validation.error) {
-        case 'invalidFileType':
-          errorMessage =
-            ui?.dashboard?.settingsModal?.validation?.invalidFileType ??
-            'Неподдерживаемый формат файла';
-          break;
-        case 'fileTooLarge':
-          errorMessage = (
-            ui?.dashboard?.settingsModal?.validation?.fileTooLarge ?? 'Файл слишком большой'
-          ).replace('{size}', '15');
-          break;
-        case 'imageTooSmall':
-          errorMessage = (
-            ui?.dashboard?.settingsModal?.validation?.imageTooSmall ??
-            'Изображение слишком маленькое'
-          )
-            .replace('{width}', String(MIN_WIDTH))
-            .replace('{height}', String(MIN_HEIGHT));
-          break;
-        default:
-          errorMessage =
-            ui?.dashboard?.settingsModal?.validation?.uploadError ?? 'Ошибка загрузки файла';
-      }
-      setError(errorMessage);
-      return;
-    }
-
+    setActiveSlot(slot);
     setSelectedFile(file);
     setIsCropModalOpen(true);
   };
 
-  const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleInputChange = (slot: HeaderImageSlot) => (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      handleFileSelect(file);
-    }
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
+    if (file) void beginFileSelect(file, slot);
+    e.target.value = '';
   };
 
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    const file = e.dataTransfer.files?.[0];
-    if (file) {
-      handleFileSelect(file);
+  const persistSlot = async (
+    slot: HeaderImageSlot,
+    storagePath: string | null
+  ): Promise<boolean> => {
+    if (slot === 'desktop') {
+      const payload = storagePath ? [storagePath] : [];
+      setDesktop(storagePath);
+      if (!onDesktopChange) return true;
+      const result = onDesktopChange(storagePath);
+      if (result instanceof Promise) {
+        return (await result) !== false;
+      }
+      return true;
     }
+    setMobile(storagePath);
+    if (!onMobileChange) return true;
+    const result = onMobileChange(storagePath);
+    if (result instanceof Promise) {
+      return (await result) !== false;
+    }
+    return true;
   };
 
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-  };
+  const handleSaveCrop = async (croppedBlob: Blob) => {
+    if (!activeSlot) return;
 
-  const handleSave = async (croppedBlob: Blob) => {
+    const config = slotConfig(activeSlot);
+    const previousPath = activeSlot === 'desktop' ? desktop : mobile;
+
     try {
       setIsUploading(true);
       setError(null);
@@ -224,9 +243,8 @@ export function HeaderImagesUpload({
         throw new Error('User not authenticated');
       }
 
-      const fileName = `hero-${uniqueUploadFileSuffix()}.jpg`;
-
-      await assertHeroUploadBlobHasContent(croppedBlob);
+      const fileName = `${config.fileNamePrefix}-${uniqueUploadFileSuffix()}.jpg`;
+      await assertHeroUploadBlobHasContent(croppedBlob, activeSlot);
 
       const url = await uploadFile({
         userId: user.id,
@@ -238,262 +256,255 @@ export function HeaderImagesUpload({
       });
 
       if (!url) {
-        console.error('[HeaderImagesUpload] Hero upload failed', {
-          fileName,
-          croppedBytes: croppedBlob.size,
-          userId: user.id,
-        });
         throw new StorageUploadError('Failed to upload image', { code: 'HERO_UPLOAD_NO_URL' });
       }
 
-      // Держим в списке каноническое значение (storage path) — ровно то, что сохраняет API.
-      // URL для показа строится в extractPreviewUrl.
-      const newImages = [...images, extractStoragePathFromProxyInput(url) ?? url];
-
-      setImages(newImages);
-
-      let profilePersistOk = true;
-      if (onImagesUpdated) {
-        const persistResult = onImagesUpdated(newImages);
-        if (persistResult instanceof Promise) {
-          profilePersistOk = await persistResult;
-        }
+      const storagePath = extractStoragePathFromProxyInput(url) ?? url;
+      const ok = await persistSlot(activeSlot, storagePath);
+      if (!ok) {
+        throw new Error('Failed to persist header images');
       }
 
-      if (!profilePersistOk) {
-        console.error(
-          '[HeaderImagesUpload] Hero uploaded to Storage but header_images save failed',
-          {
-            fileName,
-            canonicalPath: newImages[newImages.length - 1],
-            userId: user.id,
-          }
-        );
-        setImages(images);
-        throw new Error('Failed to persist header images');
+      if (previousPath && previousPath !== storagePath) {
+        void deleteHeroImage(previousPath);
       }
 
       setIsCropModalOpen(false);
       setSelectedFile(null);
+      setActiveSlot(null);
     } catch (err) {
-      console.error('Error uploading header image:', err);
+      console.error('[HeaderImagesUpload] upload failed', err);
       if (err instanceof HeroClientImageError || err instanceof StorageUploadError) {
         setError(formatStorageUploadErrorForUi(err));
       } else if (err instanceof Error) {
         setError(err.message);
       } else {
-        setError(
-          ui?.dashboard?.settingsModal?.messages?.coverUploadError ?? 'Ошибка загрузки изображения'
-        );
+        setError(ui?.dashboard?.settingsModal?.messages?.coverUploadError ?? 'Upload failed');
       }
     } finally {
       setIsUploading(false);
     }
   };
 
-  const handleRemove = async (index: number) => {
-    const imageToRemove = images[index];
-    if (!imageToRemove) {
-      console.warn(
-        '⚠️ [HeaderImagesUpload] Попытка удалить изображение, но оно не найдено по индексу:',
-        index
-      );
-      return;
-    }
+  const handleRemove = async (slot: HeaderImageSlot) => {
+    const current = slot === 'desktop' ? desktop : mobile;
+    if (!current) return;
 
-    // Удаляем все варианты изображения из Storage
     try {
-      const deleted = await deleteHeroImage(imageToRemove);
-      if (!deleted) {
-        console.warn(
-          '⚠️ [HeaderImagesUpload] Не удалось удалить варианты hero изображения из Storage, но продолжаем удаление из списка'
-        );
-        setError(
-          'Изображение удалено из списка, но могут остаться файлы в хранилище. Сохраните изменения для применения.'
-        );
-      } else {
-        setError(null);
-      }
-    } catch (error) {
-      console.error('❌ [HeaderImagesUpload] Ошибка удаления hero изображения из Storage:', error);
-      setError(
-        'Ошибка удаления изображения из хранилища, но оно удалено из списка. Сохраните изменения для применения.'
-      );
+      await deleteHeroImage(current);
+    } catch (removeError) {
+      console.warn('[HeaderImagesUpload] Storage delete failed', removeError);
     }
 
-    // Удаляем URL из массива
-    const newImages = images.filter((_, i) => i !== index);
-
-    setImages(newImages);
-    if (onImagesUpdated) {
-      void Promise.resolve(onImagesUpdated(newImages)).then((ok) => {
-        if (ok === false) {
-          console.error('[HeaderImagesUpload] header_images save failed after remove', {
-            removedIndex: index,
-          });
-        }
-      });
+    const ok = await persistSlot(slot, null);
+    if (!ok) {
+      setError(validation?.uploadError ?? 'Failed to save');
+    } else {
+      setError(null);
     }
   };
 
-  const coverHint =
-    ui?.dashboard?.settingsModal?.hints?.coverImage ??
-    'Recommended resolution: 2560 × 1522\nMinimum: 1920 × 1140\nFormat: JPG, PNG, WEBP, GIF, AVIF, HEIC/HEIF';
-  const coverHintLines = coverHint.split('\n');
-  const recommendedHint = coverHintLines[0] ?? coverHint;
-  const formatHint = coverHintLines.slice(1).join('. ');
+  const openFilePicker = (slot: HeaderImageSlot) => {
+    if (isUploading) return;
+    if (slot === 'desktop') {
+      desktopInputRef.current?.click();
+    } else {
+      mobileInputRef.current?.click();
+    }
+  };
 
-  if (layout === 'inline') {
+  const slotCopy = (slot: HeaderImageSlot) => ({
+    title: slot === 'desktop' ? (copy?.desktopTitle ?? 'Desktop') : (copy?.mobileTitle ?? 'Mobile'),
+    caption:
+      slot === 'desktop'
+        ? (copy?.desktopCaption ?? 'Main header image for the artist page.')
+        : (copy?.mobileCaption ?? 'Image for the mobile card.'),
+    recommended:
+      slot === 'desktop'
+        ? (copy?.desktopRecommended ?? 'Recommended: 2560 × 1522')
+        : (copy?.mobileRecommended ?? 'Recommended: 1600 × 2000'),
+    minimum:
+      slot === 'desktop'
+        ? (copy?.desktopMinimum ?? 'Minimum: 1920 × 1140')
+        : (copy?.mobileMinimum ?? 'Minimum: 800 × 1000'),
+  });
+
+  const replaceLabel =
+    copy?.replace ?? ui?.dashboard?.editAlbumModal?.buttons?.replace ?? 'Replace';
+  const addImageLabel = copy?.addImage ?? ui?.dashboard?.addImage ?? 'Add image';
+
+  const renderSizeHints = (slot: HeaderImageSlot, className?: string) => {
+    const { recommended, minimum } = slotCopy(slot);
     return (
-      <>
-        <div className="header-images-upload header-images-upload--inline">
-          <div className="header-images-upload__inline-gallery">
-            {images.map((imageSetOrUrl, index) => {
-              const previewUrl = extractPreviewUrl(imageSetOrUrl);
-              return (
-                <div key={index} className="header-images-upload__inline-item">
-                  <img
-                    src={previewUrl}
-                    alt={`Header ${index + 1}`}
-                    className="header-images-upload__preview"
-                  />
-                  <button
-                    type="button"
-                    className="header-images-upload__remove"
-                    onClick={() => handleRemove(index)}
-                    aria-label="Удалить изображение"
-                  >
-                    <XIcon {...dashboardActionIconProps({ size: 16 })} />
-                  </button>
-                </div>
-              );
-            })}
-
-            {images.length < MAX_IMAGES ? (
-              <button
-                type="button"
-                className="header-images-upload__inline-add"
-                aria-controls={fileInputId}
-                onClick={() => fileInputRef.current?.click()}
-                disabled={isUploading}
-              >
-                <PlusIcon
-                  className="header-images-upload__inline-add-icon"
-                  {...dashboardActionIconProps({ size: 24 })}
-                />
-                <span>{ui?.dashboard?.addImage ?? 'Add image'}</span>
-              </button>
-            ) : null}
-          </div>
-
-          <div className="header-images-upload__inline-footer">
-            <p className="header-images-upload__inline-hint">
-              {recommendedHint}
-              {formatHint ? `. ${formatHint}` : ''}
-            </p>
-            <span className="header-images-upload__inline-count">
-              {(ui?.dashboard?.headerImagesCount ?? '{current} / {max} images')
-                .replace('{current}', String(images.length))
-                .replace('{max}', String(MAX_IMAGES))}
-            </span>
-          </div>
-
-          {error ? <div className="header-images-upload__error">{error}</div> : null}
-
-          <input
-            id={fileInputId}
-            ref={fileInputRef}
-            type="file"
-            accept="image/jpeg,image/jpg,image/png,image/webp,image/gif,image/avif,image/heic,image/heif"
-            className="header-images-upload__input"
-            onChange={handleFileInput}
-          />
-        </div>
-
-        <CoverImageCropModal
-          isOpen={isCropModalOpen}
-          imageFile={selectedFile}
-          onClose={() => {
-            setIsCropModalOpen(false);
-            setSelectedFile(null);
-          }}
-          onSave={handleSave}
-        />
-      </>
+      <div className={clsx('header-images-upload__size-hints', className)}>
+        <span>{recommended}</span>
+        <span>{minimum}</span>
+      </div>
     );
-  }
+  };
+
+  const renderSlotHead = (slot: HeaderImageSlot) => {
+    const LeadIcon = slot === 'desktop' ? MonitorIcon : SmartphoneIcon;
+    const { title, caption } = slotCopy(slot);
+    return (
+      <div className="header-images-upload__slot-head">
+        <LeadIcon
+          className="header-images-upload__slot-icon"
+          {...dashboardActionIconProps({ size: 18 })}
+          aria-hidden
+        />
+        <div className="header-images-upload__slot-text">
+          <div className="header-images-upload__slot-title">{title}</div>
+          <p className="header-images-upload__slot-caption">{caption}</p>
+        </div>
+      </div>
+    );
+  };
+
+  const renderPreview = (slot: HeaderImageSlot) => {
+    const imagePath = slot === 'desktop' ? desktop : mobile;
+    const previewUrl = imagePath ? extractPreviewUrl(imagePath) : null;
+
+    return (
+      <div
+        className={clsx(
+          'header-images-upload__preview',
+          `header-images-upload__preview--${slot}`,
+          !previewUrl && 'header-images-upload__preview--empty'
+        )}
+      >
+        {previewUrl ? (
+          <>
+            <img
+              src={previewUrl}
+              alt=""
+              className="header-images-upload__preview-image"
+              role="presentation"
+            />
+            <button
+              type="button"
+              className="header-images-upload__remove"
+              onClick={() => void handleRemove(slot)}
+              aria-label={copy?.remove ?? 'Remove image'}
+            >
+              <XIcon {...dashboardActionIconProps({ size: 16 })} />
+            </button>
+          </>
+        ) : (
+          <button
+            type="button"
+            className="header-images-upload__preview-add"
+            onClick={() => openFilePicker(slot)}
+            disabled={isUploading}
+          >
+            <PlusIcon
+              className="header-images-upload__preview-add-icon"
+              {...dashboardActionIconProps({ size: 24 })}
+              aria-hidden
+            />
+            <span>{addImageLabel}</span>
+          </button>
+        )}
+      </div>
+    );
+  };
+
+  const renderSlotActions = (slot: HeaderImageSlot) => {
+    const imagePath = slot === 'desktop' ? desktop : mobile;
+    if (!imagePath) return null;
+
+    return (
+      <div className="header-images-upload__slot-actions">
+        <DashboardButton
+          type="button"
+          variant="outline"
+          disabled={isUploading}
+          onClick={() => openFilePicker(slot)}
+        >
+          <ReplaceIcon {...dashboardActionIconProps({ size: 16 })} aria-hidden />
+          {replaceLabel}
+        </DashboardButton>
+        {renderSizeHints(slot)}
+      </div>
+    );
+  };
+
+  const desktopHasImage = Boolean(desktop);
+  const mobileHasImage = Boolean(mobile);
+
+  const formatsLine =
+    copy?.supportedFormats ?? 'Supported formats: JPG, PNG, WEBP, AVIF, HEIC/HEIF.';
 
   return (
     <>
       <div className="header-images-upload">
-        {images.length > 0 && (
-          <div className="header-images-upload__list">
-            {images.map((imageSetOrUrl, index) => {
-              // Извлекаем простой URL для превью (из image-set() или используем как есть)
-              const previewUrl = extractPreviewUrl(imageSetOrUrl);
-              return (
-                <div key={index} className="header-images-upload__item">
-                  <img
-                    src={previewUrl}
-                    alt={`Header ${index + 1}`}
-                    className="header-images-upload__preview"
-                  />
-                  <button
-                    type="button"
-                    className="header-images-upload__remove"
-                    onClick={() => handleRemove(index)}
-                    aria-label="Удалить изображение"
-                  >
-                    <XIcon {...dashboardActionIconProps({ size: 16 })} />
-                  </button>
-                </div>
-              );
-            })}
+        <div className="header-images-upload__grid">
+          <div className="header-images-upload__grid-head header-images-upload__grid-head--desktop">
+            {renderSlotHead('desktop')}
           </div>
-        )}
+          <div className="header-images-upload__grid-head header-images-upload__grid-head--mobile">
+            {renderSlotHead('mobile')}
+          </div>
 
-        {images.length < MAX_IMAGES && (
-          <label
-            htmlFor={fileInputId}
-            className="header-images-upload__dropzone"
-            onDrop={handleDrop}
-            onDragOver={handleDragOver}
-          >
-            <UploadIcon
-              className="header-images-upload__dropzone-icon"
-              {...dashboardActionIconProps({ size: 32 })}
-            />
-            <div className="header-images-upload__dropzone-text">{uploadCoverLabel}</div>
-            <div className="header-images-upload__dropzone-hint">
-              {ui?.dashboard?.settingsModal?.hints?.coverImage ??
-                'Рекомендуемое разрешение: 2560 × 1522'}
+          <div className="header-images-upload__grid-preview header-images-upload__grid-preview--desktop">
+            {renderPreview('desktop')}
+          </div>
+          <div className="header-images-upload__grid-mobile-media">{renderPreview('mobile')}</div>
+
+          {desktopHasImage ? (
+            <div className="header-images-upload__grid-actions header-images-upload__grid-actions--desktop">
+              {renderSlotActions('desktop')}
             </div>
-            <div className="header-images-upload__dropzone-count">
-              {images.length} / {MAX_IMAGES}
+          ) : null}
+
+          {mobileHasImage ? (
+            <div className="header-images-upload__grid-actions header-images-upload__grid-actions--mobile">
+              {renderSlotActions('mobile')}
             </div>
-          </label>
-        )}
+          ) : (
+            <div className="header-images-upload__grid-meta header-images-upload__grid-meta--mobile">
+              {renderSizeHints('mobile')}
+            </div>
+          )}
 
-        {error && <div className="header-images-upload__error">{error}</div>}
-
-        <input
-          id={fileInputId}
-          ref={fileInputRef}
-          type="file"
-          accept="image/jpeg,image/jpg,image/png,image/webp,image/gif,image/avif,image/heic,image/heif"
-          className="header-images-upload__input"
-          onChange={handleFileInput}
-        />
+          <input
+            id={desktopInputId}
+            ref={desktopInputRef}
+            type="file"
+            accept={ALLOWED_TYPES.join(',')}
+            className="header-images-upload__input"
+            onChange={handleInputChange('desktop')}
+          />
+          <input
+            id={mobileInputId}
+            ref={mobileInputRef}
+            type="file"
+            accept={ALLOWED_TYPES.join(',')}
+            className="header-images-upload__input"
+            onChange={handleInputChange('mobile')}
+          />
+        </div>
+        <p className="header-images-upload__formats">
+          <InfoIcon
+            className="header-images-upload__formats-icon"
+            {...dashboardActionIconProps({ size: 14 })}
+            aria-hidden
+          />
+          {formatsLine}
+        </p>
+        {error ? <div className="header-images-upload__error">{error}</div> : null}
       </div>
 
       <CoverImageCropModal
         isOpen={isCropModalOpen}
         imageFile={selectedFile}
+        cropPreset={activeSlot ? slotConfig(activeSlot).cropPreset : DESKTOP_HEADER_CROP_PRESET}
         onClose={() => {
           setIsCropModalOpen(false);
           setSelectedFile(null);
+          setActiveSlot(null);
         }}
-        onSave={handleSave}
+        onSave={handleSaveCrop}
       />
     </>
   );

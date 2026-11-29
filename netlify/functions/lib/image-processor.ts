@@ -88,8 +88,10 @@ export async function generateHeroImageVariants(
   imageBuffer: Buffer,
   baseName: string
 ): Promise<Record<string, Buffer>> {
-  const { width: originalWidth, height: originalHeight } =
-    await assertDecodableHeroSource(imageBuffer);
+  const { width: originalWidth, height: originalHeight } = await assertDecodableHeroSource(
+    imageBuffer,
+    { baseName }
+  );
   const aspectRatio = originalWidth / originalHeight;
 
   const variants: ImageVariant[] = HERO_VARIANT_WIDTHS.flatMap((width) =>

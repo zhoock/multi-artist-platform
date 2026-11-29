@@ -1,7 +1,6 @@
 /** @jest-environment jsdom */
 
 import { describe, expect, jest, test } from '@jest/globals';
-import { screen } from '@testing-library/react';
 
 import { renderWithProviders } from '@shared/lib/test-utils';
 
@@ -16,22 +15,23 @@ jest.mock('@shared/lib/auth', () => ({
 
 jest.mock('../../modals/cover/CoverImageCropModal', () => ({
   CoverImageCropModal: () => null,
+  DESKTOP_HEADER_CROP_PRESET: {},
+  MOBILE_HEADER_CROP_PRESET: {},
 }));
 
 import { HeaderImagesUpload } from '../HeaderImagesUpload';
 
-describe('HeaderImagesUpload dropzone accessibility', () => {
-  test('stacked dropzone is a label wired to the hidden file input', () => {
-    renderWithProviders(<HeaderImagesUpload currentImages={[]} />, {
+describe('HeaderImagesUpload accessibility', () => {
+  test('desktop and mobile slots each expose a hidden file input', () => {
+    renderWithProviders(<HeaderImagesUpload />, {
       preloadedState: { lang: { current: 'en' } },
     });
 
-    const fileInput = document.querySelector('.header-images-upload__input') as HTMLInputElement;
-    expect(fileInput).toBeTruthy();
-    expect(fileInput.id.length).toBeGreaterThan(0);
-
-    const dropzone = screen.getByText(/upload cover|загрузить изображение/i).closest('label');
-    expect(dropzone).toBeTruthy();
-    expect(dropzone).toHaveAttribute('for', fileInput.id);
+    const inputs = document.querySelectorAll('.header-images-upload__input');
+    expect(inputs.length).toBe(2);
+    inputs.forEach((node) => {
+      expect(node).toHaveAttribute('type', 'file');
+      expect((node as HTMLInputElement).id.length).toBeGreaterThan(0);
+    });
   });
 });

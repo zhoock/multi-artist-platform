@@ -27,12 +27,13 @@ jest.mock('@shared/lib/authFetch', () => ({
 
 const saveTheBandToDatabaseMock = jest.fn<(...args: unknown[]) => Promise<SaveResult>>();
 const loadTheBandFromDatabaseMock = jest.fn<(lang: string) => Promise<string[] | null>>();
-const loadHeaderImagesFromDatabaseMock = jest.fn<() => Promise<string[]>>();
+const loadHeaderImagesProfileFromDatabaseMock =
+  jest.fn<() => Promise<{ desktop: string[]; mobile: string | null }>>();
 
 jest.mock('@entities/user/lib', () => ({
   saveTheBandToDatabase: (...args: unknown[]) => saveTheBandToDatabaseMock(...args),
   loadTheBandFromDatabase: (lang: string) => loadTheBandFromDatabaseMock(lang),
-  loadHeaderImagesFromDatabase: () => loadHeaderImagesFromDatabaseMock(),
+  loadHeaderImagesProfileFromDatabase: () => loadHeaderImagesProfileFromDatabaseMock(),
 }));
 
 jest.mock('@shared/lib/publicSurfaceSync', () => ({
@@ -114,7 +115,7 @@ describe('useSettingsPage — siteName and publicSlug save independently', () =>
     fetchWithAuthSessionMock.mockReset();
     saveTheBandToDatabaseMock.mockReset();
     loadTheBandFromDatabaseMock.mockReset();
-    loadHeaderImagesFromDatabaseMock.mockReset();
+    loadHeaderImagesProfileFromDatabaseMock.mockReset();
 
     serverProfile = { siteName: 'Band A', publicSlug: 'band-a', genreCode: 'rock' };
 
@@ -132,7 +133,7 @@ describe('useSettingsPage — siteName and publicSlug save independently', () =>
     loadTheBandFromDatabaseMock.mockImplementation(async (lang) =>
       lang === 'ru' ? [RU_ABOUT] : null
     );
-    loadHeaderImagesFromDatabaseMock.mockResolvedValue([]);
+    loadHeaderImagesProfileFromDatabaseMock.mockResolvedValue({ desktop: [], mobile: null });
     saveTheBandToDatabaseMock.mockResolvedValue({ success: true });
   });
 

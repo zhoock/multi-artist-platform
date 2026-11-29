@@ -106,6 +106,56 @@ describe('image-integrity (hero)', () => {
     });
   });
 
+  test('mobile hero source 1600×2000 passes when baseName is hero-mobile', async () => {
+    const mobile = await sharp({
+      create: {
+        width: 1600,
+        height: 2000,
+        channels: 3,
+        background: { r: 90, g: 140, b: 210 },
+      },
+    })
+      .jpeg()
+      .toBuffer();
+    await expect(
+      assertDecodableHeroSource(mobile, { baseName: 'hero-mobile-abc' })
+    ).resolves.toMatchObject({ width: 1600, height: 2000 });
+  });
+
+  test('mobile hero source below 800×1000 is rejected', async () => {
+    const small = await sharp({
+      create: { width: 799, height: 1000, channels: 3, background: { r: 200, g: 200, b: 50 } },
+    })
+      .jpeg()
+      .toBuffer();
+    await expect(
+      assertDecodableHeroSource(small, { baseName: 'hero-mobile-small' })
+    ).rejects.toMatchObject({ code: 'HERO_INPUT_TOO_SMALL' });
+  });
+
+  test('desktop rejects 1600×2000 without mobile baseName', async () => {
+    const portrait = await sharp({
+      create: { width: 1600, height: 2000, channels: 3, background: { r: 200, g: 100, b: 80 } },
+    })
+      .jpeg()
+      .toBuffer();
+    await expect(assertDecodableHeroSource(portrait)).rejects.toMatchObject({
+      code: 'HERO_INPUT_TOO_SMALL',
+    });
+  });
+
+  test('desktop accepts 1920×1140 minimum', async () => {
+    const minDesktop = await sharp({
+      create: { width: 1920, height: 1140, channels: 3, background: { r: 60, g: 120, b: 180 } },
+    })
+      .jpeg()
+      .toBuffer();
+    await expect(assertDecodableHeroSource(minDesktop)).resolves.toMatchObject({
+      width: 1920,
+      height: 1140,
+    });
+  });
+
   test('rejects production-like black 1920 JPEG by pixel stats', async () => {
     const black = await sharp({
       create: { width: 1920, height: 1142, channels: 3, background: { r: 0, g: 0, b: 0 } },

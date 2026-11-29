@@ -2,8 +2,26 @@
  * Browser-side checks for cropped hero JPEG before upload (catches blank canvas output).
  */
 
-const MIN_HERO_SOURCE_WIDTH = 1920;
-const MIN_HERO_SOURCE_HEIGHT = 1140;
+export type HeroHeaderUploadSlot = 'desktop' | 'mobile';
+
+export const HERO_HEADER_MIN_BY_SLOT = {
+  desktop: { width: 1920, height: 1140 },
+  mobile: { width: 800, height: 1000 },
+} as const;
+
+export function assertHeroCroppedDimensions(
+  width: number,
+  height: number,
+  slot: HeroHeaderUploadSlot
+): void {
+  const { width: minW, height: minH } = HERO_HEADER_MIN_BY_SLOT[slot];
+  if (width < minW || height < minH) {
+    throw new HeroClientImageError(
+      'HERO_CLIENT_TOO_SMALL',
+      `Cropped image is ${width}×${height}; minimum is ${minW}×${minH}`
+    );
+  }
+}
 
 export class HeroClientImageError extends Error {
   readonly code: string;
@@ -44,19 +62,17 @@ function sampleMaxRgb(data: Uint8ClampedArray): number {
 /**
  * Ensure the blob decodes, meets minimum hero dimensions, and is not a uniform black frame.
  */
-export async function assertHeroUploadBlobHasContent(blob: Blob): Promise<void> {
+export async function assertHeroUploadBlobHasContent(
+  blob: Blob,
+  slot: HeroHeaderUploadSlot = 'desktop'
+): Promise<void> {
   if (!blob.size) {
     throw new HeroClientImageError('HERO_CLIENT_EMPTY_BLOB', 'Cropped image is empty');
   }
 
   const img = await loadImageFromBlob(blob);
   const { naturalWidth: width, naturalHeight: height } = img;
-  if (width < MIN_HERO_SOURCE_WIDTH || height < MIN_HERO_SOURCE_HEIGHT) {
-    throw new HeroClientImageError(
-      'HERO_CLIENT_TOO_SMALL',
-      `Cropped image is ${width}×${height}; minimum is ${MIN_HERO_SOURCE_WIDTH}×${MIN_HERO_SOURCE_HEIGHT}`
-    );
-  }
+  assertHeroCroppedDimensions(width, height, slot);
 
   const sampleW = Math.min(128, width);
   const sampleH = Math.min(128, height);

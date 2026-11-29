@@ -1304,7 +1304,7 @@
           "primaryGenreCatalog": "This genre is used to show your artist in the catalog",
           "publicSlug": "Changing the slug may affect existing public links.",
           "aboutBand": "Each line will be a separate paragraph in the band description",
-          "headerImages": "You can upload up to 10 images for the site header",
+          "headerImages": "Images for the artist page and mobile card.",
           "coverImage": "Recommended resolution: 2560 × 1522\nMinimum: 1920 × 1140\nFormat: JPG, PNG, WEBP, GIF, AVIF, HEIC/HEIF"
         },
         "buttons": {
@@ -1325,6 +1325,21 @@
           "coverUploadError": "Error uploading cover",
           "mobileAreaVisible": "This area is visible on mobile devices",
           "desktopAreaVisible": "This area is visible on computers"
+        },
+        "headerImagesCards": {
+          "sectionDescription": "Images for the artist page and mobile card.",
+          "desktopTitle": "Desktop",
+          "addImage": "Add image",
+          "desktopCaption": "Main header image for the artist page.",
+          "desktopRecommended": "Recommended: 2560 × 1522",
+          "desktopMinimum": "Minimum: 1920 × 1140",
+          "mobileTitle": "Mobile",
+          "mobileCaption": "Image for the mobile card.",
+          "mobileRecommended": "Recommended: 1600 × 2000",
+          "mobileMinimum": "Minimum: 800 × 1000",
+          "replace": "Replace",
+          "remove": "Remove image",
+          "supportedFormats": "Supported formats: JPG, PNG, WEBP, AVIF, HEIC/HEIF."
         },
         "validation": {
           "enterCurrentPassword": "Enter current password",

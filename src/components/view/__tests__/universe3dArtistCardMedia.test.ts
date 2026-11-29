@@ -1,3 +1,4 @@
+import { ARTIST_CARD_HEADER_MOBILE_PICTURE_MQ } from '@shared/lib/headerImagesProfile';
 import {
   populateUniverse3dArtistCardMedia,
   type Universe3dArtistCardMediaHandle,
@@ -160,13 +161,35 @@ describe('populateUniverse3dArtistCardMedia', () => {
     expect(mediaEl.querySelector('.universe3d-card__media-placeholder')).not.toBeNull();
   });
 
+  test('mobile + desktop — picture source uses project mobile breakpoint; img is desktop', () => {
+    const { mediaEl } = mountMedia(['https://cdn.example/desktop.jpg'], {
+      mobileHeaderImage: 'https://cdn.example/mobile.jpg',
+    });
+
+    const picture = mediaEl.querySelector('picture.universe3d-card__media-picture');
+    expect(picture).not.toBeNull();
+    const source = picture?.querySelector('source');
+    expect(source?.getAttribute('media')).toBe(ARTIST_CARD_HEADER_MOBILE_PICTURE_MQ);
+    expect(source?.getAttribute('srcset')).toContain('mobile.jpg');
+
+    const img = picture?.querySelector('img.universe3d-card__media-image') as HTMLImageElement;
+    expect(img.src).toContain('desktop.jpg');
+  });
+
+  test('desktop only — no picture wrapper', () => {
+    const { mediaEl } = mountMedia(['https://cdn.example/desktop.jpg']);
+    expect(mediaEl.querySelector('picture')).toBeNull();
+    const img = mediaEl.querySelector('.universe3d-card__media-image') as HTMLImageElement;
+    expect(img.src).toContain('desktop.jpg');
+  });
+
   test('source changed after error — new image renders', () => {
     const { mediaEl, handle } = mountMedia(['https://cdn.example/bad.jpg']);
     const bad = mediaEl.querySelector('.universe3d-card__media-image') as HTMLImageElement;
     triggerImageError(bad);
     expect(mediaEl.querySelector('.universe3d-card__media-placeholder')).not.toBeNull();
 
-    handle.setHeaderImageSources(['https://cdn.example/fresh.jpg']);
+    handle.setHeaderImageSources({ rawHeaderImages: ['https://cdn.example/fresh.jpg'] });
 
     expect(mediaEl.querySelector('.universe3d-card__media-placeholder')).not.toBeNull();
     const good = mediaEl.querySelector('.universe3d-card__media-image') as HTMLImageElement;

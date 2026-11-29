@@ -40,6 +40,22 @@ export function patchCachedPublicArtistHeaderImages(
   artistsBySlug.set(key, { ...artist, headerImages: [...headerImages] });
 }
 
+export function patchCachedPublicArtistMobileHeaderImage(
+  artistSlug: string,
+  mobileHeaderImage: string | null
+): void {
+  const key = artistSlug.trim().toLowerCase();
+  if (!key) return;
+  const artist = artistsBySlug.get(key);
+  if (!artist) return;
+  artistsBySlug.set(key, {
+    ...artist,
+    ...(mobileHeaderImage?.trim()
+      ? { mobileHeaderImage: mobileHeaderImage.trim() }
+      : { mobileHeaderImage: undefined }),
+  });
+}
+
 async function fetchPublicArtistsFromNetwork(): Promise<SceneArtist[]> {
   const response = await fetchWithAuthSession('/api/public-artists', { cache: 'no-store' });
   const payload = (await response.json()) as { success?: boolean; data?: SceneArtist[] };

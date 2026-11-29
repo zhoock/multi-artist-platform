@@ -19,18 +19,33 @@ import { formatStorageUploadErrorForUi, StorageUploadError } from '@shared/api/s
 import { HeroClientImageError } from '@shared/lib/heroClientImageIntegrity';
 import './CoverImageCropModal.style.scss';
 
+export type CoverImageCropPreset = {
+  outputWidth: number;
+  outputHeight: number;
+  /** Distinguishes crop zoom/position in localStorage per slot. */
+  cropDataKeySuffix?: string;
+};
+
+export const DESKTOP_HEADER_CROP_PRESET: CoverImageCropPreset = {
+  outputWidth: 2560,
+  outputHeight: 1522,
+  cropDataKeySuffix: 'desktop_header',
+};
+
+export const MOBILE_HEADER_CROP_PRESET: CoverImageCropPreset = {
+  outputWidth: 1600,
+  outputHeight: 2000,
+  cropDataKeySuffix: 'mobile_header',
+};
+
 interface CoverImageCropModalProps {
   isOpen: boolean;
   imageFile: File | null;
   onClose: () => void;
   onSave: (croppedImageBlob: Blob) => Promise<void>;
   onPreview?: (croppedImageBlob: Blob) => void;
+  cropPreset?: CoverImageCropPreset;
 }
-
-// Фиксированные размеры для crop (соотношение как в ВК)
-const CROP_WIDTH = 2560;
-const CROP_HEIGHT = 1522;
-const CROP_ASPECT_RATIO = CROP_WIDTH / CROP_HEIGHT;
 
 // Ключ для localStorage (временное решение, потом можно в БД)
 const COVER_CROP_DATA_KEY = 'cover_crop_data';
@@ -41,7 +56,13 @@ interface CropData {
 }
 
 // Функция для создания обрезанного изображения
-async function getCroppedImg(imageSrc: string, pixelCrop: Area, rotation = 0): Promise<Blob> {
+async function getCroppedImg(
+  imageSrc: string,
+  pixelCrop: Area,
+  outputWidth: number,
+  outputHeight: number,
+  rotation = 0
+): Promise<Blob> {
   const image = await createImage(imageSrc);
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
@@ -51,8 +72,8 @@ async function getCroppedImg(imageSrc: string, pixelCrop: Area, rotation = 0): P
   }
 
   // Устанавливаем размеры canvas равными финальным размерам обрезки
-  canvas.width = CROP_WIDTH;
-  canvas.height = CROP_HEIGHT;
+  canvas.width = outputWidth;
+  canvas.height = outputHeight;
 
   // croppedAreaPixels from react-easy-crop are already in source (natural) pixel coordinates
   const cropX = Math.round(pixelCrop.x);
@@ -60,7 +81,7 @@ async function getCroppedImg(imageSrc: string, pixelCrop: Area, rotation = 0): P
   const cropWidth = Math.round(pixelCrop.width);
   const cropHeight = Math.round(pixelCrop.height);
 
-  ctx.drawImage(image, cropX, cropY, cropWidth, cropHeight, 0, 0, CROP_WIDTH, CROP_HEIGHT);
+  ctx.drawImage(image, cropX, cropY, cropWidth, cropHeight, 0, 0, outputWidth, outputHeight);
 
   return new Promise((resolve, reject) => {
     canvas.toBlob(
@@ -92,9 +113,12 @@ export function CoverImageCropModal({
   onClose,
   onSave,
   onPreview,
+  cropPreset = DESKTOP_HEADER_CROP_PRESET,
 }: CoverImageCropModalProps) {
   const { lang } = useLang();
   const ui = useAppSelector((state) => selectUiDictionaryFirst(state, lang));
+  const cropAspectRatio = cropPreset.outputWidth / cropPreset.outputHeight;
+  const cropStorageSuffix = cropPreset.cropDataKeySuffix ?? 'default';
 
   const [imageSrc, setImageSrc] = useState<string | null>(null);
   const [crop, setCrop] = useState<Point>({ x: 0, y: 0 });
@@ -157,7 +181,12 @@ export function CoverImageCropModal({
     try {
       setIsSaving(true);
       setError(null);
-      const croppedBlob = await getCroppedImg(imageSrc, croppedAreaPixels);
+      const croppedBlob = await getCroppedImg(
+        imageSrc,
+        croppedAreaPixels,
+        cropPreset.outputWidth,
+        cropPreset.outputHeight
+      );
       setPreviewBlob(croppedBlob);
       setIsPreviewMode(true);
 
@@ -171,7 +200,7 @@ export function CoverImageCropModal({
     } finally {
       setIsSaving(false);
     }
-  }, [imageSrc, croppedAreaPixels, ui]);
+  }, [cropPreset.outputHeight, cropPreset.outputWidth, croppedAreaPixels, imageSrc, ui]);
 
   const handleSave = useCallback(async () => {
     if (!imageSrc || !croppedAreaPixels) return;
@@ -179,7 +208,12 @@ export function CoverImageCropModal({
     try {
       setIsSaving(true);
       setError(null);
-      const croppedBlob = await getCroppedImg(imageSrc, croppedAreaPixels);
+      const croppedBlob = await getCroppedImg(
+        imageSrc,
+        croppedAreaPixels,
+        cropPreset.outputWidth,
+        cropPreset.outputHeight
+      );
       await onSave(croppedBlob);
       // Очищаем сохраненные данные обрезки после успешного сохранения
       clearCropData();
@@ -213,7 +247,15 @@ export function CoverImageCropModal({
     } finally {
       setIsSaving(false);
     }
-  }, [imageSrc, croppedAreaPixels, onSave, onClose, ui]);
+  }, [
+    cropPreset.outputHeight,
+    cropPreset.outputWidth,
+    croppedAreaPixels,
+    imageSrc,
+    onClose,
+    onSave,
+    ui,
+  ]);
 
   const hasCropUnsavedChanges = useMemo(() => {
     const b = cropBaselineRef.current;
@@ -255,7 +297,7 @@ export function CoverImageCropModal({
       const user = getUser();
       if (!user?.id) return null;
 
-      const key = `${COVER_CROP_DATA_KEY}_${user.id}`;
+      const key = `${COVER_CROP_DATA_KEY}_${cropStorageSuffix}_${user.id}`;
       const data = localStorage.getItem(key);
       return data ? JSON.parse(data) : null;
     } catch {
@@ -268,7 +310,7 @@ export function CoverImageCropModal({
       const user = getUser();
       if (!user?.id) return;
 
-      const key = `${COVER_CROP_DATA_KEY}_${user.id}`;
+      const key = `${COVER_CROP_DATA_KEY}_${cropStorageSuffix}_${user.id}`;
       localStorage.setItem(key, JSON.stringify(data));
     } catch {
       // Игнорируем ошибки localStorage
@@ -280,7 +322,7 @@ export function CoverImageCropModal({
       const user = getUser();
       if (!user?.id) return;
 
-      const key = `${COVER_CROP_DATA_KEY}_${user.id}`;
+      const key = `${COVER_CROP_DATA_KEY}_${cropStorageSuffix}_${user.id}`;
       localStorage.removeItem(key);
     } catch {
       // Игнорируем ошибки localStorage
@@ -329,7 +371,7 @@ export function CoverImageCropModal({
               image={imageSrc}
               crop={crop}
               zoom={zoom}
-              aspect={CROP_ASPECT_RATIO}
+              aspect={cropAspectRatio}
               onCropChange={setCrop}
               onZoomChange={setZoom}
               onCropComplete={onCropComplete}

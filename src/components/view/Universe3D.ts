@@ -29,6 +29,7 @@ import {
 } from './universe3dConstants';
 import type { SceneArtist } from './universe3dTypes';
 import { populateUniverse3dArtistCardMedia } from './universe3dArtistCardMedia';
+import { desktopHeaderImagesFromStored } from '@shared/lib/headerImagesProfile';
 import {
   CLUSTER_LABEL_CANVAS,
   CLUSTER_LABEL_SPRITE_HEIGHT_FR,
@@ -1608,7 +1609,7 @@ export class Universe3D {
     const genreCode = data.genreCode ?? 'other';
     const langKey = document.documentElement.lang?.toLowerCase().startsWith('ru') ? 'ru' : 'en';
     const label = data.genreLabel?.[langKey] ?? genreCode;
-    const headerImageSources = Array.isArray(data.headerImages) ? data.headerImages : [];
+    const desktopHeaderImages = desktopHeaderImagesFromStored(data.headerImages);
     const slug = typeof data.publicSlug === 'string' ? data.publicSlug.trim() : '';
 
     const card = document.createElement('div');
@@ -1661,7 +1662,8 @@ export class Universe3D {
     if (mediaEl instanceof HTMLElement) {
       populateUniverse3dArtistCardMedia(mediaEl, {
         title,
-        rawHeaderImages: headerImageSources,
+        rawHeaderImages: desktopHeaderImages,
+        mobileHeaderImage: data.mobileHeaderImage,
         resolveUrl: (raw) => this.resolveHeaderImageUrl(raw),
         onImageLoaded: () => {
           if (this.activeCard !== card || !this.cardAnchorObject) return;

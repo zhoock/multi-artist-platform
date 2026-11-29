@@ -170,16 +170,6 @@ export function resolveHeroCoverSourcesFromUrl(rawUrl: string): HeroCoverSources
   return buildHeroCoverSources(canonical);
 }
 
-/**
- * Slug part of `buildHeroVisualKey(pathname, slug)` — used so preload (may use
- * `window.location.pathname`) and Hero (`heroPathname` incl. overlay) share one pick per artist.
- */
-function heroCoverPickIdentityKey(visualKey: string): string {
-  const pipe = visualKey.lastIndexOf('|');
-  const raw = pipe >= 0 ? visualKey.slice(pipe + 1) : visualKey;
-  return raw.trim().toLowerCase();
-}
-
 /** Sorted canonical URL fingerprint — same set ⇒ same string (encoding-normalized). */
 export function heroHeaderImagesSignature(headerImages: string[]): string {
   const valid = filterValidHeroHeaderImages(headerImages);
@@ -200,40 +190,18 @@ export function heroCoverFallbackStorageSignature(
     .join('\0');
 }
 
-type HeroCoverPickEntry = { sig: string; index: number };
-
-/**
- * In-memory only — clears on full page reload, stable during SPA navigation and re-renders.
- * Keyed by artist slug + signature of current `headerImages`.
- */
-const heroCoverPickByArtist = new Map<string, HeroCoverPickEntry>();
-
-/** @internal Test hook */
+/** @internal Test hook — kept for suites that reset hero state between cases. */
 export function resetHeroCoverPickCacheForTests(): void {
-  heroCoverPickByArtist.clear();
+  /* no-op: random multi-image pick removed */
 }
 
-function pickHeroHeaderImageUrl(headerImages: string[], visualKey: string): string {
-  if (headerImages.length === 0) return '';
-  if (headerImages.length === 1) {
-    return headerImages[0] ?? '';
-  }
-
-  const cacheKey = heroCoverPickIdentityKey(visualKey);
-  const sig = heroHeaderImagesSignature(headerImages);
-  const existing = heroCoverPickByArtist.get(cacheKey);
-  if (existing && existing.sig === sig) {
-    return headerImages[existing.index % headerImages.length] ?? '';
-  }
-
-  const index = Math.floor(Math.random() * headerImages.length);
-  heroCoverPickByArtist.set(cacheKey, { sig, index });
-  return headerImages[index] ?? '';
+function pickHeroHeaderImageUrl(headerImages: string[], _visualKey: string): string {
+  const valid = filterValidHeroHeaderImages(headerImages);
+  return valid[0] ?? '';
 }
 
 /**
- * Picks one stored hero (multiple URLs) once per full page load; same choice until the tab reloads
- * or the set of hero image URLs changes. Preload and `<picture>` both use this via `visualKey`.
+ * Resolves the single desktop/tablet hero cover. Preload and `<picture>` share this via `visualKey`.
  */
 export function pickHeroCoverSources(
   headerImages: string[],
@@ -248,20 +216,8 @@ export function pickHeroCoverSources(
  * Used when the primary image fails to load (e.g. removed from Storage).
  */
 export function buildHeroCoverFallbackUrls(headerImages: string[], visualKey: string): string[] {
-  const valid = filterValidHeroHeaderImages(headerImages);
-  if (valid.length === 0) return [];
-  const primary = pickHeroHeaderImageUrl(valid, visualKey);
-  const ordered: string[] = [];
-  const seen = new Set<string>();
-  const push = (url: string) => {
-    const trimmed = url.trim();
-    if (!trimmed || seen.has(trimmed)) return;
-    seen.add(trimmed);
-    ordered.push(trimmed);
-  };
-  push(primary);
-  for (const url of valid) push(url);
-  return ordered;
+  const primary = pickHeroHeaderImageUrl(headerImages, visualKey).trim();
+  return primary ? [primary] : [];
 }
 
 /** CSS slot width implied by HERO_COVER_SIZES for a viewport. */
@@ -508,7 +464,6 @@ export function invalidateArtistHeroHeaderImagesCache(artistSlug?: string): void
     headerImagesCache.clear();
     headerImagesInflight.clear();
     preloadedHeroCoverBySlug.clear();
-    heroCoverPickByArtist.clear();
     clearHeroCoverPreloadLinks();
     return;
   }
@@ -517,7 +472,6 @@ export function invalidateArtistHeroHeaderImagesCache(artistSlug?: string): void
   headerImagesCache.delete(slug);
   headerImagesInflight.delete(slug);
   preloadedHeroCoverBySlug.delete(slug);
-  heroCoverPickByArtist.delete(slug);
   clearHeroCoverPreloadLinks(slug);
 }
 

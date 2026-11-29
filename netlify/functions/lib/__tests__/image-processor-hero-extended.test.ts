@@ -46,4 +46,20 @@ describe('generateHeroImageVariants — integrity and errors', () => {
       code: 'HERO_INPUT_TOO_SMALL',
     });
   });
+
+  test('accepts mobile hero source 1600×2000 for hero-mobile baseName', async () => {
+    const mobile = await sharp({
+      create: {
+        width: 1600,
+        height: 2000,
+        channels: 3,
+        background: { r: 40, g: 90, b: 180 },
+      },
+    })
+      .jpeg()
+      .toBuffer();
+    const baseName = 'hero-mobile-upload-test';
+    const variants = await generateHeroImageVariants(mobile, baseName);
+    expect(Object.keys(variants).length).toBeGreaterThan(0);
+  });
 });

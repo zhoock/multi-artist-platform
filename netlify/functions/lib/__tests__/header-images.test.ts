@@ -55,15 +55,15 @@ describe('normalizeHeaderImagesForSave — accepted values', () => {
     expect(normalizeHeaderImagesForSave([], OWNER_ID)).toEqual([]);
   });
 
-  test('preserves order across mixed input forms', () => {
+  test('rejects more than one desktop header image', () => {
     const second = `users/${OWNER_ID}/hero/hero-63382ec4-1920.jpg`;
 
-    expect(
+    expect(() =>
       normalizeHeaderImagesForSave(
         [`http://localhost:8080/.netlify/functions/proxy-image?path=${ENCODED_HERO_PATH}`, second],
         OWNER_ID
       )
-    ).toEqual([HERO_PATH, second]);
+    ).toThrow(/at most 1 image/);
   });
 
   test('matches the owner id case-insensitively', () => {

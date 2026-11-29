@@ -17,8 +17,9 @@ import {
 import {
   loadTheBandFromDatabase,
   saveTheBandToDatabase,
-  loadHeaderImagesFromDatabase,
+  loadHeaderImagesProfileFromDatabase,
 } from '@entities/user/lib';
+import { desktopHeaderImagesFromStored } from '@shared/lib/headerImagesProfile';
 import { notifyPublicSurfaceChanged, type ProfileAspect } from '@shared/lib/publicSurfaceSync';
 import { GENRE_OPTIONS } from '../modals/album/EditAlbumModal.constants';
 
@@ -63,6 +64,7 @@ export function useSettingsPage({
   const [publicSlug, setPublicSlug] = useState('');
   const [genreCode, setGenreCode] = useState('other');
   const [headerImages, setHeaderImages] = useState<string[]>([]);
+  const [mobileHeaderImage, setMobileHeaderImage] = useState<string | null>(null);
   const [aboutTextRu, setAboutTextRu] = useState('');
   const [aboutTextEn, setAboutTextEn] = useState('');
   const [aboutText, setAboutText] = useState('');
@@ -71,6 +73,7 @@ export function useSettingsPage({
   const [initialPublicSlug, setInitialPublicSlug] = useState('');
   const [initialGenreCode, setInitialGenreCode] = useState('other');
   const [initialHeaderImages, setInitialHeaderImages] = useState<string[]>([]);
+  const [initialMobileHeaderImage, setInitialMobileHeaderImage] = useState<string | null>(null);
   const [initialAboutTextRu, setInitialAboutTextRu] = useState('');
   const [initialAboutTextEn, setInitialAboutTextEn] = useState('');
   const [initialAboutText, setInitialAboutText] = useState('');
@@ -370,14 +373,14 @@ export function useSettingsPage({
     [initialGenreCode, persistProfile]
   );
 
-  const handleHeaderImagesUpdated = useCallback(
-    async (urls: string[]): Promise<boolean> => {
-      const safe = Array.isArray(urls) ? urls : [];
+  const handleDesktopHeaderImageChange = useCallback(
+    async (storagePath: string | null): Promise<boolean> => {
+      const safe = storagePath?.trim() ? [storagePath.trim()] : [];
       setHeaderImages(safe);
-      const safeInitial = Array.isArray(initialHeaderImages) ? initialHeaderImages : [];
-      const changed =
-        safe.length !== safeInitial.length || safe.some((url, index) => url !== safeInitial[index]);
-      if (!changed) return true;
+      const initialDesktop = desktopHeaderImagesFromStored(initialHeaderImages);
+      const initialPath = initialDesktop[0] ?? null;
+      const nextPath = safe[0] ?? null;
+      if (nextPath === initialPath) return true;
       const ok = await persistProfile({ headerImages: safe });
       if (!ok) return false;
       setInitialHeaderImages([...safe]);
@@ -391,6 +394,20 @@ export function useSettingsPage({
       return true;
     },
     [initialHeaderImages, persistProfile, publicSlug]
+  );
+
+  const handleMobileHeaderImageChange = useCallback(
+    async (storagePath: string | null): Promise<boolean> => {
+      const next = storagePath?.trim() || null;
+      setMobileHeaderImage(next);
+      if (next === initialMobileHeaderImage) return true;
+      const ok = await persistProfile({ mobileHeaderImage: next });
+      if (!ok) return false;
+      setInitialMobileHeaderImage(next);
+      notifyPublicSurfaceChanged({ type: 'profileChanged', aspects: ['headerImages'] });
+      return true;
+    },
+    [initialMobileHeaderImage, persistProfile]
   );
 
   const handleAboutChange = useCallback((value: string) => {
@@ -525,17 +542,22 @@ export function useSettingsPage({
     const loadHeaderImages = async () => {
       setIsLoadingHeaderImages(true);
       try {
-        const images = await loadHeaderImagesFromDatabase(true, {
+        const profile = await loadHeaderImagesProfileFromDatabase(true, {
           includeArtist: false,
           useAuth: true,
         });
-        const safeImages = Array.isArray(images) ? images : [];
+        const safeImages = profile.desktop;
+        const safeMobile = profile.mobile;
         setHeaderImages(safeImages);
         setInitialHeaderImages(safeImages);
+        setMobileHeaderImage(safeMobile);
+        setInitialMobileHeaderImage(safeMobile);
       } catch (error) {
         console.error('[useSettingsPage] Failed to load header images:', error);
         setHeaderImages([]);
         setInitialHeaderImages([]);
+        setMobileHeaderImage(null);
+        setInitialMobileHeaderImage(null);
       } finally {
         setIsLoadingHeaderImages(false);
       }
@@ -567,11 +589,11 @@ export function useSettingsPage({
   }, [aboutText, aboutTextEn, aboutTextRu, currentLang, enabled, initialAboutText]);
 
   const headerImagesDirty = useMemo(() => {
-    if (headerImages.length !== initialHeaderImages.length) {
-      return true;
-    }
-    return headerImages.some((image, index) => image !== initialHeaderImages[index]);
-  }, [headerImages, initialHeaderImages]);
+    const currentDesktop = desktopHeaderImagesFromStored(headerImages)[0] ?? null;
+    const initialDesktop = desktopHeaderImagesFromStored(initialHeaderImages)[0] ?? null;
+    if (currentDesktop !== initialDesktop) return true;
+    return mobileHeaderImage !== initialMobileHeaderImage;
+  }, [headerImages, initialHeaderImages, initialMobileHeaderImage, mobileHeaderImage]);
 
   const hasIdentityUnsavedChanges = useMemo(
     () => name !== initialName || publicSlug !== initialPublicSlug,
@@ -635,7 +657,9 @@ export function useSettingsPage({
     handleAboutChange,
     handleAboutBlur,
     headerImages,
-    handleHeaderImagesUpdated,
+    mobileHeaderImage,
+    handleDesktopHeaderImageChange,
+    handleMobileHeaderImageChange,
     handleLanguageChange,
     aboutLangSwitchDiscardOpen,
     dismissAboutLangSwitchDiscard,

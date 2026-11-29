@@ -19,12 +19,6 @@ function queryHeroCoverImg(): HTMLImageElement | null {
 
 beforeEach(() => {
   resetHeroCoverPickCacheForTests();
-  /** Primary URL in `buildHeroCoverFallbackUrls` is `headerImages[Math.floor(random * n)]`. */
-  jest.spyOn(Math, 'random').mockReturnValue(0);
-});
-
-afterEach(() => {
-  jest.restoreAllMocks();
 });
 
 describe('HeroCoverImage', () => {
@@ -69,60 +63,32 @@ describe('HeroCoverImage', () => {
     expect(img?.classList.contains('hero__cover-image--pending')).toBe(false);
   });
 
-  test('load error notifies parent while more fallbacks remain', () => {
+  test('load error notifies parent when the single cover fails', () => {
     const onCoverLoadError = jest.fn();
     render(
       <HeroCoverImage
-        headerImages={[HERO_JPG, HERO_B_JPG]}
+        headerImages={[HERO_JPG]}
         visualKey={VISUAL_KEY}
         onCoverLoadError={onCoverLoadError}
       />
     );
 
-    const first = queryHeroCoverImg()!;
-    expect(first.getAttribute('src')).toBe(HERO_JPG);
-    fireEvent.error(first);
+    const img = queryHeroCoverImg()!;
+    expect(img.getAttribute('src')).toBe(HERO_JPG);
+    fireEvent.error(img);
     expect(onCoverLoadError).toHaveBeenCalledTimes(1);
-    expect(queryHeroCoverImg()?.getAttribute('src')).toBe(HERO_B_JPG);
   });
 
-  test('after first error fallback can still load and show cover', () => {
-    render(<HeroCoverImage headerImages={[HERO_JPG, HERO_B_JPG]} visualKey={VISUAL_KEY} />);
-
-    fireEvent.error(queryHeroCoverImg()!);
-    const second = queryHeroCoverImg();
-    expect(second?.getAttribute('src')).toBe(HERO_B_JPG);
-    expect(second?.classList.contains('hero__cover-image--pending')).toBe(true);
-
-    fireEvent.load(second!);
-    expect(second?.classList.contains('hero__cover-image--pending')).toBe(false);
-    expect(document.querySelector('.hero__cover-layer')).not.toBeNull();
-  });
-
-  test('first image fails — tries the next header image', () => {
-    render(<HeroCoverImage headerImages={[HERO_JPG, HERO_B_JPG]} visualKey={VISUAL_KEY} />);
-
-    const first = queryHeroCoverImg();
-    expect(first?.getAttribute('src')).toBe(HERO_JPG);
-    fireEvent.error(first!);
-
-    const second = queryHeroCoverImg();
-    expect(second).toBeTruthy();
-    expect(second?.getAttribute('src')).toBe(HERO_B_JPG);
-    expect(document.querySelector('.hero__cover-layer')).not.toBeNull();
-  });
-
-  test('all images fail — unmounts cover and reports unavailable', () => {
+  test('load error unmounts cover and reports unavailable', () => {
     const onCoverUnavailable = jest.fn();
     render(
       <HeroCoverImage
-        headerImages={[HERO_JPG, HERO_B_JPG]}
+        headerImages={[HERO_JPG]}
         visualKey={VISUAL_KEY}
         onCoverUnavailable={onCoverUnavailable}
       />
     );
 
-    fireEvent.error(queryHeroCoverImg()!);
     fireEvent.error(queryHeroCoverImg()!);
 
     expect(document.querySelector('.hero__cover-layer')).toBeNull();

@@ -148,7 +148,9 @@ export function SettingsPageContent({
     handleAboutChange,
     handleAboutBlur,
     headerImages,
-    handleHeaderImagesUpdated,
+    mobileHeaderImage,
+    handleDesktopHeaderImageChange,
+    handleMobileHeaderImageChange,
     handleLanguageChange,
     aboutLangSwitchDiscardOpen,
     dismissAboutLangSwitchDiscard,
@@ -510,9 +512,10 @@ export function SettingsPageContent({
                       </div>
                     ) : (
                       <HeaderImagesUpload
-                        layout="inline"
-                        currentImages={headerImages}
-                        onImagesUpdated={handleHeaderImagesUpdated}
+                        desktopImage={headerImages[0] ?? null}
+                        mobileImage={mobileHeaderImage}
+                        onDesktopChange={handleDesktopHeaderImageChange}
+                        onMobileChange={handleMobileHeaderImageChange}
                         onUploadingChange={setHeaderImagesUploading}
                       />
                     )}

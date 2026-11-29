@@ -26,12 +26,13 @@ jest.mock('@shared/lib/authFetch', () => ({
 
 const saveTheBandToDatabaseMock = jest.fn<(...args: unknown[]) => Promise<SaveResult>>();
 const loadTheBandFromDatabaseMock = jest.fn<(lang: string) => Promise<string[] | null>>();
-const loadHeaderImagesFromDatabaseMock = jest.fn<() => Promise<string[]>>();
+const loadHeaderImagesProfileFromDatabaseMock =
+  jest.fn<() => Promise<{ desktop: string[]; mobile: string | null }>>();
 
 jest.mock('@entities/user/lib', () => ({
   saveTheBandToDatabase: (...args: unknown[]) => saveTheBandToDatabaseMock(...args),
   loadTheBandFromDatabase: (lang: string) => loadTheBandFromDatabaseMock(lang),
-  loadHeaderImagesFromDatabase: () => loadHeaderImagesFromDatabaseMock(),
+  loadHeaderImagesProfileFromDatabase: () => loadHeaderImagesProfileFromDatabaseMock(),
 }));
 
 jest.mock('@shared/lib/publicSurfaceSync', () => ({
@@ -100,7 +101,7 @@ describe('useSettingsPage — About draft must survive language switch (S5)', ()
     fetchWithAuthSessionMock.mockReset();
     saveTheBandToDatabaseMock.mockReset();
     loadTheBandFromDatabaseMock.mockReset();
-    loadHeaderImagesFromDatabaseMock.mockReset();
+    loadHeaderImagesProfileFromDatabaseMock.mockReset();
 
     getTokenMock.mockReturnValue('test-token');
     fetchWithAuthSessionMock.mockResolvedValue({
@@ -113,7 +114,7 @@ describe('useSettingsPage — About draft must survive language switch (S5)', ()
     loadTheBandFromDatabaseMock.mockImplementation(async (lang) =>
       lang === 'ru' ? [RU_ABOUT] : [EN_ABOUT]
     );
-    loadHeaderImagesFromDatabaseMock.mockResolvedValue([]);
+    loadHeaderImagesProfileFromDatabaseMock.mockResolvedValue({ desktop: [], mobile: null });
     saveTheBandToDatabaseMock.mockResolvedValue({ success: true });
   });
 

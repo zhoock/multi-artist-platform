@@ -15,8 +15,21 @@ export class HeroImageIntegrityError extends Error {
   }
 }
 
-const MIN_HERO_SOURCE_WIDTH = 1920;
-const MIN_HERO_SOURCE_HEIGHT = 1140;
+export type HeroHeaderUploadSlot = 'desktop' | 'mobile';
+
+const HERO_HEADER_MIN_BY_SLOT: Record<HeroHeaderUploadSlot, { width: number; height: number }> = {
+  desktop: { width: 1920, height: 1140 },
+  mobile: { width: 800, height: 1000 },
+};
+
+export function heroUploadSlotFromBaseName(baseName: string): HeroHeaderUploadSlot {
+  return baseName.startsWith('hero-mobile') ? 'mobile' : 'desktop';
+}
+
+export type AssertDecodableHeroSourceOptions = {
+  slot?: HeroHeaderUploadSlot;
+  baseName?: string;
+};
 
 function assertChannelsNotBlank(stats: sharp.Stats, label: string, code: string): void {
   const channels = stats.channels;
@@ -43,10 +56,16 @@ function assertChannelsNotBlank(stats: sharp.Stats, label: string, code: string)
   }
 }
 
-export async function assertDecodableHeroSource(buffer: Buffer): Promise<{
+export async function assertDecodableHeroSource(
+  buffer: Buffer,
+  options?: AssertDecodableHeroSourceOptions
+): Promise<{
   width: number;
   height: number;
 }> {
+  const slot =
+    options?.slot ?? (options?.baseName ? heroUploadSlotFromBaseName(options.baseName) : 'desktop');
+  const { width: minWidth, height: minHeight } = HERO_HEADER_MIN_BY_SLOT[slot];
   if (!buffer.length) {
     throw new HeroImageIntegrityError(
       'HERO_INPUT_EMPTY',
@@ -74,10 +93,10 @@ export async function assertDecodableHeroSource(buffer: Buffer): Promise<{
     );
   }
 
-  if (width < MIN_HERO_SOURCE_WIDTH || height < MIN_HERO_SOURCE_HEIGHT) {
+  if (width < minWidth || height < minHeight) {
     throw new HeroImageIntegrityError(
       'HERO_INPUT_TOO_SMALL',
-      `Hero source must be at least ${MIN_HERO_SOURCE_WIDTH}×${MIN_HERO_SOURCE_HEIGHT} (got ${width}×${height})`
+      `Hero source must be at least ${minWidth}×${minHeight} (got ${width}×${height})`
     );
   }
 

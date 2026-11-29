@@ -8,6 +8,10 @@ import {
   createSuccessResponse,
 } from './lib/api-helpers';
 import { fetchPublishedAlbumTagsByUserIds } from './lib/public-artist-album-tags';
+import {
+  normalizeHeaderImagesForRead,
+  normalizeMobileHeaderImageForRead,
+} from './lib/header-images';
 
 interface PublicArtistRow {
   id: string;
@@ -18,6 +22,7 @@ interface PublicArtistRow {
   label_en: string | null;
   label_ru: string | null;
   header_images: unknown;
+  mobile_header_image?: string | null;
   monetization_shop_id: string | null;
 }
 
@@ -28,6 +33,7 @@ interface PublicArtistDto {
   genreCode: string;
   genreLabel: { en: string; ru: string };
   headerImages: string[];
+  mobileHeaderImage?: string;
   /** Active payment acceptance — gates collection / exclusive content on the public page. */
   monetizationEnabled: boolean;
   /** Tags from published album releases, deduped. Omitted when empty. */
@@ -66,6 +72,7 @@ async function fetchPublicArtistRows(): Promise<PublicArtistRow[]> {
        g.label_en,
        g.label_ru,
        u.header_images,
+       u.mobile_header_image,
        ups.shop_id AS monetization_shop_id
      FROM users u
      JOIN genres g ON g.code = u.genre_code
@@ -117,11 +124,13 @@ export const handler: Handler = async (
       };
       const displayName = row.site_name || row.name || row.public_slug || 'Unknown artist';
 
-      const headerImagesRaw = Array.isArray(row.header_images) ? row.header_images : [];
+      const headerImagesRaw = normalizeHeaderImagesForRead(row.header_images);
       const headerImageUrls = headerImagesRaw
-        .map((image) => String(image))
         .map((image) => toHeaderImageUrl(row.id, image))
         .filter(Boolean);
+
+      const mobileRaw = normalizeMobileHeaderImageForRead(row.mobile_header_image);
+      const mobileHeaderImage = mobileRaw ? toHeaderImageUrl(row.id, mobileRaw) : '';
 
       const albumTags = tagsByUserId.get(row.id);
 
@@ -132,6 +141,7 @@ export const handler: Handler = async (
         genreCode,
         genreLabel,
         headerImages: headerImageUrls,
+        ...(mobileHeaderImage ? { mobileHeaderImage } : {}),
         monetizationEnabled: Boolean(row.monetization_shop_id?.trim()),
         ...(albumTags?.length ? { albumTags } : {}),
       };

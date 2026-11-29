@@ -1,17 +1,27 @@
+import { ARTIST_CARD_HEADER_MOBILE_PICTURE_MQ } from '@shared/lib/headerImagesProfile';
+
 export const ARTIST_MEDIA_PLACEHOLDER_ICON_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="universe3d-card__media-icon"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg>';
 
 export type PopulateUniverse3dArtistCardMediaInput = {
   title: string;
+  /** Desktop/header slot URLs (tried in order on `<img>` / desktop viewport). */
   rawHeaderImages: string[];
+  /** Dedicated mobile card art; omitted uses desktop only. */
+  mobileHeaderImage?: string | null;
   resolveUrl: (raw: string) => string;
   onImageLoaded?: () => void;
   shouldApplyCallbacks?: () => boolean;
 };
 
+export type Universe3dArtistCardMediaSources = {
+  rawHeaderImages: string[];
+  mobileHeaderImage?: string | null;
+};
+
 export type Universe3dArtistCardMediaHandle = {
   /** Replace header image sources (e.g. after profile refresh) and retry from the first URL. */
-  setHeaderImageSources: (rawHeaderImages: string[]) => void;
+  setHeaderImageSources: (sources: Universe3dArtistCardMediaSources) => void;
   dispose: () => void;
 };
 
@@ -19,9 +29,15 @@ function normalizeHeaderImageList(raw: string[]): string[] {
   return raw.map((value) => String(value).trim()).filter(Boolean);
 }
 
+function normalizeMobileHeaderImage(raw: string | null | undefined): string {
+  return typeof raw === 'string' ? raw.trim() : '';
+}
+
 function clearArtistCardMediaContent(mediaEl: HTMLElement): void {
   mediaEl
-    .querySelectorAll('.universe3d-card__media-image, .universe3d-card__media-placeholder')
+    .querySelectorAll(
+      '.universe3d-card__media-picture, .universe3d-card__media-image, .universe3d-card__media-placeholder'
+    )
     .forEach((node) => node.remove());
   mediaEl.classList.remove('universe3d-card__media--empty');
   if (mediaEl instanceof HTMLAnchorElement) {
@@ -77,44 +93,81 @@ function revealLoadedHeaderImage(mediaEl: HTMLElement, img: HTMLImageElement): v
   hidePlaceholderWithFade(mediaEl);
 }
 
+function createResponsiveHeaderPicture(
+  mediaEl: HTMLElement,
+  mobileResolved: string | null
+): { picture: HTMLPictureElement | null; img: HTMLImageElement } {
+  const img = document.createElement('img');
+  img.className = 'universe3d-card__media-image universe3d-card__media-image--pending';
+  img.loading = 'eager';
+  img.decoding = 'async';
+
+  if (!mobileResolved) {
+    mediaEl.appendChild(img);
+    return { picture: null, img };
+  }
+
+  const picture = document.createElement('picture');
+  picture.className = 'universe3d-card__media-picture';
+
+  const source = document.createElement('source');
+  source.media = ARTIST_CARD_HEADER_MOBILE_PICTURE_MQ;
+  source.setAttribute('srcset', mobileResolved);
+
+  picture.appendChild(source);
+  picture.appendChild(img);
+  mediaEl.appendChild(picture);
+
+  return { picture, img };
+}
+
 export function populateUniverse3dArtistCardMedia(
   mediaEl: HTMLElement,
   input: PopulateUniverse3dArtistCardMediaInput
 ): Universe3dArtistCardMediaHandle {
   let disposed = false;
   let activeImg: HTMLImageElement | null = null;
-  let sources: string[] = [];
-  let nextIndex = 0;
+  let desktopSources: string[] = [];
+  let mobileRaw = '';
+  let mobileResolved: string | null = null;
+  let nextDesktopIndex = 0;
 
-  const tryNextSource = () => {
+  const detachActiveImg = () => {
+    if (!activeImg) return;
+    activeImg.removeEventListener('load', onLoad);
+    activeImg.removeEventListener('error', onError);
+    const host = activeImg.parentElement;
+    if (host?.classList.contains('universe3d-card__media-picture')) {
+      host.remove();
+    } else {
+      activeImg.remove();
+    }
+    activeImg = null;
+  };
+
+  const tryNextDesktopSource = () => {
     if (disposed) return;
 
-    if (activeImg) {
-      activeImg.removeEventListener('load', onLoad);
-      activeImg.removeEventListener('error', onError);
-      activeImg.remove();
-      activeImg = null;
-    }
+    detachActiveImg();
 
-    while (nextIndex < sources.length) {
-      const resolved = input.resolveUrl(sources[nextIndex] ?? '');
-      nextIndex += 1;
-      if (!resolved) continue;
+    const resolvedMobile = mobileRaw ? input.resolveUrl(mobileRaw) : '';
+    mobileResolved = resolvedMobile || null;
+
+    while (nextDesktopIndex < desktopSources.length) {
+      const resolvedDesktop = input.resolveUrl(desktopSources[nextDesktopIndex] ?? '');
+      nextDesktopIndex += 1;
+      if (!resolvedDesktop) continue;
 
       appendArtistCardMediaPlaceholder(mediaEl, input.title);
 
-      const img = document.createElement('img');
-      img.className = 'universe3d-card__media-image universe3d-card__media-image--pending';
-      img.alt = input.title;
-      img.loading = 'eager';
-      img.decoding = 'async';
-      img.addEventListener('load', onLoad);
-      img.addEventListener('error', onError);
-      mediaEl.appendChild(img);
-      activeImg = img;
-      img.src = resolved;
+      const created = createResponsiveHeaderPicture(mediaEl, mobileResolved);
+      activeImg = created.img;
+      activeImg.alt = input.title;
+      activeImg.addEventListener('load', onLoad);
+      activeImg.addEventListener('error', onError);
+      activeImg.src = resolvedDesktop;
 
-      if (img.complete && img.naturalWidth > 0) {
+      if (activeImg.complete && activeImg.naturalWidth > 0) {
         onLoad();
       }
       return;
@@ -132,35 +185,42 @@ export function populateUniverse3dArtistCardMedia(
 
   const onError = () => {
     if (disposed) return;
-    tryNextSource();
+    tryNextDesktopSource();
   };
 
-  const startWithSources = (rawHeaderImages: string[]) => {
+  const startWithSources = (sources: Universe3dArtistCardMediaSources) => {
     clearArtistCardMediaContent(mediaEl);
-    sources = normalizeHeaderImageList(rawHeaderImages);
-    nextIndex = 0;
-    if (sources.length === 0) {
+    desktopSources = normalizeHeaderImageList(sources.rawHeaderImages);
+    mobileRaw = normalizeMobileHeaderImage(sources.mobileHeaderImage);
+    nextDesktopIndex = 0;
+
+    if (desktopSources.length === 0 && !mobileRaw) {
       appendArtistCardMediaPlaceholder(mediaEl, input.title);
       return;
     }
+
+    if (desktopSources.length === 0 && mobileRaw) {
+      desktopSources = [mobileRaw];
+      mobileRaw = '';
+    }
+
     appendArtistCardMediaPlaceholder(mediaEl, input.title);
-    tryNextSource();
+    tryNextDesktopSource();
   };
 
-  startWithSources(input.rawHeaderImages);
+  startWithSources({
+    rawHeaderImages: input.rawHeaderImages,
+    mobileHeaderImage: input.mobileHeaderImage,
+  });
 
   return {
-    setHeaderImageSources: (rawHeaderImages: string[]) => {
+    setHeaderImageSources: (sources) => {
       if (disposed) return;
-      startWithSources(rawHeaderImages);
+      startWithSources(sources);
     },
     dispose: () => {
       disposed = true;
-      if (activeImg) {
-        activeImg.removeEventListener('load', onLoad);
-        activeImg.removeEventListener('error', onError);
-      }
-      activeImg = null;
+      detachActiveImg();
     },
   };
 }

@@ -11,6 +11,7 @@ export interface PublicArtistProfileRow {
   public_slug?: string | null;
   the_band: unknown;
   header_images?: unknown;
+  mobile_header_image?: string | null;
   social_links?: unknown;
   site_name?: string | null;
   genre_code?: string | null;
@@ -95,7 +96,7 @@ export async function fetchPublicArtistProfileBySlug(
   }
 
   const result = await query<PublicArtistProfileRow>(
-    `SELECT id, name, public_slug, the_band, header_images, social_links, site_name, genre_code
+    `SELECT id, name, public_slug, the_band, header_images, mobile_header_image, social_links, site_name, genre_code
      FROM users
      WHERE public_slug = $1 AND is_active = true
      LIMIT 1`,

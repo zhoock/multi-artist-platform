@@ -1394,6 +1394,21 @@ export interface IInterface {
         headerImages: string;
         coverImage: string;
       };
+      headerImagesCards?: {
+        sectionDescription: string;
+        desktopTitle: string;
+        addImage?: string;
+        desktopCaption: string;
+        desktopRecommended: string;
+        desktopMinimum: string;
+        mobileTitle: string;
+        mobileCaption: string;
+        mobileRecommended: string;
+        mobileMinimum: string;
+        replace: string;
+        remove: string;
+        supportedFormats: string;
+      };
       buttons: {
         selectFiles: string;
         changePassword: string;
