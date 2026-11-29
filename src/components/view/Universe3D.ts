@@ -1620,11 +1620,9 @@ export class Universe3D {
     card.innerHTML = `
       ${slug ? '<a class="universe3d-card__media"></a>' : '<div class="universe3d-card__media" aria-hidden="true"></div>'}
       <div class="universe3d-card__body">
+        <div class="universe3d-card__chips"></div>
         <div class="universe3d-card__title"></div>
-        <div class="universe3d-card__chips-row">
-          <div class="universe3d-card__chips"></div>
-          <button class="universe3d-card__play" type="button"></button>
-        </div>
+        <button class="universe3d-card__play" type="button"></button>
       </div>
     `;
 
