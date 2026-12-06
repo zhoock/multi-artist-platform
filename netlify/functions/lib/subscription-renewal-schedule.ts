@@ -170,7 +170,7 @@ type ScheduleSyncStatus = {
 
 type SchedulePlan =
   | { action: 'skipped'; detail: string }
-  | { action: 'unchanged' }
+  | { action: 'unchanged'; subscriptionId: string }
   | { action: 'cleared'; cancelId: string | null }
   | {
       action: 'publish';
@@ -179,57 +179,68 @@ type SchedulePlan =
       payload: RenewalTickPayload;
       dueAt: Date;
       scheduleGeneration: number;
+      previousGeneration: number;
       tickUrl: string;
     };
 
-async function reserveRenewalGeneration(
-  db: ScheduleQueryable,
-  params: {
-    subscriptionId: string;
-    dueAt: Date;
-    intent: RenewalScheduleIntent;
-    scheduleGeneration: number;
-  }
-): Promise<void> {
-  await db.query(
-    `UPDATE subscriptions
-     SET renewal_schedule_message_id = NULL,
-         renewal_schedule_due_at = $2,
-         renewal_schedule_intent = $3,
-         renewal_schedule_generation = $4,
-         renewal_schedule_needs_sync = true,
-         updated_at = CURRENT_TIMESTAMP
-     WHERE id = $1::uuid`,
-    [params.subscriptionId, params.dueAt, params.intent, params.scheduleGeneration]
-  );
+/** Row schedule matches target billing state (message id + due + intent). */
+export function scheduleMatchesTarget(
+  row: Pick<
+    SubscriptionScheduleRow,
+    'renewal_schedule_message_id' | 'renewal_schedule_due_at' | 'renewal_schedule_intent'
+  >,
+  target: RenewalScheduleTarget
+): boolean {
+  if (!row.renewal_schedule_message_id?.trim()) return false;
+  if (row.renewal_schedule_intent !== target.intent) return false;
+  if (!renewalScheduleDueAtMatches(row.renewal_schedule_due_at, target.dueAt)) return false;
+  return true;
 }
 
-/** Publish failed after the generation was reserved — keep needs_sync, no message id. */
+async function clearRenewalScheduleNeedsSync(subscriptionId: string): Promise<void> {
+  try {
+    await query(
+      `UPDATE subscriptions
+       SET renewal_schedule_needs_sync = false,
+           updated_at = CURRENT_TIMESTAMP
+       WHERE id = $1::uuid`,
+      [subscriptionId]
+    );
+  } catch (error) {
+    if (!isMissingColumnError(error)) throw error;
+  }
+}
+
+/** Publish failed — flag retry without dropping the prior working message_id. */
 async function markSchedulePublishFailed(subscriptionId: string): Promise<void> {
   await withSubscriptionScheduleLock(subscriptionId, async (db) => {
     try {
       await db.query(
         `UPDATE subscriptions
-         SET renewal_schedule_message_id = NULL,
-             renewal_schedule_needs_sync = true,
+         SET renewal_schedule_needs_sync = true,
              updated_at = CURRENT_TIMESTAMP
          WHERE id = $1::uuid`,
         [subscriptionId]
       );
     } catch (error) {
       if (!isMissingColumnError(error)) throw error;
-      await db.query(
-        `UPDATE subscriptions
-         SET renewal_schedule_message_id = NULL,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $1::uuid`,
-        [subscriptionId]
-      );
     }
   });
 }
 
 export async function markRenewalScheduleSyncRequested(subscriptionId: string): Promise<void> {
+  const row = await loadSubscriptionScheduleRow(subscriptionId);
+  if (!row) return;
+
+  const target = resolveRenewalScheduleTarget(row);
+  if (target && scheduleMatchesTarget(row, target)) {
+    await clearRenewalScheduleNeedsSync(subscriptionId);
+    return;
+  }
+  if (!target && !row.renewal_schedule_message_id?.trim()) {
+    return;
+  }
+
   try {
     await query(
       `UPDATE subscriptions
@@ -244,11 +255,7 @@ export async function markRenewalScheduleSyncRequested(subscriptionId: string): 
 }
 
 function scheduleIsUnchanged(row: SubscriptionScheduleRow, target: RenewalScheduleTarget): boolean {
-  if (row.renewal_schedule_needs_sync) return false;
-  if (!row.renewal_schedule_message_id?.trim()) return false;
-  if (row.renewal_schedule_intent !== target.intent) return false;
-  if (!renewalScheduleDueAtMatches(row.renewal_schedule_due_at, target.dueAt)) return false;
-  return true;
+  return scheduleMatchesTarget(row, target);
 }
 
 async function planRenewalSchedule(
@@ -275,16 +282,11 @@ async function planRenewalSchedule(
   }
 
   if (scheduleIsUnchanged(row, target)) {
-    return { action: 'unchanged' };
+    return { action: 'unchanged', subscriptionId: row.id };
   }
 
-  const nextGeneration = (row.renewal_schedule_generation ?? 0) + 1;
-  await reserveRenewalGeneration(db, {
-    subscriptionId: row.id,
-    dueAt: target.dueAt,
-    intent: target.intent,
-    scheduleGeneration: nextGeneration,
-  });
+  const previousGeneration = row.renewal_schedule_generation ?? 0;
+  const nextGeneration = previousGeneration + 1;
 
   return {
     action: 'publish',
@@ -292,6 +294,7 @@ async function planRenewalSchedule(
     cancelId: row.renewal_schedule_message_id?.trim() || null,
     dueAt: target.dueAt,
     scheduleGeneration: nextGeneration,
+    previousGeneration,
     tickUrl,
     payload: {
       subscriptionId: row.id,
@@ -302,10 +305,47 @@ async function planRenewalSchedule(
   };
 }
 
+/**
+ * Cancels a published QStash message only when it is not the active row in DB.
+ * On read errors or when messageId matches renewal_schedule_message_id — no cancel.
+ */
+async function safeCancelPublishedMessageUnlessActive(
+  subscriptionId: string,
+  messageId: string,
+  options: { deduplicated: boolean }
+): Promise<void> {
+  const id = messageId?.trim();
+  if (!id) return;
+
+  if (options.deduplicated) {
+    try {
+      const row = await loadSubscriptionScheduleRow(subscriptionId);
+      if (!row) return;
+      if (row.renewal_schedule_message_id?.trim() === id) return;
+      await cancelQStashMessage(id);
+    } catch {
+      /* fail closed — do not cancel */
+    }
+    return;
+  }
+
+  try {
+    const row = await loadSubscriptionScheduleRow(subscriptionId);
+    if (!row) return;
+    if (row.renewal_schedule_message_id?.trim() === id) return;
+    await cancelQStashMessage(id);
+  } catch {
+    /* fail closed — do not cancel */
+  }
+}
+
 async function commitPublishedMessage(params: {
   subscriptionId: string;
   messageId: string;
   scheduleGeneration: number;
+  previousGeneration: number;
+  dueAt: Date;
+  intent: RenewalScheduleIntent;
 }): Promise<'ok' | 'stale' | 'failed'> {
   let lastError: unknown;
   for (let attempt = 0; attempt < PERSIST_RETRY_ATTEMPTS; attempt++) {
@@ -314,12 +354,22 @@ async function commitPublishedMessage(params: {
         const result = await db.query(
           `UPDATE subscriptions
            SET renewal_schedule_message_id = $2,
+               renewal_schedule_due_at = $3,
+               renewal_schedule_intent = $4,
+               renewal_schedule_generation = $5,
                renewal_schedule_needs_sync = false,
                updated_at = CURRENT_TIMESTAMP
            WHERE id = $1::uuid
-             AND renewal_schedule_generation = $3
+             AND renewal_schedule_generation = $6
            RETURNING id`,
-          [params.subscriptionId, params.messageId, params.scheduleGeneration]
+          [
+            params.subscriptionId,
+            params.messageId,
+            params.dueAt,
+            params.intent,
+            params.scheduleGeneration,
+            params.previousGeneration,
+          ]
         );
         return (result?.rows?.length ?? 0) > 0;
       });
@@ -336,17 +386,20 @@ async function commitPublishedMessage(params: {
     await withSubscriptionScheduleLock(params.subscriptionId, async (db) => {
       await db.query(
         `UPDATE subscriptions
-         SET renewal_schedule_message_id = $2,
-             renewal_schedule_needs_sync = true,
+         SET renewal_schedule_needs_sync = true,
              updated_at = CURRENT_TIMESTAMP
          WHERE id = $1::uuid
-           AND renewal_schedule_generation = $3`,
-        [params.subscriptionId, params.messageId, params.scheduleGeneration]
+           AND renewal_schedule_generation = $2`,
+        [params.subscriptionId, params.previousGeneration]
       );
     });
   } catch {
-    /* recovery cron / QStash reconcile retries while needs_sync stays true */
+    /* recovery / queue retry while needs_sync stays true */
   }
+
+  await safeCancelPublishedMessageUnlessActive(params.subscriptionId, params.messageId, {
+    deduplicated: false,
+  });
 
   logSubscriptionEvent(
     SUBSCRIPTION_LOG_EVENTS.SCHEDULER_ERROR,
@@ -368,14 +421,13 @@ async function applyRenewalSchedulePlan(plan: SchedulePlan): Promise<ScheduleSyn
     return { status: 'skipped', detail: plan.detail };
   }
   if (plan.action === 'unchanged') {
+    await clearRenewalScheduleNeedsSync(plan.subscriptionId);
     return { status: 'unchanged' };
   }
   if (plan.action === 'cleared') {
     if (plan.cancelId) await cancelQStashMessage(plan.cancelId);
     return { status: 'cleared' };
   }
-
-  if (plan.cancelId) await cancelQStashMessage(plan.cancelId);
 
   const notBeforeSec = Math.floor(plan.dueAt.getTime() / 1000);
   let published: Awaited<ReturnType<typeof publishRenewalTickMessage>> = null;
@@ -419,11 +471,20 @@ async function applyRenewalSchedulePlan(plan: SchedulePlan): Promise<ScheduleSyn
     subscriptionId: plan.subscriptionId,
     messageId: published.messageId,
     scheduleGeneration: plan.scheduleGeneration,
+    previousGeneration: plan.previousGeneration,
+    dueAt: plan.dueAt,
+    intent: plan.payload.intent,
   });
 
   if (persistOutcome === 'stale') {
-    await cancelQStashMessage(published.messageId);
+    await safeCancelPublishedMessageUnlessActive(plan.subscriptionId, published.messageId, {
+      deduplicated: published.deduplicated,
+    });
     return { status: 'skipped', detail: 'stale_after_publish' };
+  }
+
+  if (persistOutcome === 'ok' && plan.cancelId && plan.cancelId !== published.messageId) {
+    await cancelQStashMessage(plan.cancelId);
   }
 
   logSubscriptionEvent(SUBSCRIPTION_LOG_EVENTS.SCHEDULER_CYCLE, {
@@ -481,49 +542,104 @@ export async function syncRenewalSchedule(
 
 const QUEUE_SYNC_RETRY_DELAYS_MS = [0, 500, 2000, 5000];
 
-/** Fire-and-forget with bounded retries — billing callers are never blocked. */
-export function queueRenewalScheduleSync(subscriptionId: string): void {
-  void (async () => {
+const inflightScheduleSync = new Map<string, Promise<ScheduleSyncStatus>>();
+
+export function resetRenewalScheduleSyncInflightForTests(): void {
+  inflightScheduleSync.clear();
+}
+
+async function runQueuedRenewalScheduleSync(subscriptionId: string): Promise<ScheduleSyncStatus> {
+  try {
+    await markRenewalScheduleSyncRequested(subscriptionId);
+  } catch (error) {
+    console.error('[subscription-renewal-schedule] mark needs_sync failed', {
+      subscriptionId,
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+
+  let last: ScheduleSyncStatus = { status: 'skipped', detail: 'exhausted_retries' };
+
+  for (let i = 0; i < QUEUE_SYNC_RETRY_DELAYS_MS.length; i++) {
+    const delay = QUEUE_SYNC_RETRY_DELAYS_MS[i]!;
+    if (delay > 0) await sleep(delay);
     try {
-      await markRenewalScheduleSyncRequested(subscriptionId);
+      const result = await syncRenewalSchedule(subscriptionId);
+      last = result;
+      if (
+        result.status === 'scheduled' ||
+        result.status === 'cleared' ||
+        result.status === 'unchanged'
+      ) {
+        return result;
+      }
+      if (
+        result.detail === 'publish_failed' ||
+        result.detail === 'persist_retry_failed' ||
+        result.detail === 'lock_busy' ||
+        result.detail === 'stale_after_publish'
+      ) {
+        continue;
+      }
+      if (result.status === 'skipped' && result.detail === 'schedule_disabled') {
+        return result;
+      }
     } catch (error) {
-      console.error('[subscription-renewal-schedule] mark needs_sync failed', {
+      console.error('[subscription-renewal-schedule] sync failed', {
         subscriptionId,
+        attempt: i + 1,
         error: error instanceof Error ? error.message : String(error),
       });
     }
+  }
 
-    for (let i = 0; i < QUEUE_SYNC_RETRY_DELAYS_MS.length; i++) {
-      const delay = QUEUE_SYNC_RETRY_DELAYS_MS[i]!;
-      if (delay > 0) await sleep(delay);
-      try {
-        const result = await syncRenewalSchedule(subscriptionId);
-        if (
-          result.status === 'scheduled' ||
-          result.status === 'cleared' ||
-          result.status === 'unchanged'
-        ) {
-          return;
-        }
-        if (
-          result.detail === 'publish_failed' ||
-          result.detail === 'persist_retry_failed' ||
-          result.detail === 'lock_busy'
-        ) {
-          continue;
-        }
-        if (result.status === 'skipped' && result.detail === 'schedule_disabled') {
-          return;
-        }
-      } catch (error) {
-        console.error('[subscription-renewal-schedule] sync failed', {
-          subscriptionId,
-          attempt: i + 1,
-          error: error instanceof Error ? error.message : String(error),
-        });
-      }
+  return last;
+}
+
+function enqueueRenewalScheduleSync(subscriptionId: string): Promise<ScheduleSyncStatus> {
+  const existing = inflightScheduleSync.get(subscriptionId);
+  if (existing) return existing;
+
+  const promise = runQueuedRenewalScheduleSync(subscriptionId).finally(() => {
+    if (inflightScheduleSync.get(subscriptionId) === promise) {
+      inflightScheduleSync.delete(subscriptionId);
     }
-  })();
+  });
+  inflightScheduleSync.set(subscriptionId, promise);
+  return promise;
+}
+
+/** Fire-and-forget with bounded retries — non-critical paths only. */
+export function queueRenewalScheduleSync(subscriptionId: string): void {
+  void enqueueRenewalScheduleSync(subscriptionId);
+}
+
+/** Awaits the same single-flight worker (initial fulfillment / critical path). */
+export function awaitRenewalScheduleSync(subscriptionId: string): Promise<ScheduleSyncStatus> {
+  return enqueueRenewalScheduleSync(subscriptionId);
+}
+
+/**
+ * Queues sync only when billing target and stored schedule diverge.
+ * Clears a stale needs_sync flag when the schedule already matches.
+ */
+export async function maybeQueueRenewalScheduleSync(subscriptionId: string): Promise<void> {
+  if (!isSubscriptionQStashScheduleEnabled()) return;
+
+  const row = await loadSubscriptionScheduleRow(subscriptionId);
+  if (!row) return;
+
+  const target = resolveRenewalScheduleTarget(row);
+  if (target && scheduleMatchesTarget(row, target)) {
+    await clearRenewalScheduleNeedsSync(subscriptionId);
+    return;
+  }
+  if (!target && !row.renewal_schedule_message_id?.trim()) {
+    await clearRenewalScheduleNeedsSync(subscriptionId);
+    return;
+  }
+
+  queueRenewalScheduleSync(subscriptionId);
 }
 
 export { renewalScheduleDueAtMatches } from './subscription-renewal-schedule-due';

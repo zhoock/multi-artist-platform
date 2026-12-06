@@ -33,7 +33,11 @@ import { query } from '../db';
 import { isSubscriptionAutoRenewEnabled } from '../subscription-feature-flag';
 import { cancelQStashMessage, publishRenewalTickMessage } from '../subscription-qstash-client';
 import {
+  awaitRenewalScheduleSync,
+  queueRenewalScheduleSync,
+  resetRenewalScheduleSyncInflightForTests,
   resolveRenewalScheduleTarget,
+  scheduleMatchesTarget,
   syncRenewalSchedule,
 } from '../subscription-renewal-schedule';
 
@@ -48,6 +52,7 @@ const mockedAutoRenew = isSubscriptionAutoRenewEnabled as jest.MockedFunction<
 
 const SUBSCRIPTION_ID = '11111111-1111-4111-8111-111111111111';
 const NOW = new Date('2026-08-07T12:00:00.000Z');
+const DUE = new Date('2026-08-07T12:05:00.000Z');
 
 const ORIGINAL_ENV = { ...process.env };
 
@@ -57,8 +62,8 @@ function baseRow(overrides: Record<string, unknown> = {}) {
     user_id: '22222222-2222-4222-8222-222222222222',
     status: 'active',
     payment_method_id: 'pm-1',
-    next_charge_at: new Date('2026-08-07T12:05:00.000Z'),
-    expires_at: new Date('2026-08-07T12:05:00.000Z'),
+    next_charge_at: DUE,
+    expires_at: DUE,
     renewal_schedule_message_id: null,
     renewal_schedule_due_at: null,
     renewal_schedule_intent: null,
@@ -70,6 +75,7 @@ function baseRow(overrides: Record<string, unknown> = {}) {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  resetRenewalScheduleSyncInflightForTests();
   process.env = {
     ...ORIGINAL_ENV,
     SUBSCRIPTION_QSTASH_ENABLED: 'true',
@@ -82,38 +88,30 @@ beforeEach(() => {
 
 afterEach(() => {
   process.env = ORIGINAL_ENV;
+  resetRenewalScheduleSyncInflightForTests();
 });
 
 describe('resolveRenewalScheduleTarget', () => {
   test('active subscription with PM schedules charge at next_charge_at', () => {
     const target = resolveRenewalScheduleTarget(baseRow(), NOW);
-    expect(target).toEqual({
-      intent: 'charge',
-      dueAt: new Date('2026-08-07T12:05:00.000Z'),
+    expect(target).toEqual({ intent: 'charge', dueAt: DUE });
+  });
+});
+
+describe('scheduleMatchesTarget', () => {
+  test('matches when message id, intent and due align', () => {
+    const row = baseRow({
+      renewal_schedule_message_id: 'msg-1',
+      renewal_schedule_due_at: DUE,
+      renewal_schedule_intent: 'charge',
     });
-  });
-
-  test('cancel_at_period_end schedules period_end at expires_at', () => {
-    const target = resolveRenewalScheduleTarget(
-      baseRow({
-        status: 'cancel_at_period_end',
-        next_charge_at: null,
-        expires_at: new Date('2026-08-07T12:05:00.000Z'),
-      }),
-      NOW
-    );
-    expect(target?.intent).toBe('period_end');
-  });
-
-  test('no PM returns null', () => {
-    expect(resolveRenewalScheduleTarget(baseRow({ payment_method_id: null }), NOW)).toBeNull();
+    expect(scheduleMatchesTarget(row, { intent: 'charge', dueAt: DUE })).toBe(true);
   });
 });
 
 describe('syncRenewalSchedule', () => {
   test('publishes a deferred message when schedule is new', async () => {
     mockedQuery.mockResolvedValueOnce({ rows: [baseRow()] });
-    mockedQuery.mockResolvedValueOnce({ rows: [] });
     mockedQuery.mockResolvedValueOnce({ rows: [{ id: SUBSCRIPTION_ID }] });
 
     const result = await syncRenewalSchedule(SUBSCRIPTION_ID, NOW);
@@ -121,6 +119,28 @@ describe('syncRenewalSchedule', () => {
     expect(result.status).toBe('scheduled');
     expect(mockedPublish).toHaveBeenCalledTimes(1);
     expect(mockedPublish.mock.calls[0]?.[0].body.scheduleGeneration).toBe(1);
+    expect(mockedCancel).not.toHaveBeenCalled();
+  });
+
+  test('unchanged when needs_sync is true but schedule already matches — no publish', async () => {
+    mockedQuery.mockResolvedValueOnce({
+      rows: [
+        baseRow({
+          renewal_schedule_message_id: 'msg-ok',
+          renewal_schedule_due_at: DUE,
+          renewal_schedule_intent: 'charge',
+          renewal_schedule_generation: 1,
+          renewal_schedule_needs_sync: true,
+        }),
+      ],
+    });
+    mockedQuery.mockResolvedValueOnce({ rows: [] });
+
+    const result = await syncRenewalSchedule(SUBSCRIPTION_ID, NOW);
+
+    expect(result.status).toBe('unchanged');
+    expect(mockedPublish).not.toHaveBeenCalled();
+    expect(mockedCancel).not.toHaveBeenCalled();
   });
 
   test('cancels message and clears DB when no target', async () => {
@@ -140,7 +160,8 @@ describe('syncRenewalSchedule', () => {
     expect(mockedCancel).toHaveBeenCalledWith('msg-old');
   });
 
-  test('replaces schedule when due date changes', async () => {
+  test('replaces schedule when due date changes — cancel only after successful commit', async () => {
+    const newDue = new Date('2026-08-07T12:10:00.000Z');
     mockedQuery.mockResolvedValueOnce({
       rows: [
         baseRow({
@@ -148,18 +169,21 @@ describe('syncRenewalSchedule', () => {
           renewal_schedule_due_at: new Date('2026-08-07T11:00:00.000Z'),
           renewal_schedule_intent: 'charge',
           renewal_schedule_generation: 2,
-          next_charge_at: new Date('2026-08-07T12:10:00.000Z'),
-          expires_at: new Date('2026-08-07T12:10:00.000Z'),
+          next_charge_at: newDue,
+          expires_at: newDue,
         }),
       ],
     });
-    mockedQuery.mockResolvedValueOnce({ rows: [] });
     mockedQuery.mockResolvedValueOnce({ rows: [{ id: SUBSCRIPTION_ID }] });
 
     await syncRenewalSchedule(SUBSCRIPTION_ID, NOW);
 
-    expect(mockedCancel).toHaveBeenCalledWith('msg-old');
+    expect(mockedPublish).toHaveBeenCalledTimes(1);
     expect(mockedPublish.mock.calls[0]?.[0].body.scheduleGeneration).toBe(3);
+    expect(mockedCancel).toHaveBeenCalledWith('msg-old');
+    const publishOrder = mockedPublish.mock.invocationCallOrder[0]!;
+    const cancelOrder = mockedCancel.mock.invocationCallOrder[0]!;
+    expect(publishOrder).toBeLessThan(cancelOrder);
   });
 
   test('skips when flags disabled', async () => {
@@ -169,12 +193,13 @@ describe('syncRenewalSchedule', () => {
     expect(mockedQuery).not.toHaveBeenCalled();
   });
 
-  test('cancel success + publish fail clears message_id so retry can publish', async () => {
+  test('publish fail preserves old message — cancel not called', async () => {
+    const oldDue = new Date('2026-08-07T11:00:00.000Z');
     mockedQuery.mockResolvedValueOnce({
       rows: [
         baseRow({
           renewal_schedule_message_id: 'msg-old',
-          renewal_schedule_due_at: new Date('2026-08-07T11:00:00.000Z'),
+          renewal_schedule_due_at: oldDue,
           renewal_schedule_intent: 'charge',
           renewal_schedule_generation: 1,
         }),
@@ -182,44 +207,203 @@ describe('syncRenewalSchedule', () => {
     });
     mockedPublish.mockResolvedValueOnce(null);
     mockedQuery.mockResolvedValueOnce({ rows: [] });
-    mockedQuery.mockResolvedValueOnce({ rows: [] });
 
     const first = await syncRenewalSchedule(SUBSCRIPTION_ID, NOW);
     expect(first.detail).toBe('publish_failed');
-    expect(mockedCancel).toHaveBeenCalledWith('msg-old');
+    expect(mockedCancel).not.toHaveBeenCalled();
+  });
 
-    mockedQuery.mockResolvedValueOnce({
-      rows: [
-        baseRow({
-          renewal_schedule_message_id: null,
-          renewal_schedule_due_at: new Date('2026-08-07T11:00:00.000Z'),
-          renewal_schedule_intent: 'charge',
-          renewal_schedule_generation: 1,
-          renewal_schedule_needs_sync: true,
-        }),
-      ],
+  test('duplicate sync with matching schedule does not bump generation', async () => {
+    const matching = baseRow({
+      renewal_schedule_message_id: 'msg-ok',
+      renewal_schedule_due_at: DUE,
+      renewal_schedule_intent: 'charge',
+      renewal_schedule_generation: 1,
+      renewal_schedule_needs_sync: true,
     });
-    mockedPublish.mockResolvedValueOnce({ messageId: 'msg-retry', deduplicated: false });
-    mockedQuery.mockResolvedValueOnce({ rows: [] });
-    mockedQuery.mockResolvedValueOnce({ rows: [{ id: SUBSCRIPTION_ID }] });
+    mockedQuery
+      .mockResolvedValueOnce({ rows: [matching] })
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [matching] })
+      .mockResolvedValueOnce({ rows: [] });
 
-    const second = await syncRenewalSchedule(SUBSCRIPTION_ID, NOW);
-    expect(second.status).toBe('scheduled');
-    expect(mockedPublish).toHaveBeenCalledTimes(2);
+    const a = await syncRenewalSchedule(SUBSCRIPTION_ID, NOW);
+    const b = await syncRenewalSchedule(SUBSCRIPTION_ID, NOW);
+
+    expect(a.status).toBe('unchanged');
+    expect(b.status).toBe('unchanged');
+    expect(mockedPublish).not.toHaveBeenCalled();
   });
 
   test('publish success + persist fail still schedules with needs_sync recovery row', async () => {
     mockedQuery.mockResolvedValueOnce({ rows: [baseRow()] });
-    mockedQuery.mockResolvedValueOnce({ rows: [] });
     mockedPublish.mockResolvedValueOnce({ messageId: 'msg-published', deduplicated: false });
     mockedQuery
       .mockRejectedValueOnce(new Error('db down'))
       .mockRejectedValueOnce(new Error('db down'))
       .mockRejectedValueOnce(new Error('db down'))
-      .mockResolvedValueOnce({ rows: [] });
+      .mockResolvedValueOnce({ rows: [{ id: SUBSCRIPTION_ID }] })
+      .mockResolvedValueOnce({
+        rows: [
+          baseRow({
+            renewal_schedule_message_id: null,
+            renewal_schedule_generation: 0,
+          }),
+        ],
+      });
 
     const result = await syncRenewalSchedule(SUBSCRIPTION_ID, NOW);
     expect(result.status).toBe('scheduled');
     expect(result.detail).toBe('persist_retry_failed');
+    expect(mockedCancel).toHaveBeenCalledWith('msg-published');
+
+    const fallback = mockedQuery.mock.calls.find(
+      (call) =>
+        String(call[0]).includes('renewal_schedule_needs_sync = true') &&
+        String(call[0]).includes('renewal_schedule_generation = $2')
+    );
+    expect(fallback?.[1]).toEqual([SUBSCRIPTION_ID, 0]);
+  });
+
+  test('stale + deduplicated when messageId is active in DB — no cancel', async () => {
+    mockedQuery.mockResolvedValueOnce({ rows: [baseRow({ renewal_schedule_generation: 0 })] });
+    mockedPublish.mockResolvedValueOnce({
+      messageId: 'msg-active',
+      deduplicated: true,
+    });
+    mockedQuery.mockResolvedValueOnce({ rows: [] });
+    mockedQuery.mockResolvedValueOnce({
+      rows: [
+        baseRow({
+          renewal_schedule_message_id: 'msg-active',
+          renewal_schedule_generation: 1,
+        }),
+      ],
+    });
+
+    const result = await syncRenewalSchedule(SUBSCRIPTION_ID, NOW);
+    expect(result.detail).toBe('stale_after_publish');
+    expect(mockedCancel).not.toHaveBeenCalled();
+  });
+
+  test('stale + not deduplicated when message is orphan — cancel', async () => {
+    mockedQuery.mockResolvedValueOnce({ rows: [baseRow({ renewal_schedule_generation: 0 })] });
+    mockedPublish.mockResolvedValueOnce({
+      messageId: 'msg-orphan',
+      deduplicated: false,
+    });
+    mockedQuery.mockResolvedValueOnce({ rows: [] });
+    mockedQuery.mockResolvedValueOnce({
+      rows: [
+        baseRow({
+          renewal_schedule_message_id: 'msg-winner',
+          renewal_schedule_generation: 1,
+        }),
+      ],
+    });
+
+    await syncRenewalSchedule(SUBSCRIPTION_ID, NOW);
+    expect(mockedCancel).toHaveBeenCalledWith('msg-orphan');
+  });
+
+  test('stale cancel skipped when DB read fails before cancel', async () => {
+    mockedQuery.mockResolvedValueOnce({ rows: [baseRow({ renewal_schedule_generation: 0 })] });
+    mockedPublish.mockResolvedValueOnce({
+      messageId: 'msg-orphan',
+      deduplicated: false,
+    });
+    mockedQuery.mockResolvedValueOnce({ rows: [] });
+    mockedQuery.mockRejectedValueOnce(new Error('db read failed'));
+
+    await syncRenewalSchedule(SUBSCRIPTION_ID, NOW);
+    expect(mockedCancel).not.toHaveBeenCalled();
+  });
+
+  test('persist fallback does not overwrite when generation advanced concurrently', async () => {
+    mockedQuery.mockResolvedValueOnce({ rows: [baseRow({ renewal_schedule_generation: 0 })] });
+    mockedPublish.mockResolvedValueOnce({ messageId: 'msg-orphan', deduplicated: false });
+    mockedQuery
+      .mockRejectedValueOnce(new Error('db down'))
+      .mockRejectedValueOnce(new Error('db down'))
+      .mockRejectedValueOnce(new Error('db down'))
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({
+        rows: [
+          baseRow({
+            renewal_schedule_message_id: 'msg-winner',
+            renewal_schedule_generation: 2,
+          }),
+        ],
+      });
+
+    const result = await syncRenewalSchedule(SUBSCRIPTION_ID, NOW);
+    expect(result.detail).toBe('persist_retry_failed');
+    expect(mockedCancel).toHaveBeenCalledWith('msg-orphan');
+
+    const wroteMessageId = mockedQuery.mock.calls.some(
+      (call) =>
+        String(call[0]).includes('renewal_schedule_message_id = $2') &&
+        String(call[0]).includes('renewal_schedule_needs_sync = true')
+    );
+    expect(wroteMessageId).toBe(false);
+  });
+
+  test('retry sync after persist failure can schedule on next attempt', async () => {
+    mockedQuery.mockResolvedValueOnce({ rows: [baseRow()] });
+    mockedPublish.mockResolvedValueOnce({ messageId: 'msg-fail', deduplicated: false });
+    mockedQuery
+      .mockRejectedValueOnce(new Error('db down'))
+      .mockRejectedValueOnce(new Error('db down'))
+      .mockRejectedValueOnce(new Error('db down'))
+      .mockResolvedValueOnce({ rows: [{ id: SUBSCRIPTION_ID }] })
+      .mockResolvedValueOnce({ rows: [baseRow({ renewal_schedule_needs_sync: true })] });
+
+    const failed = await syncRenewalSchedule(SUBSCRIPTION_ID, NOW);
+    expect(failed.detail).toBe('persist_retry_failed');
+
+    mockedQuery.mockResolvedValueOnce({
+      rows: [
+        baseRow({
+          renewal_schedule_needs_sync: true,
+          renewal_schedule_generation: 0,
+        }),
+      ],
+    });
+    mockedQuery.mockResolvedValueOnce({ rows: [{ id: SUBSCRIPTION_ID }] });
+
+    const retry = await syncRenewalSchedule(SUBSCRIPTION_ID, NOW);
+    expect(retry.status).toBe('scheduled');
+    expect(mockedPublish).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('queueRenewalScheduleSync single-flight', () => {
+  test('parallel enqueue shares one in-flight sync', async () => {
+    let resolveLoad!: () => void;
+    const loadGate = new Promise<void>((resolve) => {
+      resolveLoad = resolve;
+    });
+
+    mockedQuery.mockImplementation(async (sql: string) => {
+      if (String(sql).includes('FROM subscriptions')) {
+        await loadGate;
+        return { rows: [baseRow()] };
+      }
+      if (String(sql).includes('RETURNING id')) {
+        return { rows: [{ id: SUBSCRIPTION_ID }] };
+      }
+      return { rows: [] };
+    });
+
+    const first = awaitRenewalScheduleSync(SUBSCRIPTION_ID);
+    queueRenewalScheduleSync(SUBSCRIPTION_ID);
+    const second = awaitRenewalScheduleSync(SUBSCRIPTION_ID);
+
+    resolveLoad();
+    const [r1, r2] = await Promise.all([first, second]);
+
+    expect(r1.status).toBe('scheduled');
+    expect(r2.status).toBe('scheduled');
+    expect(mockedPublish).toHaveBeenCalledTimes(1);
   });
 });

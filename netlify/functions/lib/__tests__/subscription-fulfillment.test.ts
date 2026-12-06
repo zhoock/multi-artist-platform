@@ -24,6 +24,8 @@ jest.mock('../subscriptions', () => ({
 }));
 
 jest.mock('../subscription-renewal-schedule', () => ({
+  awaitRenewalScheduleSync: jest.fn(async () => ({ status: 'scheduled' })),
+  maybeQueueRenewalScheduleSync: jest.fn(async () => {}),
   queueRenewalScheduleSync: jest.fn(),
 }));
 
@@ -42,7 +44,18 @@ import {
   processInitialSubscriptionProviderPayment,
   resolvePaymentMethodIdFromProviderPayment,
 } from '../subscription-fulfillment';
+import {
+  awaitRenewalScheduleSync,
+  maybeQueueRenewalScheduleSync,
+} from '../subscription-renewal-schedule';
 import type { SubscriptionProviderPayment } from '../subscription-provider-payment';
+
+const mockedAwaitSync = awaitRenewalScheduleSync as jest.MockedFunction<
+  typeof awaitRenewalScheduleSync
+>;
+const mockedMaybeQueue = maybeQueueRenewalScheduleSync as jest.MockedFunction<
+  typeof maybeQueueRenewalScheduleSync
+>;
 
 const mockedQuery = query as jest.MockedFunction<typeof query>;
 const mockedFulfill = fulfillSubscriptionPayment as jest.MockedFunction<
@@ -142,6 +155,8 @@ describe('fulfillInitialSubscriptionPayment idempotency', () => {
     mockedIsFulfilled.mockReset();
     mockedQuery.mockReset();
     mockedGetSubscription.mockReset();
+    mockedAwaitSync.mockClear();
+    mockedMaybeQueue.mockClear();
     mockedFulfill.mockResolvedValue(subscription());
   });
 
@@ -178,8 +193,25 @@ describe('fulfillInitialSubscriptionPayment idempotency', () => {
     });
 
     expect(mockedFulfill).toHaveBeenCalledTimes(1);
+    expect(mockedAwaitSync).toHaveBeenCalledTimes(1);
     expect(result.fulfilled).toBe(true);
     expect(result.alreadyFulfilled).toBe(false);
+  });
+
+  test('already fulfilled awaits maybeQueue only (no critical await)', async () => {
+    process.env.SUBSCRIPTION_AUTO_RENEW_ENABLED = 'true';
+    mockedIsFulfilled.mockResolvedValue(true);
+    mockedGetSubscription.mockResolvedValue(subscription({ paymentMethodId: 'pm-1' }));
+
+    await fulfillInitialSubscriptionPayment({
+      userId: USER_ID,
+      planSlug: 'collector',
+      providerPaymentId: 'pay-1',
+      paymentMethodId: 'pm-1',
+    });
+
+    expect(mockedMaybeQueue).toHaveBeenCalledTimes(1);
+    expect(mockedAwaitSync).not.toHaveBeenCalled();
   });
 
   test('flag on: does not backfill PM on already fulfilled payment when PM was unlinked', async () => {
@@ -232,6 +264,8 @@ describe('processInitialSubscriptionProviderPayment', () => {
     mockedIsFulfilled.mockReset();
     mockedFulfill.mockReset();
     mockedGetSubscription.mockReset();
+    mockedAwaitSync.mockClear();
+    mockedMaybeQueue.mockClear();
     mockedValidate.mockReturnValue({ valid: true, planSlug: 'collector' });
     mockedFulfill.mockResolvedValue(subscription({ providerSubscriptionId: 'pay-1' }));
   });
@@ -256,6 +290,8 @@ describe('processInitialSubscriptionProviderPayment', () => {
 
     expect(result.alreadyFulfilled).toBe(true);
     expect(mockedFulfill).not.toHaveBeenCalled();
+    expect(mockedMaybeQueue).toHaveBeenCalledTimes(1);
+    expect(mockedAwaitSync).not.toHaveBeenCalled();
   });
 
   test('repeat succeeded webhook does not fulfill twice', async () => {
