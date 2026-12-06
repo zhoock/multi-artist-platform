@@ -23,6 +23,10 @@ jest.mock('../subscriptions', () => ({
   getViewerSubscription: jest.fn(),
 }));
 
+jest.mock('../subscription-renewal-schedule', () => ({
+  queueRenewalScheduleSync: jest.fn(),
+}));
+
 import { query } from '../db';
 import {
   claimSubscriptionPaymentCanceled,

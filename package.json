@@ -154,6 +154,7 @@
     "@types/bcryptjs": "^2.4.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/pg": "^8.15.6",
+    "@upstash/qstash": "^2.13.0",
     "archiver": "^7.0.1",
     "bcryptjs": "^3.0.3",
     "clsx": "^2.1.1",

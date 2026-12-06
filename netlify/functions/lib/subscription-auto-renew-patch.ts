@@ -14,6 +14,7 @@ import {
   InvalidSubscriptionTransitionError,
   toPresenceStatus,
 } from './subscription-state';
+import { queueRenewalScheduleSync } from './subscription-renewal-schedule';
 import {
   getViewerSubscription,
   mapSubscriptionRow,
@@ -121,6 +122,7 @@ export async function patchSubscriptionAutoRenew(
     }
 
     const nextSubscription = mapSubscriptionRow(row);
+    queueRenewalScheduleSync(nextSubscription.id);
     return {
       subscription: nextSubscription,
       billing: buildBillingSnapshot(nextSubscription),

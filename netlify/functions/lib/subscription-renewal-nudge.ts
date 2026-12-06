@@ -5,6 +5,7 @@
 
 import { isSubscriptionAutoRenewEnabled } from './subscription-feature-flag';
 import { resolveSchedulerRunMode } from './subscription-renewal-scheduler-mode';
+import { isSubscriptionRenewalDelegatedToQStash } from './subscription-qstash-flags';
 import {
   attemptRenewalChargeForSubscription,
   listChargeReadySubscriptionIds,
@@ -17,6 +18,7 @@ export async function nudgeRenewalChargeIfDueForUser(
   now: Date = new Date()
 ): Promise<void> {
   if (!isSubscriptionAutoRenewEnabled()) return;
+  if (isSubscriptionRenewalDelegatedToQStash()) return;
   if (resolveSchedulerRunMode().mode !== 'live') return;
 
   const subscription = await getViewerSubscription(userId);

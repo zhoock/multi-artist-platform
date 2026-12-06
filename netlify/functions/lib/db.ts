@@ -288,6 +288,12 @@ export function isMissingRelationError(error: unknown): boolean {
   return code === '42P01';
 }
 
+/** PostgreSQL: undefined column (migration not applied yet). */
+export function isMissingColumnError(error: unknown): boolean {
+  const code = (error as { code?: string })?.code;
+  return code === '42703';
+}
+
 /**
  * Минимальный ping БД для health-check (без verbose-логики {@link query}).
  */

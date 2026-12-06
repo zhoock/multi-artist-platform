@@ -15,6 +15,10 @@ jest.mock('../archive', () => ({
   extendActiveArchiveLockedUntil: jest.fn(),
 }));
 
+jest.mock('../subscription-renewal-schedule', () => ({
+  queueRenewalScheduleSync: jest.fn(),
+}));
+
 jest.mock('../subscriptions', () => ({
   getViewerSubscription: jest.fn(),
   mapSubscriptionRow: jest.fn((row: Record<string, unknown>) => ({

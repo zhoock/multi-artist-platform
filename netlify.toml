@@ -16,6 +16,10 @@
   DEV_PAYMENT_MODE = "true"
   SUBSCRIPTION_AUTO_RENEW_ENABLED = "true"
 
+# Overrides All-scoped localhost for published site + QStash callback URL.
+[context.production.environment]
+  PUBLIC_APP_URL = "https://smolyanoechuchelko.ru"
+
 # ---------- Статические файлы ----------
 [[redirects]]
   from = "/robots.txt"
@@ -277,6 +281,13 @@
   status = 200
   force = true
 
+# QStash subscription renewal tick (internal; signature-verified)
+[[redirects]]
+  from = "/api/internal/subscription-renewal-tick"
+  to = "/.netlify/functions/subscription-renewal-tick"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "/api/subscription/payment-method"
   to = "/.netlify/functions/delete-subscription-payment-method"
@@ -425,6 +436,10 @@
 
 [functions."scheduled-subscription-renewals"]
   schedule = "*/1 * * * *"
+
+# Phase 2A recovery (payment + QStash schedule repair). Handler is no-op unless SUBSCRIPTION_RENEWAL_RECOVERY_ENABLED=true.
+[functions."scheduled-subscription-renewal-recovery"]
+  schedule = "0 */6 * * *"
 
 [functions."scheduled-user-notifications-cleanup"]
   schedule = "0 4 * * *"

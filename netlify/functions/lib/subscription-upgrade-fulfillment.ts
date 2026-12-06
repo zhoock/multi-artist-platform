@@ -17,6 +17,7 @@ import {
   type SubscriptionPlanSlug,
 } from './subscription-billing';
 import { isSubscriptionAutoRenewEnabled } from './subscription-feature-flag';
+import { queueRenewalScheduleSync } from './subscription-renewal-schedule';
 import type { SubscriptionProviderPayment } from './subscription-provider-payment';
 import { providerPaymentKind } from './subscription-provider-payment';
 import {
@@ -174,6 +175,7 @@ export async function fulfillUpgradeSubscriptionPayment(
     if (reloaded?.providerSubscriptionId === params.providerPaymentId) {
       let subscription = reloaded;
       subscription = await maybePersistUpgradePaymentMethod(subscription, params.paymentMethodId);
+      queueRenewalScheduleSync(subscription.id);
       return { subscription, fulfilled: false, alreadyFulfilled: true };
     }
     throw new Error('Failed to apply upgrade to subscription');
@@ -194,6 +196,7 @@ export async function fulfillUpgradeSubscriptionPayment(
     subscription = { ...subscription, nextChargeAt: subscription.expiresAt };
   }
 
+  queueRenewalScheduleSync(subscription.id);
   return { subscription, fulfilled: true, alreadyFulfilled: false };
 }
 

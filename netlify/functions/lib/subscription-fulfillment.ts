@@ -19,6 +19,7 @@ import { providerPaymentKind } from './subscription-provider-payment';
 import type { Subscription } from './subscriptions';
 import { getViewerSubscription } from './subscriptions';
 import { recordResubscribeCompleted } from './subscription-observability-fulfillment';
+import { queueRenewalScheduleSync } from './subscription-renewal-schedule';
 import type { SubscriptionObservabilitySource } from './subscription-observability';
 import {
   devMockPaymentMethodId,
@@ -119,6 +120,7 @@ export async function fulfillInitialSubscriptionPayment(
       params.paymentMethodId,
       params.paymentMethodTitle
     );
+    queueRenewalScheduleSync(updatedSubscription.id);
     return { subscription: updatedSubscription, fulfilled: false, alreadyFulfilled: true };
   }
 
@@ -135,6 +137,7 @@ export async function fulfillInitialSubscriptionPayment(
     { allowBindWhenEmpty: true }
   );
 
+  queueRenewalScheduleSync(updatedSubscription.id);
   return { subscription: updatedSubscription, fulfilled: true, alreadyFulfilled: false };
 }
 
@@ -248,7 +251,12 @@ export async function processInitialSubscriptionProviderPayment(
       if (alreadyFulfilled) {
         const subscription = await getViewerSubscription(userId);
         if (subscription) {
-          await maybePersistPaymentMethod(subscription, paymentMethodId, paymentMethodTitle);
+          const updated = await maybePersistPaymentMethod(
+            subscription,
+            paymentMethodId,
+            paymentMethodTitle
+          );
+          queueRenewalScheduleSync(updated.id);
         }
         return {
           subscriptionActivated: true,

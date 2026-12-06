@@ -19,6 +19,10 @@ jest.mock('../subscriptions', () => ({
   mapSubscriptionRow: jest.requireActual('../subscriptions').mapSubscriptionRow,
 }));
 
+jest.mock('../subscription-renewal-schedule', () => ({
+  queueRenewalScheduleSync: jest.fn(),
+}));
+
 import { query } from '../db';
 import { isSubscriptionAutoRenewEnabled } from '../subscription-feature-flag';
 import { isAutoRenewPatchBillingMutationAllowed } from '../subscription-billing-origin';
@@ -57,6 +61,7 @@ function activeSubscription(overrides: Partial<Subscription> = {}): Subscription
   return {
     id: SUB_ID,
     userId: USER_ID,
+    billingOrigin: 'production',
     status: 'active',
     plan: 'explorer',
     slotsLimit: 1,
@@ -134,6 +139,9 @@ describe('patchSubscriptionAutoRenew', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockedFlag.mockReturnValue(true);
+    delete process.env.DEV_PAYMENT_MODE;
+    delete process.env.NETLIFY_DEV;
+    process.env.NODE_ENV = 'test';
   });
 
   test('disable: active → cancel_at_period_end, clears next_charge_at', async () => {

@@ -139,7 +139,9 @@ LOCAL_RENEWAL_SCHEDULER=false
 
 **Production**
 
-На production расписание задаёт только Netlify Scheduled Functions (`*/15 * * * *` в `netlify.toml`). Sidecar не деплоится и не используется.
+На production расписание задаёт только Netlify Scheduled Functions (`*/1 * * * *` в `netlify.toml` на время тестового периода).
+
+**QStash (phase 1 shadow)** — см. [`docs/operations/subscription-qstash-setup.md`](./operations/subscription-qstash-setup.md). Публикация отложенных тиков параллельно cron; списания с QStash-тика только при `SUBSCRIPTION_QSTASH_TICK_LIVE=true`. Sidecar не деплоится и не используется.
 
 Autorenew включается **только** через `SUBSCRIPTION_AUTO_RENEW_ENABLED` в Netlify env (build + functions). После смены значения нужен **redeploy**, чтобы client bundle совпал с runtime. Не задавайте `VITE_SUBSCRIPTION_AUTO_RENEW_ENABLED` в Netlify — production webpack его игнорирует.
 

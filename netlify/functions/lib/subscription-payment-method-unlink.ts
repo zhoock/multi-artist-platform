@@ -14,6 +14,7 @@ import {
   InvalidSubscriptionTransitionError,
   toPresenceStatus,
 } from './subscription-state';
+import { queueRenewalScheduleSync } from './subscription-renewal-schedule';
 import { mapSubscriptionRow, type Subscription, type SubscriptionRow } from './subscriptions';
 
 export class SubscriptionPaymentMethodUnlinkError extends Error {
@@ -146,6 +147,7 @@ export async function unlinkSubscriptionPaymentMethod(
       await cancelOrphanPendingRenewalPayments(userId);
 
       const subscription = mapSubscriptionRow(updatedRow);
+      queueRenewalScheduleSync(subscription.id);
       return {
         subscription,
         billing: buildBillingSnapshot(subscription),

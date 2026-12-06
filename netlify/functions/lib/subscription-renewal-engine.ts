@@ -23,6 +23,7 @@ import {
   resolveRenewalChargePlanSlug,
 } from './subscription-billing';
 import { isSubscriptionAutoRenewEnabled } from './subscription-feature-flag';
+import { isSubscriptionRenewalDelegatedToQStash } from './subscription-qstash-flags';
 import {
   mapDevSubscriptionPaymentToProviderPayment,
   type SubscriptionProviderPayment,
@@ -888,19 +889,25 @@ export async function runRenewalCycle(now: Date = new Date()): Promise<RenewalCy
     return result;
   }
 
-  for (const { id, user_id } of await listPeriodEndedSubscriptionIds(now)) {
-    const ended = await applySubscriptionPeriodEnded(id, user_id);
-    if (ended) result.periodsEnded += 1;
+  const renewalDelegatedToQStash = isSubscriptionRenewalDelegatedToQStash();
+
+  if (!renewalDelegatedToQStash) {
+    for (const { id, user_id } of await listPeriodEndedSubscriptionIds(now)) {
+      const ended = await applySubscriptionPeriodEnded(id, user_id);
+      if (ended) result.periodsEnded += 1;
+    }
   }
 
   await reconcileOrphanPendingRenewalsBeforeChargeSelection(now);
   await reconcileUnresolvedRenewalAttempts(now);
 
-  for (const subscriptionId of await listChargeReadySubscriptionIds(now)) {
-    const outcome = await attemptRenewalChargeForSubscription(subscriptionId, now);
-    if (outcome === 'attempted') result.chargesAttempted += 1;
-    else if (outcome === 'skipped') result.chargesSkipped += 1;
-    else result.errors += 1;
+  if (!renewalDelegatedToQStash) {
+    for (const subscriptionId of await listChargeReadySubscriptionIds(now)) {
+      const outcome = await attemptRenewalChargeForSubscription(subscriptionId, now);
+      if (outcome === 'attempted') result.chargesAttempted += 1;
+      else if (outcome === 'skipped') result.chargesSkipped += 1;
+      else result.errors += 1;
+    }
   }
 
   return result;
