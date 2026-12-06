@@ -1,11 +1,12 @@
 /**
- * Idempotent renewal charge nudge on read paths (e.g. GET /api/my-archive).
- * Uses the same claim + attempt pipeline as the scheduled handler — no extra payment rows.
+ * Read-path nudge (e.g. GET /api/my-archive).
+ * When QStash scheduling is on, this only queues a schedule sync — it does not charge.
+ * Charging remains for local setups where QStash scheduling is off.
  */
 
 import { isSubscriptionAutoRenewEnabled } from './subscription-feature-flag';
 import { resolveSchedulerRunMode } from './subscription-renewal-scheduler-mode';
-import { isSubscriptionRenewalDelegatedToQStash } from './subscription-qstash-flags';
+import { isSubscriptionQStashScheduleEnabled } from './subscription-qstash-flags';
 import {
   attemptRenewalChargeForSubscription,
   listChargeReadySubscriptionIds,
@@ -18,11 +19,17 @@ export async function nudgeRenewalChargeIfDueForUser(
   now: Date = new Date()
 ): Promise<void> {
   if (!isSubscriptionAutoRenewEnabled()) return;
-  if (isSubscriptionRenewalDelegatedToQStash()) return;
-  if (resolveSchedulerRunMode().mode !== 'live') return;
 
   const subscription = await getViewerSubscription(userId);
   if (!subscription?.id) return;
+
+  if (isSubscriptionQStashScheduleEnabled()) {
+    const { queueRenewalScheduleSync } = await import('./subscription-renewal-schedule');
+    queueRenewalScheduleSync(subscription.id);
+    return;
+  }
+
+  if (resolveSchedulerRunMode().mode !== 'live') return;
 
   const chargeReadyIds = await listChargeReadySubscriptionIds(now);
   if (!chargeReadyIds.includes(subscription.id)) return;

@@ -1,9 +1,15 @@
 import { describe, expect, test, jest, beforeEach } from '@jest/globals';
 
 const delegatedMock = jest.fn(() => false);
+const scheduleEnabledMock = jest.fn(() => false);
 
 jest.mock('../subscription-qstash-flags', () => ({
   isSubscriptionRenewalDelegatedToQStash: () => delegatedMock(),
+  isSubscriptionQStashScheduleEnabled: () => scheduleEnabledMock(),
+}));
+
+jest.mock('../subscription-renewal-schedule', () => ({
+  queueRenewalScheduleSync: jest.fn(),
 }));
 
 jest.mock('../subscription-feature-flag', () => ({
@@ -37,8 +43,8 @@ beforeEach(() => {
 });
 
 describe('nudgeRenewalChargeIfDueForUser', () => {
-  test('skips when renewal delegated to QStash', async () => {
-    delegatedMock.mockReturnValue(true);
+  test('skips charge when QStash scheduling is enabled', async () => {
+    scheduleEnabledMock.mockReturnValue(true);
     await nudgeRenewalChargeIfDueForUser('user-1');
     expect(mockedCharge).not.toHaveBeenCalled();
   });

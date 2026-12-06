@@ -1,7 +1,14 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from '@jest/globals';
 
 jest.mock('../subscription-renewal-schedule-lock', () => ({
-  withSubscriptionScheduleLock: (_id: string, fn: () => Promise<unknown>) => fn(),
+  ScheduleLockBusyError: class ScheduleLockBusyError extends Error {},
+  withSubscriptionScheduleLock: (
+    _id: string,
+    fn: (db: { query: (...args: unknown[]) => Promise<unknown> }) => Promise<unknown>
+  ) => {
+    const { query } = require('../db');
+    return fn({ query });
+  },
 }));
 
 jest.mock('../subscription-qstash-client', () => ({
@@ -107,6 +114,7 @@ describe('syncRenewalSchedule', () => {
   test('publishes a deferred message when schedule is new', async () => {
     mockedQuery.mockResolvedValueOnce({ rows: [baseRow()] });
     mockedQuery.mockResolvedValueOnce({ rows: [] });
+    mockedQuery.mockResolvedValueOnce({ rows: [{ id: SUBSCRIPTION_ID }] });
 
     const result = await syncRenewalSchedule(SUBSCRIPTION_ID, NOW);
 
@@ -146,6 +154,7 @@ describe('syncRenewalSchedule', () => {
       ],
     });
     mockedQuery.mockResolvedValueOnce({ rows: [] });
+    mockedQuery.mockResolvedValueOnce({ rows: [{ id: SUBSCRIPTION_ID }] });
 
     await syncRenewalSchedule(SUBSCRIPTION_ID, NOW);
 
@@ -173,6 +182,7 @@ describe('syncRenewalSchedule', () => {
     });
     mockedPublish.mockResolvedValueOnce(null);
     mockedQuery.mockResolvedValueOnce({ rows: [] });
+    mockedQuery.mockResolvedValueOnce({ rows: [] });
 
     const first = await syncRenewalSchedule(SUBSCRIPTION_ID, NOW);
     expect(first.detail).toBe('publish_failed');
@@ -191,6 +201,7 @@ describe('syncRenewalSchedule', () => {
     });
     mockedPublish.mockResolvedValueOnce({ messageId: 'msg-retry', deduplicated: false });
     mockedQuery.mockResolvedValueOnce({ rows: [] });
+    mockedQuery.mockResolvedValueOnce({ rows: [{ id: SUBSCRIPTION_ID }] });
 
     const second = await syncRenewalSchedule(SUBSCRIPTION_ID, NOW);
     expect(second.status).toBe('scheduled');
@@ -199,6 +210,7 @@ describe('syncRenewalSchedule', () => {
 
   test('publish success + persist fail still schedules with needs_sync recovery row', async () => {
     mockedQuery.mockResolvedValueOnce({ rows: [baseRow()] });
+    mockedQuery.mockResolvedValueOnce({ rows: [] });
     mockedPublish.mockResolvedValueOnce({ messageId: 'msg-published', deduplicated: false });
     mockedQuery
       .mockRejectedValueOnce(new Error('db down'))

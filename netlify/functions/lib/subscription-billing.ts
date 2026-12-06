@@ -61,9 +61,9 @@ export const PREMIUM_SUBSCRIPTION_PRODUCT_TYPE = 'premium_subscription';
 
 /**
  * Support period for every initial, renewed, and upgraded subscription.
- * TEMP (site testing): 5 minutes. Set to 30 * 24 * 60 * 60 * 1000 for launch.
+ * TEMP (site testing): 30 minutes. Set to 30 * 24 * 60 * 60 * 1000 for launch.
  */
-export const SUPPORT_PERIOD_MS = 5 * 60 * 1000;
+export const SUPPORT_PERIOD_MS = 30 * 60 * 1000;
 
 const PLAN_DESCRIPTIONS: Record<SubscriptionPlanSlug, string> = {
   explorer: 'Explorer Support',

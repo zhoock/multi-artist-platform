@@ -82,8 +82,8 @@ describe('support period', () => {
     process.env = { ...savedEnv };
   });
 
-  test('SUPPORT_PERIOD_MS is 5 minutes during site testing', () => {
-    expect(SUPPORT_PERIOD_MS).toBe(5 * 60 * 1000);
+  test('SUPPORT_PERIOD_MS is 30 minutes during site testing', () => {
+    expect(SUPPORT_PERIOD_MS).toBe(30 * 60 * 1000);
   });
 
   test.each([
@@ -248,6 +248,9 @@ describe('fulfillSubscriptionPayment', () => {
   });
 
   test('creates new subscription with catalog plan and slots', async () => {
+    delete process.env.DEV_PAYMENT_MODE;
+    process.env.CONTEXT = 'production';
+    process.env.NODE_ENV = 'production';
     const startedAt = new Date('2026-06-20T12:00:00.000Z');
     const expiresAt = computeSupportExpiresAt(startedAt);
 

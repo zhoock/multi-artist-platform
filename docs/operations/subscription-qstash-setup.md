@@ -49,19 +49,19 @@ File: `database/migrations/082_subscription_renewal_schedule.sql`
 4. Inspect `subscriptions` row: `renewal_schedule_message_id`, `renewal_schedule_due_at` (~5 min ahead), `renewal_schedule_generation` = 1.
 5. In Upstash QStash **Logs**, confirm a message is scheduled to `/api/internal/subscription-renewal-tick`.
 6. When the message fires, Netlify logs should show `outcome: "shadow"` — **no** new YooKassa renewal charge from QStash.
-7. Minute cron (`scheduled-subscription-renewals`) still performs real renewals in live scheduler mode — unchanged.
+7. With `SUBSCRIPTION_QSTASH_TICK_LIVE` unset, the tick logs `outcome: "shadow"` and does not charge.
 
-## Phase 2A — recovery (implemented, off by default)
+## Schedule repair (QStash, not Netlify cron)
 
-Migration `083_subscription_renewal_schedule_needs_sync.sql` adds `renewal_schedule_needs_sync`.
+`POST /api/internal/subscription-renewal-reconcile` repairs missing or stale `renewal_schedule_*` rows. It does not charge.
 
-| Variable                                | Purpose                                                                                        |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `SUBSCRIPTION_RENEWAL_RECOVERY_ENABLED` | Enables `scheduled-subscription-renewal-recovery` handler (cron `0 */6 * * *` in netlify.toml) |
+Register it only during an approved cutover:
 
-Recovery cycle runs **payment reconcile + QStash schedule repair only** — no mass `attemptRenewalChargeForSubscription`.
+```bash
+npx tsx scripts/qstash-ensure-reconcile-schedule.ts
+```
 
-Minute cron `scheduled-subscription-renewals` (`*/1`) is unchanged.
+Cron: `*/15 * * * *` (96 messages/day). Netlify schedules for subscription renewal and recovery are removed from `netlify.toml`. Do not deploy that removal until `SUBSCRIPTION_QSTASH_TICK_LIVE` is turned on in the same window — otherwise nothing charges.
 
 ## Phase 2B — test site cutover
 

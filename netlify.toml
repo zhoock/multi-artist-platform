@@ -288,6 +288,13 @@
   status = 200
   force = true
 
+# QStash periodic schedule repair (internal; signature-verified; no charges)
+[[redirects]]
+  from = "/api/internal/subscription-renewal-reconcile"
+  to = "/.netlify/functions/subscription-renewal-reconcile"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "/api/subscription/payment-method"
   to = "/.netlify/functions/delete-subscription-payment-method"
@@ -433,13 +440,6 @@
 # Hero: Sharp + 9× Storage; default 10s can cut off the HTTP response after uploads succeed.
 [functions."upload-file"]
   timeout = 60
-
-[functions."scheduled-subscription-renewals"]
-  schedule = "*/1 * * * *"
-
-# Phase 2A recovery (payment + QStash schedule repair). Handler is no-op unless SUBSCRIPTION_RENEWAL_RECOVERY_ENABLED=true.
-[functions."scheduled-subscription-renewal-recovery"]
-  schedule = "0 */6 * * *"
 
 [functions."scheduled-user-notifications-cleanup"]
   schedule = "0 4 * * *"

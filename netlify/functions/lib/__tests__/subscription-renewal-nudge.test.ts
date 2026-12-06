@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, jest, test } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, jest, test } from '@jest/globals';
 
 jest.mock('../subscription-feature-flag', () => ({
   isSubscriptionAutoRenewEnabled: jest.fn(() => true),
@@ -34,10 +34,22 @@ const mockedAttempt = attemptRenewalChargeForSubscription as jest.MockedFunction
 >;
 
 describe('nudgeRenewalChargeIfDueForUser', () => {
+  const originalEnabled = process.env.SUBSCRIPTION_QSTASH_ENABLED;
+  const originalSchedule = process.env.SUBSCRIPTION_QSTASH_SCHEDULE_ENABLED;
+
   beforeEach(() => {
     mockedGetSub.mockReset();
     mockedList.mockReset();
     mockedAttempt.mockReset();
+    delete process.env.SUBSCRIPTION_QSTASH_ENABLED;
+    delete process.env.SUBSCRIPTION_QSTASH_SCHEDULE_ENABLED;
+  });
+
+  afterEach(() => {
+    if (originalEnabled === undefined) delete process.env.SUBSCRIPTION_QSTASH_ENABLED;
+    else process.env.SUBSCRIPTION_QSTASH_ENABLED = originalEnabled;
+    if (originalSchedule === undefined) delete process.env.SUBSCRIPTION_QSTASH_SCHEDULE_ENABLED;
+    else process.env.SUBSCRIPTION_QSTASH_SCHEDULE_ENABLED = originalSchedule;
   });
 
   test('attempts charge when subscription is charge-ready', async () => {

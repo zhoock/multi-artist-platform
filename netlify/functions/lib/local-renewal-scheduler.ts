@@ -1,6 +1,6 @@
 /**
  * PR-10.4 — Local development sidecar gating for scheduled-subscription-renewals.
- * Dev tooling only; production uses Netlify Scheduled Functions (netlify.toml).
+ * Dev tooling only. Production renewals are QStash ticks, not a Netlify schedule.
  */
 
 import crypto from 'node:crypto';

@@ -14,6 +14,7 @@ import {
   queueRenewalScheduleSync,
 } from './subscription-renewal-schedule';
 import { resolveSubscriptionRenewalTickUrl } from './subscription-qstash-client';
+import { verifyQStashSignature } from './subscription-qstash-receiver';
 import {
   isSubscriptionQStashEnabled,
   isSubscriptionQStashTickLive,
@@ -77,30 +78,6 @@ export function parseRenewalTickPayload(raw: string | null | undefined): Renewal
   }
 }
 
-async function verifyQStashSignature(params: {
-  body: string;
-  signature: string;
-}): Promise<boolean> {
-  const currentSigningKey = process.env.QSTASH_CURRENT_SIGNING_KEY?.trim();
-  const nextSigningKey = process.env.QSTASH_NEXT_SIGNING_KEY?.trim();
-  if (!currentSigningKey || !nextSigningKey) return false;
-
-  const url = resolveSubscriptionRenewalTickUrl() ?? undefined;
-
-  try {
-    const { Receiver } = await import('@upstash/qstash');
-    const receiver = new Receiver({ currentSigningKey, nextSigningKey });
-    await receiver.verify({
-      signature: params.signature,
-      body: params.body,
-      url,
-    });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 export type ProcessRenewalTickOptions = {
   /** Test-only bypass for signature verification. */
   skipSignatureVerification?: boolean;
@@ -123,7 +100,11 @@ export async function processSubscriptionRenewalTick(
     if (!signature) {
       return { ok: false, statusCode: 401, outcome: 'unauthorized', mode: 'shadow' };
     }
-    const valid = await verifyQStashSignature({ body: params.body, signature });
+    const valid = await verifyQStashSignature({
+      body: params.body,
+      signature,
+      url: resolveSubscriptionRenewalTickUrl(),
+    });
     if (!valid) {
       return { ok: false, statusCode: 401, outcome: 'unauthorized', mode: 'shadow' };
     }

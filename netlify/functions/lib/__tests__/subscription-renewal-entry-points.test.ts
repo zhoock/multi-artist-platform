@@ -13,11 +13,6 @@ const SCAN_DIRS = ['netlify/functions', 'scripts', 'src'];
 const SKIP_DIRS = new Set(['__tests__', 'node_modules', 'dist', '.netlify']);
 
 const ENTRY_POINTS: Record<string, { calls: string[]; guards: string }> = {
-  'netlify/functions/scheduled-subscription-renewals.ts': {
-    calls: ['runRenewalCycle'],
-    guards:
-      'SUBSCRIPTION_CRON_SECRET auth + fail-closed SUBSCRIPTION_SCHEDULER_LIVE/DRY_RUN mode (production path)',
-  },
   'netlify/functions/lib/local-renewal-scheduler.ts': {
     calls: ['runRenewalCycle'],
     guards:
@@ -30,7 +25,17 @@ const ENTRY_POINTS: Record<string, { calls: string[]; guards: string }> = {
   },
   'netlify/functions/lib/subscription-renewal-engine.ts': {
     calls: ['attemptRenewalChargeForSubscription'],
-    guards: 'internal: called from runRenewalCycle',
+    guards: 'internal: called from runRenewalCycle (local sidecar) and the QStash tick handler',
+  },
+  'netlify/functions/lib/subscription-renewal-tick-handler.ts': {
+    calls: ['attemptRenewalChargeForSubscription'],
+    guards:
+      'QStash signature; scheduleGeneration, intent and dueAt must match the row; charge only when SUBSCRIPTION_QSTASH_TICK_LIVE',
+  },
+  'netlify/functions/lib/subscription-renewal-nudge.ts': {
+    calls: ['attemptRenewalChargeForSubscription'],
+    guards:
+      'no charge when SUBSCRIPTION_QSTASH_SCHEDULE_ENABLED; otherwise live scheduler mode and charge-ready id',
   },
   'scripts/seed-autorenew-ui-proof.ts': {
     calls: ['attemptRenewalChargeForSubscription'],
@@ -119,17 +124,23 @@ describe('renewal entry points', () => {
     expect(discoverEntryPoints()).toEqual(expected);
   });
 
-  test('handler resolves the fail-closed run mode before calling runRenewalCycle', () => {
+  test('QStash tick verifies the signature before it can charge', () => {
     const source = readFileSync(
-      join(ROOT, 'netlify/functions/scheduled-subscription-renewals.ts'),
+      join(ROOT, 'netlify/functions/lib/subscription-renewal-tick-handler.ts'),
       'utf8'
     );
-    const authAt = source.indexOf('authorizeScheduledRenewalInvocation(event)');
-    const modeAt = source.indexOf('resolveSchedulerRunMode()');
-    const cycleAt = source.indexOf('runRenewalCycle(new Date())');
+    const signatureAt = source.indexOf('verifyQStashSignature');
+    const chargeAt = source.lastIndexOf('attemptRenewalChargeForSubscription');
+    expect(signatureAt).toBeGreaterThan(-1);
+    expect(chargeAt).toBeGreaterThan(signatureAt);
+  });
 
-    expect(authAt).toBeGreaterThan(-1);
-    expect(modeAt).toBeGreaterThan(authAt);
-    expect(cycleAt).toBeGreaterThan(modeAt);
+  test('reconcile handler does not call the charge engine', () => {
+    const source = readFileSync(
+      join(ROOT, 'netlify/functions/lib/subscription-renewal-reconcile-handler.ts'),
+      'utf8'
+    );
+    expect(source.includes('attemptRenewalChargeForSubscription')).toBe(false);
+    expect(source.includes('runRenewalCycle')).toBe(false);
   });
 });
