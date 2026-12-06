@@ -6,16 +6,17 @@ Deferred renewal ticks for Multi Artist Platform. **Phase 1** publishes schedule
 
 Set in **Functions** scope (and matching deploy context):
 
-| Variable                               | Required          | Description                                                                           |
-| -------------------------------------- | ----------------- | ------------------------------------------------------------------------------------- |
-| `QSTASH_TOKEN`                         | For publishing    | Upstash Console → QStash → token                                                      |
-| `QSTASH_CURRENT_SIGNING_KEY`           | For tick endpoint | Verify incoming QStash requests                                                       |
-| `QSTASH_NEXT_SIGNING_KEY`              | For tick endpoint | Key rotation                                                                          |
-| `SUBSCRIPTION_QSTASH_ENABLED`          | Yes (shadow)      | Master flag                                                                           |
-| `SUBSCRIPTION_QSTASH_SCHEDULE_ENABLED` | Yes (shadow)      | Actually publish/cancel messages                                                      |
-| `SUBSCRIPTION_QSTASH_TICK_LIVE`        | No                | Default **unset/false** — tick validates only, no charge                              |
-| `SUBSCRIPTION_RENEWAL_TICK_URL`        | Optional          | Full callback URL; default `${PUBLIC_APP_URL}/api/internal/subscription-renewal-tick` |
-| `PUBLIC_APP_URL`                       | Recommended       | Site origin for default tick URL                                                      |
+| Variable                               | Required       | Description                                                                                      |
+| -------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------ |
+| `QSTASH_TOKEN`                         | For publishing | Upstash Console → QStash → token                                                                 |
+| `QSTASH_CURRENT_SIGNING_KEY`           | For callbacks  | Verify incoming QStash requests (tick, reconcile, recover)                                       |
+| `QSTASH_NEXT_SIGNING_KEY`              | For callbacks  | Key rotation                                                                                     |
+| `SUBSCRIPTION_QSTASH_ENABLED`          | Yes (shadow)   | Master flag                                                                                      |
+| `SUBSCRIPTION_QSTASH_SCHEDULE_ENABLED` | Yes (shadow)   | Actually publish/cancel messages                                                                 |
+| `SUBSCRIPTION_QSTASH_TICK_LIVE`        | No             | Default **unset/false** — tick validates only, no charge                                         |
+| `PUBLIC_APP_URL`                       | Recommended    | Site origin for default callback URLs; Netlify `URL` is used when `PUBLIC_APP_URL` is unset      |
+| `SUBSCRIPTION_RENEWAL_TICK_URL`        | Optional       | Full tick callback URL; default `${PUBLIC_APP_URL}/api/internal/subscription-renewal-tick`       |
+| `SUBSCRIPTION_RENEWAL_RECOVER_URL`     | Optional       | Full recover callback URL; default `${PUBLIC_APP_URL}/api/internal/subscription-renewal-recover` |
 
 Do **not** enable on production until phase 2 approval.
 
@@ -51,11 +52,34 @@ File: `database/migrations/082_subscription_renewal_schedule.sql`
 6. When the message fires, Netlify logs should show `outcome: "shadow"` — **no** new YooKassa renewal charge from QStash.
 7. With `SUBSCRIPTION_QSTASH_TICK_LIVE` unset, the tick logs `outcome: "shadow"` and does not charge.
 
-## Schedule repair (QStash, not Netlify cron)
+## Addressed recovery (QStash, one subscription or payment)
 
-`POST /api/internal/subscription-renewal-reconcile` repairs missing or stale `renewal_schedule_*` rows. It does not charge.
+`POST /api/internal/subscription-renewal-recover` handles **one** deferred recovery job per QStash message (not a batch). Netlify redirects this path to `subscription-renewal-recover`; QStash must POST the **same** URL that was used at publish time (see `SUBSCRIPTION_RENEWAL_RECOVER_URL` / `PUBLIC_APP_URL` above).
 
-Register it only during an approved cutover:
+**Auth:** `Upstash-Signature` verified with `QSTASH_*_SIGNING_KEY`. Requires `SUBSCRIPTION_QSTASH_ENABLED=true`; otherwise the handler returns **503** `disabled`.
+
+**Publishing:** The app enqueues messages via `QSTASH_TOKEN` when renewal code calls addressed recovery (e.g. after a failed renewal POST or schedule sync). There is **no** recurring Netlify cron for this endpoint — only per-failure QStash messages with deduplication ids such as `recover-payment-{subscriptionPaymentId}-attempt-{n}`.
+
+**JSON body** (one of):
+
+| `kind`     | Fields                                                               | Handler action                                                                    |
+| ---------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `payment`  | `subscriptionPaymentId` (UUID), `recoveryAttempt` (integer **1–10**) | `reconcileOneRenewalAttempt` for that row; may chain `retry_later` up to 10 times |
+| `schedule` | `subscriptionId` (UUID)                                              | `subscriptionScheduleNeedsRepairAsync` → `syncRenewalSchedule` if repair needed   |
+
+Optional `reason` is logged only. Stale payloads (e.g. `recoveryAttempt` mismatch) return **200** `noop`.
+
+**Does not:** run tick charges, scan all subscriptions, or replace the periodic reconcile endpoint below.
+
+## Recovery reconcile (QStash, not Netlify cron)
+
+`POST /api/internal/subscription-renewal-reconcile` runs the renewal **recovery cycle** (no new tick charges):
+
+- Cleans **legacy** orphan pending renewal rows only (`subscription_id` IS NULL, no `first_post_at`, no `provider_payment_id`).
+- Resumes unresolved renewal payment rows (PR-3b GET/POST YooKassa sync).
+- Repairs missing or stale `renewal_schedule_*` rows (up to 50 subscriptions per call).
+
+Register the recurring schedule only during an approved cutover:
 
 ```bash
 npx tsx scripts/qstash-ensure-reconcile-schedule.ts

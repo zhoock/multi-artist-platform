@@ -14,18 +14,27 @@ jest.mock('../subscription-qstash-flags', () => ({
   isSubscriptionQStashScheduleEnabled: jest.fn(() => true),
 }));
 
-jest.mock('../subscription-renewal-schedule', () => ({
-  loadSubscriptionScheduleRow: jest.fn(),
-  resolveRenewalScheduleTarget: jest.requireActual('../subscription-renewal-schedule')
-    .resolveRenewalScheduleTarget,
-  syncRenewalSchedule: jest.fn(),
+jest.mock('../subscription-qstash-client', () => ({
+  isRenewalScheduleMessageInactive: jest.fn(async () => false),
 }));
+
+jest.mock('../subscription-renewal-schedule', () => {
+  const actual = jest.requireActual('../subscription-renewal-schedule') as Record<string, unknown>;
+  return {
+    loadSubscriptionScheduleRow: jest.fn(),
+    resolveRenewalScheduleTarget: actual.resolveRenewalScheduleTarget,
+    scheduleMatchesTarget: actual.scheduleMatchesTarget,
+    syncRenewalSchedule: jest.fn(),
+  };
+});
 
 import { query } from '../db';
 import { loadSubscriptionScheduleRow, syncRenewalSchedule } from '../subscription-renewal-schedule';
+import { isRenewalScheduleMessageInactive } from '../subscription-qstash-client';
 import {
   reconcileSubscriptionRenewalSchedules,
   subscriptionScheduleNeedsRepair,
+  subscriptionScheduleNeedsRepairAsync,
 } from '../subscription-renewal-schedule-reconcile';
 
 const mockedQuery = query as jest.MockedFunction<typeof query>;
@@ -38,6 +47,31 @@ const SUBSCRIPTION_ID = '11111111-1111-4111-8111-111111111111';
 
 beforeEach(() => {
   jest.clearAllMocks();
+});
+
+const mockedInactive = isRenewalScheduleMessageInactive as jest.MockedFunction<
+  typeof isRenewalScheduleMessageInactive
+>;
+
+describe('subscriptionScheduleNeedsRepairAsync', () => {
+  test('detects inactive DELIVERED message when metadata matches', async () => {
+    mockedInactive.mockResolvedValueOnce(true);
+    const row = {
+      id: SUBSCRIPTION_ID,
+      user_id: 'u',
+      status: 'active' as const,
+      payment_method_id: 'pm',
+      next_charge_at: new Date('2026-08-07T12:05:00.000Z'),
+      expires_at: new Date('2026-08-07T12:05:00.000Z'),
+      renewal_schedule_message_id: 'msg-delivered',
+      renewal_schedule_due_at: new Date('2026-08-07T12:05:00.000Z'),
+      renewal_schedule_intent: 'charge' as const,
+      renewal_schedule_generation: 1,
+      renewal_schedule_needs_sync: false,
+    };
+    expect(subscriptionScheduleNeedsRepair(row)).toBe(false);
+    await expect(subscriptionScheduleNeedsRepairAsync(row)).resolves.toBe(true);
+  });
 });
 
 describe('subscriptionScheduleNeedsRepair', () => {

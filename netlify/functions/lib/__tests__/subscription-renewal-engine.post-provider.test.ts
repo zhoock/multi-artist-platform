@@ -69,6 +69,7 @@ jest.mock('../subscription-billing', () => ({
   cleanupPendingRenewalPaymentWithClient: jest.fn(),
   createRenewalAttemptRow: jest.fn(),
   findUnresolvedRenewalAttemptForSubscription: jest.fn(async () => null),
+  getRenewalAttemptForReconciliation: jest.fn(),
   getPlanAmountRub: jest.fn(() => 1),
   getPlanDefinition: jest.fn(() => ({ description: 'test' })),
   getPlanPriceCurrencyCode: jest.fn(() => 'RUB'),
@@ -98,6 +99,7 @@ import {
   cleanupPendingRenewalPaymentWithClient,
   createRenewalAttemptRow,
   findUnresolvedRenewalAttemptForSubscription,
+  getRenewalAttemptForReconciliation,
   getRenewalAttemptPostIdentity,
   hasUnresolvedRenewalPostStartedWithClient,
 } from '../subscription-billing';
@@ -113,6 +115,10 @@ const mockedCreateAttempt = createRenewalAttemptRow as jest.MockedFunction<
 const mockedFindUnresolved = findUnresolvedRenewalAttemptForSubscription as jest.MockedFunction<
   typeof findUnresolvedRenewalAttemptForSubscription
 >;
+const mockedGetRenewalAttemptForReconciliation =
+  getRenewalAttemptForReconciliation as jest.MockedFunction<
+    typeof getRenewalAttemptForReconciliation
+  >;
 const mockedPostIdentity = getRenewalAttemptPostIdentity as jest.MockedFunction<
   typeof getRenewalAttemptPostIdentity
 >;
@@ -223,6 +229,16 @@ beforeEach(() => {
   });
 
   mockedFindUnresolved.mockResolvedValue(null);
+  mockedGetRenewalAttemptForReconciliation.mockResolvedValue({
+    id: PAYMENT_ROW_ID,
+    user_id: USER_ID,
+    subscription_id: SUB_ID,
+    provider_payment_id: PROVIDER_PAYMENT_ID,
+    first_post_at: new Date('2026-08-05T12:00:00.000Z'),
+    status: 'pending',
+    dispatch_phase: null,
+    raw_last_event: {},
+  });
   mockedCreateAttempt.mockResolvedValue(PAYMENT_ROW_ID);
   mockedPostIdentity.mockResolvedValue({
     ok: true,

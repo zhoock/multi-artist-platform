@@ -295,6 +295,13 @@
   status = 200
   force = true
 
+# QStash addressed subscription recovery (internal; signature-verified; no batch)
+[[redirects]]
+  from = "/api/internal/subscription-renewal-recover"
+  to = "/.netlify/functions/subscription-renewal-recover"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "/api/subscription/payment-method"
   to = "/.netlify/functions/delete-subscription-payment-method"

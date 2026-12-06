@@ -7,9 +7,12 @@ import { isMissingColumnError, isMissingRelationError, query } from './db';
 import { isSubscriptionAutoRenewEnabled } from './subscription-feature-flag';
 import {
   cancelQStashMessage,
+  evaluateRenewalScheduleTickHealth,
+  isRenewalScheduleMessageInactive,
   publishRenewalTickMessage,
   resolveSubscriptionRenewalTickUrl,
 } from './subscription-qstash-client';
+import { maybeQueueScheduleRecovery } from './subscription-renewal-recovery-publish';
 import { isSubscriptionQStashScheduleEnabled } from './subscription-qstash-flags';
 import {
   renewalScheduleDueAtIso,
@@ -197,6 +200,47 @@ export function scheduleMatchesTarget(
   return true;
 }
 
+async function flagRenewalScheduleNeedsSync(subscriptionId: string): Promise<void> {
+  try {
+    await query(
+      `UPDATE subscriptions
+       SET renewal_schedule_needs_sync = true,
+           updated_at = CURRENT_TIMESTAMP
+       WHERE id = $1::uuid`,
+      [subscriptionId]
+    );
+  } catch (error) {
+    if (!isMissingColumnError(error)) throw error;
+  }
+}
+
+/**
+ * Metadata matches billing target — adjust needs_sync only when QStash tick is verified active.
+ * inactive → flag needs_sync; unknown → fail closed (no clear).
+ */
+export async function reconcileNeedsSyncWhenScheduleMetadataMatches(
+  subscriptionId: string,
+  row: Pick<
+    SubscriptionScheduleRow,
+    'renewal_schedule_message_id' | 'renewal_schedule_due_at' | 'renewal_schedule_intent'
+  >,
+  target: RenewalScheduleTarget
+): Promise<'cleared' | 'flagged' | 'left_unchanged'> {
+  if (!scheduleMatchesTarget(row, target)) {
+    return 'left_unchanged';
+  }
+  const health = await evaluateRenewalScheduleTickHealth(row.renewal_schedule_message_id);
+  if (health === 'active') {
+    await clearRenewalScheduleNeedsSync(subscriptionId);
+    return 'cleared';
+  }
+  if (health === 'inactive') {
+    await flagRenewalScheduleNeedsSync(subscriptionId);
+    return 'flagged';
+  }
+  return 'left_unchanged';
+}
+
 async function clearRenewalScheduleNeedsSync(subscriptionId: string): Promise<void> {
   try {
     await query(
@@ -234,24 +278,14 @@ export async function markRenewalScheduleSyncRequested(subscriptionId: string): 
 
   const target = resolveRenewalScheduleTarget(row);
   if (target && scheduleMatchesTarget(row, target)) {
-    await clearRenewalScheduleNeedsSync(subscriptionId);
+    await reconcileNeedsSyncWhenScheduleMetadataMatches(subscriptionId, row, target);
     return;
   }
   if (!target && !row.renewal_schedule_message_id?.trim()) {
     return;
   }
 
-  try {
-    await query(
-      `UPDATE subscriptions
-       SET renewal_schedule_needs_sync = true,
-           updated_at = CURRENT_TIMESTAMP
-       WHERE id = $1::uuid`,
-      [subscriptionId]
-    );
-  } catch (error) {
-    if (!isMissingColumnError(error)) throw error;
-  }
+  await flagRenewalScheduleNeedsSync(subscriptionId);
 }
 
 function scheduleIsUnchanged(row: SubscriptionScheduleRow, target: RenewalScheduleTarget): boolean {
@@ -282,7 +316,9 @@ async function planRenewalSchedule(
   }
 
   if (scheduleIsUnchanged(row, target)) {
-    return { action: 'unchanged', subscriptionId: row.id };
+    if (!(await isRenewalScheduleMessageInactive(row.renewal_schedule_message_id))) {
+      return { action: 'unchanged', subscriptionId: row.id };
+    }
   }
 
   const previousGeneration = row.renewal_schedule_generation ?? 0;
@@ -450,6 +486,7 @@ async function applyRenewalSchedulePlan(plan: SchedulePlan): Promise<ScheduleSyn
       },
       'error'
     );
+    maybeQueueScheduleRecovery(plan.subscriptionId, 'publish_failed');
     return { status: 'skipped', detail: 'publish_failed' };
   }
 
@@ -464,6 +501,7 @@ async function applyRenewalSchedulePlan(plan: SchedulePlan): Promise<ScheduleSyn
       },
       'error'
     );
+    maybeQueueScheduleRecovery(plan.subscriptionId, 'publish_failed');
     return { status: 'skipped', detail: 'publish_failed' };
   }
 
@@ -497,6 +535,12 @@ async function applyRenewalSchedulePlan(plan: SchedulePlan): Promise<ScheduleSyn
     deduplicated: published.deduplicated,
     needsSync: persistOutcome === 'failed',
   });
+
+  if (persistOutcome === 'failed') {
+    maybeQueueScheduleRecovery(plan.subscriptionId, 'persist_retry_failed', {
+      dedupSuffix: `g${plan.scheduleGeneration}`,
+    });
+  }
 
   return {
     status: 'scheduled',
@@ -593,6 +637,14 @@ async function runQueuedRenewalScheduleSync(subscriptionId: string): Promise<Sch
     }
   }
 
+  if (
+    last.detail === 'exhausted_retries' ||
+    last.detail === 'lock_busy' ||
+    last.detail === 'stale_after_publish'
+  ) {
+    maybeQueueScheduleRecovery(subscriptionId, 'queue_exhausted');
+  }
+
   return last;
 }
 
@@ -631,7 +683,14 @@ export async function maybeQueueRenewalScheduleSync(subscriptionId: string): Pro
 
   const target = resolveRenewalScheduleTarget(row);
   if (target && scheduleMatchesTarget(row, target)) {
-    await clearRenewalScheduleNeedsSync(subscriptionId);
+    const outcome = await reconcileNeedsSyncWhenScheduleMetadataMatches(
+      subscriptionId,
+      row,
+      target
+    );
+    if (outcome === 'flagged') {
+      queueRenewalScheduleSync(subscriptionId);
+    }
     return;
   }
   if (!target && !row.renewal_schedule_message_id?.trim()) {

@@ -11,8 +11,13 @@ jest.mock('../subscription-renewal-schedule-lock', () => ({
   },
 }));
 
+jest.mock('../subscription-renewal-recovery-publish', () => ({
+  maybeQueueScheduleRecovery: jest.fn(),
+}));
+
 jest.mock('../subscription-qstash-client', () => ({
   cancelQStashMessage: jest.fn(async () => true),
+  isRenewalScheduleMessageInactive: jest.fn(async () => false),
   publishRenewalTickMessage: jest.fn(async () => ({ messageId: 'msg-new', deduplicated: false })),
   resolveSubscriptionRenewalTickUrl: jest.fn(
     () => 'https://example.test/api/internal/subscription-renewal-tick'
@@ -31,7 +36,12 @@ jest.mock('../subscription-feature-flag', () => ({
 
 import { query } from '../db';
 import { isSubscriptionAutoRenewEnabled } from '../subscription-feature-flag';
-import { cancelQStashMessage, publishRenewalTickMessage } from '../subscription-qstash-client';
+import { maybeQueueScheduleRecovery } from '../subscription-renewal-recovery-publish';
+import {
+  cancelQStashMessage,
+  isRenewalScheduleMessageInactive,
+  publishRenewalTickMessage,
+} from '../subscription-qstash-client';
 import {
   awaitRenewalScheduleSync,
   queueRenewalScheduleSync,
@@ -46,6 +56,12 @@ const mockedPublish = publishRenewalTickMessage as jest.MockedFunction<
   typeof publishRenewalTickMessage
 >;
 const mockedCancel = cancelQStashMessage as jest.MockedFunction<typeof cancelQStashMessage>;
+const mockedInactive = isRenewalScheduleMessageInactive as jest.MockedFunction<
+  typeof isRenewalScheduleMessageInactive
+>;
+const mockedQueueRecovery = maybeQueueScheduleRecovery as jest.MockedFunction<
+  typeof maybeQueueScheduleRecovery
+>;
 const mockedAutoRenew = isSubscriptionAutoRenewEnabled as jest.MockedFunction<
   typeof isSubscriptionAutoRenewEnabled
 >;
@@ -120,6 +136,27 @@ describe('syncRenewalSchedule', () => {
     expect(mockedPublish).toHaveBeenCalledTimes(1);
     expect(mockedPublish.mock.calls[0]?.[0].body.scheduleGeneration).toBe(1);
     expect(mockedCancel).not.toHaveBeenCalled();
+  });
+
+  test('republishes when metadata matches but QStash message is inactive (DELIVERED)', async () => {
+    mockedInactive.mockResolvedValueOnce(true);
+    mockedQuery.mockResolvedValueOnce({
+      rows: [
+        baseRow({
+          renewal_schedule_message_id: 'msg-delivered',
+          renewal_schedule_due_at: DUE,
+          renewal_schedule_intent: 'charge',
+          renewal_schedule_generation: 3,
+        }),
+      ],
+    });
+    mockedQuery.mockResolvedValueOnce({ rows: [{ id: SUBSCRIPTION_ID }] });
+
+    const result = await syncRenewalSchedule(SUBSCRIPTION_ID, NOW);
+
+    expect(result.status).toBe('scheduled');
+    expect(mockedPublish).toHaveBeenCalledTimes(1);
+    expect(mockedPublish.mock.calls[0]?.[0].body.scheduleGeneration).toBe(4);
   });
 
   test('unchanged when needs_sync is true but schedule already matches — no publish', async () => {
@@ -211,6 +248,7 @@ describe('syncRenewalSchedule', () => {
     const first = await syncRenewalSchedule(SUBSCRIPTION_ID, NOW);
     expect(first.detail).toBe('publish_failed');
     expect(mockedCancel).not.toHaveBeenCalled();
+    expect(mockedQueueRecovery).toHaveBeenCalledWith(SUBSCRIPTION_ID, 'publish_failed');
   });
 
   test('duplicate sync with matching schedule does not bump generation', async () => {

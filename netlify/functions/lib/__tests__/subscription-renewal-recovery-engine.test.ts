@@ -37,7 +37,12 @@ describe('runSubscriptionRenewalRecoveryCycle', () => {
 
     expect(reconcileOrphanPendingRenewalsBeforeChargeSelection).toHaveBeenCalled();
     expect(reconcileUnresolvedRenewalAttempts).toHaveBeenCalled();
-    expect(reconcileSubscriptionRenewalSchedules).toHaveBeenCalled();
+    expect(reconcileSubscriptionRenewalSchedules).toHaveBeenCalledWith(
+      50,
+      new Date('2026-08-07T12:00:00.000Z')
+    );
+    expect(result.paymentReconcile.examined).toBe(1);
     expect(result.scheduleReconcile.synced).toBe(1);
+    expect(result.orphanReconcileRan).toBe(true);
   });
 });

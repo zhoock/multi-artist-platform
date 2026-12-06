@@ -455,7 +455,9 @@ export interface RenewalAttemptDispatchState {
   dispatch_phase: string | null;
 }
 
-export type RenewalAttemptReconcileRow = RenewalAttemptDispatchState;
+export type RenewalAttemptReconcileRow = RenewalAttemptDispatchState & {
+  raw_last_event?: unknown;
+};
 
 export async function getRenewalAttemptDispatchState(
   subscriptionPaymentId: string,
@@ -470,6 +472,29 @@ export async function getRenewalAttemptDispatchState(
          AND kind = 'renewal'
        LIMIT 1`,
       [subscriptionPaymentId, userId]
+    );
+    return result.rows[0] ?? null;
+  } catch (error) {
+    if (isMissingRelationError(error)) return null;
+    throw error;
+  }
+}
+
+/** Single renewal row for addressed recovery / reconcile. */
+export async function getRenewalAttemptForReconciliation(
+  subscriptionPaymentId: string
+): Promise<RenewalAttemptReconcileRow | null> {
+  const id = subscriptionPaymentId?.trim();
+  if (!id) return null;
+  try {
+    const result = await query<RenewalAttemptReconcileRow>(
+      `SELECT id, user_id, subscription_id, provider_payment_id, first_post_at, status, dispatch_phase,
+              raw_last_event
+       FROM subscription_payments
+       WHERE id = $1::uuid
+         AND kind = 'renewal'
+       LIMIT 1`,
+      [id]
     );
     return result.rows[0] ?? null;
   } catch (error) {

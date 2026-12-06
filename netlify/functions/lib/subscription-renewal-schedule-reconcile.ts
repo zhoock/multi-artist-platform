@@ -9,9 +9,11 @@ import {
   renewalScheduleDueAtMatches,
   RENEWAL_SCHEDULE_DUE_TOLERANCE_MS,
 } from './subscription-renewal-schedule-due';
+import { isRenewalScheduleMessageInactive } from './subscription-qstash-client';
 import {
   loadSubscriptionScheduleRow,
   resolveRenewalScheduleTarget,
+  scheduleMatchesTarget,
   syncRenewalSchedule,
 } from './subscription-renewal-schedule';
 import { logSubscriptionEvent, SUBSCRIPTION_LOG_EVENTS } from './subscription-observability';
@@ -103,6 +105,22 @@ export function subscriptionScheduleNeedsRepair(
   if (!renewalScheduleDueAtMatches(row.renewal_schedule_due_at, target.dueAt)) return true;
 
   return false;
+}
+
+/**
+ * Repair check including inactive QStash ticks (DELIVERED) when DB metadata still matches target.
+ * Does not call QStash unless metadata already matches — avoids extra API traffic on drift cases.
+ */
+export async function subscriptionScheduleNeedsRepairAsync(
+  row: NonNullable<Awaited<ReturnType<typeof loadSubscriptionScheduleRow>>>,
+  now: Date = new Date()
+): Promise<boolean> {
+  if (subscriptionScheduleNeedsRepair(row, now)) return true;
+
+  const target = resolveRenewalScheduleTarget(row, now);
+  if (!target || !scheduleMatchesTarget(row, target)) return false;
+
+  return isRenewalScheduleMessageInactive(row.renewal_schedule_message_id);
 }
 
 export async function reconcileSubscriptionRenewalSchedules(

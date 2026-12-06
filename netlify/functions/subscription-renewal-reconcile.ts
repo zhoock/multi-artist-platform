@@ -1,5 +1,5 @@
 /**
- * QStash schedule — repair missing or stale renewal schedules. No charges.
+ * QStash schedule — repair unresolved renewal payments and renewal schedules. No tick charges.
  * POST /api/internal/subscription-renewal-reconcile
  */
 
@@ -43,7 +43,9 @@ export const handler: Handler = async (event) => {
     body: JSON.stringify({
       success: result.ok,
       outcome: result.outcome,
+      payment: result.payment,
       schedule: result.schedule,
+      orphanReconcileRan: result.orphanReconcileRan ?? false,
     }),
   };
 };

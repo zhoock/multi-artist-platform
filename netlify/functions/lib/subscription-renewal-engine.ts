@@ -14,6 +14,7 @@ import {
   cleanupPendingRenewalPaymentWithClient,
   createRenewalAttemptRow,
   findUnresolvedRenewalAttemptForSubscription,
+  getRenewalAttemptForReconciliation,
   getPlanAmountRub,
   getPlanDefinition,
   getPlanPriceCurrencyCode,
@@ -31,6 +32,7 @@ import {
 } from './subscription-provider-payment';
 import { processSubscriptionProviderPayment } from './subscription-payment-router';
 import { applySubscriptionPeriodEnded } from './subscription-renewal-fulfillment';
+import { maybeQueuePaymentRecovery } from './subscription-renewal-recovery-publish';
 import { reconcileUnresolvedRenewalAttempts } from './subscription-renewal-reconcile';
 import {
   extendSubscriptionObservability,
@@ -710,6 +712,11 @@ export async function attemptRenewalChargeForSubscription(
           },
           'warn'
         );
+        maybeQueuePaymentRecovery(
+          subscriptionPaymentId,
+          subscription.userId,
+          'provider_id_use_get'
+        );
         return 'skipped';
       }
       await rollbackPreProvider();
@@ -854,6 +861,20 @@ export async function attemptRenewalChargeForSubscription(
       subscriptionPaymentId,
       error,
     });
+    if (subscriptionPaymentId) {
+      const attempt = await getRenewalAttemptForReconciliation(subscriptionPaymentId);
+      if (
+        attempt &&
+        attempt.dispatch_phase !== 'needs_review' &&
+        (attempt.status === 'pending' || attempt.status === 'waiting_for_capture')
+      ) {
+        maybeQueuePaymentRecovery(
+          subscriptionPaymentId,
+          subscription.userId,
+          'post_provider_error'
+        );
+      }
+    }
     return 'error';
   }
 }
