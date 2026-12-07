@@ -14,6 +14,7 @@ import {
 } from '@features/universe/lib/artistCardPlayButtonPhase';
 import { isUniverseSceneOverlayTarget } from '@shared/lib/universeSceneOverlay';
 import './Universe3D.style.scss';
+import { universe3dArtistCardTitleChevronMarkup } from './universe3dArtistCardTitleChevron';
 import {
   HERO_PREVIEW_CAMERA_Z,
   HERO_PREVIEW_HOVER_BREATH_AMP,
@@ -196,9 +197,6 @@ function sampleCloudLabelPositionsWithMinSep(
   }
   return fallback;
 }
-
-const ARTIST_TITLE_CHEVRON_ICON_SVG =
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
 
 const ARTIST_LABEL_CANVAS_WIDTH = 256;
 const ARTIST_LABEL_CANVAS_HEIGHT = 64;
@@ -1145,7 +1143,7 @@ export class Universe3D {
       const anchorData = this.cardAnchorObject.userData as SceneArtist;
       if (anchorData.publicSlug === slug) {
         anchorData.name = name;
-        const titleEl = this.activeCard.querySelector('.universe3d-card__title-text');
+        const titleEl = this.activeCard.querySelector('.universe3d-card__title-label');
         if (titleEl) {
           titleEl.textContent = name;
         }
@@ -1633,16 +1631,22 @@ export class Universe3D {
         const titleLink = document.createElement('a');
         titleLink.className = 'universe3d-card__title';
 
+        const titleTextEl = document.createElement('span');
+        titleTextEl.className = 'universe3d-card__title-text';
+
         const nameEl = document.createElement('span');
-        nameEl.className = 'universe3d-card__title-text';
+        nameEl.className = 'universe3d-card__title-label';
         nameEl.textContent = title;
-        titleLink.appendChild(nameEl);
+        titleTextEl.appendChild(nameEl);
+        titleTextEl.appendChild(document.createTextNode('\u00A0'));
 
         const chevronEl = document.createElement('span');
         chevronEl.className = 'universe3d-card__title-chevron';
         chevronEl.setAttribute('aria-hidden', 'true');
-        chevronEl.innerHTML = ARTIST_TITLE_CHEVRON_ICON_SVG;
-        titleLink.appendChild(chevronEl);
+        chevronEl.innerHTML = universe3dArtistCardTitleChevronMarkup();
+        titleTextEl.appendChild(chevronEl);
+
+        titleLink.appendChild(titleTextEl);
 
         this.bindArtistProfileLink(titleLink, slug);
         titleSlot.replaceWith(titleLink);

@@ -163,7 +163,7 @@ describe('Universe3D artist activation', () => {
       expect(container.querySelector('.universe3d-card')).toBeNull();
       expect(universe.activatePrimaryArtist()).toBe(true);
       expect(container.querySelector('.universe3d-card')).not.toBeNull();
-      expect(container.querySelector('.universe3d-card__title')?.textContent).toBe('Beatles');
+      expect(container.querySelector('.universe3d-card__title-label')?.textContent).toBe('Beatles');
       expect(container.querySelector('.universe3d-card__title-chevron')).not.toBeNull();
 
       universe.destroy();
@@ -182,7 +182,7 @@ describe('Universe3D artist activation', () => {
 
       expect(universe.tryActivateArtistFromClick(event)).toBe(true);
       expect(container.querySelector('.universe3d-card')).not.toBeNull();
-      expect(container.querySelector('.universe3d-card__title')?.textContent).toBe('Beatles');
+      expect(container.querySelector('.universe3d-card__title-label')?.textContent).toBe('Beatles');
 
       universe.destroy();
       container.remove();
@@ -200,7 +200,7 @@ describe('Universe3D artist activation', () => {
 
       expect(universe.tryActivateArtistFromClick(event)).toBe(true);
       expect(container.querySelector('.universe3d-card')).not.toBeNull();
-      expect(container.querySelector('.universe3d-card__title')?.textContent).toBe('Beatles');
+      expect(container.querySelector('.universe3d-card__title-label')?.textContent).toBe('Beatles');
 
       universe.destroy();
       container.remove();
@@ -214,7 +214,7 @@ describe('Universe3D artist activation', () => {
       tapCanvas(universe, 100, 100);
 
       expect(container.querySelector('.universe3d-card')).not.toBeNull();
-      expect(container.querySelector('.universe3d-card__title')?.textContent).toBe('Beatles');
+      expect(container.querySelector('.universe3d-card__title-label')?.textContent).toBe('Beatles');
 
       universe.destroy();
       container.remove();
@@ -229,7 +229,7 @@ describe('Universe3D artist activation', () => {
       tapCanvas(universe, 100, 100);
 
       expect(container.querySelector('.universe3d-card')).not.toBeNull();
-      expect(container.querySelector('.universe3d-card__title')?.textContent).toBe('Beatles');
+      expect(container.querySelector('.universe3d-card__title-label')?.textContent).toBe('Beatles');
 
       universe.destroy();
       container.remove();
@@ -420,13 +420,13 @@ describe('Universe3D artist activation', () => {
       (
         universe as unknown as { handleArtistNodeActivation: (o: THREE.Object3D) => void }
       ).handleArtistNodeActivation(nodes[0]);
-      expect(container.querySelector('.universe3d-card__title')?.textContent).toBe('Beatles');
+      expect(container.querySelector('.universe3d-card__title-label')?.textContent).toBe('Beatles');
 
       (
         universe as unknown as { handleArtistNodeActivation: (o: THREE.Object3D) => void }
       ).handleArtistNodeActivation(nodes[1]);
       expect(container.querySelectorAll('.universe3d-card')).toHaveLength(1);
-      expect(container.querySelector('.universe3d-card__title')?.textContent).toBe('Stones');
+      expect(container.querySelector('.universe3d-card__title-label')?.textContent).toBe('Stones');
 
       universe.destroy();
       container.remove();

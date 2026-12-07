@@ -1,6 +1,9 @@
 @use '../../scss/abstracts/mixins' as *;
 
 .universe3d-ui-layer {
+  --universe3d-card-layout-transition-duration: 220ms;
+  --universe3d-card-layout-transition-easing: ease;
+
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -19,6 +22,21 @@
   border-radius: var(--ms-0);
   box-shadow: 0 var(--ms-01) var(--ms-2) rgb(0 0 0 / 38%);
   overflow: hidden;
+  transition:
+    width var(--universe3d-card-layout-transition-duration)
+      var(--universe3d-card-layout-transition-easing),
+    min-height var(--universe3d-card-layout-transition-duration)
+      var(--universe3d-card-layout-transition-easing),
+    max-height var(--universe3d-card-layout-transition-duration)
+      var(--universe3d-card-layout-transition-easing),
+    min-block-size var(--universe3d-card-layout-transition-duration)
+      var(--universe3d-card-layout-transition-easing),
+    aspect-ratio var(--universe3d-card-layout-transition-duration)
+      var(--universe3d-card-layout-transition-easing);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }
 
 .universe3d-card__media {
@@ -148,13 +166,11 @@
 }
 
 .universe3d-card__title {
-  display: inline-flex;
+  display: block;
   grid-area: title;
   align-self: center;
-  justify-content: flex-start;
-  gap: 0.35em;
-  align-items: center;
   max-width: 100%;
+  min-width: 0;
   color: var(--white, #ffffff);
   font-family: var(--base-font-family);
   font-size: var(--ms-1);
@@ -173,52 +189,53 @@
   }
 }
 
+// Name, NBSP, and chevron share one inline text flow.
 .universe3d-card__title-text {
-  flex: 0 1 auto;
-  min-width: 0;
+  display: inline-block;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  vertical-align: top;
+  line-height: inherit;
 }
 
-// Narrow card: wrap title up to 2 lines (no Play in this row).
-@container universe3d-card (max-width: 21.5rem) {
-  .universe3d-card__title {
-    display: flex;
-    max-width: 100%;
-  }
+.universe3d-card__title-label {
+  display: inline;
+}
 
+// Narrow card: natural wrap up to two lines (max-height clip, no line-clamp).
+@container universe3d-card (max-width: 21.5rem) {
   .universe3d-card__title-text {
-    max-width: calc(100% - 1.35em);
-    display: -webkit-box;
-    line-height: 1;
-    overflow: hidden;
-    text-overflow: ellipsis;
     white-space: normal;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
+    text-overflow: clip;
+    max-height: calc(2 * 1.08 * 1em);
   }
 }
 
 .universe3d-card__title-chevron {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
+  display: inline;
   color: var(--white, #ffffff);
-  transform: translateY(calc(0.07em + 2px)) translateX(0);
+  opacity: 0.92;
   animation: universe3d-card-title-chevron-sway 2.8s ease-in-out infinite;
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
+}
 
-  svg {
-    display: block;
-    inline-size: 1em;
-    block-size: 1em;
+.universe3d-card__title-chevron-svg {
+  display: inline-block;
+  flex-shrink: 0;
+  inline-size: 1.05em;
+  block-size: 1.05em;
+  color: currentcolor;
+  stroke: currentcolor;
+  translate: 0 0.2em;
+  vertical-align: baseline;
+
+  @supports not (translate: 0 0.2em) {
+    transform: translateY(0.2em);
   }
 }
 
@@ -331,11 +348,11 @@
 @keyframes universe3d-card-title-chevron-sway {
   0%,
   100% {
-    transform: translateY(calc(0.07em + 2px)) translateX(-3px);
+    transform: translateX(-2px);
   }
 
   50% {
-    transform: translateY(calc(0.07em + 2px)) translateX(3px);
+    transform: translateX(2px);
   }
 }
 
