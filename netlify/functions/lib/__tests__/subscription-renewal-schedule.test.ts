@@ -19,15 +19,21 @@ jest.mock('../subscription-billing', () => ({
   findUnresolvedRenewalAttemptForSubscription: jest.fn(async () => null),
 }));
 
-jest.mock('../subscription-qstash-client', () => ({
-  cancelQStashMessage: jest.fn(async () => true),
-  evaluateRenewalScheduleTickHealth: jest.fn(async () => 'active'),
-  isRenewalScheduleMessageInactive: jest.fn(async () => false),
-  publishRenewalTickMessage: jest.fn(async () => ({ messageId: 'msg-new', deduplicated: false })),
-  resolveSubscriptionRenewalTickUrl: jest.fn(
-    () => 'https://example.test/api/internal/subscription-renewal-tick'
-  ),
-}));
+jest.mock('../subscription-qstash-client', () => {
+  const actual = jest.requireActual('../subscription-qstash-client') as {
+    unknownPublishMayRepublish: (attemptedAt: Date, now: Date) => boolean;
+  };
+  return {
+    cancelQStashMessage: jest.fn(async () => true),
+    evaluateRenewalScheduleTickHealth: jest.fn(async () => 'active'),
+    isRenewalScheduleMessageInactive: jest.fn(async () => false),
+    publishRenewalTickMessage: jest.fn(async () => ({ messageId: 'msg-new', deduplicated: false })),
+    resolveSubscriptionRenewalTickUrl: jest.fn(
+      () => 'https://example.test/api/internal/subscription-renewal-tick'
+    ),
+    unknownPublishMayRepublish: actual.unknownPublishMayRepublish,
+  };
+});
 
 jest.mock('../db', () => ({
   query: jest.fn(),
@@ -98,6 +104,8 @@ function baseRow(overrides: Record<string, unknown> = {}) {
   };
 }
 
+const scriptedQueries: unknown[] = [];
+
 beforeEach(() => {
   jest.clearAllMocks();
   mockedQuery.mockReset();
@@ -108,6 +116,41 @@ beforeEach(() => {
   mockedCancel.mockResolvedValue(true);
   mockedTickHealth.mockResolvedValue('active');
   mockedInactive.mockResolvedValue(false);
+  scriptedQueries.length = 0;
+  mockedQuery.mockImplementation(async (sql: string) => {
+    if (String(sql).includes('subscription_renewal_schedule_intents')) {
+      if (String(sql).includes('publish_attempted_at IS NULL')) {
+        return { rows: [{ publish_attempted_at: new Date() }] };
+      }
+      if (String(sql).includes('INSERT')) {
+        return {
+          rows: [
+            {
+              status: 'pending_publish',
+              message_id: null,
+              publish_attempted_at: null,
+              schedule_generation: 1,
+              intent: 'charge',
+              due_at: DUE,
+              subscription_id: SUBSCRIPTION_ID,
+            },
+          ],
+        };
+      }
+      return { rows: [] };
+    }
+    const next = scriptedQueries.shift();
+    if (next instanceof Error) throw next;
+    return next ?? { rows: [] };
+  });
+  mockedQuery.mockResolvedValueOnce = ((value: unknown) => {
+    scriptedQueries.push(value);
+    return mockedQuery;
+  }) as typeof mockedQuery.mockResolvedValueOnce;
+  mockedQuery.mockRejectedValueOnce = ((error: unknown) => {
+    scriptedQueries.push(error instanceof Error ? error : new Error(String(error)));
+    return mockedQuery;
+  }) as typeof mockedQuery.mockRejectedValueOnce;
   resetRenewalScheduleSyncInflightForTests();
   process.env = {
     ...ORIGINAL_ENV,
@@ -174,8 +217,10 @@ describe('syncRenewalSchedule', () => {
     expect(mockedPublish).not.toHaveBeenCalled();
   });
 
-  test('does not republish after due while charge settlement is pending', async () => {
+  test('does not replace a failed tick while a renewal attempt is open', async () => {
     const afterDue = new Date('2026-08-07T12:10:00.000Z');
+    const { findUnresolvedRenewalAttemptForSubscription } = require('../subscription-billing');
+    findUnresolvedRenewalAttemptForSubscription.mockResolvedValueOnce({ id: 'pay-open' });
     mockedTickHealth.mockResolvedValueOnce('inactive');
     mockedQuery.mockResolvedValueOnce({
       rows: [
@@ -353,7 +398,7 @@ describe('syncRenewalSchedule', () => {
     expect(mockedCancel).not.toHaveBeenCalled();
   });
 
-  test('stale + not deduplicated when message is orphan — cancel', async () => {
+  test('stale CAS does not cancel a message id the outbox did not reject', async () => {
     mockedQuery.mockResolvedValueOnce({ rows: [baseRow({ renewal_schedule_generation: 0 })] });
     mockedPublish.mockResolvedValueOnce({
       messageId: 'msg-orphan',
@@ -370,7 +415,7 @@ describe('syncRenewalSchedule', () => {
     });
 
     await syncRenewalSchedule(SUBSCRIPTION_ID, NOW);
-    expect(mockedCancel).toHaveBeenCalledWith('msg-orphan');
+    expect(mockedCancel).not.toHaveBeenCalledWith('msg-orphan');
   });
 
   test('stale cancel skipped when DB read fails before cancel', async () => {
@@ -443,6 +488,27 @@ describe('queueRenewalScheduleSync single-flight', () => {
     });
 
     mockedQuery.mockImplementation(async (sql: string) => {
+      if (String(sql).includes('subscription_renewal_schedule_intents')) {
+        if (String(sql).includes('publish_attempted_at IS NULL')) {
+          return { rows: [{ publish_attempted_at: new Date() }] };
+        }
+        if (String(sql).includes('INSERT')) {
+          return {
+            rows: [
+              {
+                status: 'pending_publish',
+                message_id: null,
+                publish_attempted_at: null,
+                schedule_generation: 1,
+                intent: 'charge',
+                due_at: DUE,
+                subscription_id: SUBSCRIPTION_ID,
+              },
+            ],
+          };
+        }
+        return { rows: [] };
+      }
       if (String(sql).includes('FROM subscriptions')) {
         await loadGate;
         return { rows: [baseRow()] };

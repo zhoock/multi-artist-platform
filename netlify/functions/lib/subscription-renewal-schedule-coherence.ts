@@ -2,6 +2,8 @@
  * QStash tick payload vs DB schedule alignment and lag repair (publish ahead of commit).
  */
 
+import { createHash } from 'crypto';
+
 import {
   renewalScheduleDueAtIso,
   renewalScheduleDueAtMatches,
@@ -64,9 +66,13 @@ export function isAdoptableScheduleMetadataLag(
 export function buildRenewalTickDeduplicationId(
   subscriptionId: string,
   scheduleGeneration: number,
-  dueAt: Date | string
+  dueAt: Date | string,
+  replacementOfMessageId?: string
 ): string {
-  return `subscription-renewal-${subscriptionId}-g${scheduleGeneration}-${renewalScheduleDueAtIso(
+  const base = `subscription-renewal-${subscriptionId}-g${scheduleGeneration}-${renewalScheduleDueAtIso(
     dueAt instanceof Date ? dueAt : new Date(dueAt)
   )}`;
+  if (!replacementOfMessageId) return base;
+  const suffix = createHash('sha256').update(replacementOfMessageId).digest('hex').slice(0, 16);
+  return `${base}-r-${suffix}`;
 }

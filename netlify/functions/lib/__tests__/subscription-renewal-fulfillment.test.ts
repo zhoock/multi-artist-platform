@@ -16,7 +16,7 @@ jest.mock('../archive', () => ({
 }));
 
 jest.mock('../subscription-renewal-schedule', () => ({
-  queueRenewalScheduleSync: jest.fn(),
+  awaitRenewalScheduleSync: jest.fn(async () => ({ status: 'scheduled' })),
 }));
 
 jest.mock('../subscriptions', () => ({
@@ -61,6 +61,7 @@ jest.mock('../subscription-feature-flag', () => ({
 }));
 
 import { query } from '../db';
+import { awaitRenewalScheduleSync } from '../subscription-renewal-schedule';
 import { deactivateExcessArchiveArtists, extendActiveArchiveLockedUntil } from '../archive';
 import {
   claimSubscriptionPaymentCanceled,
@@ -267,6 +268,7 @@ describe('fulfillRenewalSubscriptionPayment', () => {
     const updateParams = mockedQuery.mock.calls[0]?.[1] as unknown[];
     expect(updateParams[5]).toEqual(expectedExpires);
     expect(updateParams[6]).toEqual(expectedExpires);
+    expect(awaitRenewalScheduleSync).toHaveBeenCalledWith(SUB_ID);
   });
 
   test('skips subscription update when already fulfilled but still runs archive side effects', async () => {

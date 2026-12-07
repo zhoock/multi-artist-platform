@@ -39,7 +39,7 @@ import {
   SUBSCRIPTION_LOG_EVENTS,
   SUBSCRIPTION_METRICS,
 } from './subscription-observability';
-import { queueRenewalScheduleSync } from './subscription-renewal-schedule';
+import { awaitRenewalScheduleSync } from './subscription-renewal-schedule';
 
 export interface ProcessRenewalSubscriptionProviderPaymentResult {
   subscriptionRenewed: boolean;
@@ -104,7 +104,7 @@ export async function fulfillRenewalSubscriptionPayment(params: {
         expiresAt,
       });
     }
-    queueRenewalScheduleSync(subscription.id);
+    await awaitRenewalScheduleSync(subscription.id);
     return { subscription, fulfilled: false, alreadyFulfilled: true };
   }
 
@@ -257,7 +257,7 @@ export async function fulfillRenewalSubscriptionPayment(params: {
 
   const wasFirstWriter = Boolean(updated.rows[0]);
 
-  queueRenewalScheduleSync(subscription.id);
+  await awaitRenewalScheduleSync(subscription.id);
 
   return {
     subscription,
@@ -329,7 +329,7 @@ export async function handleRenewalPaymentFailure(params: {
       renewalAttemptCount: nextAttemptCount,
     });
 
-    queueRenewalScheduleSync(nextSubscription.id);
+    await awaitRenewalScheduleSync(nextSubscription.id);
     return {
       handled: true,
       subscription: nextSubscription,
@@ -381,7 +381,7 @@ export async function handleRenewalPaymentFailure(params: {
     renewalAttemptCount: nextAttemptCount,
   });
 
-  queueRenewalScheduleSync(nextSubscription.id);
+  await awaitRenewalScheduleSync(nextSubscription.id);
 
   return {
     handled: true,

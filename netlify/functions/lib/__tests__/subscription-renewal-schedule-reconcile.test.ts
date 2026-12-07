@@ -54,7 +54,7 @@ const mockedInactive = isRenewalScheduleMessageInactive as jest.MockedFunction<
 >;
 
 describe('subscriptionScheduleNeedsRepairAsync', () => {
-  test('detects inactive DELIVERED message when metadata matches', async () => {
+  test('repairs when tick health reports the stored message inactive', async () => {
     mockedInactive.mockResolvedValueOnce(true);
     const row = {
       id: SUBSCRIPTION_ID,

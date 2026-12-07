@@ -19,15 +19,21 @@ jest.mock('../subscription-billing', () => ({
   findUnresolvedRenewalAttemptForSubscription: jest.fn(async () => null),
 }));
 
-jest.mock('../subscription-qstash-client', () => ({
-  cancelQStashMessage: jest.fn(async () => true),
-  evaluateRenewalScheduleTickHealth: jest.fn(async () => 'active'),
-  isRenewalScheduleMessageInactive: jest.fn(async () => false),
-  publishRenewalTickMessage: jest.fn(async () => ({ messageId: 'msg-new', deduplicated: false })),
-  resolveSubscriptionRenewalTickUrl: jest.fn(
-    () => 'https://example.test/api/internal/subscription-renewal-tick'
-  ),
-}));
+jest.mock('../subscription-qstash-client', () => {
+  const actual = jest.requireActual('../subscription-qstash-client') as {
+    unknownPublishMayRepublish: (attemptedAt: Date, now: Date) => boolean;
+  };
+  return {
+    cancelQStashMessage: jest.fn(async () => true),
+    evaluateRenewalScheduleTickHealth: jest.fn(async () => 'active'),
+    isRenewalScheduleMessageInactive: jest.fn(async () => false),
+    publishRenewalTickMessage: jest.fn(async () => ({ messageId: 'msg-new', deduplicated: false })),
+    resolveSubscriptionRenewalTickUrl: jest.fn(
+      () => 'https://example.test/api/internal/subscription-renewal-tick'
+    ),
+    unknownPublishMayRepublish: actual.unknownPublishMayRepublish,
+  };
+});
 
 jest.mock('../db', () => ({
   query: jest.fn(),
@@ -94,6 +100,8 @@ const {
   evaluateRenewalScheduleTickHealth: mockedTickHealth,
 } = require('../subscription-qstash-client');
 
+const scriptedQueries: unknown[] = [];
+
 beforeEach(() => {
   jest.clearAllMocks();
   mockedQuery.mockReset();
@@ -101,6 +109,41 @@ beforeEach(() => {
   mockedTickHealth.mockReset();
   mockedPublish.mockResolvedValue({ messageId: 'msg-new', deduplicated: false });
   mockedTickHealth.mockResolvedValue('active');
+  scriptedQueries.length = 0;
+  mockedQuery.mockImplementation(async (sql: string) => {
+    if (String(sql).includes('subscription_renewal_schedule_intents')) {
+      if (String(sql).includes('publish_attempted_at IS NULL')) {
+        return { rows: [{ publish_attempted_at: new Date() }] };
+      }
+      if (String(sql).includes('INSERT')) {
+        return {
+          rows: [
+            {
+              status: 'pending_publish',
+              message_id: null,
+              publish_attempted_at: null,
+              schedule_generation: 1,
+              intent: 'charge',
+              due_at: DUE,
+              subscription_id: SUBSCRIPTION_ID,
+            },
+          ],
+        };
+      }
+      return { rows: [] };
+    }
+    const next = scriptedQueries.shift();
+    if (next instanceof Error) throw next;
+    return next ?? { rows: [] };
+  });
+  mockedQuery.mockResolvedValueOnce = ((value: unknown) => {
+    scriptedQueries.push(value);
+    return mockedQuery;
+  }) as typeof mockedQuery.mockResolvedValueOnce;
+  mockedQuery.mockRejectedValueOnce = ((error: unknown) => {
+    scriptedQueries.push(error instanceof Error ? error : new Error(String(error)));
+    return mockedQuery;
+  }) as typeof mockedQuery.mockRejectedValueOnce;
   resetRenewalScheduleSyncInflightForTests();
   process.env = {
     ...ORIGINAL_ENV,
@@ -204,7 +247,11 @@ describe('syncRenewalSchedule publish + commit', () => {
     const result = await syncRenewalSchedule(SUBSCRIPTION_ID, NOW);
     expect(result.status).toBe('scheduled');
     expect(mockedPublish).toHaveBeenCalledTimes(1);
-    expect(String(mockedQuery.mock.calls[1]?.[0])).toContain('renewal_schedule_generation = $5');
+    expect(
+      mockedQuery.mock.calls.some((call) =>
+        String(call[0]).includes('renewal_schedule_generation = $5')
+      )
+    ).toBe(true);
   });
 
   test('publish success and commit errors do not cancel QStash message', async () => {

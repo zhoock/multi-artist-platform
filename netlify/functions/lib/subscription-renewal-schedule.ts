@@ -11,6 +11,7 @@ import {
   isRenewalScheduleMessageInactive,
   publishRenewalTickMessage,
   resolveSubscriptionRenewalTickUrl,
+  unknownPublishMayRepublish,
 } from './subscription-qstash-client';
 import { findUnresolvedRenewalAttemptForSubscription } from './subscription-billing';
 import { maybeQueueScheduleRecovery } from './subscription-renewal-recovery-publish';
@@ -24,6 +25,21 @@ import {
   renewalScheduleDueAtIso,
   renewalScheduleDueAtMatches,
 } from './subscription-renewal-schedule-due';
+import {
+  ScheduleIntentSchemaError,
+  ScheduleIntentUnavailableError,
+  attachUnconfirmedScheduleMessage,
+  claimFirstPublishAttempt,
+  findPublishUnconfirmedIntent,
+  markPublishUnconfirmed,
+  markScheduleIntentCommitted,
+  recordScheduleIntentMessage,
+  reserveScheduleIntent,
+} from './subscription-renewal-schedule-intent';
+import type {
+  AttachUnconfirmedResult,
+  UnconfirmedLogCandidate,
+} from './subscription-renewal-schedule-intent';
 import {
   ScheduleLockBusyError,
   withSubscriptionScheduleLock,
@@ -240,6 +256,7 @@ type SchedulePlan =
       scheduleGeneration: number;
       previousGeneration: number;
       tickUrl: string;
+      replaceOfMessageId?: string;
     };
 
 /** Row schedule matches target billing state (message id + due + intent). */
@@ -287,6 +304,10 @@ export async function reconcileNeedsSyncWhenScheduleMetadataMatches(
   }
   const health = await evaluateRenewalScheduleTickHealth(row.renewal_schedule_message_id);
   if (health === 'active') {
+    if (await publishUnconfirmedStillOpen(subscriptionId)) {
+      await flagRenewalScheduleNeedsSync(subscriptionId);
+      return 'flagged';
+    }
     await clearRenewalScheduleNeedsSync(subscriptionId);
     return 'cleared';
   }
@@ -373,15 +394,32 @@ async function planRenewalSchedule(
 
   if (scheduleIsUnchanged(row, target)) {
     const health = await evaluateRenewalScheduleTickHealth(row.renewal_schedule_message_id);
-    if (health === 'active' || health === 'unknown') {
+    if (health !== 'inactive') {
       return { action: 'unchanged', subscriptionId: row.id };
     }
     if (target.dueAt.getTime() > now.getTime()) {
       return { action: 'unchanged', subscriptionId: row.id };
     }
-    if (await isRenewalChargeSettlementPending(row, now)) {
+    if (await renewalSlotBlocksReplacement(row.id, target.dueAt)) {
       return { action: 'unchanged', subscriptionId: row.id };
     }
+    const generation = row.renewal_schedule_generation ?? 0;
+    return {
+      action: 'publish',
+      subscriptionId: row.id,
+      cancelId: row.renewal_schedule_message_id?.trim() || null,
+      dueAt: target.dueAt,
+      scheduleGeneration: generation,
+      previousGeneration: generation,
+      tickUrl,
+      replaceOfMessageId: row.renewal_schedule_message_id?.trim() || undefined,
+      payload: {
+        subscriptionId: row.id,
+        scheduleGeneration: generation,
+        intent: target.intent,
+        dueAt: renewalScheduleDueAtIso(target.dueAt),
+      },
+    };
   }
 
   const previousGeneration = row.renewal_schedule_generation ?? 0;
@@ -511,7 +549,114 @@ async function commitPublishedMessage(params: {
   return 'failed';
 }
 
-async function applyRenewalSchedulePlan(plan: SchedulePlan): Promise<ScheduleSyncStatus> {
+async function renewalSlotBlocksReplacement(subscriptionId: string, dueAt: Date): Promise<boolean> {
+  if (await findUnresolvedRenewalAttemptForSubscription(subscriptionId)) return true;
+  const from = new Date(dueAt.getTime() - 1000);
+  const to = new Date(dueAt.getTime() + 1000);
+  try {
+    const blocking = await query<{ id: string }>(
+      `SELECT id
+       FROM subscription_payments
+       WHERE subscription_id = $1::uuid
+         AND kind = 'renewal'
+         AND period_end >= $2
+         AND period_end <= $3
+         AND (
+           status IN ('pending', 'waiting_for_capture', 'succeeded')
+           OR dispatch_phase = 'needs_review'
+         )
+       LIMIT 1`,
+      [subscriptionId, from, to]
+    );
+    return (blocking.rows?.length ?? 0) > 0;
+  } catch (error) {
+    if (isMissingColumnError(error) || isMissingRelationError(error)) return true;
+    throw error;
+  }
+}
+
+async function commitIntentIfSubscriptionMatches(params: {
+  subscriptionId: string;
+  messageId: string;
+  scheduleGeneration: number;
+  dueAt: Date;
+  intent: RenewalScheduleIntent;
+}): Promise<void> {
+  const row = await loadSubscriptionScheduleRow(params.subscriptionId);
+  if (!row) return;
+  if ((row.renewal_schedule_generation ?? 0) !== params.scheduleGeneration) return;
+  if (row.renewal_schedule_message_id?.trim() !== params.messageId) return;
+  if (row.renewal_schedule_intent !== params.intent) return;
+  if (!renewalScheduleDueAtMatches(row.renewal_schedule_due_at, params.dueAt)) return;
+  await markScheduleIntentCommitted({
+    subscriptionId: params.subscriptionId,
+    scheduleGeneration: params.scheduleGeneration,
+    dueAt: params.dueAt,
+  });
+}
+
+/** Missing outbox table is not an open uncertainty. Any other error still throws. */
+async function publishUnconfirmedStillOpen(subscriptionId: string): Promise<boolean> {
+  try {
+    return (await findPublishUnconfirmedIntent(subscriptionId))?.status === 'publish_unconfirmed';
+  } catch (error) {
+    if (error instanceof ScheduleIntentSchemaError) return false;
+    throw error;
+  }
+}
+
+/**
+ * Records one log-proven message id, then runs the normal sync.
+ * No HTTP route calls this. An empty log or a 404 is not evidence.
+ */
+export async function adoptUnconfirmedRenewalMessage(params: {
+  subscriptionId: string;
+  scheduleGeneration: number;
+  dueAt: Date;
+  candidates: UnconfirmedLogCandidate[];
+}): Promise<AttachUnconfirmedResult & { sync?: ScheduleSyncStatus }> {
+  const destination = resolveSubscriptionRenewalTickUrl();
+  if (!destination) return { outcome: 'rejected', reason: 'destination_mismatch' };
+  const attached = await attachUnconfirmedScheduleMessage({ ...params, destination });
+  if (attached.outcome === 'rejected') return attached;
+  const sync = await syncRenewalSchedule(params.subscriptionId);
+  return { ...attached, sync };
+}
+
+async function holdUnconfirmedPublish(params: {
+  subscriptionId: string;
+  scheduleGeneration: number;
+  dueAt: Date;
+  attemptedAt: Date | null;
+}): Promise<ScheduleSyncStatus> {
+  const row = await loadSubscriptionScheduleRow(params.subscriptionId);
+  if (row && !row.renewal_schedule_needs_sync) {
+    await flagRenewalScheduleNeedsSync(params.subscriptionId);
+  }
+  logSubscriptionEvent(
+    SUBSCRIPTION_LOG_EVENTS.SCHEDULER_ERROR,
+    {
+      source: 'qstash_schedule',
+      reason: 'publish_unconfirmed',
+      subscriptionId: params.subscriptionId,
+      scheduleGeneration: params.scheduleGeneration,
+      dueAt: renewalScheduleDueAtIso(params.dueAt),
+      publishAttemptedAt: params.attemptedAt?.toISOString() ?? null,
+      deduplicationId: buildRenewalTickDeduplicationId(
+        params.subscriptionId,
+        params.scheduleGeneration,
+        params.dueAt
+      ),
+    },
+    'warn'
+  );
+  return { status: 'skipped', detail: 'publish_unconfirmed' };
+}
+
+async function applyRenewalSchedulePlan(
+  plan: SchedulePlan,
+  now: Date
+): Promise<ScheduleSyncStatus> {
   if (plan.action === 'skipped') {
     return { status: 'skipped', detail: plan.detail };
   }
@@ -524,6 +669,87 @@ async function applyRenewalSchedulePlan(plan: SchedulePlan): Promise<ScheduleSyn
     return { status: 'cleared' };
   }
 
+  let intent;
+  try {
+    intent = await reserveScheduleIntent({
+      subscriptionId: plan.subscriptionId,
+      scheduleGeneration: plan.scheduleGeneration,
+      dueAt: plan.dueAt,
+      intent: plan.payload.intent,
+    });
+  } catch (error) {
+    if (error instanceof ScheduleIntentSchemaError) {
+      return { status: 'skipped', detail: 'schedule_intent_schema_missing' };
+    }
+    if (error instanceof ScheduleIntentUnavailableError) {
+      return { status: 'skipped', detail: 'schedule_intent_unavailable' };
+    }
+    throw error;
+  }
+
+  const knownMessageId = intent.message_id?.trim() || '';
+  if (knownMessageId) {
+    const health = await evaluateRenewalScheduleTickHealth(knownMessageId);
+    if (health !== 'inactive') {
+      const persistOutcome = await commitPublishedMessage({
+        subscriptionId: plan.subscriptionId,
+        messageId: knownMessageId,
+        scheduleGeneration: plan.scheduleGeneration,
+        previousGeneration: plan.previousGeneration,
+        dueAt: plan.dueAt,
+        intent: plan.payload.intent,
+      });
+      if (persistOutcome === 'ok') {
+        await commitIntentIfSubscriptionMatches({
+          subscriptionId: plan.subscriptionId,
+          messageId: knownMessageId,
+          scheduleGeneration: plan.scheduleGeneration,
+          dueAt: plan.dueAt,
+          intent: plan.payload.intent,
+        });
+        return { status: 'scheduled' };
+      }
+      return {
+        status: 'scheduled',
+        detail: persistOutcome === 'failed' ? 'published_uncommitted' : 'stale_after_publish',
+      };
+    }
+    if (await renewalSlotBlocksReplacement(plan.subscriptionId, plan.dueAt)) {
+      return { status: 'unchanged', detail: 'renewal_attempt_open' };
+    }
+  }
+
+  if (!knownMessageId && !plan.replaceOfMessageId) {
+    if (intent.status === 'publish_unconfirmed') {
+      return holdUnconfirmedPublish({
+        subscriptionId: plan.subscriptionId,
+        scheduleGeneration: plan.scheduleGeneration,
+        dueAt: plan.dueAt,
+        attemptedAt: intent.publish_attempted_at ? new Date(intent.publish_attempted_at) : null,
+      });
+    }
+    const attemptedAt = await claimFirstPublishAttempt({
+      subscriptionId: plan.subscriptionId,
+      scheduleGeneration: plan.scheduleGeneration,
+      dueAt: plan.dueAt,
+      attemptedAt: now,
+    });
+    if (!attemptedAt || !unknownPublishMayRepublish(attemptedAt, now)) {
+      await markPublishUnconfirmed({
+        subscriptionId: plan.subscriptionId,
+        scheduleGeneration: plan.scheduleGeneration,
+        dueAt: plan.dueAt,
+        at: now,
+      });
+      return holdUnconfirmedPublish({
+        subscriptionId: plan.subscriptionId,
+        scheduleGeneration: plan.scheduleGeneration,
+        dueAt: plan.dueAt,
+        attemptedAt,
+      });
+    }
+  }
+
   const notBeforeSec = Math.floor(plan.dueAt.getTime() / 1000);
   let published: Awaited<ReturnType<typeof publishRenewalTickMessage>> = null;
   try {
@@ -534,7 +760,8 @@ async function applyRenewalSchedulePlan(plan: SchedulePlan): Promise<ScheduleSyn
       deduplicationId: buildRenewalTickDeduplicationId(
         plan.subscriptionId,
         plan.scheduleGeneration,
-        plan.dueAt
+        plan.dueAt,
+        plan.replaceOfMessageId || knownMessageId || undefined
       ),
     });
   } catch (error) {
@@ -568,6 +795,58 @@ async function applyRenewalSchedulePlan(plan: SchedulePlan): Promise<ScheduleSyn
     return { status: 'skipped', detail: 'publish_failed' };
   }
 
+  const anchoredId = (plan.replaceOfMessageId || knownMessageId).trim();
+  if (published.deduplicated && anchoredId && published.messageId !== anchoredId) {
+    return { status: 'unchanged', detail: 'dedup_message_id_mismatch' };
+  }
+  if (published.deduplicated && anchoredId && published.messageId === anchoredId) {
+    return { status: 'unchanged', detail: 'replacement_not_enqueued' };
+  }
+
+  let written: Awaited<ReturnType<typeof recordScheduleIntentMessage>>;
+  try {
+    written = await recordScheduleIntentMessage({
+      subscriptionId: plan.subscriptionId,
+      scheduleGeneration: plan.scheduleGeneration,
+      dueAt: plan.dueAt,
+      messageId: published.messageId,
+      replaceOfMessageId: anchoredId || null,
+    });
+  } catch (error) {
+    if (error instanceof ScheduleIntentSchemaError) {
+      return { status: 'skipped', detail: 'schedule_intent_schema_missing' };
+    }
+    throw error;
+  }
+
+  if (written.outcome === 'kept_existing' && written.messageId !== published.messageId) {
+    if (!published.deduplicated) {
+      await cancelQStashMessage(published.messageId);
+    }
+    const persistKept = await commitPublishedMessage({
+      subscriptionId: plan.subscriptionId,
+      messageId: written.messageId,
+      scheduleGeneration: plan.scheduleGeneration,
+      previousGeneration: plan.previousGeneration,
+      dueAt: plan.dueAt,
+      intent: plan.payload.intent,
+    });
+    if (persistKept === 'ok') {
+      await commitIntentIfSubscriptionMatches({
+        subscriptionId: plan.subscriptionId,
+        messageId: written.messageId,
+        scheduleGeneration: plan.scheduleGeneration,
+        dueAt: plan.dueAt,
+        intent: plan.payload.intent,
+      });
+      return { status: 'scheduled' };
+    }
+    return {
+      status: persistKept === 'failed' ? 'scheduled' : 'skipped',
+      detail: persistKept === 'failed' ? 'published_uncommitted' : 'stale_after_publish',
+    };
+  }
+
   const persistOutcome = await commitPublishedMessage({
     subscriptionId: plan.subscriptionId,
     messageId: published.messageId,
@@ -578,10 +857,24 @@ async function applyRenewalSchedulePlan(plan: SchedulePlan): Promise<ScheduleSyn
   });
 
   if (persistOutcome === 'stale') {
-    await safeCancelPublishedMessageUnlessActive(plan.subscriptionId, published.messageId, {
-      deduplicated: published.deduplicated,
-    });
+    const storedThisMessage =
+      written.messageId === published.messageId && written.outcome !== 'kept_existing';
+    if (!published.deduplicated && !storedThisMessage) {
+      await safeCancelPublishedMessageUnlessActive(plan.subscriptionId, published.messageId, {
+        deduplicated: false,
+      });
+    }
     return { status: 'skipped', detail: 'stale_after_publish' };
+  }
+
+  if (persistOutcome === 'ok') {
+    await commitIntentIfSubscriptionMatches({
+      subscriptionId: plan.subscriptionId,
+      messageId: published.messageId,
+      scheduleGeneration: plan.scheduleGeneration,
+      dueAt: plan.dueAt,
+      intent: plan.payload.intent,
+    });
   }
 
   if (persistOutcome === 'ok' && plan.cancelId && plan.cancelId !== published.messageId) {
@@ -624,6 +917,25 @@ export async function syncRenewalSchedule(
     return { status: 'skipped', detail: 'schedule_disabled' };
   }
 
+  try {
+    const unconfirmed = await findPublishUnconfirmedIntent(subscriptionId);
+    if (unconfirmed?.status === 'publish_unconfirmed') {
+      return holdUnconfirmedPublish({
+        subscriptionId,
+        scheduleGeneration: unconfirmed.schedule_generation,
+        dueAt: new Date(unconfirmed.due_at),
+        attemptedAt: unconfirmed.publish_attempted_at
+          ? new Date(unconfirmed.publish_attempted_at)
+          : null,
+      });
+    }
+  } catch (error) {
+    if (error instanceof ScheduleIntentSchemaError) {
+      return { status: 'skipped', detail: 'schedule_intent_schema_missing' };
+    }
+    throw error;
+  }
+
   let plan: SchedulePlan;
   try {
     plan = await withSubscriptionScheduleLock(subscriptionId, (db) =>
@@ -636,7 +948,7 @@ export async function syncRenewalSchedule(
     throw error;
   }
 
-  const result = await applyRenewalSchedulePlan(plan);
+  const result = await applyRenewalSchedulePlan(plan, now);
   if (plan.action === 'cleared') {
     logSubscriptionEvent(SUBSCRIPTION_LOG_EVENTS.SCHEDULER_CYCLE, {
       source: 'qstash_schedule',
@@ -683,12 +995,18 @@ async function runQueuedRenewalScheduleSync(subscriptionId: string): Promise<Sch
       if (
         result.detail === 'publish_failed' ||
         result.detail === 'persist_retry_failed' ||
+        result.detail === 'published_uncommitted' ||
         result.detail === 'lock_busy' ||
         result.detail === 'stale_after_publish'
       ) {
         continue;
       }
-      if (result.status === 'skipped' && result.detail === 'schedule_disabled') {
+      if (
+        result.status === 'skipped' &&
+        (result.detail === 'schedule_disabled' ||
+          result.detail === 'schedule_intent_schema_missing' ||
+          result.detail === 'publish_unconfirmed')
+      ) {
         return result;
       }
     } catch (error) {
@@ -757,6 +1075,10 @@ export async function maybeQueueRenewalScheduleSync(subscriptionId: string): Pro
     return;
   }
   if (!target && !row.renewal_schedule_message_id?.trim()) {
+    if (await publishUnconfirmedStillOpen(subscriptionId)) {
+      await flagRenewalScheduleNeedsSync(subscriptionId);
+      return;
+    }
     await clearRenewalScheduleNeedsSync(subscriptionId);
     return;
   }

@@ -213,6 +213,31 @@ describe('processSubscriptionRenewalRecover', () => {
     expect(markRenewalAttemptNeedsReview).not.toHaveBeenCalled();
   });
 
+  test('schedule recovery keeps publish_unconfirmed instead of publishing', async () => {
+    mockedLoadSchedule.mockResolvedValue({
+      id: SUBSCRIPTION_ID,
+      renewal_schedule_needs_sync: true,
+    } as never);
+    mockedNeedsRepair.mockResolvedValue(true);
+    mockedSync.mockResolvedValue({ status: 'skipped', detail: 'publish_unconfirmed' });
+
+    const result = await processSubscriptionRenewalRecover(
+      {
+        body: JSON.stringify({
+          kind: 'schedule',
+          subscriptionId: SUBSCRIPTION_ID,
+          reason: 'queue_exhausted',
+        }),
+        headers: { 'upstash-signature': 'sig' },
+      },
+      { skipSignatureVerification: true, now: new Date('2026-08-07T12:00:00.000Z') }
+    );
+
+    expect(result.outcome).toBe('schedule_skipped');
+    expect(mockedSync).toHaveBeenCalledTimes(1);
+    expect(mockedQueuePayment).not.toHaveBeenCalled();
+  });
+
   test('stops publishing after max attempts without needs_review', async () => {
     mockedGetAttempt.mockResolvedValueOnce({
       id: PAYMENT_ID,

@@ -15,15 +15,21 @@ jest.mock('../subscription-renewal-recovery-publish', () => ({
   maybeQueueScheduleRecovery: jest.fn(),
 }));
 
-jest.mock('../subscription-qstash-client', () => ({
-  cancelQStashMessage: jest.fn(async () => true),
-  evaluateRenewalScheduleTickHealth: jest.fn(async () => 'active'),
-  isRenewalScheduleMessageInactive: jest.fn(async () => false),
-  publishRenewalTickMessage: jest.fn(async () => ({ messageId: 'msg-new', deduplicated: false })),
-  resolveSubscriptionRenewalTickUrl: jest.fn(
-    () => 'https://example.test/api/internal/subscription-renewal-tick'
-  ),
-}));
+jest.mock('../subscription-qstash-client', () => {
+  const actual = jest.requireActual('../subscription-qstash-client') as {
+    unknownPublishMayRepublish: (attemptedAt: Date, now: Date) => boolean;
+  };
+  return {
+    cancelQStashMessage: jest.fn(async () => true),
+    evaluateRenewalScheduleTickHealth: jest.fn(async () => 'active'),
+    isRenewalScheduleMessageInactive: jest.fn(async () => false),
+    publishRenewalTickMessage: jest.fn(async () => ({ messageId: 'msg-new', deduplicated: false })),
+    resolveSubscriptionRenewalTickUrl: jest.fn(
+      () => 'https://example.test/api/internal/subscription-renewal-tick'
+    ),
+    unknownPublishMayRepublish: actual.unknownPublishMayRepublish,
+  };
+});
 
 jest.mock('../db', () => ({
   query: jest.fn(),
@@ -88,7 +94,7 @@ afterEach(() => {
 describe('reconcileNeedsSyncWhenScheduleMetadataMatches', () => {
   test('clears needs_sync only when tick is ACTIVE', async () => {
     mockedHealth.mockResolvedValueOnce('active');
-    mockedQuery.mockResolvedValueOnce({ rows: [] });
+    mockedQuery.mockResolvedValue({ rows: [] });
 
     const outcome = await reconcileNeedsSyncWhenScheduleMetadataMatches(
       SUBSCRIPTION_ID,
@@ -97,7 +103,10 @@ describe('reconcileNeedsSyncWhenScheduleMetadataMatches', () => {
     );
 
     expect(outcome).toBe('cleared');
-    expect(String(mockedQuery.mock.calls[0]?.[0])).toContain('renewal_schedule_needs_sync = false');
+    const cleared = mockedQuery.mock.calls.some((call) =>
+      String(call[0]).includes('renewal_schedule_needs_sync = false')
+    );
+    expect(cleared).toBe(true);
   });
 
   test('DELIVERED/missing does not clear needs_sync — flags instead', async () => {

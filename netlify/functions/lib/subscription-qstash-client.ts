@@ -6,6 +6,26 @@ import type { Client } from '@upstash/qstash';
 
 import type { RenewalTickPayload } from './subscription-renewal-schedule';
 
+/**
+ * Current QStash publish API keeps a deduplication id for 10 minutes
+ * (OpenAPI Upstash-Deduplication-Id). The SDK 2.13 comment still says 90 days.
+ */
+export const QSTASH_DEDUPLICATION_WINDOW_MS = 10 * 60 * 1000;
+
+/**
+ * Republish an unknown message only while the attempt is this much younger than
+ * the documented window. 30s covers clock skew and the delay until QStash
+ * records the id. Nine minutes is still inside. Nine minutes 30 seconds is not.
+ */
+export const QSTASH_DEDUPLICATION_SAFETY_MARGIN_MS = 30 * 1000;
+
+export const QSTASH_UNKNOWN_PUBLISH_REPUBLISH_MS =
+  QSTASH_DEDUPLICATION_WINDOW_MS - QSTASH_DEDUPLICATION_SAFETY_MARGIN_MS;
+
+export function unknownPublishMayRepublish(attemptedAt: Date, now: Date): boolean {
+  return now.getTime() - attemptedAt.getTime() < QSTASH_UNKNOWN_PUBLISH_REPUBLISH_MS;
+}
+
 export type QStashPublishResult = {
   messageId: string;
   deduplicated: boolean;
@@ -98,7 +118,11 @@ type QStashMessageRecord = {
   state?: string;
 };
 
-/** Best-effort QStash message lifecycle for schedule repair (fail closed on errors). */
+/**
+ * GET /v2/messages/{id}. A 404 means the message left the in-flight store, which
+ * also happens shortly after DELIVERED. Do not treat that as FAILED.
+ * Replacement decisions use getRenewalTickDeliveryVerdict.
+ */
 export async function getQStashMessageLifecycleState(
   messageId: string
 ): Promise<'active' | 'terminal' | 'missing' | 'unknown'> {
@@ -130,19 +154,84 @@ export async function getQStashMessageLifecycleState(
 
 export type RenewalScheduleTickHealth = 'active' | 'inactive' | 'unknown';
 
+/**
+ * Latest log state for one message.
+ * `failed` is the only state that may be replaced. `unknown` includes a 404
+ * from GET /v2/messages, which also happens after a successful delivery.
+ */
+export type QStashTickVerdict = 'in_progress' | 'delivered' | 'failed' | 'canceled' | 'unknown';
+
+export function classifyQStashLogState(state: string | null | undefined): QStashTickVerdict {
+  switch ((state ?? '').toUpperCase()) {
+    case 'CREATED':
+    case 'ACTIVE':
+    case 'RETRY':
+    case 'ERROR':
+    case 'IN_PROGRESS':
+    case 'CANCEL_REQUESTED':
+      return 'in_progress';
+    case 'DELIVERED':
+      return 'delivered';
+    case 'FAILED':
+      return 'failed';
+    case 'CANCELLED':
+    case 'CANCELED':
+      return 'canceled';
+    default:
+      return 'unknown';
+  }
+}
+
+type QStashLogEntry = { state?: string; time?: number };
+
+/** Latest log for messageId. Empty logs plus a live GET mean the message is still stored. */
+export async function getRenewalTickDeliveryVerdict(
+  messageId: string | null | undefined
+): Promise<QStashTickVerdict> {
+  const id = messageId?.trim();
+  if (!id) return 'unknown';
+  const token = getToken();
+  if (!token) return 'unknown';
+
+  try {
+    const logsResponse = await fetch(
+      `${qstashApiBase()}/v2/logs?messageId=${encodeURIComponent(id)}&count=100`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    if (!logsResponse.ok) return 'unknown';
+    const body = (await logsResponse.json()) as {
+      logs?: QStashLogEntry[];
+      events?: QStashLogEntry[];
+    };
+    const logs = body.logs ?? body.events ?? [];
+    if (logs.length > 0) {
+      const latest = logs.reduce((best, entry) =>
+        (entry.time ?? 0) >= (best.time ?? 0) ? entry : best
+      );
+      return classifyQStashLogState(latest.state);
+    }
+
+    const live = await fetch(`${qstashApiBase()}/v2/messages/${encodeURIComponent(id)}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (live.status === 200) return 'in_progress';
+    return 'unknown';
+  } catch {
+    return 'unknown';
+  }
+}
+
 /** Classifies stored renewal tick message for schedule sync decisions (fail closed on unknown). */
 export async function evaluateRenewalScheduleTickHealth(
   messageId: string | null | undefined
 ): Promise<RenewalScheduleTickHealth> {
-  const id = messageId?.trim();
-  if (!id) return 'inactive';
-  const lifecycle = await getQStashMessageLifecycleState(id);
-  if (lifecycle === 'active') return 'active';
-  if (lifecycle === 'terminal' || lifecycle === 'missing') return 'inactive';
+  const verdict = await getRenewalTickDeliveryVerdict(messageId);
+  if (verdict === 'in_progress') return 'active';
+  if (verdict === 'failed') return 'inactive';
   return 'unknown';
 }
 
-/** True when the stored tick message cannot deliver again (DELIVERED / canceled / missing). */
+/** True only when logs show FAILED after retries are exhausted. */
 export async function isRenewalScheduleMessageInactive(
   messageId: string | null | undefined
 ): Promise<boolean> {
