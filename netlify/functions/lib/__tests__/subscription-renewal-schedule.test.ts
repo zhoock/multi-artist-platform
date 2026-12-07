@@ -15,8 +15,13 @@ jest.mock('../subscription-renewal-recovery-publish', () => ({
   maybeQueueScheduleRecovery: jest.fn(),
 }));
 
+jest.mock('../subscription-billing', () => ({
+  findUnresolvedRenewalAttemptForSubscription: jest.fn(async () => null),
+}));
+
 jest.mock('../subscription-qstash-client', () => ({
   cancelQStashMessage: jest.fn(async () => true),
+  evaluateRenewalScheduleTickHealth: jest.fn(async () => 'active'),
   isRenewalScheduleMessageInactive: jest.fn(async () => false),
   publishRenewalTickMessage: jest.fn(async () => ({ messageId: 'msg-new', deduplicated: false })),
   resolveSubscriptionRenewalTickUrl: jest.fn(
@@ -39,6 +44,7 @@ import { isSubscriptionAutoRenewEnabled } from '../subscription-feature-flag';
 import { maybeQueueScheduleRecovery } from '../subscription-renewal-recovery-publish';
 import {
   cancelQStashMessage,
+  evaluateRenewalScheduleTickHealth,
   isRenewalScheduleMessageInactive,
   publishRenewalTickMessage,
 } from '../subscription-qstash-client';
@@ -58,6 +64,9 @@ const mockedPublish = publishRenewalTickMessage as jest.MockedFunction<
 const mockedCancel = cancelQStashMessage as jest.MockedFunction<typeof cancelQStashMessage>;
 const mockedInactive = isRenewalScheduleMessageInactive as jest.MockedFunction<
   typeof isRenewalScheduleMessageInactive
+>;
+const mockedTickHealth = evaluateRenewalScheduleTickHealth as jest.MockedFunction<
+  typeof evaluateRenewalScheduleTickHealth
 >;
 const mockedQueueRecovery = maybeQueueScheduleRecovery as jest.MockedFunction<
   typeof maybeQueueScheduleRecovery
@@ -138,8 +147,8 @@ describe('syncRenewalSchedule', () => {
     expect(mockedCancel).not.toHaveBeenCalled();
   });
 
-  test('republishes when metadata matches but QStash message is inactive (DELIVERED)', async () => {
-    mockedInactive.mockResolvedValueOnce(true);
+  test('does not republish before due when metadata matches but tick is inactive', async () => {
+    mockedTickHealth.mockResolvedValueOnce('inactive');
     mockedQuery.mockResolvedValueOnce({
       rows: [
         baseRow({
@@ -150,13 +159,33 @@ describe('syncRenewalSchedule', () => {
         }),
       ],
     });
-    mockedQuery.mockResolvedValueOnce({ rows: [{ id: SUBSCRIPTION_ID }] });
 
     const result = await syncRenewalSchedule(SUBSCRIPTION_ID, NOW);
 
-    expect(result.status).toBe('scheduled');
-    expect(mockedPublish).toHaveBeenCalledTimes(1);
-    expect(mockedPublish.mock.calls[0]?.[0].body.scheduleGeneration).toBe(4);
+    expect(result.status).toBe('unchanged');
+    expect(mockedPublish).not.toHaveBeenCalled();
+  });
+
+  test('does not republish after due while charge settlement is pending', async () => {
+    const afterDue = new Date('2026-08-07T12:10:00.000Z');
+    mockedTickHealth.mockResolvedValueOnce('inactive');
+    mockedQuery.mockResolvedValueOnce({
+      rows: [
+        baseRow({
+          renewal_schedule_message_id: 'msg-delivered',
+          renewal_schedule_due_at: DUE,
+          renewal_schedule_intent: 'charge',
+          renewal_schedule_generation: 3,
+          next_charge_at: DUE,
+          expires_at: DUE,
+        }),
+      ],
+    });
+
+    const result = await syncRenewalSchedule(SUBSCRIPTION_ID, afterDue);
+
+    expect(result.status).toBe('unchanged');
+    expect(mockedPublish).not.toHaveBeenCalled();
   });
 
   test('unchanged when needs_sync is true but schedule already matches — no publish', async () => {

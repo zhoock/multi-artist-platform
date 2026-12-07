@@ -12,6 +12,7 @@ import {
   publishRenewalTickMessage,
   resolveSubscriptionRenewalTickUrl,
 } from './subscription-qstash-client';
+import { findUnresolvedRenewalAttemptForSubscription } from './subscription-billing';
 import { maybeQueueScheduleRecovery } from './subscription-renewal-recovery-publish';
 import { isSubscriptionQStashScheduleEnabled } from './subscription-qstash-flags';
 import {
@@ -109,6 +110,56 @@ export function resolveRenewalScheduleTarget(
   }
 
   return null;
+}
+
+/**
+ * True while a charge tick fired but billing dates / renewal payment have not moved past the due slot.
+ * Holds schedule republish until recovery, webhook fulfillment, or billing target change.
+ */
+export async function isRenewalChargeSettlementPending(
+  row: Pick<
+    SubscriptionScheduleRow,
+    | 'id'
+    | 'status'
+    | 'payment_method_id'
+    | 'next_charge_at'
+    | 'expires_at'
+    | 'renewal_schedule_due_at'
+    | 'renewal_schedule_intent'
+  >,
+  now: Date = new Date()
+): Promise<boolean> {
+  const target = resolveRenewalScheduleTarget(row, now);
+  if (!target || target.intent !== 'charge') {
+    return false;
+  }
+
+  const nowMs = now.getTime();
+  if (target.dueAt.getTime() > nowMs) {
+    return false;
+  }
+
+  if (
+    row.renewal_schedule_intent !== 'charge' ||
+    !renewalScheduleDueAtMatches(row.renewal_schedule_due_at, target.dueAt)
+  ) {
+    return false;
+  }
+
+  if (await findUnresolvedRenewalAttemptForSubscription(row.id)) {
+    return true;
+  }
+
+  const expiresAt = toDate(row.expires_at);
+  const nextChargeAt = toDate(row.next_charge_at);
+  if (expiresAt && expiresAt.getTime() <= nowMs) {
+    return true;
+  }
+  if (nextChargeAt && nextChargeAt.getTime() <= nowMs) {
+    return true;
+  }
+
+  return false;
 }
 
 type ScheduleQueryable = {
@@ -316,7 +367,14 @@ async function planRenewalSchedule(
   }
 
   if (scheduleIsUnchanged(row, target)) {
-    if (!(await isRenewalScheduleMessageInactive(row.renewal_schedule_message_id))) {
+    const health = await evaluateRenewalScheduleTickHealth(row.renewal_schedule_message_id);
+    if (health === 'active' || health === 'unknown') {
+      return { action: 'unchanged', subscriptionId: row.id };
+    }
+    if (target.dueAt.getTime() > now.getTime()) {
+      return { action: 'unchanged', subscriptionId: row.id };
+    }
+    if (await isRenewalChargeSettlementPending(row, now)) {
       return { action: 'unchanged', subscriptionId: row.id };
     }
   }

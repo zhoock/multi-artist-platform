@@ -10,8 +10,10 @@ import { applySubscriptionPeriodEnded } from './subscription-renewal-fulfillment
 import { renewalScheduleDueAtMatches } from './subscription-renewal-schedule-due';
 import {
   loadSubscriptionScheduleRow,
+  type RenewalScheduleTarget,
   type RenewalTickPayload,
   queueRenewalScheduleSync,
+  resolveRenewalScheduleTarget,
 } from './subscription-renewal-schedule';
 import { resolveSubscriptionRenewalTickUrl } from './subscription-qstash-client';
 import { verifyQStashSignature } from './subscription-qstash-receiver';
@@ -83,6 +85,36 @@ export type ProcessRenewalTickOptions = {
   skipSignatureVerification?: boolean;
   now?: Date;
 };
+
+function renewalScheduleTargetFingerprint(target: RenewalScheduleTarget | null): string | null {
+  if (!target) return null;
+  return `${target.intent}:${target.dueAt.getTime()}`;
+}
+
+/** Reschedule only when billing-derived tick target changed (e.g. PM quarantined, period advanced). */
+function shouldQueueRenewalScheduleSyncAfterCharge(params: {
+  rowBeforeCharge: NonNullable<Awaited<ReturnType<typeof loadSubscriptionScheduleRow>>>;
+  rowAfterCharge: Awaited<ReturnType<typeof loadSubscriptionScheduleRow>>;
+  now: Date;
+  chargeOutcome: 'attempted' | 'skipped' | 'error';
+}): boolean {
+  if (params.chargeOutcome === 'attempted') {
+    return true;
+  }
+  if (params.chargeOutcome === 'error') {
+    return false;
+  }
+  if (!params.rowAfterCharge) {
+    return false;
+  }
+  const before = renewalScheduleTargetFingerprint(
+    resolveRenewalScheduleTarget(params.rowBeforeCharge, params.now)
+  );
+  const after = renewalScheduleTargetFingerprint(
+    resolveRenewalScheduleTarget(params.rowAfterCharge, params.now)
+  );
+  return before !== after;
+}
 
 export async function processSubscriptionRenewalTick(
   params: {
@@ -227,7 +259,17 @@ export async function processSubscriptionRenewalTick(
 
   await reconcileRenewalClaimBlockers(payload.subscriptionId);
   const chargeOutcome = await attemptRenewalChargeForSubscription(payload.subscriptionId, now);
-  queueRenewalScheduleSync(payload.subscriptionId);
+  const rowAfterCharge = await loadSubscriptionScheduleRow(payload.subscriptionId);
+  if (
+    shouldQueueRenewalScheduleSyncAfterCharge({
+      rowBeforeCharge: row,
+      rowAfterCharge,
+      now,
+      chargeOutcome,
+    })
+  ) {
+    queueRenewalScheduleSync(payload.subscriptionId);
+  }
 
   const outcome: RenewalTickOutcome =
     chargeOutcome === 'attempted'

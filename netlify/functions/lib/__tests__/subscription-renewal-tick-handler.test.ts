@@ -18,11 +18,26 @@ jest.mock('../subscription-renewal-fulfillment', () => ({
 jest.mock('../subscription-renewal-schedule', () => ({
   loadSubscriptionScheduleRow: jest.fn(),
   queueRenewalScheduleSync: jest.fn(),
+  resolveRenewalScheduleTarget: jest.fn(
+    (row: {
+      payment_method_id?: string | null;
+      next_charge_at?: Date | null;
+      expires_at?: Date | null;
+    }) => {
+      if (!row.payment_method_id?.trim()) return null;
+      const due = row.next_charge_at ?? row.expires_at;
+      if (!due) return null;
+      return { intent: 'charge' as const, dueAt: due instanceof Date ? due : new Date(due) };
+    }
+  ),
 }));
 
 import { attemptRenewalChargeForSubscription } from '../subscription-renewal-engine';
 import { applySubscriptionPeriodEnded } from '../subscription-renewal-fulfillment';
-import { loadSubscriptionScheduleRow } from '../subscription-renewal-schedule';
+import {
+  loadSubscriptionScheduleRow,
+  queueRenewalScheduleSync,
+} from '../subscription-renewal-schedule';
 import {
   parseRenewalTickPayload,
   processSubscriptionRenewalTick,
@@ -120,7 +135,9 @@ describe('processSubscriptionRenewalTick', () => {
 
   test('live mode calls attemptRenewalChargeForSubscription once', async () => {
     process.env.SUBSCRIPTION_QSTASH_TICK_LIVE = 'true';
-    mockedLoad.mockResolvedValueOnce(scheduleRow());
+    const row = scheduleRow();
+    mockedLoad.mockResolvedValueOnce(row);
+    mockedLoad.mockResolvedValueOnce(row);
     mockedCharge.mockResolvedValueOnce('skipped');
 
     const result = await processSubscriptionRenewalTick(
@@ -131,6 +148,37 @@ describe('processSubscriptionRenewalTick', () => {
     expect(result.mode).toBe('live');
     expect(mockedCharge).toHaveBeenCalledWith(SUBSCRIPTION_ID, expect.any(Date));
     expect(result.outcome).toBe('charge_skipped');
+    expect(queueRenewalScheduleSync).not.toHaveBeenCalled();
+  });
+
+  test('live skipped queues sync when billing target changes after charge', async () => {
+    process.env.SUBSCRIPTION_QSTASH_TICK_LIVE = 'true';
+    mockedLoad.mockResolvedValueOnce(scheduleRow());
+    mockedLoad.mockResolvedValueOnce(
+      scheduleRow({ payment_method_id: null, next_charge_at: null })
+    );
+    mockedCharge.mockResolvedValueOnce('skipped');
+
+    await processSubscriptionRenewalTick(
+      { body: payload(), headers: {} },
+      { skipSignatureVerification: true, now: new Date('2026-08-07T12:05:01.000Z') }
+    );
+
+    expect(queueRenewalScheduleSync).toHaveBeenCalledWith(SUBSCRIPTION_ID);
+  });
+
+  test('live charge_error does not queue schedule sync', async () => {
+    process.env.SUBSCRIPTION_QSTASH_TICK_LIVE = 'true';
+    mockedLoad.mockResolvedValueOnce(scheduleRow());
+    mockedCharge.mockResolvedValueOnce('error');
+
+    const result = await processSubscriptionRenewalTick(
+      { body: payload(), headers: {} },
+      { skipSignatureVerification: true, now: new Date('2026-08-07T12:05:01.000Z') }
+    );
+
+    expect(result.statusCode).toBe(500);
+    expect(queueRenewalScheduleSync).not.toHaveBeenCalled();
   });
 
   test('rejects cancelled subscription shape for charge intent', async () => {
