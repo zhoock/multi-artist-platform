@@ -1,19 +1,25 @@
 @use 'sass:color';
+@use 'sass:math';
 
 // Импортируем общий файл с зависимостями
 @use '../../../scss/abstracts/mixins' as *;
 
 .album {
   .album-title {
-    @include adjust-font-size-to($ms-1, 0);
+    @include adjust-font-size-to($ms-0, 0);
 
+    font-size: math.div(22px, 18px) + rem;
     margin-block: 0;
     text-align: center;
     margin-block-end: 0;
+
+    @include breakpoint(tablet) {
+      font-size: math.div($ms-0, 18px) + rem;
+    }
   }
 
   .album-artist {
-    @include adjust-font-size-to($ms-0, 0, 18px);
+    @include adjust-font-size-to($ms-0, 0.382, 18px);
 
     font-weight: var(--light, 300);
     margin-block: 0;

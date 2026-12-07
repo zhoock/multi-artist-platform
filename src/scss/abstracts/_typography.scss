@@ -5,7 +5,7 @@
   --base-font-family:
     -apple-system, system-ui, blinkmacsystemfont, 'Segoe UI', roboto, 'Helvetica Neue', arial,
     sans-serif;
-  --base-accent-font: 'Oswald', sans-serif;
+  --base-accent-font: var(--base-font-family);
 
   // Font weights
   --light: 300;

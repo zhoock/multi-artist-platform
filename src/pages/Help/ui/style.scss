@@ -344,12 +344,15 @@
 
     h3 {
       margin: var(--ms-3) 0 var(--ms-2);
-      font-size: 1.375rem;
     }
 
     h4 {
       margin: var(--ms-2) 0 var(--ms-1);
-      font-size: 1.125rem;
+      font-size: var(--type-ui);
+
+      @include breakpoint(tablet) {
+        font-size: 1.125rem;
+      }
     }
 
     p {

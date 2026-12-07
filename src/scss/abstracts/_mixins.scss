@@ -293,7 +293,7 @@ $ms-4: 123.363px; // 6.854rem;
   font-weight: var(--regular, 400);
 }
 
-// Neutralize global marketing heading styles (Oswald, capitalize, letter-spacing, etc.)
+// Neutralize global marketing heading styles (capitalize, letter-spacing, etc.)
 @mixin dashboard-isolate-heading {
   @include dashboard-ui-font-family;
 

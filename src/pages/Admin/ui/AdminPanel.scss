@@ -25,7 +25,7 @@
 .admin-panel__brand {
   color: var(--admin-muted);
   font-size: 0.75rem;
-  font-family: var(--base-accent-font, Oswald, sans-serif);
+  font-family: var(--base-accent-font);
   letter-spacing: 0.22em;
   text-transform: uppercase;
 }
@@ -112,7 +112,7 @@
 .admin-panel__title {
   margin: 0;
   font-size: 1.75rem;
-  font-family: var(--base-accent-font, Oswald, sans-serif);
+  font-family: var(--base-accent-font);
   font-weight: 400;
   letter-spacing: 0.02em;
   flex: 1;

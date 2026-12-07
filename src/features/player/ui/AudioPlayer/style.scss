@@ -66,16 +66,15 @@
   h2 {
     margin: 0;
     color: var(--white, #ffffff);
-    font-size: clamp(1rem, 0.6859rem + 1.5866vw, 1.618rem);
+    font-size: clamp(1.125rem, 0.72rem + 1.45vw, 1.222rem);
     line-height: 1.2;
     font-family: var(--base-font-family, arial, sans-serif);
     text-transform: initial;
-    letter-spacing: initial;
   }
 
   h3 {
     color: var(--white, #ffffff);
-    font-size: clamp(1rem, 0.6859rem + 1.5866vw, 1.618rem);
+    font-size: clamp(0.875rem, 0.72rem + 0.65vw, 1rem);
   }
 
   img {

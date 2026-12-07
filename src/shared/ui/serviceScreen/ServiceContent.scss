@@ -16,11 +16,10 @@
   &__title {
     margin: 0 0 2.5rem;
     color: rgb(245 243 238 / 96%);
-    font-family: var(--base-accent-font, 'Oswald', sans-serif);
+    font-family: var(--base-accent-font);
     font-size: clamp(64px, 7vw, 96px);
     font-weight: 300;
     line-height: 1;
-    letter-spacing: -0.03em;
     text-transform: none;
   }
 

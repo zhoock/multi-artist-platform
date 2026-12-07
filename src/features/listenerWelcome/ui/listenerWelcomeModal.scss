@@ -36,7 +36,7 @@
   &__site-name {
     display: block;
     margin-block-start: 0.15em;
-    color: var(--dark-greenish-yellow, #c8b06d);
+    color: inherit;
     font-family: var(--base-accent-font, inherit);
     font-size: clamp(1.35rem, 4vw, 1.65rem);
     font-weight: 700;

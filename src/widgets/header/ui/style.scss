@@ -9,7 +9,7 @@
   z-index: 3;
   background: rgb(var(--extra-background-color-rgb) / 80%);
   backdrop-filter: blur(20px) saturate(0.8%);
-  font-family: 'Oswald', sans-serif;
+  font-family: var(--base-font-family);
 
   &__wrapper {
     display: flex;

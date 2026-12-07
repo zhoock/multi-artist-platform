@@ -10,6 +10,14 @@
     margin-block: var(--ms-0) var(--ms-01);
   }
 
+  &.nested-background {
+    h2,
+    h3,
+    h4 {
+      color: var(--nested-background-text-color, #373633);
+    }
+  }
+
   .item-release {
     order: -1;
 

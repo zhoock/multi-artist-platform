@@ -16,11 +16,10 @@
 
   &__title {
     margin: 0 0 var(--ms-01);
-    color: var(--dark-greenish-yellow, #c8b06d);
+    color: var(--text-color);
     font-family: var(--base-accent-font, inherit);
     font-size: clamp(1.5rem, 3vw, 1.75rem);
     font-weight: 500;
-    letter-spacing: -0.02em;
   }
 
   &__subtitle {
@@ -82,7 +81,6 @@
   &__card-title {
     width: 100%;
     margin: 0;
-    font-size: 1.125rem;
     font-weight: 500;
   }
 

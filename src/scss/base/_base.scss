@@ -1,6 +1,7 @@
 // src/scss/base/_base.scss
 
 @use 'sass:color';
+@use 'sass:math';
 
 // Импортируем общий файл с зависимостями
 @use '../abstracts/mixins' as *;
@@ -218,10 +219,9 @@ body {
   h2,
   h3,
   h4 {
-    color: var(--theme-toggler-color, #998238);
+    color: var(--text-color);
     font-family: var(--base-accent-font);
     font-weight: var(--light, 300);
-    letter-spacing: var(--tracking-accent);
     text-transform: capitalize;
     text-wrap: balance;
   }
@@ -229,8 +229,13 @@ body {
   h2 {
     @include adjust-font-size-to($ms-1);
 
+    // Mobile target ~22px; rhythm from adjust-font-size-to($ms-1) unchanged.
+    font-size: math.div(22px, 18px) + rem;
+
     @include breakpoint(tablet) {
       @include adjust-font-size-to($ms-2);
+
+      font-size: math.div($ms-1, 18px) + rem;
     }
   }
 
@@ -242,10 +247,24 @@ body {
 
     @include breakpoint(tablet) {
       @include adjust-font-size-to($ms-1, 0.382);
+
+      font-size: math.div($ms-0, 18px) + rem;
     }
 
     &.error {
       color: var(--error-color, #cf807d);
+    }
+  }
+
+  h4 {
+    @include adjust-font-size-to($ms-0, 0.382, 18px);
+
+    font-size: var(--type-ui);
+
+    @include breakpoint(tablet) {
+      @include adjust-font-size-to($ms-0, 0.382);
+
+      font-size: var(--type-compact);
     }
   }
 
