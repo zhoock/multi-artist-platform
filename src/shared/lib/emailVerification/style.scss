@@ -48,7 +48,7 @@
     margin: 0;
     padding-inline-end: 0.35rem;
     color: var(--white);
-    font-size: 0.8125rem;
+    font-size: var(--type-compact);
     line-height: 1.35;
     font-weight: 600;
   }
@@ -178,7 +178,7 @@
     }
 
     &__subtitle {
-      font-size: 0.8125rem;
+      font-size: var(--type-compact);
       line-height: 1.4;
     }
 
@@ -201,7 +201,7 @@
 
     &__resend {
       padding: 0.38rem 0.85rem;
-      font-size: 0.8125rem;
+      font-size: var(--type-compact);
       border: 1px solid rgb(var(--dark-greenish-yellow-rgb) / 55%);
       border-radius: var(--public-btn-radius);
       transition:
@@ -216,7 +216,7 @@
     }
 
     &__change-email {
-      font-size: 0.8125rem;
+      font-size: var(--type-compact);
     }
 
     &__close {

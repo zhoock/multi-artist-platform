@@ -75,7 +75,7 @@
     margin: 0;
     min-width: 0;
     block-size: var(--mini-player-cover-size);
-    font-size: 0.85rem;
+    font-size: var(--type-ui);
   }
 
   &__title-line {
@@ -279,7 +279,7 @@
     }
 
     &--expand {
-      font-size: 0.85rem;
+      font-size: var(--type-ui);
       font-weight: 700;
       background: rgb(255 255 255 / 16%);
 
@@ -308,7 +308,7 @@
     }
 
     &__title {
-      font-size: 0.8rem;
+      font-size: var(--type-compact);
     }
 
     &__controls {

@@ -149,7 +149,7 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
     margin: 0 0 var(--ms-02);
     padding: 0;
     color: var(--dashboard-text-primary);
-    font-size: var(--dashboard-heading-font-size);
+    font-size: var(--type-heading);
     line-height: 1.25;
 
     @include dashboard-isolate-heading;
@@ -159,7 +159,7 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
     margin: 0 auto;
     max-width: 28rem;
     color: var(--dashboard-text-secondary);
-    font-size: var(--dashboard-font-size);
+    font-size: var(--type-compact);
     line-height: 1.45;
   }
 
@@ -198,7 +198,7 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
   &__scheduled-banner-body {
     margin: 0;
     color: var(--dashboard-text-secondary);
-    font-size: 0.8125rem;
+    font-size: var(--type-compact);
     line-height: 1.4;
   }
 
@@ -208,7 +208,7 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
     padding: 0;
     color: var(--dark-greenish-yellow, #c8b06d);
     font: inherit;
-    font-size: 0.8125rem;
+    font-size: var(--type-compact);
     line-height: 1.35;
     text-decoration: underline;
     background: none;
@@ -239,7 +239,7 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
   &__benefits-lead {
     margin: 0;
     color: var(--dashboard-text-secondary);
-    font-size: 0.8125rem;
+    font-size: var(--type-compact);
     line-height: 1.4;
     text-align: center;
   }
@@ -260,7 +260,7 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
     align-items: center;
     gap: 0.4rem;
     color: var(--dashboard-text-primary);
-    font-size: 0.8125rem;
+    font-size: var(--type-compact);
     line-height: 1.35;
     white-space: nowrap;
 
@@ -390,7 +390,7 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
   &__error {
     margin: var(--ms-01) 0 0;
     color: var(--error-color);
-    font-size: var(--dashboard-font-size);
+    font-size: var(--type-compact);
     line-height: 1.35;
     text-align: center;
   }
@@ -508,7 +508,7 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
     margin: 0;
     padding: 0;
     color: var(--dashboard-text-primary);
-    font-size: var(--dashboard-heading-font-size);
+    font-size: var(--type-heading);
     line-height: 1.25;
 
     @include dashboard-isolate-heading;
@@ -521,7 +521,7 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
   &__description {
     margin: 0 0 var(--ms-1);
     color: var(--dashboard-text-secondary);
-    font-size: var(--dashboard-font-size);
+    font-size: var(--type-compact);
     line-height: 1.45;
   }
 
@@ -547,7 +547,7 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
 
   &__feature-label {
     color: var(--dashboard-text-primary);
-    font-size: var(--dashboard-font-size);
+    font-size: var(--type-compact);
   }
 
   &__divider {
@@ -563,7 +563,7 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
   &__error {
     margin: var(--ms-01) 0 0;
     color: var(--error-color);
-    font-size: var(--dashboard-font-size);
+    font-size: var(--type-compact);
     line-height: 1.35;
     text-align: center;
   }

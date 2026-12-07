@@ -41,7 +41,7 @@
     margin: 0;
     padding: 0;
     color: var(--dashboard-text-primary);
-    font-size: var(--dashboard-heading-font-size);
+    font-size: var(--type-heading);
     font-weight: 700;
     text-transform: none;
     letter-spacing: normal;
@@ -54,7 +54,7 @@
   &__message {
     margin: 0 0 12px;
     color: var(--dashboard-text-primary);
-    font-size: var(--dashboard-font-size);
+    font-size: var(--type-compact);
     line-height: 1.5;
     text-transform: none;
     letter-spacing: normal;
@@ -104,7 +104,7 @@
   }
 
   &__button--confirm.confirmation-modal__button--danger {
-    font-size: var(--dashboard-font-size);
+    font-size: var(--type-compact);
 
     @include dashboard-btn-destructive;
 

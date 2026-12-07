@@ -28,7 +28,7 @@ $album-checkout-modal-gap: var(--ms-0);
     padding: $album-checkout-modal-padding;
     overflow-y: auto;
     color: var(--dashboard-text-primary);
-    font-size: var(--dashboard-font-size, 14px);
+    font-size: var(--type-compact);
     line-height: 1.4;
     font-family: var(--base-font-family, arial, sans-serif);
     font-weight: 400;
@@ -108,7 +108,7 @@ $album-checkout-modal-gap: var(--ms-0);
   &__hero-artist {
     margin: 0;
     color: var(--dashboard-text-secondary);
-    font-size: var(--dashboard-font-size, 14px);
+    font-size: var(--type-compact);
     letter-spacing: 0.02em;
   }
 
@@ -128,7 +128,7 @@ $album-checkout-modal-gap: var(--ms-0);
     margin: 0;
     margin-block-start: 4px;
     color: var(--dashboard-text-primary);
-    font-size: 1rem;
+    font-size: var(--type-heading);
     font-weight: 600;
   }
 
@@ -155,14 +155,14 @@ $album-checkout-modal-gap: var(--ms-0);
       $reset-text: true
     );
 
-    font-size: 1.0625rem;
+    font-size: var(--type-heading);
   }
 
   &__owned-description,
   &__auth-gate-description {
     margin: 0;
     color: var(--dashboard-text-secondary);
-    font-size: var(--dashboard-font-size, 14px);
+    font-size: var(--type-compact);
     line-height: 1.5;
   }
 
@@ -182,7 +182,7 @@ $album-checkout-modal-gap: var(--ms-0);
     align-items: center;
     gap: 10px;
     color: var(--dashboard-text-primary);
-    font-size: var(--dashboard-font-size, 14px);
+    font-size: var(--type-compact);
     line-height: 1.4;
   }
 
@@ -221,7 +221,7 @@ $album-checkout-modal-gap: var(--ms-0);
   &__email-value {
     margin: 0;
     color: var(--dashboard-text-primary);
-    font-size: var(--dashboard-font-size, 14px);
+    font-size: var(--type-compact);
     font-family: var(--base-font-family, arial, sans-serif);
     user-select: text;
   }
@@ -255,7 +255,7 @@ $album-checkout-modal-gap: var(--ms-0);
 
   &__agreement-text {
     color: var(--dashboard-text-primary);
-    font-size: var(--dashboard-font-size, 14px);
+    font-size: var(--type-compact);
     line-height: 1.5;
   }
 

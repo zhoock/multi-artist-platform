@@ -132,7 +132,7 @@
     block-size: 1.5rem;
     min-inline-size: 1.5rem;
     min-block-size: 1.5rem;
-    font-size: 0.7rem;
+    font-size: var(--type-chip);
   }
 
   // Перебиваем глобальные `img { max-inline-size: 100%; block-size: auto }` из _base.scss.
@@ -214,7 +214,7 @@
 
   &__title {
     margin: 0;
-    font-size: var(--ms-0);
+    font-size: var(--type-heading);
     font-weight: var(--light, 300);
   }
 
@@ -370,7 +370,7 @@
   align-items: center;
   gap: 0.35rem;
   color: var(--link-color-hover, #ffffff);
-  font-size: 0.92rem;
+  font-size: var(--type-ui);
 }
 
 .album-comments__author,
@@ -427,7 +427,7 @@
   padding-block: calc(var(--ms-02) / 3);
   padding-inline: var(--ms-02);
   color: var(--dark-greenish-yellow, #c1a258);
-  font-size: 0.72rem;
+  font-size: var(--type-chip);
   line-height: 1.15;
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -473,7 +473,14 @@ a.album-comments__mention-link {
 .album-comments__deleted-text {
   margin-block-start: 0.25rem;
   color: var(--time-color, #9b9b9a);
-  font-size: 0.85rem;
+}
+
+.album-comments__deleted-text {
+  font-size: var(--type-ui);
+}
+
+.album-comments__edited {
+  font-size: var(--type-ui);
 }
 
 .album-comments__item--deleted-placeholder {
@@ -690,7 +697,7 @@ a.album-comments__mention-link {
     margin: 0;
     padding: var(--ms-01) var(--ms-0);
     color: var(--link-color-hover, #ffffff);
-    font-size: var(--dashboard-font-size);
+    font-size: var(--type-compact);
     font-weight: inherit;
     line-height: 1.2;
     text-align: start;
@@ -755,7 +762,7 @@ a.album-comments__mention-link {
   min-inline-size: 0;
   overflow: hidden;
   color: var(--time-color, #9b9b9a);
-  font-size: 0.82rem;
+  font-size: var(--type-compact);
   line-height: 1.25;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -825,7 +832,7 @@ a.album-comments__mention-link {
 .album-comments__composer-count {
   margin-inline-start: auto;
   color: var(--time-color, #9b9b9a);
-  font-size: 0.82rem;
+  font-size: var(--type-meta);
   font-variant-numeric: tabular-nums;
 }
 

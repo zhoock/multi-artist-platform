@@ -65,7 +65,7 @@ dialog {
       margin: 0;
       padding-block: var(--ms-1);
       color: var(--dashboard-text-secondary);
-      font-size: var(--dashboard-font-size);
+      font-size: var(--type-compact);
       text-align: center;
     }
 
@@ -165,7 +165,7 @@ dialog {
     &__confirm-title {
       margin: 0;
       color: var(--dashboard-text-primary);
-      font-size: var(--dashboard-font-size);
+      font-size: var(--type-compact);
       font-weight: 600;
       line-height: 1.35;
     }
@@ -198,7 +198,7 @@ dialog {
       margin: 0;
       overflow: hidden;
       color: var(--dashboard-text-primary);
-      font-size: var(--dashboard-font-size);
+      font-size: var(--type-compact);
       font-weight: 600;
       line-height: 1.35;
       white-space: nowrap;
@@ -208,7 +208,7 @@ dialog {
     &__date {
       margin: 0;
       color: var(--dashboard-text-secondary);
-      font-size: calc(var(--dashboard-font-size) * 0.8125);
+      font-size: var(--type-chip);
       font-variant-numeric: tabular-nums;
       line-height: 1.4;
     }

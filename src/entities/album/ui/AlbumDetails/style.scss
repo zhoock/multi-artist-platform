@@ -45,7 +45,7 @@
     padding: 0;
     color: var(--time-color, var(--quiet-gray, #828282));
     font: inherit;
-    font-size: 0.8125rem;
+    font-size: var(--type-meta);
     text-align: start;
     background: none;
     border: 0;

@@ -50,7 +50,7 @@ dialog.popup.local-modal:has(.auth-page) {
   margin: 0 48px 16px 0;
   padding: 12px 14px;
   color: var(--white);
-  font-size: 14px;
+  font-size: var(--type-compact);
   line-height: 1.4;
   background: rgb(var(--soft-red-rgb) / 18%);
   border: 1px solid rgb(255 120 120 / 35%);

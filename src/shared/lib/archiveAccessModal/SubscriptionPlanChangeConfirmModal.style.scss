@@ -38,7 +38,7 @@
     padding: 0;
     padding-right: var(--ms-01);
     color: var(--dashboard-text-primary);
-    font-size: var(--dashboard-heading-font-size);
+    font-size: var(--type-heading);
     line-height: 1.25;
 
     @include dashboard-isolate-heading;
@@ -64,7 +64,7 @@
   &__message {
     margin: 0;
     color: var(--dashboard-text-secondary);
-    font-size: var(--dashboard-font-size);
+    font-size: var(--type-compact);
     line-height: 1.45;
   }
 
@@ -100,7 +100,7 @@
   &__plan-name {
     margin: 0;
     color: var(--dashboard-text-primary);
-    font-size: var(--dashboard-font-size);
+    font-size: var(--type-compact);
     font-weight: 600;
     line-height: 1.3;
   }
@@ -108,7 +108,7 @@
   &__plan-meta {
     margin: 0;
     color: var(--dashboard-text-secondary);
-    font-size: var(--dashboard-font-size);
+    font-size: var(--type-compact);
     line-height: 1.35;
   }
 

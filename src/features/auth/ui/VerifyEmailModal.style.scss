@@ -63,7 +63,7 @@
     margin: 0;
     padding: 0;
     color: var(--dark-greenish-yellow, #c9b458);
-    font-size: var(--dashboard-heading-font-size);
+    font-size: var(--type-heading);
     line-height: 1.25;
     text-transform: none;
   }
@@ -75,7 +75,7 @@
   &__message {
     margin: 0 0 var(--ms-01);
     color: var(--dashboard-text-secondary);
-    font-size: var(--dashboard-font-size);
+    font-size: var(--type-compact);
     line-height: 1.5;
     text-transform: none;
     letter-spacing: normal;
@@ -84,7 +84,7 @@
   &__email {
     margin: 0 0 var(--ms-0);
     color: var(--dashboard-text-primary);
-    font-size: var(--dashboard-font-size);
+    font-size: var(--type-compact);
     font-weight: 600;
     line-height: 1.4;
     word-break: break-all;

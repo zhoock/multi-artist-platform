@@ -9,7 +9,7 @@
   @include dashboard-modal.dashboard-modal-shell($padding: var(--ms-2));
 
   color: var(--dashboard-text-primary);
-  font-size: var(--dashboard-font-size);
+  font-size: var(--type-compact);
   line-height: 1.2;
 
   &__container {
