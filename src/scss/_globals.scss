@@ -4,6 +4,7 @@
 
 @use './abstracts/palette' as *;
 @use './abstracts/typography' as *;
+@use './abstracts/public-tokens' as *;
 @use './abstracts/mixins' as *;
 @use './abstracts/layout' as *;
 @use './abstracts/public-button-scope' as *;
