@@ -1,3 +1,5 @@
+@use '../../../scss/abstracts/mixins' as *;
+
 .admin-panel {
   --admin-bg: #0d0d0d;
   --admin-surface: #111111;
@@ -10,6 +12,15 @@
   background: var(--admin-bg);
   min-height: 100vh;
   font-family: var(--base-font, system-ui, sans-serif);
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @include dashboard-isolate-heading;
+  }
 }
 
 .admin-panel__sidebar {

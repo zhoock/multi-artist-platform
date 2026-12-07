@@ -234,7 +234,7 @@ function ServiceButtonsContent({
     <div className="service-buttons">
       {section === 'Купить' && (
         <>
-          <h3>{labels.purchase}</h3>
+          <h2>{labels.purchase}</h2>
           <ul
             className="service-buttons__list service-buttons__list--purchase"
             aria-label="Блок со ссылками на платные музыкальные агрегаторы"
@@ -355,7 +355,7 @@ function ServiceButtonsContent({
 
       {section === 'Слушать' && (
         <>
-          <h3>{labels.stream}</h3>
+          <h2>{labels.stream}</h2>
           <ul
             className="service-buttons__list service-buttons__list--stream"
             aria-label="Блок со ссылками на бесплатные музыкальные агрегаторы"

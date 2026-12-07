@@ -241,14 +241,17 @@ body {
 
   h3 {
     // letter-spacing: 2.5px;
-    font-weight: var(--light, 300);
+    font-weight: var(--semibold, 600);
 
     @include adjust-font-size-to($ms-0, 0.382, 18px);
+
+    margin-block-end: var(--ms-02);
 
     @include breakpoint(tablet) {
       @include adjust-font-size-to($ms-1, 0.382);
 
       font-size: math.div($ms-0, 18px) + rem;
+      margin-block-end: var(--ms-02);
     }
 
     &.error {

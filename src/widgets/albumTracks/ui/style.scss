@@ -6,28 +6,44 @@
 
 .album {
   .album-title {
-    @include adjust-font-size-to($ms-0, 0);
+    @include adjust-font-size-to($ms-1, 0);
 
-    font-size: math.div(22px, 18px) + rem;
     margin-block: 0;
+    color: var(--white, #ffffff);
+    font-size: var(--ms-1);
+    font-weight: var(--bold, 700);
     text-align: center;
-    margin-block-end: 0;
-
-    @include breakpoint(tablet) {
-      font-size: math.div($ms-0, 18px) + rem;
-    }
   }
 
   .album-artist {
-    @include adjust-font-size-to($ms-0, 0.382, 18px);
+    @include adjust-font-size-to($ms-0, 0);
 
-    font-weight: var(--light, 300);
     margin-block: 0;
+    margin-block-start: calc(-1 * var(--ms-0));
+    color: var(--white, #ffffff);
+    font-size: 20px;
+    font-weight: var(--regular, 400);
     text-align: center;
-    margin-block-start: calc(-1 * var(--ms-02));
 
     a {
+      @include link-colors(--white, --white, --white, --white);
+
+      font-weight: inherit;
       text-decoration: none;
+      transition:
+        color 200ms ease,
+        text-decoration-color 200ms ease;
+
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          text-decoration: underline;
+          text-underline-offset: 2px;
+        }
+      }
+
+      &:focus-visible {
+        text-decoration: underline;
+      }
     }
   }
 
@@ -45,7 +61,7 @@
       @include button-variant(
         $color: var(--button-color-hover),
         $background: var(--button-background-color-hover),
-        $margin: var(--ms-0) 0
+        $margin: var(--ms-01) 0 var(--ms-1)
       );
 
       @include breakpoint(tablet) {

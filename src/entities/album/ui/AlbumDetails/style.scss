@@ -6,8 +6,9 @@
 .album-details {
   text-wrap: balance;
 
-  h2 {
-    margin-block: var(--ms-0) var(--ms-01);
+  // h3 → ul/div: drop bottom margin only (global --ms-02 ≡ mixin .382em); keep top on scale.
+  h3 {
+    margin-block: var(--ms-02) 0;
   }
 
   &.nested-background {
@@ -35,6 +36,18 @@
     margin-block-end: var(--ms-1);
   }
 
+  hr {
+    margin: var(--ms-1) auto;
+    border: 0;
+    border-block-end: 1px solid var(--hr-color, #3d3c3a);
+  }
+
+  &__released {
+    > hr {
+      margin-block: var(--ms-01) var(--ms-1);
+    }
+  }
+
   &__released-time {
     display: block;
     font-family: var(--base-accent-font, sans-serif);
@@ -42,9 +55,7 @@
 
     @include adjust-font-size-to($ms-2);
 
-    @include breakpoint(desktops) {
-      @include adjust-font-size-to($ms-3, 2);
-    }
+    margin-block-end: var(--ms-01);
   }
 
   &__copyright {
@@ -71,10 +82,4 @@
       color: var(--accent-color, #998238);
     }
   }
-}
-
-hr {
-  margin: var(--ms-1) auto;
-  border: 0;
-  border-block-end: 1px solid var(--hr-color, #3d3c3a);
 }

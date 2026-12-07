@@ -69,8 +69,8 @@
   &__title {
     margin: 0;
     color: var(--dashboard-text-primary, inherit);
-
-    @include dashboard-ui-font-family;
+    font-family: var(--dashboard-font-family, var(--base-font-family));
+    font-weight: 600;
 
     &--heading,
     .empty-state--tab & {
@@ -92,7 +92,7 @@
 
     .empty-state--search-no-results-content & {
       font-size: 1.125rem;
-      font-weight: 700;
+      font-weight: 600;
     }
   }
 
