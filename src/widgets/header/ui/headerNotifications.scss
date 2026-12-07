@@ -9,10 +9,14 @@
   position: relative;
   display: grid;
   place-items: center;
+  box-sizing: border-box;
+  inline-size: 40.25px;
+  block-size: 40.25px;
   padding: 0;
   color: var(--links-header-color, #dddddd);
   background: transparent;
   border: none;
+  border-radius: 50%;
   cursor: pointer;
   appearance: none;
 

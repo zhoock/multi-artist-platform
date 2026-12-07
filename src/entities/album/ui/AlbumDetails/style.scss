@@ -6,6 +6,10 @@
 .album-details {
   text-wrap: balance;
 
+  h2 {
+    margin-block: var(--ms-0) var(--ms-01);
+  }
+
   .item-release {
     order: -1;
 
@@ -37,7 +41,7 @@
 
   &__copyright {
     margin-block-start: var(--ms-01);
-    padding-block-end: var(--ms-2);
+    padding-block-end: var(--ms-1);
   }
 
   &__copyright-link {

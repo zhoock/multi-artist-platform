@@ -10,12 +10,9 @@
     align-items: center;
     gap: var(--ms-01);
     margin: 0;
-    padding-block-end: 0;
-    padding-inline: 0;
-    color: var(--link-color-hover, #ffffff);
+    padding: 0;
+    color: inherit;
     font: inherit;
-    font-size: clamp(1rem, 0.915rem + 0.35vw, 1.125rem);
-    line-height: 1.55;
     text-align: start;
     background: transparent;
     border: none;
@@ -23,16 +20,11 @@
     cursor: pointer;
     inline-size: fit-content;
     max-inline-size: 100%;
+    min-inline-size: 0;
 
     &:focus-visible {
-      outline: 2px solid var(--accent-color, #998238);
+      outline: 2px solid rgb(255 255 255 / 35%);
       outline-offset: 2px;
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      &:hover {
-        color: var(--link-color-hover, #ffffff);
-      }
     }
   }
 
@@ -46,7 +38,16 @@
     align-items: center;
     gap: 0.35em;
     min-inline-size: 0;
-    line-height: 1;
+    color: var(--dashboard-text-secondary);
+    font-size: var(--type-ui);
+    line-height: 1.55;
+    font-weight: var(--bold, 700);
+    transition: color 0.2s ease;
+  }
+
+  &__contact-trigger:hover &__contact-label,
+  &__contact-trigger:focus-visible &__contact-label {
+    color: var(--dashboard-text-primary);
   }
 
   &__contact-chevron {
@@ -54,7 +55,7 @@
     display: block;
     inline-size: 0.9em;
     block-size: 0.9em;
-    color: var(--accent-color, #998238);
+    color: currentcolor;
     stroke: currentcolor;
   }
 

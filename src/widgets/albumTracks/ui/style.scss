@@ -38,7 +38,8 @@
 
       @include button-variant(
         $color: var(--button-color-hover),
-        $background: var(--button-background-color-hover)
+        $background: var(--button-background-color-hover),
+        $margin: var(--ms-0) 0
       );
 
       @include breakpoint(tablet) {

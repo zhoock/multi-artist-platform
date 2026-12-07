@@ -1,6 +1,21 @@
 @use '../../../scss/abstracts/mixins' as *;
 @use '../../../scss/components/modal' as dashboard-modal;
 
+// About «More» — typography + keyboard focus (comments text actions only).
+@mixin album-comments-text-action-more-type {
+  font-size: var(--type-ui);
+  line-height: 1.55;
+  transition: color 0.2s ease;
+}
+
+@mixin album-comments-text-action-more-focus {
+  &:focus-visible {
+    outline: 2px solid rgb(255 255 255 / 35%);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}
+
 .album-comments-actions-bar {
   display: flex;
   align-items: center;
@@ -59,7 +74,9 @@
   }
 
   &:focus-visible {
-    outline: none;
+    outline: 2px solid rgb(255 255 255 / 35%);
+    outline-offset: 2px;
+    border-radius: var(--public-btn-radius);
   }
 
   &__icon {
@@ -78,7 +95,9 @@
   &__count,
   &__empty {
     flex-shrink: 0;
-    line-height: var(--ms-0);
+    font-size: var(--type-ui);
+    line-height: 1.55;
+    transition: color 0.2s ease;
   }
 
   &__count {
@@ -508,38 +527,42 @@ a.album-comments__mention-link {
   gap: 0.55rem;
   margin: 0;
   padding: 0;
-  color: var(--time-color, #9b9b9a);
+  color: var(--dashboard-text-secondary);
   font: inherit;
-  line-height: 1;
   background: transparent;
   border: 0;
   border-radius: 0;
   cursor: pointer;
   appearance: none;
 
+  @include album-comments-text-action-more-type;
+  @include album-comments-text-action-more-focus;
+
   &:disabled {
     cursor: not-allowed;
     opacity: 0.55;
   }
 
-  &:focus-visible {
-    outline: 2px solid var(--accent-color, #998238);
-    outline-offset: 2px;
-  }
-
   @media (hover: hover) and (pointer: fine) {
-    &:hover:not(:disabled) {
-      color: var(--link-color-hover, #ffffff);
+    &:hover:not(:disabled, .album-comments__like--active) {
+      color: var(--dashboard-text-primary);
       background: transparent;
     }
   }
 
   &--active {
     color: var(--accent-color, #998238);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        color: var(--dark-greenish-yellow, #c1a258);
+        background: transparent;
+      }
+    }
   }
 
   &--own:not(&--active) {
-    color: var(--time-color, #9b9b9a);
+    color: var(--dashboard-text-secondary);
     cursor: default;
   }
 
@@ -550,32 +573,27 @@ a.album-comments__mention-link {
   }
 
   &-count {
-    font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
-    line-height: 1;
   }
 }
 
 .album-comments__reply {
   margin: 0;
   padding: 0;
-  color: var(--time-color, #9b9b9a);
-  font-size: 0.875rem;
-  line-height: 1;
+  color: var(--dashboard-text-secondary);
+  font: inherit;
   background: transparent;
   border: 0;
   border-radius: 0;
   cursor: pointer;
   appearance: none;
 
-  &:focus-visible {
-    outline: 2px solid var(--accent-color, #998238);
-    outline-offset: 2px;
-  }
+  @include album-comments-text-action-more-type;
+  @include album-comments-text-action-more-focus;
 
   @media (hover: hover) and (pointer: fine) {
     &:hover {
-      color: var(--link-color-hover, #ffffff);
+      color: var(--dashboard-text-primary);
       background: transparent;
     }
   }
@@ -583,21 +601,37 @@ a.album-comments__mention-link {
 
 .album-comments__text-btn,
 .album-comments__primary-btn {
-  color: var(--time-color, #9b9b9a);
+  color: var(--dashboard-text-secondary);
+  line-height: 1.55;
+  transition: color 0.2s ease;
 
-  @include button-variant($margin: 0, $padding: 0);
-}
+  @include button-variant($margin: 0, $padding: 0, $font-size: var(--type-ui));
 
-.album-comments__primary-btn {
-  color: var(--accent-color, #998238);
+  &.album-comments__primary-btn {
+    color: var(--accent-color, #998238);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        color: var(--dark-greenish-yellow, #c1a258);
+        background: transparent;
+      }
+    }
+  }
+
+  @include album-comments-text-action-more-focus;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--dashboard-text-primary);
+      background: transparent;
+    }
+  }
 }
 
 .album-comments__text-action {
   margin: 0;
   padding: 0;
   font: inherit;
-  font-size: 0.875rem;
-  line-height: 1;
   text-decoration: none;
   background: transparent;
   border: 0;
@@ -605,11 +639,8 @@ a.album-comments__mention-link {
   cursor: pointer;
   appearance: none;
 
-  &:focus-visible {
-    outline: 2px solid var(--accent-color, #998238);
-    outline-offset: 2px;
-    border-radius: 2px;
-  }
+  @include album-comments-text-action-more-type;
+  @include album-comments-text-action-more-focus;
 
   &:disabled {
     opacity: 0.45;
@@ -617,13 +648,12 @@ a.album-comments__mention-link {
   }
 
   &--muted {
-    color: var(--time-color, #9b9b9a);
+    color: var(--dashboard-text-secondary);
 
     @media (hover: hover) and (pointer: fine) {
       &:hover:not(:disabled) {
-        color: var(--link-color-hover, #ffffff);
-        text-decoration: underline;
-        text-underline-offset: 0.15em;
+        color: var(--dashboard-text-primary);
+        text-decoration: none;
       }
     }
   }
@@ -634,8 +664,7 @@ a.album-comments__mention-link {
     @media (hover: hover) and (pointer: fine) {
       &:hover:not(:disabled) {
         color: var(--dark-greenish-yellow, #c1a258);
-        text-decoration: underline;
-        text-underline-offset: 0.15em;
+        text-decoration: none;
       }
     }
   }

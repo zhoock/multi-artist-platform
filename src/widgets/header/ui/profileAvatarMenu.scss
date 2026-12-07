@@ -10,16 +10,20 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
+  box-sizing: border-box;
+  inline-size: 40.25px;
+  block-size: 40.25px;
   padding: 0;
   text-decoration: none;
   background: transparent;
   border: none;
   border-radius: 50%;
   cursor: pointer;
-  outline-offset: 2px;
 
   &:focus-visible {
     outline: 2px solid var(--links-header-color, currentcolor);
+    outline-offset: 2px;
+    border-radius: var(--public-btn-radius);
   }
 }
 
