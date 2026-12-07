@@ -14,7 +14,7 @@
   display: grid;
   margin: 0 auto;
   padding: var(--ms-3) var(--ms-1) var(--ms-1);
-  inline-size: min(100vi, 1000px);
+  inline-size: min(100vi, var(--metric-layout-max));
   block-size: 100dvh;
   grid-template:
     'player-cover' auto

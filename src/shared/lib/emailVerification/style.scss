@@ -9,7 +9,7 @@
 
   &__inner {
     display: grid;
-    max-width: min(100vi, 1000px);
+    max-width: min(100vi, var(--metric-layout-max));
     margin: 0 auto;
     align-items: start;
     grid-template-columns: 1.75rem 1fr auto;

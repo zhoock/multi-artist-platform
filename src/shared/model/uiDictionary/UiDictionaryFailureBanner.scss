@@ -10,7 +10,7 @@
     flex-wrap: wrap;
     gap: 0.5rem 0.75rem;
     align-items: center;
-    max-width: min(100vi, 1000px);
+    max-width: min(100vi, var(--metric-layout-max));
     margin: 0 auto;
   }
 

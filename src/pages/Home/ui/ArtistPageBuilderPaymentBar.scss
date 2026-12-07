@@ -6,7 +6,7 @@
   padding-block: $ms-1;
 
   &__inner {
-    inline-size: min(100vi, 1000px);
+    inline-size: min(100vi, var(--metric-layout-max));
     margin: 0 auto;
     padding-inline: $ms-1;
   }

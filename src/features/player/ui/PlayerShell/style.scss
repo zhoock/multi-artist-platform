@@ -28,7 +28,7 @@
   inline-size: 94vi;
 
   @include breakpoint(tablet) {
-    inline-size: min(100vi, calc(1000px - 2 * var(--ms-1)));
+    inline-size: min(100vi, calc(var(--metric-layout-max) - 2 * var(--ms-1)));
   }
 
   &::after {

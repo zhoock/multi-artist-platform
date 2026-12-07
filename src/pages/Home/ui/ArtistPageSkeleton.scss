@@ -41,7 +41,7 @@
     position: relative;
     z-index: 1;
     align-self: end;
-    inline-size: min(100vi, 1000px);
+    inline-size: min(100vi, var(--metric-layout-max));
     margin: 0 auto;
     padding: 0 $ms-1 $ms-01;
   }

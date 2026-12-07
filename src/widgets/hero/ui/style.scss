@@ -166,7 +166,7 @@
   &__content {
     position: relative;
     z-index: 3;
-    inline-size: min(100vi, 1000px);
+    inline-size: min(100vi, var(--metric-layout-max));
     margin: 0 auto;
     padding: 0 $ms-1 $ms-01;
     pointer-events: none;
