@@ -100,6 +100,14 @@ function baseRow(overrides: Record<string, unknown> = {}) {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockedQuery.mockReset();
+  mockedPublish.mockReset();
+  mockedCancel.mockReset();
+  mockedTickHealth.mockReset();
+  mockedPublish.mockResolvedValue({ messageId: 'msg-new', deduplicated: false });
+  mockedCancel.mockResolvedValue(true);
+  mockedTickHealth.mockResolvedValue('active');
+  mockedInactive.mockResolvedValue(false);
   resetRenewalScheduleSyncInflightForTests();
   process.env = {
     ...ORIGINAL_ENV,
@@ -309,20 +317,12 @@ describe('syncRenewalSchedule', () => {
       .mockRejectedValueOnce(new Error('db down'))
       .mockRejectedValueOnce(new Error('db down'))
       .mockRejectedValueOnce(new Error('db down'))
-      .mockResolvedValueOnce({ rows: [{ id: SUBSCRIPTION_ID }] })
-      .mockResolvedValueOnce({
-        rows: [
-          baseRow({
-            renewal_schedule_message_id: null,
-            renewal_schedule_generation: 0,
-          }),
-        ],
-      });
+      .mockResolvedValueOnce({ rows: [{ id: SUBSCRIPTION_ID }] });
 
     const result = await syncRenewalSchedule(SUBSCRIPTION_ID, NOW);
     expect(result.status).toBe('scheduled');
     expect(result.detail).toBe('persist_retry_failed');
-    expect(mockedCancel).toHaveBeenCalledWith('msg-published');
+    expect(mockedCancel).not.toHaveBeenCalledWith('msg-published');
 
     const fallback = mockedQuery.mock.calls.find(
       (call) =>
@@ -393,19 +393,11 @@ describe('syncRenewalSchedule', () => {
       .mockRejectedValueOnce(new Error('db down'))
       .mockRejectedValueOnce(new Error('db down'))
       .mockRejectedValueOnce(new Error('db down'))
-      .mockResolvedValueOnce({ rows: [] })
-      .mockResolvedValueOnce({
-        rows: [
-          baseRow({
-            renewal_schedule_message_id: 'msg-winner',
-            renewal_schedule_generation: 2,
-          }),
-        ],
-      });
+      .mockResolvedValueOnce({ rows: [] });
 
     const result = await syncRenewalSchedule(SUBSCRIPTION_ID, NOW);
     expect(result.detail).toBe('persist_retry_failed');
-    expect(mockedCancel).toHaveBeenCalledWith('msg-orphan');
+    expect(mockedCancel).not.toHaveBeenCalledWith('msg-orphan');
 
     const wroteMessageId = mockedQuery.mock.calls.some(
       (call) =>
@@ -422,8 +414,7 @@ describe('syncRenewalSchedule', () => {
       .mockRejectedValueOnce(new Error('db down'))
       .mockRejectedValueOnce(new Error('db down'))
       .mockRejectedValueOnce(new Error('db down'))
-      .mockResolvedValueOnce({ rows: [{ id: SUBSCRIPTION_ID }] })
-      .mockResolvedValueOnce({ rows: [baseRow({ renewal_schedule_needs_sync: true })] });
+      .mockResolvedValueOnce({ rows: [{ id: SUBSCRIPTION_ID }] });
 
     const failed = await syncRenewalSchedule(SUBSCRIPTION_ID, NOW);
     expect(failed.detail).toBe('persist_retry_failed');

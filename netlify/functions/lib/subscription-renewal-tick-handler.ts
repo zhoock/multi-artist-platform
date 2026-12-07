@@ -8,11 +8,14 @@ import {
 } from './subscription-renewal-engine';
 import { applySubscriptionPeriodEnded } from './subscription-renewal-fulfillment';
 import { renewalScheduleDueAtMatches } from './subscription-renewal-schedule-due';
+import { tickPayloadMatchesScheduleRow } from './subscription-renewal-schedule-coherence';
 import {
+  awaitRenewalScheduleSync,
   loadSubscriptionScheduleRow,
   type RenewalScheduleTarget,
   type RenewalTickPayload,
   queueRenewalScheduleSync,
+  repairLaggingTickScheduleMetadata,
   resolveRenewalScheduleTarget,
 } from './subscription-renewal-schedule';
 import { resolveSubscriptionRenewalTickUrl } from './subscription-qstash-client';
@@ -32,6 +35,7 @@ export type RenewalTickOutcome =
   | 'stale_generation'
   | 'stale_intent'
   | 'stale_due_at'
+  | 'schedule_metadata_out_of_sync'
   | 'ineligible_status'
   | 'shadow'
   | 'period_ended'
@@ -116,6 +120,50 @@ function shouldQueueRenewalScheduleSyncAfterCharge(params: {
   return before !== after;
 }
 
+function isChargeSlotDueForPayload(
+  row: NonNullable<Awaited<ReturnType<typeof loadSubscriptionScheduleRow>>>,
+  payload: RenewalTickPayload,
+  now: Date
+): boolean {
+  if (payload.intent !== 'charge') {
+    return false;
+  }
+  const target = resolveRenewalScheduleTarget(row, now);
+  if (!target || target.intent !== 'charge') {
+    return false;
+  }
+  if (!renewalScheduleDueAtMatches(target.dueAt, payload.dueAt)) {
+    return false;
+  }
+  return target.dueAt.getTime() <= now.getTime();
+}
+
+type StaleTickClassification =
+  | { kind: 'aligned' }
+  | { kind: 'stale_generation'; expected: number; payload: number }
+  | { kind: 'stale_intent' }
+  | { kind: 'stale_due_at' };
+
+function classifyTickScheduleMismatch(
+  payload: RenewalTickPayload,
+  row: NonNullable<Awaited<ReturnType<typeof loadSubscriptionScheduleRow>>>
+): StaleTickClassification {
+  if (tickPayloadMatchesScheduleRow(payload, row)) {
+    return { kind: 'aligned' };
+  }
+  if ((row.renewal_schedule_generation ?? 0) !== payload.scheduleGeneration) {
+    return {
+      kind: 'stale_generation',
+      expected: row.renewal_schedule_generation ?? 0,
+      payload: payload.scheduleGeneration,
+    };
+  }
+  if (row.renewal_schedule_intent !== payload.intent) {
+    return { kind: 'stale_intent' };
+  }
+  return { kind: 'stale_due_at' };
+}
+
 export async function processSubscriptionRenewalTick(
   params: {
     body: string;
@@ -147,50 +195,95 @@ export async function processSubscriptionRenewalTick(
     return { ok: false, statusCode: 400, outcome: 'invalid_payload', mode: 'shadow' };
   }
 
-  const row = await loadSubscriptionScheduleRow(payload.subscriptionId);
+  const now = options.now ?? new Date();
+  const live = isSubscriptionQStashTickLive();
+  const mode = live ? 'live' : 'shadow';
+  const qstashMessageId = readHeader(params.headers, 'upstash-message-id');
+
+  let row = await loadSubscriptionScheduleRow(payload.subscriptionId);
   if (!row) {
     return {
       ok: true,
       statusCode: 200,
       outcome: 'subscription_not_found',
-      mode: isSubscriptionQStashTickLive() ? 'live' : 'shadow',
+      mode: live ? 'live' : 'shadow',
     };
   }
 
-  if ((row.renewal_schedule_generation ?? 0) !== payload.scheduleGeneration) {
-    return {
-      ok: true,
-      statusCode: 200,
-      outcome: 'stale_generation',
-      mode: isSubscriptionQStashTickLive() ? 'live' : 'shadow',
-      detail: {
-        expectedGeneration: row.renewal_schedule_generation,
-        payloadGeneration: payload.scheduleGeneration,
-      },
-    };
+  let mismatch = classifyTickScheduleMismatch(payload, row);
+  if (mismatch.kind !== 'aligned') {
+    const repair = await repairLaggingTickScheduleMetadata(payload.subscriptionId, payload, {
+      qstashMessageId,
+      now,
+    });
+    if (repair === 'adopted' || repair === 'aligned') {
+      const reloaded = await loadSubscriptionScheduleRow(payload.subscriptionId);
+      if (reloaded) {
+        row = reloaded;
+        mismatch = classifyTickScheduleMismatch(payload, row);
+      }
+    }
   }
 
-  if (row.renewal_schedule_intent !== payload.intent) {
-    return {
-      ok: true,
-      statusCode: 200,
-      outcome: 'stale_intent',
-      mode: isSubscriptionQStashTickLive() ? 'live' : 'shadow',
-    };
-  }
+  if (mismatch.kind !== 'aligned') {
+    const chargeDue = live && isChargeSlotDueForPayload(row, payload, now);
+    if (mismatch.kind === 'stale_generation' && mismatch.payload < mismatch.expected) {
+      return {
+        ok: true,
+        statusCode: 200,
+        outcome: 'stale_generation',
+        mode,
+        detail: {
+          expectedGeneration: mismatch.expected,
+          payloadGeneration: mismatch.payload,
+        },
+      };
+    }
 
-  if (!renewalScheduleDueAtMatches(row.renewal_schedule_due_at, payload.dueAt)) {
-    return {
-      ok: true,
-      statusCode: 200,
-      outcome: 'stale_due_at',
-      mode: isSubscriptionQStashTickLive() ? 'live' : 'shadow',
-    };
-  }
+    if (chargeDue) {
+      logSubscriptionEvent(
+        SUBSCRIPTION_LOG_EVENTS.SCHEDULER_ERROR,
+        {
+          source: 'qstash_tick',
+          reason: 'schedule_metadata_out_of_sync',
+          subscriptionId: payload.subscriptionId,
+          scheduleGeneration: payload.scheduleGeneration,
+          dbGeneration: row.renewal_schedule_generation,
+          dueAt: payload.dueAt,
+          qstashMessageId: qstashMessageId || undefined,
+        },
+        'warn'
+      );
+      return {
+        ok: false,
+        statusCode: 503,
+        outcome: 'schedule_metadata_out_of_sync',
+        mode,
+        detail: {
+          mismatch: mismatch.kind,
+          expectedGeneration: row.renewal_schedule_generation,
+          payloadGeneration: payload.scheduleGeneration,
+        },
+      };
+    }
 
-  const now = options.now ?? new Date();
-  const live = isSubscriptionQStashTickLive();
-  const mode = live ? 'live' : 'shadow';
+    if (mismatch.kind === 'stale_generation') {
+      return {
+        ok: true,
+        statusCode: 200,
+        outcome: 'stale_generation',
+        mode,
+        detail: {
+          expectedGeneration: mismatch.expected,
+          payloadGeneration: mismatch.payload,
+        },
+      };
+    }
+    if (mismatch.kind === 'stale_intent') {
+      return { ok: true, statusCode: 200, outcome: 'stale_intent', mode };
+    }
+    return { ok: true, statusCode: 200, outcome: 'stale_due_at', mode };
+  }
 
   if (payload.intent === 'period_end') {
     if (row.status !== 'cancel_at_period_end') {
@@ -260,15 +353,15 @@ export async function processSubscriptionRenewalTick(
   await reconcileRenewalClaimBlockers(payload.subscriptionId);
   const chargeOutcome = await attemptRenewalChargeForSubscription(payload.subscriptionId, now);
   const rowAfterCharge = await loadSubscriptionScheduleRow(payload.subscriptionId);
-  if (
-    shouldQueueRenewalScheduleSyncAfterCharge({
-      rowBeforeCharge: row,
-      rowAfterCharge,
-      now,
-      chargeOutcome,
-    })
-  ) {
-    queueRenewalScheduleSync(payload.subscriptionId);
+  const shouldSync = shouldQueueRenewalScheduleSyncAfterCharge({
+    rowBeforeCharge: row,
+    rowAfterCharge,
+    now,
+    chargeOutcome,
+  });
+
+  if (chargeOutcome === 'attempted' || shouldSync) {
+    await awaitRenewalScheduleSync(payload.subscriptionId);
   }
 
   const outcome: RenewalTickOutcome =

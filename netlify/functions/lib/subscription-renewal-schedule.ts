@@ -16,6 +16,11 @@ import { findUnresolvedRenewalAttemptForSubscription } from './subscription-bill
 import { maybeQueueScheduleRecovery } from './subscription-renewal-recovery-publish';
 import { isSubscriptionQStashScheduleEnabled } from './subscription-qstash-flags';
 import {
+  buildRenewalTickDeduplicationId,
+  isAdoptableScheduleMetadataLag,
+  tickPayloadMatchesScheduleRow,
+} from './subscription-renewal-schedule-coherence';
+import {
   renewalScheduleDueAtIso,
   renewalScheduleDueAtMatches,
 } from './subscription-renewal-schedule-due';
@@ -26,14 +31,14 @@ import {
 import type { SubscriptionStatus } from './subscriptions';
 import { logSubscriptionEvent, SUBSCRIPTION_LOG_EVENTS } from './subscription-observability';
 
-export type RenewalScheduleIntent = 'charge' | 'period_end';
-
-export type RenewalTickPayload = {
-  subscriptionId: string;
-  scheduleGeneration: number;
-  intent: RenewalScheduleIntent;
-  dueAt: string;
-};
+export type {
+  RenewalScheduleIntent,
+  RenewalTickPayload,
+} from './subscription-renewal-schedule-coherence';
+import type {
+  RenewalScheduleIntent,
+  RenewalTickPayload,
+} from './subscription-renewal-schedule-coherence';
 
 export type RenewalScheduleTarget = {
   intent: RenewalScheduleIntent;
@@ -491,10 +496,6 @@ async function commitPublishedMessage(params: {
     /* recovery / queue retry while needs_sync stays true */
   }
 
-  await safeCancelPublishedMessageUnlessActive(params.subscriptionId, params.messageId, {
-    deduplicated: false,
-  });
-
   logSubscriptionEvent(
     SUBSCRIPTION_LOG_EVENTS.SCHEDULER_ERROR,
     {
@@ -530,7 +531,11 @@ async function applyRenewalSchedulePlan(plan: SchedulePlan): Promise<ScheduleSyn
       url: plan.tickUrl,
       body: plan.payload,
       notBefore: notBeforeSec,
-      deduplicationId: `subscription-renewal-${plan.subscriptionId}-g${plan.scheduleGeneration}`,
+      deduplicationId: buildRenewalTickDeduplicationId(
+        plan.subscriptionId,
+        plan.scheduleGeneration,
+        plan.dueAt
+      ),
     });
   } catch (error) {
     await markSchedulePublishFailed(plan.subscriptionId);
@@ -760,3 +765,59 @@ export async function maybeQueueRenewalScheduleSync(subscriptionId: string): Pro
 }
 
 export { renewalScheduleDueAtMatches } from './subscription-renewal-schedule-due';
+
+export type RepairTickScheduleMetadataResult = 'aligned' | 'adopted' | 'still_misaligned';
+
+/**
+ * Aligns DB schedule metadata when QStash delivered a tick ahead of commit (generation lag).
+ * Safe to call before charge: only CAS-advances generation when DB is exactly one generation behind payload.
+ */
+export async function repairLaggingTickScheduleMetadata(
+  subscriptionId: string,
+  payload: RenewalTickPayload,
+  options: { qstashMessageId?: string | null; now?: Date } = {}
+): Promise<RepairTickScheduleMetadataResult> {
+  const now = options.now ?? new Date();
+  let row = await loadSubscriptionScheduleRow(subscriptionId);
+  if (!row) {
+    return 'still_misaligned';
+  }
+  if (tickPayloadMatchesScheduleRow(payload, row)) {
+    return 'aligned';
+  }
+
+  const tryAdopt = async (current: SubscriptionScheduleRow): Promise<boolean> => {
+    if (!isAdoptableScheduleMetadataLag(payload, current)) {
+      return false;
+    }
+    const messageId = options.qstashMessageId?.trim();
+    if (!messageId) {
+      return false;
+    }
+    const dueAt = new Date(payload.dueAt);
+    const outcome = await commitPublishedMessage({
+      subscriptionId,
+      messageId,
+      scheduleGeneration: payload.scheduleGeneration,
+      previousGeneration: current.renewal_schedule_generation ?? 0,
+      dueAt,
+      intent: payload.intent,
+    });
+    return outcome === 'ok';
+  };
+
+  if (await tryAdopt(row)) {
+    return 'adopted';
+  }
+
+  await syncRenewalSchedule(subscriptionId, now);
+  row = await loadSubscriptionScheduleRow(subscriptionId);
+  if (row && tickPayloadMatchesScheduleRow(payload, row)) {
+    return 'aligned';
+  }
+  if (row && (await tryAdopt(row))) {
+    return 'adopted';
+  }
+
+  return 'still_misaligned';
+}

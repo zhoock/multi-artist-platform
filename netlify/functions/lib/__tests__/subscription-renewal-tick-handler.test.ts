@@ -17,7 +17,9 @@ jest.mock('../subscription-renewal-fulfillment', () => ({
 
 jest.mock('../subscription-renewal-schedule', () => ({
   loadSubscriptionScheduleRow: jest.fn(),
+  awaitRenewalScheduleSync: jest.fn(async () => ({ status: 'scheduled' })),
   queueRenewalScheduleSync: jest.fn(),
+  repairLaggingTickScheduleMetadata: jest.fn(async () => 'still_misaligned'),
   resolveRenewalScheduleTarget: jest.fn(
     (row: {
       payment_method_id?: string | null;
@@ -35,6 +37,7 @@ jest.mock('../subscription-renewal-schedule', () => ({
 import { attemptRenewalChargeForSubscription } from '../subscription-renewal-engine';
 import { applySubscriptionPeriodEnded } from '../subscription-renewal-fulfillment';
 import {
+  awaitRenewalScheduleSync,
   loadSubscriptionScheduleRow,
   queueRenewalScheduleSync,
 } from '../subscription-renewal-schedule';
@@ -108,7 +111,7 @@ describe('parseRenewalTickPayload', () => {
 });
 
 describe('processSubscriptionRenewalTick', () => {
-  test('rejects stale schedule_generation without charging', async () => {
+  test('rejects stale schedule_generation without charging when payload is behind DB', async () => {
     mockedLoad.mockResolvedValueOnce(scheduleRow({ renewal_schedule_generation: 4 }));
 
     const result = await processSubscriptionRenewalTick(
@@ -117,6 +120,7 @@ describe('processSubscriptionRenewalTick', () => {
     );
 
     expect(result.outcome).toBe('stale_generation');
+    expect(result.statusCode).toBe(200);
     expect(mockedCharge).not.toHaveBeenCalled();
   });
 
@@ -148,10 +152,10 @@ describe('processSubscriptionRenewalTick', () => {
     expect(result.mode).toBe('live');
     expect(mockedCharge).toHaveBeenCalledWith(SUBSCRIPTION_ID, expect.any(Date));
     expect(result.outcome).toBe('charge_skipped');
-    expect(queueRenewalScheduleSync).not.toHaveBeenCalled();
+    expect(awaitRenewalScheduleSync).not.toHaveBeenCalled();
   });
 
-  test('live skipped queues sync when billing target changes after charge', async () => {
+  test('live skipped awaits sync when billing target changes after charge', async () => {
     process.env.SUBSCRIPTION_QSTASH_TICK_LIVE = 'true';
     mockedLoad.mockResolvedValueOnce(scheduleRow());
     mockedLoad.mockResolvedValueOnce(
@@ -164,7 +168,23 @@ describe('processSubscriptionRenewalTick', () => {
       { skipSignatureVerification: true, now: new Date('2026-08-07T12:05:01.000Z') }
     );
 
-    expect(queueRenewalScheduleSync).toHaveBeenCalledWith(SUBSCRIPTION_ID);
+    expect(awaitRenewalScheduleSync).toHaveBeenCalledWith(SUBSCRIPTION_ID);
+  });
+
+  test('live charge attempted awaits schedule sync before returning', async () => {
+    process.env.SUBSCRIPTION_QSTASH_TICK_LIVE = 'true';
+    const row = scheduleRow();
+    mockedLoad.mockResolvedValueOnce(row);
+    mockedLoad.mockResolvedValueOnce(row);
+    mockedCharge.mockResolvedValueOnce('attempted');
+
+    const result = await processSubscriptionRenewalTick(
+      { body: payload(), headers: {} },
+      { skipSignatureVerification: true, now: new Date('2026-08-07T12:05:01.000Z') }
+    );
+
+    expect(result.outcome).toBe('charge_attempted');
+    expect(awaitRenewalScheduleSync).toHaveBeenCalledWith(SUBSCRIPTION_ID);
   });
 
   test('live charge_error does not queue schedule sync', async () => {
@@ -178,7 +198,7 @@ describe('processSubscriptionRenewalTick', () => {
     );
 
     expect(result.statusCode).toBe(500);
-    expect(queueRenewalScheduleSync).not.toHaveBeenCalled();
+    expect(awaitRenewalScheduleSync).not.toHaveBeenCalled();
   });
 
   test('rejects cancelled subscription shape for charge intent', async () => {
