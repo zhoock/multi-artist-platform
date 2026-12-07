@@ -102,7 +102,7 @@ body {
       margin-block: 0;
       padding-inline: var(--ms-1);
       padding-block: 0;
-      inline-size: min(100vi, 1000px);
+      inline-size: min(100vi, var(--metric-layout-max));
     }
 
     main {
@@ -221,7 +221,7 @@ body {
     color: var(--theme-toggler-color, #998238);
     font-family: var(--base-accent-font);
     font-weight: var(--light, 300);
-    letter-spacing: 1.618px;
+    letter-spacing: var(--tracking-accent);
     text-transform: capitalize;
     text-wrap: balance;
   }
