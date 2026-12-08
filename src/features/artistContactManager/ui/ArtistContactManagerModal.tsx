@@ -73,12 +73,7 @@ export function ArtistContactManagerModal({
           <div className="album-comments-fullscreen__column artist-contact-manager__content">
             <div className="artist-contact-manager__intro">
               <div className="artist-contact-manager__icon-wrap" aria-hidden>
-                <MailIcon
-                  className="artist-contact-manager__icon"
-                  size={36}
-                  strokeWidth={1.5}
-                  aria-hidden
-                />
+                <MailIcon className="artist-contact-manager__icon" strokeWidth={1.5} aria-hidden />
               </div>
               <h2 id={titleId} className="artist-contact-manager__title">
                 {labels.title}
@@ -98,12 +93,11 @@ export function ArtistContactManagerModal({
                   aria-label={labels.openTelegram}
                 >
                   <span className="artist-contact-manager__channel-icon" aria-hidden>
-                    <TelegramBrandIcon size={28} />
+                    <TelegramBrandIcon />
                   </span>
                   <span className="artist-contact-manager__channel-value">{telegramDisplay}</span>
                   <ExternalLinkIcon
                     className="artist-contact-manager__channel-trailing"
-                    size={26}
                     strokeWidth={2}
                     aria-hidden
                   />
@@ -120,12 +114,11 @@ export function ArtistContactManagerModal({
                   aria-label={labels.copyEmail}
                 >
                   <span className="artist-contact-manager__channel-icon" aria-hidden>
-                    <MailIcon size={28} strokeWidth={1.75} aria-hidden />
+                    <MailIcon strokeWidth={1.75} aria-hidden />
                   </span>
                   <span className="artist-contact-manager__channel-value">{managerEmail}</span>
                   <CopyIcon
                     className="artist-contact-manager__channel-trailing"
-                    size={26}
                     strokeWidth={2}
                     aria-hidden
                   />

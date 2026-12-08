@@ -9,8 +9,9 @@
 
   &__title {
     margin: 0;
-    font-size: var(--ms-1);
     text-align: left;
+
+    @include public-modal-title;
   }
 
   &__error {

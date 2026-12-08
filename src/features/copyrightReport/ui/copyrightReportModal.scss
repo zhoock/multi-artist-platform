@@ -46,9 +46,9 @@
 
   &__title {
     margin: 0;
-    font-size: clamp(1.25rem, 2.6vw, var(--ms-1));
-    font-weight: var(--bold, 700);
     line-height: 1.2;
+
+    @include public-modal-title;
   }
 
   &__lead {

@@ -114,3 +114,7 @@
     }
   }
 }
+
+body:not(:has(.user-dashboard)) dialog.popup .confirmation-modal__title {
+  @include public-modal-title;
+}

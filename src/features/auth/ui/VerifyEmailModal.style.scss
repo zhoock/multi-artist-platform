@@ -63,9 +63,9 @@
     margin: 0;
     padding: 0;
     color: var(--text-color);
-    font-size: var(--type-heading);
     line-height: 1.25;
-    text-transform: none;
+
+    @include public-modal-title;
   }
 
   &__close {

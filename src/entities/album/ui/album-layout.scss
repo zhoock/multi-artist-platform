@@ -47,7 +47,11 @@
 
   .album-details h2,
   .service-buttons h2 {
-    margin-block: var(--ms-0) var(--ms-01);
+    margin-block: var(--ms-01) var(--ms-01);
+  }
+
+  .service-buttons__list {
+    gap: var(--ms-01);
   }
 
   .album-cover__image {

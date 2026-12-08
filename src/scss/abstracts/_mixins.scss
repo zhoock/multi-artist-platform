@@ -303,6 +303,15 @@ $ms-4: 123.363px; // 6.854rem;
   text-wrap: wrap;
 }
 
+// Public site dialogs/popups — modal header line (not page content headings).
+@mixin public-modal-title {
+  font-size: var(--type-heading);
+  font-weight: var(--semibold, 600);
+  letter-spacing: normal;
+  text-transform: none;
+  text-wrap: wrap;
+}
+
 @mixin dashboard-h1-title {
   @include dashboard-isolate-heading;
 

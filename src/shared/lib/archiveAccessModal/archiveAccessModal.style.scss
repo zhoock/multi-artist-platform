@@ -149,10 +149,10 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
     margin: 0 0 var(--ms-02);
     padding: 0;
     color: var(--dashboard-text-primary);
-    font-size: var(--type-heading);
     line-height: 1.25;
 
     @include dashboard-isolate-heading;
+    @include public-modal-title;
   }
 
   &__subtitle {
@@ -508,10 +508,10 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
     margin: 0;
     padding: 0;
     color: var(--dashboard-text-primary);
-    font-size: var(--type-heading);
     line-height: 1.25;
 
     @include dashboard-isolate-heading;
+    @include public-modal-title;
   }
 
   &__close {

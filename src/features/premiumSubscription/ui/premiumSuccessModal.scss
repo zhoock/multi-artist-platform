@@ -1,3 +1,4 @@
+@use '../../../scss/abstracts/mixins' as *;
 @use '../../../scss/components/modal' as dashboard-modal;
 
 .premium-success-modal {
@@ -36,8 +37,8 @@
   &__title {
     margin: 0 0 var(--ms-01);
     color: #ffffff;
-    font-size: var(--type-heading);
-    font-weight: 700;
+
+    @include public-modal-title;
   }
 
   &__plan {

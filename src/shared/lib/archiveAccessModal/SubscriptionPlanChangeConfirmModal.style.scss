@@ -38,10 +38,10 @@
     padding: 0;
     padding-right: var(--ms-01);
     color: var(--dashboard-text-primary);
-    font-size: var(--type-heading);
     line-height: 1.25;
 
     @include dashboard-isolate-heading;
+    @include public-modal-title;
   }
 
   &__close {

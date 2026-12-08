@@ -18,8 +18,8 @@
     margin: 0 0 var(--ms-01);
     color: var(--text-color);
     font-family: var(--base-accent-font, inherit);
-    font-size: clamp(1.5rem, 3vw, 1.75rem);
-    font-weight: 500;
+
+    @include public-modal-title;
   }
 
   &__subtitle {

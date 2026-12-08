@@ -114,14 +114,12 @@ $album-checkout-modal-gap: var(--ms-0);
 
   &__hero-title {
     margin: 0;
-
-    @include dashboard-modal.dashboard-modal-title(
-      $font-weight: 500,
-      $line-height: 1.25,
-      $reset-text: true
-    );
-
+    color: var(--dashboard-text-primary);
+    line-height: 1.25;
     overflow-wrap: anywhere;
+
+    @include dashboard-isolate-heading;
+    @include public-modal-title;
   }
 
   &__hero-price {
@@ -148,14 +146,12 @@ $album-checkout-modal-gap: var(--ms-0);
 
   &__owned-title,
   &__auth-gate-title {
-    @include dashboard-modal.dashboard-modal-title(
-      $margin: 0,
-      $font-weight: 600,
-      $line-height: 1.35,
-      $reset-text: true
-    );
+    margin: 0;
+    color: var(--dashboard-text-primary);
+    line-height: 1.35;
 
-    font-size: var(--type-heading);
+    @include dashboard-isolate-heading;
+    @include public-modal-title;
   }
 
   &__owned-description,

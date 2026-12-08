@@ -96,3 +96,7 @@ dialog {
     }
   }
 }
+
+body:not(:has(.user-dashboard)) dialog.popup .alert-modal__title {
+  @include public-modal-title;
+}

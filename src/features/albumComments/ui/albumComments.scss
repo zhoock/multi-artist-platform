@@ -21,7 +21,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--ms-01);
-  margin-block: var(--ms-0) var(--ms-1);
+  margin-block: var(--ms-01) var(--ms-01);
   padding-block: var(--ms-01);
   min-inline-size: 0;
 
@@ -233,8 +233,8 @@
 
   &__title {
     margin: 0;
-    font-size: var(--type-heading);
-    font-weight: var(--light, 300);
+
+    @include public-modal-title;
   }
 
   &__count {
@@ -282,7 +282,8 @@
   &__empty-title {
     margin-block-end: var(--ms-01);
     color: var(--link-color-hover, #ffffff);
-    font-weight: var(--light, 300);
+
+    @include public-modal-title;
   }
 
   &__more {
@@ -457,7 +458,7 @@
 .album-comments__dot,
 .album-comments__time {
   color: var(--time-color, #9b9b9a);
-  font-size: 0.875rem;
+  font-size: var(--type-compact);
   font-weight: var(--regular, 400);
   line-height: 1;
 }
