@@ -26,7 +26,6 @@ export function MixerAlbumListSkeleton({ count = 3 }: MixerAlbumListSkeletonProp
           <span className="mixer-album-card__info">
             <div className="skeleton mixer-album-card__skeleton-title" />
             <div className="skeleton mixer-album-card__skeleton-meta" />
-            <div className="skeleton mixer-album-card__skeleton-meta mixer-album-card__skeleton-meta--short" />
           </span>
           <div className="skeleton mixer-album-card__skeleton-arrow" />
         </div>

@@ -342,13 +342,20 @@ function ServiceButtonsContent({
               buttonClass="icon-applemusic"
               buttonUrl={buttons?.itunes}
               buttonText="iTunes"
+              showExternalLinkIcon
             />
             <GetButton
               buttonClass="icon-bandcamp"
               buttonUrl={buttons?.bandcamp}
               buttonText="Bandcamp"
+              showExternalLinkIcon
             />
-            <GetButton buttonClass="icon-amazon" buttonUrl={buttons?.amazon} buttonText="Amazon" />
+            <GetButton
+              buttonClass="icon-amazon"
+              buttonUrl={buttons?.amazon}
+              buttonText="Amazon"
+              showExternalLinkIcon
+            />
           </ul>
         </>
       )}
@@ -364,21 +371,44 @@ function ServiceButtonsContent({
               buttonClass="icon-apple"
               buttonUrl={buttons?.apple}
               buttonText="Apple Music"
+              showExternalLinkIcon
             />
-            <GetButton buttonClass="icon-vk" buttonUrl={buttons?.vk} buttonText="ВКонтакте" />
+            <GetButton
+              buttonClass="icon-vk"
+              buttonUrl={buttons?.vk}
+              buttonText="ВКонтакте"
+              showExternalLinkIcon
+            />
             <GetButton
               buttonClass="icon-youtube1"
               buttonUrl={buttons?.youtube}
               buttonText="YouTube"
+              showExternalLinkIcon
             />
             <GetButton
               buttonClass="icon-spotify"
               buttonUrl={buttons?.spotify}
               buttonText="Spotify"
+              showExternalLinkIcon
             />
-            <GetButton buttonClass="icon-yandex" buttonUrl={buttons?.yandex} buttonText="Yandex" />
-            <GetButton buttonClass="icon-deezer" buttonUrl={buttons?.deezer} buttonText="Deezer" />
-            <GetButton buttonClass="icon-tidal" buttonUrl={buttons?.tidal} buttonText="Tidal" />
+            <GetButton
+              buttonClass="icon-yandex"
+              buttonUrl={buttons?.yandex}
+              buttonText="Yandex"
+              showExternalLinkIcon
+            />
+            <GetButton
+              buttonClass="icon-deezer"
+              buttonUrl={buttons?.deezer}
+              buttonText="Deezer"
+              showExternalLinkIcon
+            />
+            <GetButton
+              buttonClass="icon-tidal"
+              buttonUrl={buttons?.tidal}
+              buttonText="Tidal"
+              showExternalLinkIcon
+            />
           </ul>
         </>
       )}

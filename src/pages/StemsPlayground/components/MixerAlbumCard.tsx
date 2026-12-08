@@ -35,8 +35,15 @@ export function MixerAlbumCard({ album, trackCountLabel, onSelect }: MixerAlbumC
       </span>
       <span className="mixer-album-card__info">
         <span className="mixer-album-card__title">{album.title}</span>
-        {album.year ? <span className="mixer-album-card__year">{album.year}</span> : null}
-        <span className="mixer-album-card__count">{trackCountLabel}</span>
+        <span className="mixer-album-card__meta">
+          {album.year ? <span className="mixer-album-card__year">{album.year}</span> : null}
+          {album.year ? (
+            <span className="mixer-album-card__meta-sep" aria-hidden="true">
+              •
+            </span>
+          ) : null}
+          <span className="mixer-album-card__count">{trackCountLabel}</span>
+        </span>
       </span>
       <ChevronRightIcon className="mixer-album-card__arrow" aria-hidden size={22} />
     </button>

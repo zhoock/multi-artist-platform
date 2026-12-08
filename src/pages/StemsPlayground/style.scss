@@ -120,7 +120,8 @@
     align-items: center;
     gap: var(--ms-0);
     width: 100%;
-    padding: var(--ms-01);
+    padding-block: var(--ms-02);
+    padding-inline: var(--ms-01);
     color: var(--text-color);
     text-align: left;
     background: rgb(255 255 255 / 2%);
@@ -138,7 +139,8 @@
     }
 
     @include breakpoint(tablet) {
-      padding: var(--ms-0);
+      padding-block: var(--ms-01);
+      padding-inline: var(--ms-0);
     }
 
     &__thumb {
@@ -164,6 +166,7 @@
       display: flex;
       flex: 1;
       flex-direction: column;
+      justify-content: center;
       gap: var(--ms-02);
       min-width: 0;
     }
@@ -173,8 +176,18 @@
       color: var(--text-color);
     }
 
+    &__meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--ms-01);
+      min-width: 0;
+      margin-block-start: calc(-1 * var(--ms-01));
+    }
+
     &__year,
-    &__count {
+    &__count,
+    &__meta-sep {
       color: var(--text-color);
       opacity: 0.6;
 
@@ -209,12 +222,8 @@
       }
 
       .mixer-album-card__skeleton-meta {
-        inline-size: 4.5rem;
+        inline-size: 6.5rem;
         block-size: 0.85em;
-
-        &--short {
-          inline-size: 3rem;
-        }
       }
 
       .mixer-album-card__skeleton-arrow {

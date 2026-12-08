@@ -196,10 +196,32 @@
       width 0.2s ease;
   }
 
+  &__external-link-icon {
+    position: absolute;
+    inset-block-start: var(--ms-01);
+    inset-inline-end: var(--ms-01);
+    flex-shrink: 0;
+    color: var(--time-color, rgb(255 255 255 / 60%));
+    pointer-events: none;
+    transition: color 0.2s ease;
+
+    @include adjust-font-size-to($ms-01, 0);
+  }
+
   &__list--stream,
   &__list--purchase {
     .service-buttons__link:not(.service-buttons__link--download) {
+      position: relative;
       border-radius: var(--service-aggregator-tile-radius);
+    }
+
+    .service-buttons__link:not(.service-buttons__link--download):hover
+      .service-buttons__external-link-icon {
+      color: var(--link-color-hover, #ffffff);
+
+      @media (hover: none) and (pointer: coarse) {
+        color: var(--time-color, rgb(255 255 255 / 60%));
+      }
     }
   }
 }

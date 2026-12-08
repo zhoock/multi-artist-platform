@@ -205,35 +205,58 @@
 
   .lang-list {
     position: absolute;
-    top: 100%;
-    left: -7px;
-    z-index: 100;
-    padding: 0;
-    background: rgba(var(--extra-background-color-rgb) / 80%);
-    border-radius: var(--ms-01);
+    z-index: 120;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ms-02);
+    inset-block-start: calc(100% + var(--ms-01));
+    inset-inline-start: 0;
+    margin: 0;
     list-style: none;
-    margin-top: var(--ms-0);
+
+    @include public-floating-menu-shell;
 
     &.is-hidden {
       display: none;
     }
 
     li {
+      margin: 0;
+      padding: 0;
+    }
+
+    .lang-option {
+      display: flex;
+      inline-size: 100%;
+      min-inline-size: 3.25rem;
+      margin: 0;
       padding: var(--ms-01) var(--ms-0);
+      color: var(--links-header-color, #dddddd);
+      font: inherit;
+      font-weight: bold;
+      text-align: start;
+      background: transparent;
+      border: none;
+      border-radius: var(--ms-02);
+      cursor: pointer;
+      appearance: none;
+      transition:
+        color 0.2s ease,
+        background-color 0.2s ease;
 
-      .lang-option {
-        color: var(--links-header-color, #dddddd);
-        background: transparent;
-        border: none;
-        appearance: none;
-        cursor: pointer;
+      @include public-floating-menu-item-hover-focus;
 
-        &.active {
-          color: var(--button-lang-menu-color, #998238);
-        }
+      &:hover {
+        color: var(--links-header-color-hover, #ffffff);
+      }
+
+      &.active {
+        @include public-floating-menu-item-active;
+
+        color: var(--button-lang-menu-color, #998238);
 
         &:hover {
-          color: var(--button-lang-menu-color-hover, #ffffff);
+          color: var(--button-lang-menu-color, #998238);
         }
       }
     }

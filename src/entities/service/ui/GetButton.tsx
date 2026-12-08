@@ -1,6 +1,20 @@
-import type { String } from '@models';
+import { ArrowUpRight as ArrowUpRightIcon } from 'lucide-react';
+import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
 
-export function GetButton({ buttonClass, buttonUrl, buttonText }: String) {
+type GetButtonProps = {
+  buttonClass: string;
+  buttonUrl: string | undefined;
+  buttonText: string;
+  /** Top-right external-link cue on aggregator tiles (not Buy Album). */
+  showExternalLinkIcon?: boolean;
+};
+
+export function GetButton({
+  buttonClass,
+  buttonUrl,
+  buttonText,
+  showExternalLinkIcon = false,
+}: GetButtonProps) {
   if (!buttonUrl) return null;
 
   return (
@@ -12,6 +26,12 @@ export function GetButton({ buttonClass, buttonUrl, buttonText }: String) {
         rel="noopener noreferrer"
       >
         <span className="visually-hidden">{buttonText}</span>
+        {showExternalLinkIcon ? (
+          <ArrowUpRightIcon
+            className="service-buttons__external-link-icon"
+            {...dashboardActionIconProps({ size: 14 })}
+          />
+        ) : null}
       </a>
     </li>
   );
