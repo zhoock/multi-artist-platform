@@ -1,22 +1,24 @@
 @use '../../../scss/abstracts/mixins' as *;
 @use '../../../scss/components/modal' as dashboard-modal;
 
-// Direct album checkout modal — aligned with dashboard modal patterns (VerifyEmail, DeleteAccount, etc.).
+// Public centered card modal — shell/buttons aligned with AlertModal + VerifyEmailModal;
+// surface colors with confirmation-modal / artistContactManager public tokens.
 
 $album-checkout-modal-padding: 24px;
 $album-checkout-modal-gap: var(--ms-0);
 
 .album-checkout-modal {
-  @include dashboard-modal.dashboard-modal-shell($padding: 20px);
-
-  // Popup dialog already centers content (flex + 100dvb). Forcing 100vh on this
-  // shell made the card taller than the scrollport and clipped the hero/header.
+  display: flex;
+  align-items: center;
+  justify-content: center;
   box-sizing: border-box;
   inline-size: 100%;
   max-block-size: 100%;
   min-block-size: 0;
   min-height: auto;
   flex: 0 1 auto;
+  padding: var(--ms-0);
+  background: transparent;
 
   &__container {
     display: flex;
@@ -27,14 +29,14 @@ $album-checkout-modal-gap: var(--ms-0);
     max-block-size: 92vh;
     padding: $album-checkout-modal-padding;
     overflow-y: auto;
-    color: var(--dashboard-text-primary);
+    color: var(--link-color-hover, #ffffff);
     font-size: var(--type-compact);
     line-height: 1.4;
     font-family: var(--base-font-family, arial, sans-serif);
     font-weight: 400;
-    background: var(--dashboard-card-bg);
-    border: 1px solid var(--dashboard-card-border);
-    border-radius: 8px;
+    background: var(--main-background-color, var(--deep-coal, #20201d));
+    border: 1px solid var(--hr-color, #3d3c3a);
+    border-radius: var(--ms-01);
     box-shadow: 0 4px 20px rgb(0 0 0 / 30%);
     box-sizing: border-box;
 
@@ -53,23 +55,22 @@ $album-checkout-modal-gap: var(--ms-0);
     gap: var(--ms-1);
     align-items: center;
     padding-block-end: $album-checkout-modal-gap;
-    background: var(--dashboard-card-bg);
-    border-block-end: 1px solid var(--dashboard-divider);
+    border-block-end: 1px solid var(--hr-color, #3d3c3a);
   }
 
   &__hero-cover {
     grid-area: cover;
     inline-size: 96px;
     block-size: 96px;
-    background: var(--dashboard-hover-bg);
-    border-radius: 10px;
+    background: rgb(0 0 0 / 35%);
+    border-radius: var(--ms-01);
     overflow: hidden;
     flex-shrink: 0;
 
     .album-cover {
       display: block !important;
       margin: 0;
-      border-radius: 10px;
+      border-radius: var(--ms-01);
       inline-size: 100% !important;
       block-size: 100% !important;
 
@@ -86,7 +87,7 @@ $album-checkout-modal-gap: var(--ms-0);
     &-placeholder {
       inline-size: 100%;
       block-size: 100%;
-      background: linear-gradient(135deg, rgb(255 255 255 / 10%), rgb(255 255 255 / 5%));
+      background: rgb(255 255 255 / 6%);
     }
   }
 
@@ -94,7 +95,7 @@ $album-checkout-modal-gap: var(--ms-0);
     grid-area: meta;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 0;
     min-inline-size: 0;
   }
 
@@ -105,29 +106,27 @@ $album-checkout-modal-gap: var(--ms-0);
     @include dashboard-modal.dashboard-settings-modal-close;
   }
 
-  &__hero-artist {
+  &__hero-artist,
+  &__hero-album {
     margin: 0;
-    color: var(--dashboard-text-secondary);
-    font-size: var(--type-compact);
-    letter-spacing: 0.02em;
+    color: var(--link-color-hover, #ffffff);
+    font-size: var(--type-ui);
+    font-weight: var(--semibold, 600);
+    line-height: 1.1;
+    overflow-wrap: anywhere;
   }
 
-  &__hero-title {
-    margin: 0;
-    color: var(--dashboard-text-primary);
-    line-height: 1.25;
-    overflow-wrap: anywhere;
-
+  &__hero-album {
     @include dashboard-isolate-heading;
-    @include public-modal-title;
   }
 
   &__hero-price {
     margin: 0;
-    margin-block-start: 4px;
-    color: var(--dashboard-text-primary);
-    font-size: var(--type-heading);
-    font-weight: 600;
+    margin-block-start: 6px;
+    color: var(--link-color, #998238);
+    font-size: var(--ms-0);
+    font-weight: var(--semibold, 600);
+    line-height: 1.2;
   }
 
   &__form,
@@ -147,17 +146,16 @@ $album-checkout-modal-gap: var(--ms-0);
   &__owned-title,
   &__auth-gate-title {
     margin: 0;
-    color: var(--dashboard-text-primary);
+    color: var(--link-color-hover, #ffffff);
     line-height: 1.35;
 
-    @include dashboard-isolate-heading;
     @include public-modal-title;
   }
 
   &__owned-description,
   &__auth-gate-description {
     margin: 0;
-    color: var(--dashboard-text-secondary);
+    color: var(--time-color, #9b9b9a);
     font-size: var(--type-compact);
     line-height: 1.5;
   }
@@ -165,38 +163,29 @@ $album-checkout-modal-gap: var(--ms-0);
   &__auth-gate-benefits {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 0.65rem;
     margin: 0;
-    padding: var(--ms-1);
+    padding: 0;
     list-style: none;
-    background: var(--dashboard-hover-bg);
-    border-radius: var(--ms-01);
   }
 
   &__auth-gate-benefit {
     display: flex;
     align-items: center;
-    gap: 10px;
-    color: var(--dashboard-text-primary);
+    gap: 0.65rem;
+    color: var(--text-color, #e6e6e4);
     font-size: var(--type-compact);
     line-height: 1.4;
   }
 
   &__auth-gate-benefit-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     flex-shrink: 0;
-    inline-size: 22px;
-    block-size: 22px;
-    color: var(--dark-greenish-yellow);
-    background: rgba(204 255 0 / 12%);
-    border-radius: 50%;
+    color: var(--dark-greenish-yellow, #c8b06d);
   }
 
   &__actions {
     @include dashboard-modal.dashboard-modal-dialog-buttons(
-      $font-size: var(--dashboard-font-size),
+      $font-size: var(--type-compact),
       $line-height: 1.35
     );
 
@@ -205,6 +194,39 @@ $album-checkout-modal-gap: var(--ms-0);
     justify-content: flex-end;
     gap: var(--ms-01);
     margin-top: var(--ms-01);
+  }
+
+  &__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55em;
+    min-height: 2.75rem;
+    margin: 0 !important;
+    text-transform: none !important;
+    letter-spacing: normal !important;
+
+    &:focus-visible {
+      outline: 2px solid var(--dark-greenish-yellow, #c8b06d);
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+  }
+
+  &__button--outline {
+    @include dashboard-btn-secondary($margin: 0);
+  }
+
+  &__button--primary {
+    @include dashboard-btn-primary($margin: 0, $padding: var(--ms-01) var(--ms-1));
+  }
+
+  &__button--loading {
+    @include dashboard-modal.dashboard-modal-inline-loading;
   }
 
   &__field {
@@ -216,21 +238,26 @@ $album-checkout-modal-gap: var(--ms-0);
 
   &__email-value {
     margin: 0;
-    color: var(--dashboard-text-primary);
+    color: var(--link-color-hover, #ffffff);
     font-size: var(--type-compact);
     font-family: var(--base-font-family, arial, sans-serif);
     user-select: text;
   }
 
   &__label {
-    @include dashboard-form-label($margin-bottom: 0);
+    margin: 0;
+    color: var(--time-color, #9b9b9a);
+    font-size: var(--type-compact);
+    font-weight: var(--semibold, 600);
+    line-height: 1.4;
   }
 
   &__field-error {
     display: block;
     margin-block-start: 4px;
-
-    @include dashboard-helper-text(var(--error-color, #cf807d));
+    color: var(--error-color, #cf807d);
+    font-size: var(--type-ui);
+    line-height: 1.4;
   }
 
   &__agreement {
@@ -245,27 +272,27 @@ $album-checkout-modal-gap: var(--ms-0);
     margin-block-start: 2px;
     inline-size: var(--ms-0);
     block-size: var(--ms-0);
-    accent-color: var(--dark-greenish-yellow);
+    accent-color: var(--dark-greenish-yellow, #c8b06d);
     cursor: pointer;
   }
 
   &__agreement-text {
-    color: var(--dashboard-text-primary);
+    color: var(--text-color, #e6e6e4);
     font-size: var(--type-compact);
     line-height: 1.5;
   }
 
   &__link {
-    color: var(--dark-greenish-yellow);
+    color: var(--accent-color, #998238);
     text-decoration: underline;
     transition: opacity 0.2s ease;
 
     &:hover {
-      opacity: 0.8;
+      opacity: 0.85;
     }
 
     &:visited {
-      color: var(--dark-greenish-yellow);
+      color: var(--accent-color, #998238);
     }
   }
 
@@ -277,6 +304,6 @@ $album-checkout-modal-gap: var(--ms-0);
     line-height: 1.45;
     background: rgb(207 128 125 / 10%);
     border: 1px solid color-mix(in srgb, var(--error-color, #cf807d) 55%, transparent);
-    border-radius: 8px;
+    border-radius: var(--ms-01);
   }
 }

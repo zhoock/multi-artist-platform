@@ -142,9 +142,25 @@ describe('AlbumCheckoutModal', () => {
   test('renders album hero (title, artist, price) when open', () => {
     renderWithProviders(<AlbumCheckoutModal isOpen album={testAlbum} onClose={() => {}} />);
 
-    expect(screen.getByText('Sample Album')).toBeInTheDocument();
-    expect(screen.getByText('TEST ARTIST')).toBeInTheDocument();
+    expect(screen.getByText('Test Artist')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Sample Album' })).toBeInTheDocument();
     expect(screen.getByText('4.99 ₽')).toBeInTheDocument();
+  });
+
+  test('hero shows artist, full album title, and price on separate lines for long copy', () => {
+    const albumTitle = '23 (Remastered Edition With Extended Booklet And Bonus Tracks)';
+    const longAlbum = createMockAlbumDetails({
+      ...testAlbum,
+      title: albumTitle,
+    });
+
+    renderWithProviders(<AlbumCheckoutModal isOpen album={longAlbum} onClose={() => {}} />);
+
+    expect(screen.getByText('Test Artist')).toHaveClass('album-checkout-modal__hero-artist');
+    const heading = screen.getByRole('heading', { level: 2 });
+    expect(heading).toHaveClass('album-checkout-modal__hero-album');
+    expect(heading.textContent).toBe(albumTitle);
+    expect(screen.getByText('4.99 ₽')).toHaveClass('album-checkout-modal__hero-price');
   });
 
   test('blocks submit and surfaces validation errors when form is empty', async () => {

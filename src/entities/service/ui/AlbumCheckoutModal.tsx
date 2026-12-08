@@ -38,9 +38,8 @@ import { beginAlbumCheckoutAuthIntent } from '@shared/lib/authIntent';
 import { readReturnPathFromLocation } from '@shared/lib/authReturnUrl';
 import { buildAlbumPaymentStatusReturnUrl, buildAuthPath } from '@shared/lib/internalAppUrls';
 import { buildLocalizedPublicPath } from '@shared/lib/i18n/routeLang/buildLocalizedPublicPath';
-import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
 import { ModalCloseIcon } from '@shared/ui/icons/ModalCloseIcon';
-import { DashboardButton } from '@shared/ui/dashboard';
+import { DashboardSaveSpinner } from '@shared/ui/dashboard-save/DashboardSaveSpinner';
 import { getAlbumPrice } from '../lib/getAlbumPrice';
 import { useAlbumOwnedByViewer } from '../lib/useAlbumOwnedByViewer';
 import { resolveCheckoutBuyerIdentity } from '../lib/resolveCheckoutBuyerIdentity';
@@ -52,6 +51,40 @@ interface AlbumCheckoutModalProps {
   isOpen: boolean;
   album: AlbumDetails | null;
   onClose: () => void;
+}
+
+type CheckoutModalButtonProps = {
+  variant: 'primary' | 'outline';
+  loading?: boolean;
+} & React.ButtonHTMLAttributes<HTMLButtonElement>;
+
+function CheckoutModalButton({
+  variant,
+  loading = false,
+  children,
+  className,
+  disabled,
+  ...rest
+}: CheckoutModalButtonProps) {
+  const isDisabled = Boolean(disabled || loading);
+
+  return (
+    <button
+      {...rest}
+      disabled={isDisabled}
+      className={[
+        'album-checkout-modal__button',
+        `album-checkout-modal__button--${variant}`,
+        loading && variant === 'primary' ? 'album-checkout-modal__button--loading' : '',
+        className,
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    >
+      {loading && variant === 'primary' ? <DashboardSaveSpinner /> : null}
+      {children}
+    </button>
+  );
 }
 
 interface ValidationErrors {
@@ -245,8 +278,6 @@ export function AlbumCheckoutModal({ isOpen, album, onClose }: AlbumCheckoutModa
     labels.authGateBenefitDevices,
     labels.authGateBenefitSecure,
   ];
-  const authGateBenefitCheckProps = dashboardActionIconProps({ size: 18 });
-
   const validate = (): boolean => {
     const next: ValidationErrors = {};
     if (!email.trim()) next.email = labels.emailRequired;
@@ -392,8 +423,10 @@ export function AlbumCheckoutModal({ isOpen, album, onClose }: AlbumCheckoutModa
               )}
             </div>
             <div className="album-checkout-modal__hero-meta">
-              <p className="album-checkout-modal__hero-artist">{siteArtistLabel}</p>
-              <h2 id="album-checkout-modal-title" className="album-checkout-modal__hero-title">
+              <p className="album-checkout-modal__hero-artist">
+                {siteArtistName.trim() || siteArtistLabel}
+              </p>
+              <h2 id="album-checkout-modal-title" className="album-checkout-modal__hero-album">
                 {album.title}
               </h2>
               <p className="album-checkout-modal__hero-price">{formattedPrice}</p>
@@ -415,7 +448,7 @@ export function AlbumCheckoutModal({ isOpen, album, onClose }: AlbumCheckoutModa
                 </div>
               )}
               <div className="album-checkout-modal__actions">
-                <DashboardButton
+                <CheckoutModalButton
                   type="button"
                   variant="primary"
                   loading={isDownloading}
@@ -423,7 +456,7 @@ export function AlbumCheckoutModal({ isOpen, album, onClose }: AlbumCheckoutModa
                   onClick={() => void handleDownloadOwned()}
                 >
                   {isDownloading ? labels.downloadingCta : labels.downloadCta}
-                </DashboardButton>
+                </CheckoutModalButton>
               </div>
             </section>
           ) : isGuest ? (
@@ -435,12 +468,12 @@ export function AlbumCheckoutModal({ isOpen, album, onClose }: AlbumCheckoutModa
               <ul className="album-checkout-modal__auth-gate-benefits">
                 {authGateBenefits.map((benefit) => (
                   <li key={benefit} className="album-checkout-modal__auth-gate-benefit">
-                    <span
+                    <CheckIcon
                       className="album-checkout-modal__auth-gate-benefit-icon"
-                      aria-hidden="true"
-                    >
-                      <CheckIcon {...authGateBenefitCheckProps} />
-                    </span>
+                      size={16}
+                      strokeWidth={1.75}
+                      aria-hidden
+                    />
                     <span>{benefit}</span>
                   </li>
                 ))}
@@ -451,20 +484,20 @@ export function AlbumCheckoutModal({ isOpen, album, onClose }: AlbumCheckoutModa
                 </div>
               )}
               <div className="album-checkout-modal__actions">
-                <DashboardButton
+                <CheckoutModalButton
                   type="button"
                   variant="primary"
                   onClick={() => handleGoToAuth('register')}
                 >
                   {labels.authGateCreateAccount}
-                </DashboardButton>
-                <DashboardButton
+                </CheckoutModalButton>
+                <CheckoutModalButton
                   type="button"
                   variant="outline"
                   onClick={() => handleGoToAuth('login')}
                 >
                   {labels.authGateSignIn}
-                </DashboardButton>
+                </CheckoutModalButton>
               </div>
             </section>
           ) : (
@@ -531,14 +564,14 @@ export function AlbumCheckoutModal({ isOpen, album, onClose }: AlbumCheckoutModa
               )}
 
               <div className="album-checkout-modal__actions">
-                <DashboardButton
+                <CheckoutModalButton
                   type="submit"
                   variant="primary"
                   loading={isSubmitting}
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? labels.payCtaProcessing : labels.payCta}
-                </DashboardButton>
+                </CheckoutModalButton>
               </div>
             </form>
           )}
