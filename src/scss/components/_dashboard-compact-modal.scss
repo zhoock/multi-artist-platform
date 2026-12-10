@@ -1,0 +1,111 @@
+// Canonical compact Dashboard dialog shell (Stems / Change password pattern).
+// Composes existing dashboard-modal-* mixins only — no parallel token system.
+
+@use '../abstracts/mixins' as *;
+@use 'modal' as *;
+
+dialog {
+  @include dashboard-modal-dialog-buttons;
+
+  .dashboard-compact-modal {
+    @include dashboard-modal-shell;
+
+    &__card {
+      display: flex;
+      flex-direction: column;
+      min-height: auto;
+
+      @include dashboard-modal-panel(
+        $padding: 0,
+        $gap: 0,
+        $desktop-width: 480px,
+        $desktop-height: auto,
+        $mobile-max-height: 90vh
+      );
+
+      @include breakpoint(tablet) {
+        height: auto;
+        min-height: auto;
+        max-height: 90vh;
+      }
+    }
+
+    &__header {
+      flex-shrink: 0;
+
+      @include dashboard-modal-header(
+        $gap: var(--ms-0),
+        $padding: var(--ms-1) var(--ms-2),
+        $border-bottom: var(--dashboard-divider),
+        $background: var(--dashboard-card-bg)
+      );
+    }
+
+    &__header-main {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: var(--ms-02);
+      min-width: 0;
+    }
+
+    &__title-row {
+      display: flex;
+      align-items: center;
+      gap: var(--ms-01);
+      min-width: 0;
+      flex: 1;
+    }
+
+    &__title {
+      @include dashboard-modal-title($margin: 0, $padding: 0);
+    }
+
+    &__close {
+      @include dashboard-settings-modal-close;
+    }
+
+    &__body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ms-0);
+      flex: 1;
+      padding: var(--ms-1) var(--ms-2);
+      overflow-y: auto;
+    }
+
+    &__message {
+      margin: 0;
+      color: var(--dashboard-text-primary);
+      font-size: var(--dashboard-font-size);
+      line-height: 1.5;
+    }
+
+    &__message--secondary {
+      margin: 0;
+      color: var(--dashboard-text-secondary);
+      font-size: var(--dashboard-font-size);
+      line-height: 1.45;
+    }
+
+    &__hint {
+      margin: 0;
+
+      @include dashboard-helper-text;
+
+      font-style: italic;
+    }
+
+    &__divider {
+      flex-shrink: 0;
+
+      @include dashboard-modal-divider;
+    }
+
+    &__footer {
+      flex-shrink: 0;
+    }
+  }
+}
+
+@include dashboard-nested-modal-backdrop;
