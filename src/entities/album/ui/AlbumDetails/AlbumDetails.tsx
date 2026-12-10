@@ -46,7 +46,7 @@ export default function AlbumDetails({ album, copyrightReport }: AlbumDetailsPro
   }
 
   return (
-    <section className="album-details nested-background">
+    <section className="album-details">
       {hasMetadataColumns && <hr />}
       {hasMetadataColumns && (
         <div className="wrapper album__wrapper">

@@ -1,8 +1,8 @@
 // Modals styles for UserDashboard
-// Edit Track Modal
 
 @use '../../../scss/abstracts/mixins' as *;
 @use '../../../scss/components/modal' as *;
+@use '../../../scss/components/dashboard-compact-modal';
 
 dialog {
   .user-dashboard {

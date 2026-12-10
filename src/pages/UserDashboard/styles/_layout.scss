@@ -38,34 +38,6 @@ dialog {
       @include dashboard-h1-title;
     }
 
-    &__settings-actions {
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-      margin: var(--ms-0) 0;
-      gap: var(--ms-1);
-
-      &--danger {
-        margin-block-start: var(--ms-1);
-
-        @include breakpoint(tablet) {
-          flex-direction: row;
-          justify-content: flex-end;
-          align-items: center;
-        }
-      }
-    }
-
-    &__delete-account-button {
-      width: 100%;
-
-      @include dashboard-btn-destructive;
-
-      @include breakpoint(tablet) {
-        width: auto;
-      }
-    }
-
     // Body with sidebar and content
     &__body {
       display: flex;

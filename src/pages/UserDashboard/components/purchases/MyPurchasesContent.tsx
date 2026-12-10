@@ -261,11 +261,8 @@ export function MyPurchasesContent({ active, onMountPinChange }: MyPurchasesCont
         confirmText={copy?.removePurchaseConfirm ?? 'Remove'}
         cancelText={dashboardCopy?.cancel ?? 'Cancel'}
         closeLabel={dashboardCopy?.close ?? 'Close'}
-        onCancel={() => {
-          if (!isRemoving) {
-            setPurchaseToRemove(null);
-          }
-        }}
+        confirmLoading={isRemoving}
+        onCancel={() => setPurchaseToRemove(null)}
         onConfirm={() => void handleConfirmRemove()}
       />
       {removeErrorModal ? (

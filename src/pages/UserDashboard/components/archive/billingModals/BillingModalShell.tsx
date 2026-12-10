@@ -44,22 +44,22 @@ export function BillingModalShell({
       publicBackdrop
       aria-labelledby={titleId}
     >
-      <div className="billing-modal">
-        <div className="billing-modal__card">
-          <header className="billing-modal__header">
-            <div className="billing-modal__header-main">
+      <div className="dashboard-compact-modal billing-modal">
+        <div className="dashboard-compact-modal__card">
+          <header className="dashboard-compact-modal__header">
+            <div className="dashboard-compact-modal__title-row billing-modal__header-main">
               {HeaderIcon ? (
                 <span className="billing-modal__header-icon" aria-hidden>
                   <HeaderIcon {...dashboardActionIconProps({ size: 20 })} />
                 </span>
               ) : null}
-              <h2 id={titleId} className="billing-modal__title">
+              <h2 id={titleId} className="dashboard-compact-modal__title">
                 {title}
               </h2>
             </div>
             <PopupCloseButton
               type="button"
-              className="billing-modal__close"
+              className="dashboard-compact-modal__close"
               aria-label={closeLabel}
               disabled={loading}
             >
@@ -67,10 +67,12 @@ export function BillingModalShell({
             </PopupCloseButton>
           </header>
 
-          <div className="billing-modal__body">{children}</div>
+          <div className="dashboard-compact-modal__body billing-modal__body">{children}</div>
 
-          <footer className="dashboard-modal-footer">
-            <DashboardButton variant="outline" disabled={loading} onClick={onClose}>
+          <div className="dashboard-compact-modal__divider" aria-hidden="true" />
+
+          <footer className="dashboard-modal-footer dashboard-compact-modal__footer">
+            <DashboardButton as={PopupCloseButton} variant="outline" disabled={loading}>
               {cancelLabel}
             </DashboardButton>
             <DashboardButton

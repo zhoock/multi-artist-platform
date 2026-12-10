@@ -7,7 +7,9 @@
   --type-body: var(--ms-0);
   --type-heading: var(--ms-0);
   --type-chip: var(--ms-01);
-  --type-heading-sm: var(--ms-1);
+
+  // h2 desktop: --ms-0 + φ⁻² substep (--ms-02); h2/h3 = 1 + ms-02/ms-0 ≈ 1,382
+  --type-heading-sm: calc(var(--ms-0) + var(--ms-02));
   --type-heading-md: var(--ms-2);
   --tracking-accent: 1.618px;
   --metric-layout-max: 1000px;

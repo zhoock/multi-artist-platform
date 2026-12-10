@@ -26,6 +26,17 @@ describe('DashboardButton', () => {
     expect(container.querySelector('.dashboard-button--loading')).toBeTruthy();
   });
 
+  it('renders outline variant with loading state', () => {
+    const { container } = render(
+      <DashboardButton variant="outline" destructive loading disabled onClick={() => undefined}>
+        Remove
+      </DashboardButton>
+    );
+
+    expect(container.querySelector('.dashboard-button--loading')).toBeTruthy();
+    expect(container.querySelector('.dashboard-button--destructive')).toBeTruthy();
+  });
+
   it('renders outline destructive variant', () => {
     render(
       <DashboardButton variant="outline" destructive onClick={() => undefined}>

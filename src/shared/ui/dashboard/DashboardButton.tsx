@@ -38,12 +38,12 @@ export function DashboardButton<T extends ElementType = 'button'>({
       className={clsx(
         'dashboard-button',
         `dashboard-button--${variant}`,
-        variant === 'primary' && loading && 'dashboard-button--loading',
+        loading && 'dashboard-button--loading',
         destructive && 'dashboard-button--destructive',
         className
       )}
     >
-      {variant === 'primary' && loading ? <DashboardSaveSpinner /> : null}
+      {loading ? <DashboardSaveSpinner /> : null}
       {children}
     </Component>
   );

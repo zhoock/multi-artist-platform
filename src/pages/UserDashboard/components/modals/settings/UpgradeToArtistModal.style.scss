@@ -1,118 +1,37 @@
 @use '../../../../../scss/abstracts/mixins' as *;
-@use '../../../../../scss/components/modal' as *;
+@use '../../../../../scss/components/dashboard-compact-modal';
 
 .upgrade-to-artist-modal {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-  padding: 20px;
-  box-sizing: border-box;
-
-  &__container {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ms-0);
-    width: 100%;
-    max-width: 420px;
-    padding: 24px;
-    color: var(--dashboard-text-primary);
-    background: var(--dashboard-card-bg);
-    border: 1px solid var(--dashboard-card-border);
-    border-radius: 8px;
-    box-shadow: 0 4px 20px rgb(0 0 0 / 30%);
-    box-sizing: border-box;
-  }
-
-  &__header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--ms-01);
-  }
-
-  &__title {
-    margin: 0;
-    color: var(--dashboard-text-primary);
-    font-size: 1.125rem;
-    line-height: 1.3;
-
-    @include dashboard-isolate-heading;
-  }
-
-  &__close {
-    @include dashboard-settings-modal-close;
-  }
-
   &__error {
     margin: 0;
-    padding: 0.65rem 0.75rem;
+    padding: var(--ms-01) var(--ms-0);
     color: var(--error-color, #cf807d);
     font-size: var(--dashboard-font-size);
-    border: 1px solid rgb(207 128 125 / 35%);
-    border-radius: 6px;
+    background: rgb(var(--soft-red-rgb) / 10%);
+    border: 1px solid rgb(var(--soft-red-rgb) / 30%);
+    border-radius: var(--ms-01);
   }
 
   &__field {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
+    @include dashboard-form-field;
   }
 
   &__label {
-    @include dashboard-form-label($margin-bottom: 0);
+    @include dashboard-form-label;
   }
 
-  &__input {
-    width: 100%;
-    padding: 0.65rem 0.75rem;
-    color: var(--dashboard-text-primary);
-    font: inherit;
-    font-size: var(--dashboard-input-font-size);
-    background: var(--dashboard-input-bg, rgb(255 255 255 / 4%));
-    border: 1px solid var(--dashboard-card-border);
-    border-radius: 6px;
-    box-sizing: border-box;
+  &__input--invalid {
+    border-color: var(--error-color, #cf807d);
 
     &:focus {
-      outline: none;
-      border-color: rgb(255 255 255 / 22%);
-    }
-
-    &--invalid {
       border-color: var(--error-color, #cf807d);
+      box-shadow: 0 0 0 2px rgb(207 128 125 / 28%);
     }
   }
 
   &__field-error {
-    margin: 0;
+    margin: var(--ms-02) 0 0;
 
     @include dashboard-helper-text(var(--error-color, #cf807d));
-  }
-
-  &__actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: var(--ms-01);
-    margin-top: var(--ms-01);
-  }
-
-  &__button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: 1;
-    min-height: 2.75rem;
-    margin: 0 !important;
-    text-transform: none !important;
-    letter-spacing: normal !important;
-
-    &:disabled {
-      cursor: not-allowed;
-    }
-  }
-
-  &__button--primary {
-    @include dashboard-btn-primary($margin: 0);
   }
 }

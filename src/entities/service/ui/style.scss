@@ -2,7 +2,7 @@
 @use '../../../scss/abstracts/mixins' as *;
 
 .service-buttons {
-  // External aggregator tiles (Stream + Purchase storefronts); Buy Album keeps --public-btn-radius.
+  // External aggregator tiles (Stream / Purchase storefronts) + Buy Album.
   --service-aggregator-tile-radius: var(--ms-01);
 
   &__list {
@@ -63,7 +63,7 @@
       color: var(--link-button-color, #dddddd);
       background: var(--link-button-background-color, #373633);
       border: none;
-      border-radius: var(--public-btn-radius);
+      border-radius: var(--service-aggregator-tile-radius);
 
       &.service-buttons__link--downloading {
         position: relative;

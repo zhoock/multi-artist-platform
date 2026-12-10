@@ -4,7 +4,6 @@ import { Upload as UploadIcon, Music as MusicIcon, X as XIcon } from 'lucide-rea
 import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
 import { Popup, PopupCloseButton } from '@shared/ui/popup';
 import { DashboardButton } from '@shared/ui/dashboard';
-import { DashboardSaveSpinner } from '@shared/ui/dashboard-save/DashboardSaveSpinner';
 import { ModalCloseIcon } from '@shared/ui/icons/ModalCloseIcon';
 import '@shared/ui/dashboard-save/dashboard-save.scss';
 import { STEM_CATEGORIES, getCategoryLabel, type StemCategory } from '@entities/stem';
@@ -81,24 +80,24 @@ export function AddStemModal({ isOpen, lang, labels, onClose, onSubmit }: AddSte
 
   return (
     <Popup isActive={isOpen} onClose={onClose} closeBlocked={submitting}>
-      <div className="add-stem-modal">
+      <div className="dashboard-compact-modal add-stem-modal">
         <form
-          className={`add-stem-modal__card${submitting ? ' dashboard-save-card--busy' : ''}`}
+          className={`dashboard-compact-modal__card${submitting ? ' dashboard-save-card--busy' : ''}`}
           onSubmit={handleSubmit}
           aria-busy={submitting}
         >
-          <div className="add-stem-modal__header">
-            <h2 className="add-stem-modal__title">{labels.title}</h2>
+          <header className="dashboard-compact-modal__header">
+            <h2 className="dashboard-compact-modal__title">{labels.title}</h2>
             <PopupCloseButton
-              className="add-stem-modal__close"
+              className="dashboard-compact-modal__close"
               disabled={submitting}
               aria-label={labels.closeLabel}
             >
               <ModalCloseIcon />
             </PopupCloseButton>
-          </div>
+          </header>
 
-          <div className="add-stem-modal__body">
+          <div className="dashboard-compact-modal__body">
             <div className="add-stem-modal__field">
               <label className="add-stem-modal__label">{labels.fileLabel}</label>
               {file ? (
@@ -186,32 +185,21 @@ export function AddStemModal({ isOpen, lang, labels, onClose, onSubmit }: AddSte
             {error && <p className="add-stem-modal__error">{error}</p>}
           </div>
 
-          <div className="add-stem-modal__divider" />
+          <div className="dashboard-compact-modal__divider" aria-hidden="true" />
 
-          <div className="add-stem-modal__actions">
-            <PopupCloseButton
-              className="dashboard-button dashboard-button--outline"
-              disabled={submitting}
-            >
+          <footer className="dashboard-modal-footer dashboard-compact-modal__footer">
+            <DashboardButton as={PopupCloseButton} variant="outline" disabled={submitting}>
               {labels.cancel}
-            </PopupCloseButton>
-            <button
+            </DashboardButton>
+            <DashboardButton
               type="submit"
-              className={`add-stem-modal__button add-stem-modal__button--primary${
-                submitting ? ' add-stem-modal__button--primary-loading' : ''
-              }`}
+              variant="primary"
+              loading={submitting}
               disabled={submitting || !file || !name.trim()}
             >
-              {submitting ? (
-                <>
-                  <DashboardSaveSpinner />
-                  {labels.submitting}
-                </>
-              ) : (
-                labels.submit
-              )}
-            </button>
-          </div>
+              {submitting ? labels.submitting : labels.submit}
+            </DashboardButton>
+          </footer>
         </form>
       </div>
     </Popup>

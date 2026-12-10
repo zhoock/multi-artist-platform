@@ -5,6 +5,7 @@
 @use '../../../scss/abstracts/mixins' as *;
 
 .album {
+  // Hero title: полный шаг φ (--ms-1), крупнее секционных h2 (--type-heading-sm / mobile 22px).
   .album-title {
     @include adjust-font-size-to($ms-1, 0);
 

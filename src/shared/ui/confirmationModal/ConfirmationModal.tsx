@@ -5,6 +5,7 @@
 
 import React, { useId } from 'react';
 import { TriangleAlert as TriangleAlertIcon } from 'lucide-react';
+import { DashboardButton } from '@shared/ui/dashboard';
 import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
 import { ModalCloseIcon } from '@shared/ui/icons/ModalCloseIcon';
 import { Popup, PopupCloseButton } from '../popup';
@@ -20,6 +21,8 @@ export interface ConfirmationModalProps {
   cancelText?: string;
   /** aria-label для кнопки «×» (локализация «Закрыть»). */
   closeLabel?: string;
+  /** Асинхронное подтверждение: spinner на confirm, блокировка закрытия диалога. */
+  confirmLoading?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
   variant?: 'danger' | 'warning' | 'info';
@@ -33,6 +36,7 @@ export function ConfirmationModal({
   confirmText = 'Confirm',
   cancelText = 'Cancel',
   closeLabel = 'Close',
+  confirmLoading = false,
   onConfirm,
   onCancel,
   variant = 'info',
@@ -43,18 +47,21 @@ export function ConfirmationModal({
   const titleId = useId();
   const messageId = useId();
   const dialogAriaLabelledBy = title ? titleId : messageId;
+  const closeBlocked = confirmLoading;
+  const confirmVariant = variant === 'danger' ? 'outline' : 'primary';
 
   return (
     <Popup
       isActive={isOpen}
       onClose={onCancel}
+      closeBlocked={closeBlocked}
       bgColor="rgba(var(--deep-black-rgb) / 95%)"
       aria-labelledby={dialogAriaLabelledBy}
     >
-      <div className="confirmation-modal">
-        <div className="confirmation-modal__container">
-          <div className="confirmation-modal__header">
-            <div className="confirmation-modal__title-row">
+      <div className="dashboard-compact-modal confirmation-modal">
+        <div className="dashboard-compact-modal__card">
+          <header className="dashboard-compact-modal__header">
+            <div className="dashboard-compact-modal__title-row">
               {variant === 'danger' && (
                 <span className="confirmation-modal__icon" aria-hidden="true">
                   <TriangleAlertIcon
@@ -63,35 +70,41 @@ export function ConfirmationModal({
                 </span>
               )}
               {title ? (
-                <h2 id={titleId} className="confirmation-modal__title">
+                <h2 id={titleId} className="dashboard-compact-modal__title">
                   {title}
                 </h2>
               ) : null}
             </div>
-            <PopupCloseButton className="confirmation-modal__close" aria-label={closeLabel}>
+            <PopupCloseButton className="dashboard-compact-modal__close" aria-label={closeLabel}>
               <ModalCloseIcon />
             </PopupCloseButton>
+          </header>
+          <div className="dashboard-compact-modal__body">
+            {message ? (
+              <p id={title ? undefined : messageId} className="dashboard-compact-modal__message">
+                {message}
+              </p>
+            ) : null}
+            {showIrreversibleHint && irreversibleHintText ? (
+              <p className="dashboard-compact-modal__hint">{irreversibleHintText}</p>
+            ) : null}
           </div>
-          {message ? (
-            <p id={title ? undefined : messageId} className="confirmation-modal__message">
-              {message}
-            </p>
-          ) : null}
-          {showIrreversibleHint && irreversibleHintText ? (
-            <p className="confirmation-modal__warning">{irreversibleHintText}</p>
-          ) : null}
-          <div className="confirmation-modal__actions">
-            <PopupCloseButton className="confirmation-modal__button dashboard-button dashboard-button--outline">
+          <div className="dashboard-compact-modal__divider" aria-hidden="true" />
+          <footer className="dashboard-modal-footer dashboard-compact-modal__footer">
+            <DashboardButton as={PopupCloseButton} variant="outline">
               {cancelText}
-            </PopupCloseButton>
-            <button
+            </DashboardButton>
+            <DashboardButton
               type="button"
-              className={`confirmation-modal__button confirmation-modal__button--confirm confirmation-modal__button--${variant}`}
+              variant={confirmVariant}
+              destructive={variant === 'danger'}
+              loading={confirmLoading}
+              disabled={confirmLoading}
               onClick={onConfirm}
             >
               {confirmText}
-            </button>
-          </div>
+            </DashboardButton>
+          </footer>
         </div>
       </div>
     </Popup>

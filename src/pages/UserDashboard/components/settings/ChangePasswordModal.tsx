@@ -146,22 +146,22 @@ export function ChangePasswordModal({ isOpen, onClose }: ChangePasswordModalProp
 
   return (
     <Popup isActive={isOpen} onClose={onClose}>
-      <div className="change-password-modal">
+      <div className="dashboard-compact-modal change-password-modal">
         <div
-          className={`change-password-modal__card${isChangingPassword ? ' dashboard-save-card--busy' : ''}`}
+          className={`dashboard-compact-modal__card${isChangingPassword ? ' dashboard-save-card--busy' : ''}`}
           aria-busy={isChangingPassword}
         >
-          <div className="change-password-modal__header">
-            <h2 className="change-password-modal__title">
+          <header className="dashboard-compact-modal__header">
+            <h2 className="dashboard-compact-modal__title">
               {ui?.dashboard?.settingsModal?.buttons?.changePassword ?? 'Change password'}
             </h2>
             <ModalCloseButton
-              className="change-password-modal__close"
+              className="dashboard-compact-modal__close"
               onClick={onClose}
               disabled={isChangingPassword}
               aria-label={ui?.dashboard?.close ?? 'Close'}
             />
-          </div>
+          </header>
 
           <div className="change-password-modal__body">
             <div className="change-password-modal__content">
@@ -290,7 +290,9 @@ export function ChangePasswordModal({ isOpen, onClose }: ChangePasswordModalProp
             </div>
           </div>
 
-          <footer className="dashboard-modal-footer change-password-modal__footer">
+          <div className="dashboard-compact-modal__divider" aria-hidden="true" />
+
+          <footer className="dashboard-modal-footer dashboard-compact-modal__footer">
             <DashboardButton variant="outline" onClick={onClose} disabled={isChangingPassword}>
               {ui?.dashboard?.cancel ?? 'Cancel'}
             </DashboardButton>

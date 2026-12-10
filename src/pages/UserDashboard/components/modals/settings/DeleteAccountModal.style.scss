@@ -1,64 +1,9 @@
 @use '../../../../../scss/abstracts/mixins' as *;
-@use '../../../../../scss/components/modal' as dashboard-modal;
+@use '../../../../../scss/components/dashboard-compact-modal';
 
 .delete-account-modal {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-  padding: var(--ms-1);
-  box-sizing: border-box;
-
-  &__card {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    max-width: 28rem;
-    overflow: hidden;
-    color: var(--dashboard-text-primary);
-    background: var(--dashboard-card-bg);
-    border: 1px solid var(--dashboard-card-border);
-    border-radius: var(--ms-01);
-    box-shadow: 0 4px 20px rgb(0 0 0 / 30%);
-    box-sizing: border-box;
-  }
-
-  &__header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--ms-01);
-    padding: var(--ms-1) var(--ms-1) var(--ms-0);
-  }
-
-  &__heading {
-    min-width: 0;
-    flex: 1;
-  }
-
-  &__title {
-    margin: 0 0 var(--ms-02);
-    padding: 0;
-    color: var(--dashboard-text-primary);
-    font-size: var(--dashboard-heading-font-size);
-    line-height: 1.25;
-
-    @include dashboard-isolate-heading;
-  }
-
-  &__message {
-    margin: 0;
-    color: var(--dashboard-text-secondary);
-    font-size: var(--dashboard-font-size);
-    line-height: 1.45;
-  }
-
-  &__close {
-    @include dashboard-modal.dashboard-settings-modal-close;
-  }
-
   &__form {
-    padding: 0 var(--ms-1);
+    gap: 0;
   }
 
   &__field {
@@ -110,9 +55,5 @@
     color: var(--error-color);
     font-size: var(--dashboard-helper-font-size);
     line-height: 1.4;
-  }
-
-  &__footer {
-    margin-top: var(--ms-0);
   }
 }

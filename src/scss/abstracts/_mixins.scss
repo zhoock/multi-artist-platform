@@ -117,6 +117,67 @@ $ms-4: 123.363px; // 6.854rem;
   }
 }
 
+// Dashboard text buttons — color / hover / active layer (geometry lives in dashboard-btn-base).
+@mixin dashboard-btn-filled-outline-states(
+  $text,
+  $border,
+  $hover-bg,
+  $active-text,
+  $active-bg,
+  $active-border
+) {
+  color: $text;
+  background: transparent;
+  border-color: $border;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      color: $text;
+      background: $hover-bg;
+      border-color: $border;
+    }
+  }
+
+  &:active:not(:disabled) {
+    color: $active-text;
+    background: $active-bg;
+    border-color: $active-border;
+  }
+}
+
+@mixin dashboard-btn-primary-appearance {
+  @include dashboard-btn-filled-outline-states(
+    var(--dashboard-btn-primary-text),
+    var(--dashboard-btn-primary-border),
+    var(--dashboard-btn-primary-hover-bg),
+    var(--dashboard-btn-primary-active-text),
+    var(--dashboard-btn-primary-active-bg),
+    var(--dashboard-btn-primary-active-bg)
+  );
+}
+
+@mixin dashboard-btn-secondary-appearance {
+  @include dashboard-btn-filled-outline-states(
+    var(--dashboard-btn-secondary-text),
+    var(--dashboard-btn-secondary-border),
+    var(--dashboard-btn-secondary-hover-bg),
+    var(--dashboard-btn-secondary-active-text),
+    var(--dashboard-btn-secondary-active-bg),
+    var(--dashboard-btn-secondary-active-border)
+  );
+}
+
+@mixin dashboard-btn-destructive-appearance {
+  @include dashboard-btn-filled-outline-states(
+    var(--dashboard-btn-destructive-text),
+    var(--dashboard-btn-destructive-border),
+    var(--dashboard-btn-destructive-hover-bg),
+    var(--dashboard-btn-destructive-active-text),
+    var(--dashboard-btn-destructive-active-bg),
+    var(--dashboard-btn-destructive-active-bg)
+  );
+}
+
 // Primary — accent outline, tinted hover, fill on press
 @mixin dashboard-btn-primary(
   $margin: 0,
@@ -125,27 +186,10 @@ $ms-4: 123.363px; // 6.854rem;
   $font-size: var(--dashboard-btn-font-size)
 ) {
   @include dashboard-btn-base($margin, $padding, $border-radius, $font-size);
-
-  color: var(--dashboard-btn-primary-text);
-  background: transparent;
-  border-color: var(--dashboard-btn-primary-border);
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover:not(:disabled) {
-      color: var(--dashboard-btn-primary-text);
-      background: var(--dashboard-btn-primary-hover-bg);
-      border-color: var(--dashboard-btn-primary-border);
-    }
-  }
-
-  &:active:not(:disabled) {
-    color: var(--dashboard-btn-primary-active-text);
-    background: var(--dashboard-btn-primary-active-bg);
-    border-color: var(--dashboard-btn-primary-active-bg);
-  }
+  @include dashboard-btn-primary-appearance;
 }
 
-// Secondary — subtle neutral outline
+// Secondary (outline) — subtle neutral outline
 @mixin dashboard-btn-secondary(
   $margin: 0,
   $padding: var(--dashboard-btn-padding-y) var(--dashboard-btn-padding-x),
@@ -153,27 +197,10 @@ $ms-4: 123.363px; // 6.854rem;
   $font-size: var(--dashboard-btn-font-size)
 ) {
   @include dashboard-btn-base($margin, $padding, $border-radius, $font-size);
-
-  color: var(--dashboard-btn-secondary-text);
-  background: transparent;
-  border-color: var(--dashboard-btn-secondary-border);
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover:not(:disabled) {
-      color: var(--dashboard-btn-secondary-text);
-      background: var(--dashboard-btn-secondary-hover-bg);
-      border-color: var(--dashboard-btn-secondary-border);
-    }
-  }
-
-  &:active:not(:disabled) {
-    color: var(--dashboard-btn-secondary-active-text);
-    background: var(--dashboard-btn-secondary-active-bg);
-    border-color: var(--dashboard-btn-secondary-active-border);
-  }
+  @include dashboard-btn-secondary-appearance;
 }
 
-// Destructive — red/pink outline
+// Destructive — red/pink outline (standalone control; for outline+destructive use appearance only)
 @mixin dashboard-btn-destructive(
   $margin: 0,
   $padding: var(--dashboard-btn-padding-y) var(--dashboard-btn-padding-x),
@@ -181,24 +208,7 @@ $ms-4: 123.363px; // 6.854rem;
   $font-size: var(--dashboard-btn-font-size)
 ) {
   @include dashboard-btn-base($margin, $padding, $border-radius, $font-size);
-
-  color: var(--dashboard-btn-destructive-text);
-  background: transparent;
-  border-color: var(--dashboard-btn-destructive-border);
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover:not(:disabled) {
-      color: var(--dashboard-btn-destructive-text);
-      background: var(--dashboard-btn-destructive-hover-bg);
-      border-color: var(--dashboard-btn-destructive-border);
-    }
-  }
-
-  &:active:not(:disabled) {
-    color: var(--dashboard-btn-destructive-active-text);
-    background: var(--dashboard-btn-destructive-active-bg);
-    border-color: var(--dashboard-btn-destructive-active-bg);
-  }
+  @include dashboard-btn-destructive-appearance;
 }
 
 // Ghost — text only (Cancel, Back, Close)

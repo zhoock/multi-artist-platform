@@ -81,15 +81,17 @@ export function DeleteAccountModal({ isOpen, onClose, onDeleted, copy }: DeleteA
       closeBlocked={loading}
       bgColor="rgba(var(--deep-black-rgb) / 95%)"
     >
-      <div className="delete-account-modal">
-        <div className="delete-account-modal__card">
-          <header className="delete-account-modal__header">
-            <div className="delete-account-modal__heading">
-              <h2 className="delete-account-modal__title">{copy.title}</h2>
-              <p className="delete-account-modal__message">{copy.warningDescription}</p>
+      <div className="dashboard-compact-modal delete-account-modal">
+        <div className="dashboard-compact-modal__card">
+          <header className="dashboard-compact-modal__header">
+            <div className="dashboard-compact-modal__header-main">
+              <h2 className="dashboard-compact-modal__title">{copy.title}</h2>
+              <p className="dashboard-compact-modal__message--secondary">
+                {copy.warningDescription}
+              </p>
             </div>
             <PopupCloseButton
-              className="delete-account-modal__close"
+              className="dashboard-compact-modal__close"
               disabled={loading}
               aria-label={copy.close}
             >
@@ -99,7 +101,7 @@ export function DeleteAccountModal({ isOpen, onClose, onDeleted, copy }: DeleteA
 
           <form
             id="delete-account-form"
-            className="delete-account-modal__form"
+            className="dashboard-compact-modal__body delete-account-modal__form"
             onSubmit={handleSubmit}
             noValidate
           >
@@ -139,18 +141,18 @@ export function DeleteAccountModal({ isOpen, onClose, onDeleted, copy }: DeleteA
             </div>
           </form>
 
-          <footer className="dashboard-modal-footer delete-account-modal__footer">
-            <PopupCloseButton
-              className="dashboard-button dashboard-button--outline"
-              disabled={loading}
-            >
+          <div className="dashboard-compact-modal__divider" aria-hidden="true" />
+
+          <footer className="dashboard-modal-footer dashboard-compact-modal__footer">
+            <DashboardButton as={PopupCloseButton} variant="outline" disabled={loading}>
               {copy.cancel}
-            </PopupCloseButton>
+            </DashboardButton>
             <DashboardButton
               type="submit"
               form="delete-account-form"
               variant="outline"
               destructive
+              loading={loading}
               disabled={loading || !password.trim()}
             >
               {loading ? copy.deleting : copy.deleteButton}

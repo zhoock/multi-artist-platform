@@ -1,5 +1,3 @@
-@use 'sass:color';
-
 // Импортируем общий файл с зависимостями
 @use '../../../../scss/abstracts/mixins' as *;
 
@@ -11,24 +9,12 @@
     margin-block: var(--ms-02) 0;
   }
 
-  &.nested-background {
-    h2,
-    h3,
-    h4 {
-      color: var(--nested-background-text-color, #373633);
-    }
-  }
-
   .item-release {
     order: -1;
 
     @include breakpoint(tablet) {
       order: 0;
     }
-  }
-
-  &__link {
-    @include link-colors(--link-color, --link-color);
   }
 
   &__artwork-photographer,
@@ -49,9 +35,7 @@
   }
 
   &__released-time {
-    display: block;
     font-family: var(--base-accent-font, sans-serif);
-    color: var(--nested-background-text-color, #373633);
 
     @include adjust-font-size-to($ms-2);
 

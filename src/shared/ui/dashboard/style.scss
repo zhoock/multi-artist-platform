@@ -145,8 +145,12 @@
   &--outline {
     @include dashboard-btn-secondary($margin: 0);
 
+    &.dashboard-button--loading {
+      @include dashboard-modal-inline-loading;
+    }
+
     &.dashboard-button--destructive {
-      @include dashboard-btn-destructive($margin: 0);
+      @include dashboard-btn-destructive-appearance;
     }
   }
 

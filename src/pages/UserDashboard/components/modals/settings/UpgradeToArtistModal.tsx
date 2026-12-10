@@ -12,6 +12,7 @@ import { useLang } from '@app/providers/lang';
 import { useAppSelector } from '@shared/lib/hooks/useAppSelector';
 import { useFocusOnOpen } from '@shared/lib/hooks/useFocusOnOpen';
 import { selectUiDictionaryFirst } from '@shared/model/uiDictionary';
+import { DashboardButton } from '@shared/ui/dashboard';
 import { ModalCloseIcon } from '@shared/ui/icons/ModalCloseIcon';
 import './UpgradeToArtistModal.style.scss';
 
@@ -117,68 +118,65 @@ export function UpgradeToArtistModal({ isOpen, onClose, onUpgraded }: UpgradeToA
       closeBlocked={loading}
       requestCloseRef={requestCloseRef}
     >
-      <div className="upgrade-to-artist-modal">
-        <form className="upgrade-to-artist-modal__container" onSubmit={handleSubmit} noValidate>
-          <div className="upgrade-to-artist-modal__header">
-            <h2 className="upgrade-to-artist-modal__title">{copy.title}</h2>
+      <div className="dashboard-compact-modal upgrade-to-artist-modal">
+        <form className="dashboard-compact-modal__card" onSubmit={handleSubmit} noValidate>
+          <header className="dashboard-compact-modal__header">
+            <h2 className="dashboard-compact-modal__title">{copy.title}</h2>
             <PopupCloseButton
-              className="upgrade-to-artist-modal__close"
+              className="dashboard-compact-modal__close"
               aria-label={copy.close}
               disabled={loading}
             >
               <ModalCloseIcon />
             </PopupCloseButton>
-          </div>
+          </header>
 
-          {error ? (
-            <p className="upgrade-to-artist-modal__error" role="alert">
-              {error}
-            </p>
-          ) : null}
-
-          <div className="upgrade-to-artist-modal__field">
-            <label htmlFor="upgrade-artist-name" className="upgrade-to-artist-modal__label">
-              {copy.artistBandNameLabel}
-            </label>
-            <input
-              ref={nameInputRef}
-              id="upgrade-artist-name"
-              type="text"
-              className={`upgrade-to-artist-modal__input${
-                fieldError ? ' upgrade-to-artist-modal__input--invalid' : ''
-              }`}
-              value={artistName}
-              onChange={(e) => {
-                setArtistName(e.target.value);
-                if (fieldError) setFieldError(null);
-              }}
-              placeholder={copy.artistBandNamePlaceholder}
-              autoComplete="organization"
-              disabled={loading}
-              aria-invalid={!!fieldError}
-            />
-            {fieldError ? (
-              <p className="upgrade-to-artist-modal__field-error" role="alert">
-                {fieldError}
+          <div className="dashboard-compact-modal__body">
+            {error ? (
+              <p className="upgrade-to-artist-modal__error" role="alert">
+                {error}
               </p>
             ) : null}
+
+            <div className="upgrade-to-artist-modal__field">
+              <label htmlFor="upgrade-artist-name" className="upgrade-to-artist-modal__label">
+                {copy.artistBandNameLabel}
+              </label>
+              <input
+                ref={nameInputRef}
+                id="upgrade-artist-name"
+                type="text"
+                className={`dashboard-form-input upgrade-to-artist-modal__input${
+                  fieldError ? ' upgrade-to-artist-modal__input--invalid' : ''
+                }`}
+                value={artistName}
+                onChange={(e) => {
+                  setArtistName(e.target.value);
+                  if (fieldError) setFieldError(null);
+                }}
+                placeholder={copy.artistBandNamePlaceholder}
+                autoComplete="organization"
+                disabled={loading}
+                aria-invalid={!!fieldError}
+              />
+              {fieldError ? (
+                <p className="upgrade-to-artist-modal__field-error" role="alert">
+                  {fieldError}
+                </p>
+              ) : null}
+            </div>
           </div>
 
-          <div className="upgrade-to-artist-modal__actions">
-            <PopupCloseButton
-              className="upgrade-to-artist-modal__button dashboard-button dashboard-button--outline"
-              disabled={loading}
-            >
+          <div className="dashboard-compact-modal__divider" aria-hidden="true" />
+
+          <footer className="dashboard-modal-footer dashboard-compact-modal__footer">
+            <DashboardButton as={PopupCloseButton} variant="outline" disabled={loading}>
               {copy.cancel}
-            </PopupCloseButton>
-            <button
-              type="submit"
-              className="upgrade-to-artist-modal__button upgrade-to-artist-modal__button--primary"
-              disabled={loading}
-            >
+            </DashboardButton>
+            <DashboardButton type="submit" variant="primary" loading={loading} disabled={loading}>
               {loading ? copy.continuing : copy.continue}
-            </button>
-          </div>
+            </DashboardButton>
+          </footer>
         </form>
       </div>
     </Popup>
