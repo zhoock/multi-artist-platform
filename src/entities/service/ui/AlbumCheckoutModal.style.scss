@@ -120,6 +120,12 @@ $album-checkout-modal-gap: var(--ms-0);
     @include dashboard-isolate-heading;
   }
 
+  // Neutralize global `body h2 { margin-block }` (adjust-font-size-to); physical margins win in cascade.
+  &__hero-meta > h2#{&}__hero-album {
+    margin-top: 0.5em;
+    margin-bottom: 0.785em;
+  }
+
   &__hero-price {
     margin: 0;
     margin-block-start: 6px;
@@ -180,7 +186,7 @@ $album-checkout-modal-gap: var(--ms-0);
 
   &__auth-gate-benefit-icon {
     flex-shrink: 0;
-    color: var(--dark-greenish-yellow, #c8b06d);
+    color: var(--time-color, #9b9b9a);
   }
 
   &__actions {
