@@ -32,7 +32,7 @@ describe('AlbumSkeleton', () => {
     expect(container.querySelector('.skeleton--album-cover')).toBeTruthy();
     expect(container.querySelector('.album-title')).toBeTruthy();
     expect(container.querySelector('.album-artist')).toBeTruthy();
-    expect(container.querySelector('.skeleton--album-play-label')).toBeTruthy();
+    expect(container.querySelector('.skeleton--album-play-icon')).toBeTruthy();
     expect(container.querySelector('.skeleton--album-description-line')).toBeTruthy();
   });
 });

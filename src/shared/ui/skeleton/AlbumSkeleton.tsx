@@ -38,7 +38,6 @@ export function AlbumSkeleton({ tracksCount = 1 }: AlbumSkeletonProps) {
               <span className="album-play__icon" aria-hidden>
                 <span className="skeleton skeleton--album-play-icon" />
               </span>
-              <span className="skeleton skeleton--album-play-label" />
             </button>
           </div>
 

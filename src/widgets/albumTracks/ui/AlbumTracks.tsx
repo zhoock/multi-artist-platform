@@ -303,8 +303,7 @@ const AlbumTracksComponent = ({
           <button
             type="button"
             className="album-play"
-            aria-label="Кнопка play"
-            aria-description="Открывает плеер"
+            aria-label={albumPlayButtonLabel}
             onClick={() => {
               gaEvent('player_open', {
                 album_id: album.albumId,
@@ -343,7 +342,6 @@ const AlbumTracksComponent = ({
                 />
               )}
             </span>
-            {albumPlayButtonLabel}
           </button>
         </div>
       ) : null}
