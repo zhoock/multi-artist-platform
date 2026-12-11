@@ -31,6 +31,7 @@ import { selectPublicArtistSlug } from '@shared/model/currentArtist';
 import { selectUiDictionaryFirst } from '@shared/model/uiDictionary';
 import { isAuthOverlayPathname } from '@shared/lib/publicArtistContext';
 import type { SceneArtist } from '@/components/view/universe3dTypes';
+import { getUniverseGenreClusterColorHex } from '@components/view/universe3dClusterColors';
 import { UNIVERSE_FOCUS_ARTIST_STORAGE_KEY } from '@/components/view/universe3dConstants';
 import { loadUniverse3DModule } from '@/components/view/loadUniverse3DModule';
 import { useDashboardModalShell } from '@shared/lib/dashboardModalShellContext';
@@ -44,8 +45,6 @@ import { HeroCoverImage } from './HeroCoverImage';
 import { logHeroCanvasLifecycle } from './heroCanvasLifecycleDiagnostics';
 import { markHeroCanvasInit } from './heroCanvasInitDiagnostics';
 import './style.scss';
-
-const HERO_CLUSTER_PALETTE = [0x4d80ff, 0xff8a47, 0x53d8a2, 0xb086ff, 0xf2cd5d, 0x5ec9f5] as const;
 
 const defaultArtistName = '';
 
@@ -308,23 +307,10 @@ export function Hero() {
         };
       }
 
-      if (allPublicArtists.length > 0) {
-        const grouped = new Map<string, SceneArtist[]>();
-        allPublicArtists.forEach((a) => {
-          const g = a.genreCode || 'other';
-          const b = grouped.get(g) ?? [];
-          b.push(a);
-          grouped.set(g, b);
-        });
-        const genres = Array.from(grouped.keys());
-        const gi = sceneArtist.genreCode || 'other';
-        const gIdx = genres.indexOf(gi);
-        const paletteIdx = gIdx >= 0 ? gIdx : 0;
-        sceneArtist = {
-          ...sceneArtist,
-          clusterColor: HERO_CLUSTER_PALETTE[paletteIdx % HERO_CLUSTER_PALETTE.length],
-        };
-      }
+      sceneArtist = {
+        ...sceneArtist,
+        clusterColor: getUniverseGenreClusterColorHex(sceneArtist.genreCode || 'other'),
+      };
 
       if (cancelled || !heroCanvasRef.current) return;
       if (heroCanvasRef.current.childElementCount > 0) return;

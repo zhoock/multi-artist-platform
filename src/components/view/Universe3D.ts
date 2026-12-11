@@ -14,7 +14,13 @@ import {
 } from '@features/universe/lib/artistCardPlayButtonPhase';
 import { isUniverseSceneOverlayTarget } from '@shared/lib/universeSceneOverlay';
 import './Universe3D.style.scss';
+import { createUniverse3dArtistCardGenreChip } from './universe3dArtistCardGenreChip';
 import { universe3dArtistCardCornerArrowMarkup } from './universe3dArtistCardCornerArrow';
+import {
+  getUniverseGenreClusterColorHex,
+  normalizeUniverseGenreCode,
+  resolveArtistGenreClusterColor,
+} from './universe3dClusterColors';
 import {
   HERO_PREVIEW_CAMERA_Z,
   HERO_PREVIEW_HOVER_BREATH_AMP,
@@ -279,6 +285,8 @@ export class Universe3D {
   /** Hero embed: larger cloud + closer camera for artist profile strip. */
   private isHeroPreview = false;
   private clusterColorOption?: number;
+  /** Canonical genre tint for this scene instance (see `buildClusters`). */
+  private clusterColorsByGenreCode = new Map<string, THREE.Color>();
   private isDragging = false;
   private lastPointerX = 0;
   private lastPointerY = 0;
@@ -570,6 +578,19 @@ export class Universe3D {
     this.isCloudDampingEnabled = enabled;
   }
 
+  private resolveGenreClusterColor(genreCode: string, clusterArtists: SceneArtist[]): THREE.Color {
+    if (this.isHeroPreview) {
+      const override =
+        clusterArtists.find((a) => typeof a.clusterColor === 'number')?.clusterColor ??
+        this.clusterColorOption;
+      if (typeof override === 'number') {
+        return new THREE.Color(override);
+      }
+    }
+
+    return new THREE.Color(getUniverseGenreClusterColorHex(genreCode));
+  }
+
   private buildClusters(artists: SceneArtist[]): ClusterConfig[] {
     const grouped = new Map<string, SceneArtist[]>();
 
@@ -602,18 +623,22 @@ export class Universe3D {
     // мягкий рост радиуса без взрывов при малом count
     const radius = baseRadius * Math.pow(count, 0.5) * densityFactor;
 
-    const palette = [0x4d80ff, 0xff8a47, 0x53d8a2, 0xb086ff, 0xf2cd5d, 0x5ec9f5];
-    const externalColor = artists[0]?.clusterColor ?? this.clusterColorOption;
-
     const depthRange = 40 * THREE.MathUtils.clamp(count / 6, 0.4, 1);
     const getZ = () => (this.isHeroPreview ? 0 : (Math.random() - 0.5) * depthRange);
 
+    this.clusterColorsByGenreCode.clear();
+
     return genreCodes.map((genreCode, index) => {
+      const normalizedCode = normalizeUniverseGenreCode(genreCode);
+      const clusterArtists = grouped.get(genreCode) ?? [];
+      const color = this.resolveGenreClusterColor(normalizedCode, clusterArtists);
+      this.clusterColorsByGenreCode.set(normalizedCode, color);
+
       if (this.isHeroPreview) {
         return {
           genreCode,
           center: new THREE.Vector3(0, 0, 0),
-          color: new THREE.Color(externalColor ?? palette[index % palette.length]),
+          color,
           artists: grouped.get(genreCode) ?? [],
         };
       }
@@ -623,7 +648,7 @@ export class Universe3D {
       return {
         genreCode,
         center: new THREE.Vector3(Math.cos(angle) * radius, Math.sin(angle) * radius, getZ()),
-        color: new THREE.Color(externalColor ?? palette[index % palette.length]),
+        color,
         artists: grouped.get(genreCode) ?? [],
       };
     });
@@ -1582,13 +1607,13 @@ export class Universe3D {
     this.moveTo(pos.x, pos.y, desiredZ);
   }
 
-  private populateArtistCardChips(container: HTMLElement, genreLabel: string) {
+  private populateArtistCardChips(
+    container: HTMLElement,
+    genreLabel: string,
+    genreColor: THREE.Color
+  ) {
     container.replaceChildren();
-
-    const genreChip = document.createElement('span');
-    genreChip.className = 'universe3d-card__chip';
-    genreChip.textContent = genreLabel;
-    container.appendChild(genreChip);
+    container.appendChild(createUniverse3dArtistCardGenreChip(genreLabel, genreColor));
   }
 
   private showCard(obj: THREE.Object3D, options?: { skipFocus?: boolean }) {
@@ -1651,7 +1676,12 @@ export class Universe3D {
     const mediaEl = card.querySelector('.universe3d-card__media');
     const chipsEl = card.querySelector('.universe3d-card__chips');
     if (chipsEl instanceof HTMLElement) {
-      this.populateArtistCardChips(chipsEl, label);
+      const genreColor = resolveArtistGenreClusterColor({
+        genreCode,
+        clusterColorsByGenreCode: this.clusterColorsByGenreCode,
+        artistClusterColor: data.clusterColor,
+      });
+      this.populateArtistCardChips(chipsEl, label, genreColor);
     }
     if (slug) {
       const cornerArrowTemplate = document.createElement('template');
