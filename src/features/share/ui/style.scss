@@ -34,7 +34,7 @@
 
     &:hover {
       color: var(--link-color-hover, #ffffff);
-      background-color: var(--link-button-background-color-hover, #998238);
+      background-color: var(--link-button-background-color-hover, #373633);
 
       @media (hover: none) and (pointer: coarse) {
         color: inherit;

@@ -52,7 +52,7 @@
     }
 
     &:hover {
-      background-color: var(--link-button-background-color-hover, #998238);
+      background-color: var(--link-button-background-color-hover, #373633);
       color: var(--link-color-hover, #ffffff);
 
       @media (hover: none) and (pointer: coarse) {
@@ -130,7 +130,7 @@
     align-self: stretch;
     inline-size: var(--ms-3);
     block-size: var(--ms-3);
-    color: var(--link-color, #998238);
+    color: var(--accent-color, #998238);
 
     svg {
       inline-size: var(--ms-1);
@@ -177,7 +177,7 @@
   &__download-price {
     flex-shrink: 0;
     padding-inline: var(--ms-0);
-    color: var(--link-color, #998238);
+    color: var(--accent-color, #998238);
     font-weight: 500;
     white-space: nowrap;
 
@@ -191,7 +191,7 @@
     z-index: 1;
     inline-size: 100%;
     block-size: 3px;
-    background: color-mix(in srgb, var(--link-color, #998238) 40%, transparent);
+    background: color-mix(in srgb, var(--accent-color, #998238) 40%, transparent);
     pointer-events: none;
   }
 
@@ -200,7 +200,7 @@
     block-size: 100%;
     inline-size: 0;
     width: 0;
-    background: var(--link-color, #998238);
+    background: var(--accent-color, #998238);
     transition:
       inline-size 0.2s ease,
       width 0.2s ease;
@@ -281,12 +281,12 @@ html.theme-light {
     .service-buttons__link--ownership-loading
   ) {
   .service-buttons__download-title,
-  .service-buttons__download-subtitle,
-  .service-buttons__download-price {
+  .service-buttons__download-subtitle {
     color: inherit;
   }
 
+  .service-buttons__download-price,
   .service-buttons__download-icon {
-    color: inherit;
+    color: var(--accent-color);
   }
 }

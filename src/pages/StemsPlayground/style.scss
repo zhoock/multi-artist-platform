@@ -570,7 +570,7 @@
     justify-content: center;
     padding: 0;
     color: var(--button-color-hover) !important;
-    background: var(--button-background-color-hover) !important;
+    background: var(--button-accent-fill-surface) !important;
     border: 0;
     border-radius: 50%;
     inline-size: 48px;
@@ -616,7 +616,7 @@
       gap: 4px;
       color: var(--button-color-hover) !important;
       text-transform: capitalize;
-      background: var(--button-background-color-hover) !important;
+      background: var(--button-accent-fill-surface) !important;
 
       @include button-variant($margin: 0);
 

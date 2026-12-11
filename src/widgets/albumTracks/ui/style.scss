@@ -61,7 +61,8 @@
 
       @include button-variant(
         $color: var(--button-color-hover),
-        $background: var(--button-background-color-hover),
+        $background: var(--button-accent-fill-surface),
+        $hover-background: var(--button-accent-fill-surface-hover),
         $margin: var(--ms-01) 0 var(--ms-1)
       );
 
@@ -310,10 +311,10 @@
         &:enabled:hover:not(.tracks__btn--locked),
         &:enabled:focus-visible:not(.tracks__btn--locked) {
           color: var(--button-color-hover, #373633);
-          background: var(--button-background-color-hover, #998238);
+          background: var(--button-background-color-hover);
           border-radius: var(--album-track-row-hover-radius);
-          border-block-start-color: var(--button-background-color-hover, #998238);
-          border-block-end-color: var(--button-background-color-hover, #998238);
+          border-block-start-color: var(--button-background-color-hover);
+          border-block-end-color: var(--button-background-color-hover);
 
           .tracks__symbol-index {
             opacity: 0;

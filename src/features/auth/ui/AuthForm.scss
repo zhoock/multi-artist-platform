@@ -131,7 +131,7 @@
 
   &__link {
     padding: 0;
-    color: var(--honeydew-melon);
+    color: var(--link-color);
     font-size: inherit;
     background: none;
     border: none;
@@ -140,7 +140,7 @@
     margin-left: 0.25rem;
 
     &:hover {
-      color: var(--dark-greenish-yellow);
+      color: var(--light-grey);
     }
   }
 

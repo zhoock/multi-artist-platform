@@ -38,6 +38,6 @@ describe('AlbumCheckoutModal layout contract', () => {
     );
     expect(styles).not.toMatch(/&__hero-album[\s\S]*text-overflow:\s*ellipsis/);
     expect(styles).toMatch(/&__hero-price[\s\S]*font-size:\s*var\(--ms-0\)/);
-    expect(styles).toMatch(/&__hero-price[\s\S]*var\(--link-color/);
+    expect(styles).toMatch(/&__hero-price[\s\S]*var\(--accent-color/);
   });
 });

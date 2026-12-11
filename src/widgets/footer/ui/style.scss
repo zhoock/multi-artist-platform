@@ -34,7 +34,7 @@ body #root .footer {
       color: var(--social-networks-background-color, #373633);
 
       &:hover {
-        color: var(--link-color, #998238);
+        color: var(--link-color, var(--white));
       }
     }
   }
@@ -65,7 +65,7 @@ body #root .footer {
     white-space: nowrap;
 
     &:hover {
-      color: var(--link-color, #998238);
+      color: var(--link-color, var(--white));
       text-decoration: underline;
     }
   }

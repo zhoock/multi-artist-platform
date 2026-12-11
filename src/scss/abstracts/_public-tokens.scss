@@ -15,4 +15,12 @@
   --metric-layout-max: 1000px;
   --radius-thumb: var(--ms-02);
   --radius-panel: var(--ms-01);
+
+  // Filled neutral buttons: muted but visible on --deep-coal; hover steps up to --graphite-green.
+  --button-fill-surface: color-mix(in srgb, var(--graphite-green) 65%, var(--deep-coal));
+  --button-fill-surface-hover: var(--graphite-green);
+
+  // Intentional accent-filled CTAs (e.g. Play): yellow in normal; hover must not promote neutral → yellow.
+  --button-accent-fill-surface: var(--accent-color);
+  --button-accent-fill-surface-hover: var(--accent-color);
 }

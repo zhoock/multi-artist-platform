@@ -479,13 +479,16 @@
 }
 
 a.album-comments__mention-link {
-  color: var(--accent-color, #998238);
+  color: var(--link-color);
   text-decoration: none;
 
   &:hover,
-  &:focus-visible,
+  &:focus-visible {
+    color: var(--light-grey);
+  }
+
   &:visited {
-    color: var(--accent-color, #998238);
+    color: var(--link-color);
   }
 }
 

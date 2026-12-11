@@ -19,7 +19,7 @@ $ms-4: 123.363px; // 6.854rem;
   $color: var(--button-color, #dddddd),
   $background: var(--button-background-color, #373633),
   $hover-color: var(--button-color-hover, #ffffff),
-  $hover-background: var(--button-background-color-hover, #998238),
+  $hover-background: var(--button-background-color-hover, #373633),
   $margin: var(--ms-1) 0,
   $padding: var(--ms-01) var(--ms-0),
   $border: 0,
@@ -739,6 +739,7 @@ $desktops: 'width >= 1024px';
 
 // Миксин для светлой темы - убирает дублирование между html.theme-light и @media (prefers-color-scheme: light)
 @mixin light-theme-variables {
+  --button-fill-surface: var(--icy-mist);
   --main-background-color: var(--white);
   --extra-background-color: var(--moon-ash);
   --extra-background-color-rgb: var(--moon-ash-rgb);
@@ -747,7 +748,7 @@ $desktops: 'width >= 1024px';
   --theme-toggler-color: var(--graphite-green);
   --text-color: var(--graphite-green);
   --time-color: var(--quiet-gray);
-  --link-color: var(--honeydew-melon);
+  --link-color: var(--charcoal);
   --link-color-hover: var(--charcoal);
   --links-header-color: var(--graphite-green);
   --links-header-color-hover: var(--charcoal);
@@ -759,12 +760,12 @@ $desktops: 'width >= 1024px';
   --link-hamburger-color-active: var(--charcoal);
   --link-subtitle-color: var(--graphite-green);
   --link-button-color: var(--graphite-green);
-  --link-button-background-color: var(--icy-mist);
-  --link-button-background-color-hover: var(--mango-sorbet);
+  --link-button-background-color: var(--button-fill-surface);
+  --link-button-background-color-hover: var(--button-fill-surface-hover);
   --button-color: var(--graphite-green);
   --button-color-hover: var(--charcoal);
-  --button-background-color: var(--icy-mist);
-  --button-background-color-hover: var(--mango-sorbet);
+  --button-background-color: var(--button-fill-surface);
+  --button-background-color-hover: var(--button-fill-surface-hover);
   --button-disabled-background: var(--warm-concrete);
   --public-btn-radius-pill: 999px;
   --public-btn-radius: var(--public-btn-radius-pill);

@@ -21,7 +21,7 @@
     }
 
     &:focus-visible {
-      outline: 2px solid var(--link-color, #998238);
+      outline: 2px solid var(--outline-color, #8f8a44);
       outline-offset: 4px;
       border-radius: 2px;
     }

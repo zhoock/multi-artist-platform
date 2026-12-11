@@ -76,7 +76,7 @@
   &__link {
     align-self: flex-start;
     margin-top: 0.125rem;
-    color: var(--dark-greenish-yellow);
+    color: var(--link-color);
     font-size: var(--dashboard-helper-font-size);
     font-weight: var(--semibold, 600);
     line-height: var(--dashboard-helper-line-height);
@@ -85,7 +85,7 @@
     transition: color 0.2s ease;
 
     &:hover {
-      color: var(--honeydew-melon);
+      color: var(--light-grey);
     }
   }
 

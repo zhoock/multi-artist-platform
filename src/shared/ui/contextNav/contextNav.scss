@@ -22,7 +22,7 @@
     @include public-muted-icon-control-tones($with-background-transition: true);
 
     &:focus-visible {
-      outline: 1px solid var(--link-color, #998238);
+      outline: 1px solid var(--outline-color, #8f8a44);
       outline-offset: 2px;
       border-radius: 2px;
     }

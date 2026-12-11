@@ -449,7 +449,8 @@
 
     @include button-variant(
       $color: var(--button-color-hover, #373633),
-      $background: var(--button-background-color-hover, #998238),
+      $background: var(--button-accent-fill-surface),
+      $hover-background: var(--button-accent-fill-surface-hover),
       $margin: 0,
       $padding: 0.38rem 1rem
     );

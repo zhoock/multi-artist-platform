@@ -285,7 +285,7 @@ body {
     text-underline-offset: 5px;
     transition: all 200ms ease;
 
-    @include link-colors(--link-color, --link-color-hover);
+    @include link-colors(--link-color, --light-grey, false, --link-color);
 
     @media (hover: none) and (pointer: coarse) {
       &:hover {
@@ -294,7 +294,7 @@ body {
     }
 
     &.dashed {
-      border-block-end: 1px dashed var(--link-color, #998238);
+      border-block-end: 1px dashed var(--link-color, var(--white));
     }
 
     &[class*=' icon-'] {

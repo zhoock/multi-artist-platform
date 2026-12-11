@@ -24,7 +24,7 @@ html.theme-dark {
   --theme-toggler-color: var(--dark-greenish-yellow);
   --text-color: var(--light-grey);
   --time-color: var(--warm-concrete);
-  --link-color: var(--dark-greenish-yellow);
+  --link-color: var(--white);
   --link-color-hover: var(--white);
   --links-header-color: var(--light-grey);
   --links-header-color-hover: var(--white);
@@ -37,12 +37,12 @@ html.theme-dark {
   --link-hamburger-color-active: var(--white);
   --link-subtitle-color: var(--light-grey);
   --link-button-color: var(--light-grey);
-  --link-button-background-color: var(--graphite-green);
-  --link-button-background-color-hover: var(--dark-greenish-yellow);
+  --link-button-background-color: var(--button-fill-surface);
+  --link-button-background-color-hover: var(--button-fill-surface-hover);
   --button-color: var(--light-grey);
-  --button-background-color: var(--graphite-green);
+  --button-background-color: var(--button-fill-surface);
   --button-color-hover: var(--white);
-  --button-background-color-hover: var(--dark-greenish-yellow);
+  --button-background-color-hover: var(--button-fill-surface-hover);
   --button-disabled-background: var(--warm-concrete);
   --public-btn-radius-pill: 999px;
   --public-btn-radius: var(--public-btn-radius-pill);
