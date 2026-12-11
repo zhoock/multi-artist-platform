@@ -189,7 +189,6 @@
   }
 }
 
-// Name, NBSP, and chevron share one inline text flow.
 .universe3d-card__title-text {
   display: inline-block;
   max-width: 100%;
@@ -210,32 +209,6 @@
     white-space: normal;
     text-overflow: clip;
     max-height: calc(2 * 1.08 * 1em);
-  }
-}
-
-.universe3d-card__title-chevron {
-  display: inline;
-  color: var(--white, #ffffff);
-  opacity: 0.92;
-  animation: universe3d-card-title-chevron-sway 2.8s ease-in-out infinite;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-}
-
-.universe3d-card__title-chevron-svg {
-  display: inline-block;
-  flex-shrink: 0;
-  inline-size: 1.05em;
-  block-size: 1.05em;
-  color: currentcolor;
-  stroke: currentcolor;
-  translate: 0 0.2em;
-  vertical-align: baseline;
-
-  @supports not (translate: 0 0.2em) {
-    transform: translateY(0.2em);
   }
 }
 
@@ -342,17 +315,6 @@
 @keyframes universe3d-card-play-spin {
   to {
     transform: rotate(360deg);
-  }
-}
-
-@keyframes universe3d-card-title-chevron-sway {
-  0%,
-  100% {
-    transform: translateX(-2px);
-  }
-
-  50% {
-    transform: translateX(2px);
   }
 }
 

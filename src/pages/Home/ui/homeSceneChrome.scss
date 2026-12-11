@@ -24,7 +24,8 @@
     2 * var(--scene-chrome-sign-in-padding-inline) + var(--scene-chrome-sign-in-label-inline-size)
   );
   --scene-chrome-auth-actions-inline-size: calc(
-    var(--scene-chrome-size) + var(--ms-1) + var(--scene-chrome-size)
+    var(--header-chrome-control-size, 40.25px) + var(--ms-1) +
+      var(--header-chrome-control-size, 40.25px)
   );
   --scene-chrome-actions-inline-size: var(--scene-chrome-sign-in-inline-size);
   --scene-chrome-search-inline-end: calc(
@@ -87,40 +88,5 @@
     outline: none;
     border-color: rgb(255 255 255 / 12%);
     background: rgb(var(--extra-background-color-rgb) / 80%);
-  }
-}
-
-.home-scene .header__profile {
-  inline-size: var(--scene-chrome-size);
-  block-size: var(--scene-chrome-size);
-  overflow: hidden;
-  background: var(--scene-chrome-bg);
-  border: var(--scene-chrome-border-width) solid var(--scene-chrome-border-color);
-  backdrop-filter: var(--scene-chrome-backdrop);
-  transition: var(--scene-chrome-transition);
-
-  &:hover {
-    border-color: var(--scene-chrome-border-color-hover);
-    background: var(--scene-chrome-bg-hover);
-  }
-
-  &:focus-visible {
-    outline: none;
-    border-color: var(--scene-chrome-border-color-focus);
-    background: var(--scene-chrome-bg-focus);
-  }
-}
-
-.home-scene .header__profile-avatar {
-  inline-size: 100%;
-  block-size: 100%;
-  background: transparent;
-  border: none;
-  border-radius: 50%;
-  object-fit: cover;
-
-  &--empty {
-    font-size: 1rem;
-    background: transparent;
   }
 }

@@ -14,7 +14,6 @@ import {
 } from '@features/universe/lib/artistCardPlayButtonPhase';
 import { isUniverseSceneOverlayTarget } from '@shared/lib/universeSceneOverlay';
 import './Universe3D.style.scss';
-import { universe3dArtistCardTitleChevronMarkup } from './universe3dArtistCardTitleChevron';
 import {
   HERO_PREVIEW_CAMERA_Z,
   HERO_PREVIEW_HOVER_BREATH_AMP,
@@ -1638,13 +1637,6 @@ export class Universe3D {
         nameEl.className = 'universe3d-card__title-label';
         nameEl.textContent = title;
         titleTextEl.appendChild(nameEl);
-        titleTextEl.appendChild(document.createTextNode('\u00A0'));
-
-        const chevronEl = document.createElement('span');
-        chevronEl.className = 'universe3d-card__title-chevron';
-        chevronEl.setAttribute('aria-hidden', 'true');
-        chevronEl.innerHTML = universe3dArtistCardTitleChevronMarkup();
-        titleTextEl.appendChild(chevronEl);
 
         titleLink.appendChild(titleTextEl);
 

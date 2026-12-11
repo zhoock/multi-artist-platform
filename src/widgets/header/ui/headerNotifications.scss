@@ -10,8 +10,8 @@
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  inline-size: 40.25px;
-  block-size: 40.25px;
+  inline-size: var(--header-chrome-control-size, 40.25px);
+  block-size: var(--header-chrome-control-size, 40.25px);
   padding: 0;
   color: var(--links-header-color, #dddddd);
   background: transparent;
