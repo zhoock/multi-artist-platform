@@ -23,6 +23,7 @@ import {
 import type { MixerTrack } from '../lib/types';
 import { formatTrackDuration } from '../lib/formatTrackDuration';
 import { MixerStemRow } from './MixerStemRow';
+import { DashboardButton } from '@shared/ui/dashboard';
 import {
   MIXER_TRANSPORT_PLAY_ICON_SIZE,
   MIXER_WAVE_PLAY_ICON_SIZE,
@@ -378,9 +379,9 @@ function MixerPlayerPanelInner(
       {loadStatus === 'error' ? (
         <div className="mixer-player__load-error" role="alert">
           <p className="mixer-player__load-error-text">{labels.stemsLoadError}</p>
-          <button type="button" className="btn" onClick={retryLoad}>
+          <DashboardButton variant="primary" onClick={retryLoad}>
             {labels.retry}
-          </button>
+          </DashboardButton>
         </div>
       ) : null}
 

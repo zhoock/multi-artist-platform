@@ -220,20 +220,6 @@ dialog {
       gap: 0.15rem;
     }
 
-    &__icon-button {
-      &--apply {
-        color: var(--dashboard-btn-primary-text, var(--dark-greenish-yellow));
-
-        @media (hover: hover) and (pointer: fine) {
-          &:hover:not(:disabled) {
-            color: var(--dashboard-btn-primary-text, var(--dark-greenish-yellow));
-            background: var(--dashboard-btn-primary-hover-bg);
-            border-color: var(--dashboard-btn-primary-border);
-          }
-        }
-      }
-    }
-
     &__button {
       &--secondary {
         @include dashboard-btn-secondary($padding: var(--ms-01) var(--ms-1));

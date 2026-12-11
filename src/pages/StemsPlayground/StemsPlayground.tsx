@@ -32,6 +32,7 @@ import { useArchiveAccessModal } from '@shared/lib/archiveAccessModal';
 import { refreshPremiumContentForArchiveChange } from '@features/artistArchive';
 import { toast } from '@shared/lib/toast';
 import { MIX_TOAST_DURATION_MS } from '@shared/lib/toast/toastDurations';
+import { DashboardButton } from '@shared/ui/dashboard';
 import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
 import {
   createMix,
@@ -643,12 +644,12 @@ export default function StemsPlayground() {
           <div className="mixer-level__error" role="alert">
             <p className="mixer-level__error-text">{sharedMixLoadErrorText}</p>
             <div className="mixer-level__error-actions">
-              <button type="button" className="btn" onClick={retrySharedMixFetch}>
+              <DashboardButton variant="primary" onClick={retrySharedMixFetch}>
                 {playerLabels.retry}
-              </button>
-              <button type="button" className="btn" onClick={() => navigate(openMixerPath)}>
+              </DashboardButton>
+              <DashboardButton variant="outline" onClick={() => navigate(openMixerPath)}>
                 {backToMixerLabel}
-              </button>
+              </DashboardButton>
             </div>
           </div>
         </div>
@@ -671,12 +672,12 @@ export default function StemsPlayground() {
           <div className="mixer-level__error" role="alert">
             <p className="mixer-level__error-text">{sharedMixApplyErrorText}</p>
             <div className="mixer-level__error-actions">
-              <button type="button" className="btn" onClick={retrySharedMixApply}>
+              <DashboardButton variant="primary" onClick={retrySharedMixApply}>
                 {playerLabels.retry}
-              </button>
-              <button type="button" className="btn" onClick={() => navigate(openMixerPath)}>
+              </DashboardButton>
+              <DashboardButton variant="outline" onClick={() => navigate(openMixerPath)}>
                 {backToMixerLabel}
-              </button>
+              </DashboardButton>
             </div>
           </div>
         </div>
@@ -809,13 +810,12 @@ export default function StemsPlayground() {
               ) : selectedAlbum.tracksStatus === 'failed' ? (
                 <div className="mixer-level__error" role="alert">
                   <p className="mixer-level__error-text">{tracksLoadErrorText}</p>
-                  <button
-                    type="button"
-                    className="btn"
+                  <DashboardButton
+                    variant="primary"
                     onClick={() => void loadAlbumTracks(selectedAlbum.albumId, { force: true })}
                   >
                     {playerLabels.retry}
-                  </button>
+                  </DashboardButton>
                 </div>
               ) : selectedAlbum.tracks.length === 0 ? (
                 <p className="mixer-level__hint">{noAlbumsLabel || stems.emptyTitle}</p>
@@ -837,18 +837,14 @@ export default function StemsPlayground() {
                   </span>
                 </MixerBackNav>
                 <div className="mixer-track-head__actions">
-                  <button type="button" className="mixer-track-head__btn" onClick={handleSaveClick}>
+                  <DashboardButton variant="outline" onClick={handleSaveClick}>
                     <SaveIcon {...dashboardActionIconProps({ size: 16 })} />
                     <span>{stems.saveMix ?? 'Save mix'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="mixer-track-head__btn"
-                    onClick={handleMyMixesClick}
-                  >
+                  </DashboardButton>
+                  <DashboardButton variant="outline" onClick={handleMyMixesClick}>
                     <ListIcon {...dashboardActionIconProps({ size: 16 })} />
                     <span>{stems.myMixes ?? 'My mixes'}</span>
-                  </button>
+                  </DashboardButton>
                 </div>
               </div>
               <MixerPlayerPanel

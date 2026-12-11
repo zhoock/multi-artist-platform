@@ -1,5 +1,5 @@
 // src/pages/StemsPlayground/components/MixerTrackRow.tsx
-import { ChevronRight as ChevronRightIcon, Lock as LockIcon } from 'lucide-react';
+import { ArrowRight as ArrowRightIcon, Lock as LockIcon } from 'lucide-react';
 import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
 import type { MixerTrack } from '../lib/types';
 import { formatTrackDuration } from '../lib/formatTrackDuration';
@@ -45,7 +45,7 @@ export function MixerTrackRow({ track, index, onSelect }: MixerTrackRowProps) {
       <span className="mixer-track-row__number">{String(index + 1).padStart(2, '0')}</span>
       <span className="mixer-track-row__title">{track.title}</span>
       <span className="mixer-track-row__duration">{formatTrackDuration(track.duration)}</span>
-      <ChevronRightIcon className="mixer-track-row__arrow" aria-hidden size={22} />
+      <ArrowRightIcon {...dashboardActionIconProps({ className: 'mixer-track-row__arrow' })} />
     </button>
   );
 }

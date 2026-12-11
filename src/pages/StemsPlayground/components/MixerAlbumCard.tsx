@@ -1,6 +1,7 @@
 // src/pages/StemsPlayground/components/MixerAlbumCard.tsx
-import { ChevronRight as ChevronRightIcon } from 'lucide-react';
+import { ArrowRight as ArrowRightIcon } from 'lucide-react';
 import { AlbumCoverImage } from '@entities/album/ui/AlbumCoverImage';
+import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
 import type { MixerAlbum } from '../lib/types';
 
 type MixerAlbumCardProps = {
@@ -45,7 +46,7 @@ export function MixerAlbumCard({ album, trackCountLabel, onSelect }: MixerAlbumC
           <span className="mixer-album-card__count">{trackCountLabel}</span>
         </span>
       </span>
-      <ChevronRightIcon className="mixer-album-card__arrow" aria-hidden size={22} />
+      <ArrowRightIcon {...dashboardActionIconProps({ className: 'mixer-album-card__arrow' })} />
     </button>
   );
 }

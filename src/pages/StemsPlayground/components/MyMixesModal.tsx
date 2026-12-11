@@ -161,7 +161,6 @@ export function MyMixesModal({
                             <div className="my-mixes-modal__actions">
                               <DashboardButton
                                 variant="icon"
-                                className="my-mixes-modal__icon-button my-mixes-modal__icon-button--apply"
                                 onClick={() => onApply(mix)}
                                 aria-label={labels.apply}
                                 title={labels.apply}
@@ -170,7 +169,6 @@ export function MyMixesModal({
                               </DashboardButton>
                               <DashboardButton
                                 variant="icon"
-                                className="my-mixes-modal__icon-button"
                                 onClick={() => onCopyLink(mix)}
                                 aria-label={labels.copyLink}
                                 title={labels.copyLink}
@@ -180,7 +178,6 @@ export function MyMixesModal({
                               <DashboardButton
                                 variant="icon"
                                 destructive
-                                className="my-mixes-modal__icon-button"
                                 onClick={() => setConfirmingMixId(mix.id)}
                                 aria-label={labels.delete}
                                 title={labels.delete}
