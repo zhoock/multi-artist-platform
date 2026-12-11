@@ -275,6 +275,10 @@
         text-overflow: ellipsis;
       }
 
+      .tracks__title .universe3d-card__chip {
+        flex-shrink: 0;
+      }
+
       .tracks__lock-icon {
         flex-shrink: 0;
         color: var(--time-color, #9b9b9a);

@@ -1,7 +1,7 @@
 /** @jest-environment jsdom */
 
 import { describe, expect, jest, test } from '@jest/globals';
-import { render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import type { TrackDetails } from '@entities/album/model/albumDetails';
 import { initialPlayerState } from '@features/player/model/types/playerSchema';
 import type { AppStore, RootState } from '@shared/model/appStore/types';
@@ -10,6 +10,16 @@ import { TrackList } from '../TrackList';
 jest.mock('@app/providers/lang', () => ({
   useLang: () => ({ lang: 'ru' }),
 }));
+
+const navigateMock = jest.fn();
+
+jest.mock('react-router-dom', () => {
+  const actual = jest.requireActual<typeof import('react-router-dom')>('react-router-dom');
+  return {
+    ...actual,
+    useNavigate: () => navigateMock,
+  };
+});
 
 jest.mock('@shared/lib/hooks/useAppSelector', () => ({
   useAppSelector: () => null,
@@ -46,6 +56,51 @@ const baseTrack = (overrides: Partial<TrackDetails>): TrackDetails => ({
   audioDuration: null,
   audioFileSize: null,
   ...overrides,
+});
+
+describe('TrackList stems chip', () => {
+  beforeEach(() => {
+    navigateMock.mockReset();
+  });
+
+  test('shows Stems chip only when hasStems is true', () => {
+    const { container } = render(
+      <TrackList
+        tracks={[
+          baseTrack({ id: '1', title: 'With stems', hasStems: true }),
+          baseTrack({ id: '2', title: 'No stems', hasStems: false }),
+        ]}
+        album={{ albumId: 'album-1', title: 'Album', publicSlug: 'my-band' }}
+        store={createMockStore()}
+        onSelectTrack={jest.fn()}
+      />
+    );
+
+    const rows = container.querySelectorAll('.tracks__btn');
+    expect(rows[0].querySelector('.universe3d-card__chip-label')?.textContent).toBe('Stems');
+    expect(rows[0].querySelector('.universe3d-card__chip-dot--site-accent')).not.toBeNull();
+    expect(rows[1].querySelector('.universe3d-card__chip')).toBeNull();
+  });
+
+  test('chip click opens mixer for the row track without selecting track', () => {
+    const onSelectTrack = jest.fn();
+    const { container } = render(
+      <TrackList
+        tracks={[baseTrack({ id: 'track-a', title: 'With stems', hasStems: true })]}
+        album={{ albumId: 'rubber-soul', title: 'Album', publicSlug: 'beatles' }}
+        store={createMockStore()}
+        onSelectTrack={onSelectTrack}
+      />
+    );
+
+    const chip = container.querySelector('.universe3d-card__chip') as HTMLElement;
+    fireEvent.click(chip);
+
+    expect(onSelectTrack).not.toHaveBeenCalled();
+    expect(navigateMock).toHaveBeenCalledWith(
+      '/ru/stems?artist=beatles&album=rubber-soul&track=track-a'
+    );
+  });
 });
 
 describe('TrackList locked track row', () => {

@@ -1,23 +1,20 @@
 import * as THREE from 'three';
 
 import { universeClusterColorToCss } from './universe3dClusterColors';
+import {
+  populateUniverse3dCardChipElement,
+  UNIVERSE3D_CARD_CHIP_CLASS,
+} from './universe3dCardChipShared';
 
 export function createUniverse3dArtistCardGenreChip(
   genreLabel: string,
   genreColor: THREE.Color
 ): HTMLSpanElement {
   const genreChip = document.createElement('span');
-  genreChip.className = 'universe3d-card__chip';
-
-  const dot = document.createElement('span');
-  dot.className = 'universe3d-card__chip-dot';
-  dot.setAttribute('aria-hidden', 'true');
-  dot.style.backgroundColor = universeClusterColorToCss(genreColor);
-
-  const label = document.createElement('span');
-  label.className = 'universe3d-card__chip-label';
-  label.textContent = genreLabel;
-
-  genreChip.append(dot, label);
+  genreChip.className = UNIVERSE3D_CARD_CHIP_CLASS;
+  populateUniverse3dCardChipElement(genreChip, genreLabel, {
+    type: 'inlineColor',
+    cssColor: universeClusterColorToCss(genreColor),
+  });
   return genreChip;
 }

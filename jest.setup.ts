@@ -32,6 +32,7 @@ const canvas2DContextMock = {
   save: jest.fn(),
   restore: jest.fn(),
   translate: jest.fn(),
+  rotate: jest.fn(),
   scale: jest.fn(),
   createRadialGradient: jest.fn(() => ({
     addColorStop: jest.fn(),

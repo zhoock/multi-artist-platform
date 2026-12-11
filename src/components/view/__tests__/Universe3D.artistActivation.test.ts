@@ -402,6 +402,86 @@ describe('Universe3D artist activation', () => {
       container.remove();
     });
 
+    test('navigateToGenreCluster flies to the matching genre cloud', () => {
+      const { container, universe } = createUniverse();
+      const grungeCloud = new THREE.Group();
+      grungeCloud.userData.genreCode = 'grunge';
+      grungeCloud.position.set(4, -2, 8);
+
+      const rockCloud = new THREE.Group();
+      rockCloud.userData.genreCode = 'rock';
+      rockCloud.position.set(-6, 3, 12);
+
+      const internals = universe as unknown as {
+        cloudGroups: THREE.Group[];
+        moveTo: (
+          x: number,
+          y: number,
+          z: number,
+          onComplete?: () => void,
+          options?: { cinematic?: boolean }
+        ) => void;
+      };
+      internals.cloudGroups = [grungeCloud, rockCloud];
+      const moveTo = jest.spyOn(internals, 'moveTo');
+
+      universe.navigateToGenreCluster('grunge');
+      const grungePos = new THREE.Vector3();
+      grungeCloud.getWorldPosition(grungePos);
+      expect(moveTo).toHaveBeenLastCalledWith(
+        grungePos.x,
+        grungePos.y,
+        expect.any(Number),
+        undefined,
+        { cinematic: true }
+      );
+
+      universe.navigateToGenreCluster('rock');
+      const rockPos = new THREE.Vector3();
+      rockCloud.getWorldPosition(rockPos);
+      expect(moveTo).toHaveBeenLastCalledWith(rockPos.x, rockPos.y, expect.any(Number), undefined, {
+        cinematic: true,
+      });
+
+      moveTo.mockRestore();
+      universe.destroy();
+      container.remove();
+    });
+
+    test('genre chip dismisses card and navigates to genre cloud', () => {
+      const { container, universe } = createUniverse();
+      const navigateSpy = jest.spyOn(universe, 'navigateToGenreCluster');
+
+      universe.activatePrimaryArtist();
+      const chip = container.querySelector('.universe3d-card__chip') as HTMLElement;
+      chip.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+      expect(navigateSpy).toHaveBeenCalledWith('rock');
+      expect(container.querySelector('.universe3d-card')).toBeNull();
+
+      navigateSpy.mockRestore();
+      universe.destroy();
+      container.remove();
+    });
+
+    test('genre chip click does not open another artist card from bubbling click', () => {
+      const { container, universe } = createUniverse();
+      mockPointRaycastHit(universe);
+
+      universe.activatePrimaryArtist();
+      const chip = container.querySelector('.universe3d-card__chip') as HTMLElement;
+      chip.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+      const canvas = container.querySelector('canvas');
+      const event = new MouseEvent('click', { clientX: 100, clientY: 100, bubbles: true });
+      Object.defineProperty(event, 'target', { value: canvas, configurable: true });
+      expect(universe.tryActivateArtistFromClick(event)).toBe(false);
+      expect(container.querySelector('.universe3d-card')).toBeNull();
+
+      universe.destroy();
+      container.remove();
+    });
+
     test('selecting another artist replaces the open card', () => {
       const container = document.createElement('div');
       Object.defineProperty(container, 'clientWidth', { value: 800, configurable: true });

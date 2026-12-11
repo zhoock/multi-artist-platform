@@ -1,6 +1,8 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import clsx from 'clsx';
 import { Lock as LockIcon, Pause, Play } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Universe3dCardChip } from '@/components/view/Universe3dCardChip';
 import { useLang } from '@app/providers/lang';
 import type { TrackDetails } from '@entities/album/model/albumDetails';
 import { isTrackPlaybackBlocked } from '@shared/lib/tracks/trackPlayback';
@@ -8,6 +10,7 @@ import type { AppStore, RootState } from '@shared/model/appStore/types';
 import { useAppSelector } from '@shared/lib/hooks/useAppSelector';
 import { selectUiDictionaryFirst } from '@shared/model/uiDictionary';
 import { fallbackAlbumClientId } from '@shared/lib/albumClientId';
+import { buildArtistMixerTrackPath } from '@shared/lib/seo/publicPagePaths';
 import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
 import {
   playerTransportIconProps,
@@ -60,6 +63,8 @@ type TrackListAlbumRef = {
   albumId?: string;
   title: string;
   userId?: string;
+  /** Artist public slug for stems mixer deep-links. */
+  publicSlug?: string;
 };
 
 type TrackListProps = {
@@ -76,6 +81,7 @@ type TrackListProps = {
 
 export function TrackList({ tracks, album, store, onSelectTrack }: TrackListProps) {
   const { lang } = useLang();
+  const navigate = useNavigate();
   const ui = useAppSelector((state) => selectUiDictionaryFirst(state, lang));
 
   const trackLockedAriaLabel =
@@ -105,6 +111,17 @@ export function TrackList({ tracks, album, store, onSelectTrack }: TrackListProp
   const albumUniqueId = useMemo(() => fallbackAlbumClientId(album), [album]);
 
   const pagePlaylistSignature = useMemo(() => buildPlaylistSignature(tracks), [tracks]);
+
+  const openStemsMixerForTrack = useCallback(
+    (trackId: string | number) => {
+      const artistSlug = album.publicSlug?.trim() ?? '';
+      const albumId = album.albumId?.trim() ?? '';
+      const normalizedTrackId = String(trackId).trim();
+      if (!artistSlug || !albumId || !normalizedTrackId) return;
+      navigate(buildArtistMixerTrackPath(lang, artistSlug, albumId, normalizedTrackId));
+    },
+    [album.albumId, album.publicSlug, lang, navigate]
+  );
 
   useEffect(() => {
     const unsubscribe = store.subscribe(() => {
@@ -147,6 +164,11 @@ export function TrackList({ tracks, album, store, onSelectTrack }: TrackListProp
         const isPlayingNow = isCurrentAlbum && isPlaying && rowMatchesCurrentTrack;
 
         const playbackLocked = isTrackPlaybackBlocked(track);
+
+        const showStemsChip =
+          track.hasStems === true &&
+          Boolean(album.publicSlug?.trim()) &&
+          Boolean(album.albumId?.trim());
 
         // Логируем для отладки, если duration отсутствует
         if (track.duration == null && index === 0) {
@@ -210,6 +232,17 @@ export function TrackList({ tracks, album, store, onSelectTrack }: TrackListProp
             </span>
             <span className="tracks__title">
               <span className="tracks__title-text">{track.title}</span>
+              {showStemsChip ? (
+                <Universe3dCardChip
+                  label="Stems"
+                  dot={{ type: 'siteAccent' }}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    openStemsMixerForTrack(track.id);
+                  }}
+                />
+              ) : null}
             </span>
             <span className="tracks__meta">
               {playbackLocked ? (

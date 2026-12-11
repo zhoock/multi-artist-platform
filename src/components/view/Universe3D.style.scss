@@ -1,5 +1,6 @@
 @use '../../scss/abstracts/mixins' as *;
 @use '../../entities/service/ui/style';
+@use './universe3dCardChip';
 
 .universe3d-card > .service-buttons__external-link-icon {
   z-index: 3;
@@ -236,33 +237,6 @@
   align-self: end;
   min-width: 0;
   pointer-events: auto;
-}
-
-.universe3d-card__chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ms-02);
-  padding: var(--ms-02) var(--ms-01);
-  color: var(--white, #ffffff);
-  font-size: var(--ms-01);
-  font-weight: var(--medium, 500);
-  line-height: 1;
-  letter-spacing: 0.02em;
-  text-transform: capitalize;
-  background: color-mix(in srgb, var(--button-background-color, #272a35) 52%, transparent);
-  border: 1px solid var(--scene-glass-surface-border, rgb(255 255 255 / 12%));
-  border-radius: var(--public-btn-radius-pill, 999px);
-}
-
-.universe3d-card__chip-dot {
-  flex-shrink: 0;
-  width: var(--ms-02);
-  height: var(--ms-02);
-  border-radius: 50%;
-}
-
-.universe3d-card__chip-label {
-  min-width: 0;
 }
 
 .universe3d-card__play-glyph {

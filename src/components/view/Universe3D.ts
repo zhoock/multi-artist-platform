@@ -409,9 +409,11 @@ export class Universe3D {
       this.targetZ = THREE.MathUtils.clamp(this.targetZ, this.minCameraZ, this.maxCameraZ);
     }
 
-    this.cloudGroups = clusters.map((cluster) =>
-      this.createCloud(cluster.color, cluster.center, cluster.artists)
-    );
+    this.cloudGroups = clusters.map((cluster) => {
+      const group = this.createCloud(cluster.color, cluster.center, cluster.artists);
+      group.userData.genreCode = normalizeUniverseGenreCode(cluster.genreCode);
+      return group;
+    });
     this.deferInitialFocus = true;
 
     if (focusSlug) {
@@ -539,6 +541,32 @@ export class Universe3D {
     if (rect.width <= 0 || rect.height <= 0) return;
     this.heroNavigatePointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
     this.heroNavigatePointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+  }
+
+  /** Fly to the genre cluster cloud (all artists in that genre). */
+  navigateToGenreCluster(genreCode: string) {
+    if (this.isHeroPreview) return;
+
+    const normalized = normalizeUniverseGenreCode(genreCode);
+    const cloud = this.cloudGroups.find(
+      (group) => normalizeUniverseGenreCode(String(group.userData.genreCode ?? '')) === normalized
+    );
+    if (!cloud) return;
+
+    this.setSearchHighlight(null);
+    this.navigationActiveObject = null;
+
+    if (this.activeCard) {
+      this.dismissCard();
+    }
+
+    this.ignoreClickUntil = Date.now() + 400;
+
+    const pos = new THREE.Vector3();
+    cloud.getWorldPosition(pos);
+    const desiredZ = THREE.MathUtils.clamp(pos.z + 1.5, this.minCameraZ, this.maxCameraZ);
+
+    this.moveTo(pos.x, pos.y, desiredZ, undefined, { cinematic: true });
   }
 
   /** Cinematic in-scene navigation from search (fly-to + active node + card). */
@@ -1610,10 +1638,17 @@ export class Universe3D {
   private populateArtistCardChips(
     container: HTMLElement,
     genreLabel: string,
-    genreColor: THREE.Color
+    genreColor: THREE.Color,
+    genreCode: string
   ) {
     container.replaceChildren();
-    container.appendChild(createUniverse3dArtistCardGenreChip(genreLabel, genreColor));
+    const chip = createUniverse3dArtistCardGenreChip(genreLabel, genreColor);
+    chip.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      this.navigateToGenreCluster(genreCode);
+    });
+    container.appendChild(chip);
   }
 
   private showCard(obj: THREE.Object3D, options?: { skipFocus?: boolean }) {
@@ -1681,7 +1716,7 @@ export class Universe3D {
         clusterColorsByGenreCode: this.clusterColorsByGenreCode,
         artistClusterColor: data.clusterColor,
       });
-      this.populateArtistCardChips(chipsEl, label, genreColor);
+      this.populateArtistCardChips(chipsEl, label, genreColor, genreCode);
     }
     if (slug) {
       const cornerArrowTemplate = document.createElement('template');

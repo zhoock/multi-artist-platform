@@ -44,7 +44,7 @@ function albumTracksMemoSignature(album: AlbumDetails): string {
   const tail = (album.tracks ?? [])
     .map(
       (t) =>
-        `${String(t.id)}\t${t.title ?? ''}\t${normalizeTrackVisibility(t.visibility)}\t${isTrackPlaybackBlocked(t) ? 1 : 0}\t${String((t.src ?? '').length)}\t${t.duration ?? ''}`
+        `${String(t.id)}\t${t.title ?? ''}\t${normalizeTrackVisibility(t.visibility)}\t${isTrackPlaybackBlocked(t) ? 1 : 0}\t${t.hasStems === true ? 1 : 0}\t${String((t.src ?? '').length)}\t${t.duration ?? ''}`
     )
     .join('\n');
   return `${head}\n${tail}`;
@@ -351,7 +351,12 @@ const AlbumTracksComponent = ({
       {hasTracks ? (
         <TrackList
           tracks={albumPageTracks}
-          album={album}
+          album={{
+            albumId: album.albumId,
+            title: album.title,
+            userId: album.userId,
+            publicSlug: artistSlugFromUrl ?? undefined,
+          }}
           onSelectTrack={handleTrackSelect}
           store={store}
         />
