@@ -44,8 +44,8 @@
     align-items: center;
     gap: var(--ms-01);
     inline-size: 100%;
-    block-size: var(--scene-chrome-size, 2.75rem);
-    min-block-size: var(--scene-chrome-size, 2.75rem);
+    block-size: var(--header-chrome-control-size, 40.25px);
+    min-block-size: var(--header-chrome-control-size, 40.25px);
     padding-inline: 1rem;
     color: var(--white);
     background: transparent;

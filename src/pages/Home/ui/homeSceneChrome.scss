@@ -1,8 +1,6 @@
 @use '../../../scss/abstracts/mixins' as *;
 
 .home-scene {
-  // Shared top chrome controls (8px grid: 44px size, 24px top, 32px sides on desktop)
-  --scene-chrome-size: 2.75rem;
   --scene-chrome-offset-block: 1rem;
   --scene-chrome-offset-inline: 1rem;
   --scene-chrome-border-width: 1px;
@@ -24,8 +22,7 @@
     2 * var(--scene-chrome-sign-in-padding-inline) + var(--scene-chrome-sign-in-label-inline-size)
   );
   --scene-chrome-auth-actions-inline-size: calc(
-    var(--header-chrome-control-size, 40.25px) + var(--ms-1) +
-      var(--header-chrome-control-size, 40.25px)
+    2 * var(--header-chrome-control-size, 40.25px) + var(--ms-1)
   );
   --scene-chrome-actions-inline-size: var(--scene-chrome-sign-in-inline-size);
   --scene-chrome-search-inline-end: calc(
@@ -65,8 +62,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-block-size: var(--scene-chrome-size);
-  padding-inline: 1rem;
+  box-sizing: border-box;
+  block-size: var(--header-chrome-control-size, 40.25px);
+  min-block-size: var(--header-chrome-control-size, 40.25px);
+  padding-inline: var(--scene-chrome-sign-in-padding-inline);
   color: var(--white);
   font-size: 0.875rem;
   line-height: 1;
