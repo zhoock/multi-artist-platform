@@ -165,6 +165,9 @@ describe('Universe3D artist activation', () => {
       expect(container.querySelector('.universe3d-card')).not.toBeNull();
       expect(container.querySelector('.universe3d-card__title-label')?.textContent).toBe('Beatles');
       expect(container.querySelector('.universe3d-card__title-chevron')).toBeNull();
+      expect(
+        container.querySelector('.universe3d-card .service-buttons__external-link-icon')
+      ).not.toBeNull();
 
       universe.destroy();
       container.remove();

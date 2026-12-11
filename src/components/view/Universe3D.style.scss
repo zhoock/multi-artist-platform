@@ -1,4 +1,13 @@
 @use '../../scss/abstracts/mixins' as *;
+@use '../../entities/service/ui/style';
+
+.universe3d-card > .service-buttons__external-link-icon {
+  z-index: 3;
+  inline-size: 1em;
+  block-size: 1em;
+  font-size: var(--ms-0);
+  line-height: 1;
+}
 
 .universe3d-ui-layer {
   --universe3d-card-layout-transition-duration: 220ms;
@@ -17,6 +26,7 @@
   width: min(calc(17.778 * var(--ms-0)), calc(100vw - 2 * var(--ms-0)));
   min-height: 0;
   pointer-events: auto;
+  cursor: pointer;
   background: transparent;
   border: 1px solid color-mix(in srgb, var(--hr-color, #4b4d55) 70%, transparent);
   border-radius: var(--ms-0);
@@ -33,6 +43,12 @@
       var(--universe3d-card-layout-transition-easing),
     aspect-ratio var(--universe3d-card-layout-transition-duration)
       var(--universe3d-card-layout-transition-easing);
+
+  *,
+  *::before,
+  *::after {
+    cursor: pointer;
+  }
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
@@ -156,9 +172,9 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
-    'chips .'
+    'chips play'
     'title play';
-  gap: var(--ms-02) var(--ms-01);
+  gap: var(--ms-01);
   align-items: end;
   padding-block: var(--ms-0);
   padding-inline: var(--ms-0);
@@ -168,7 +184,7 @@
 .universe3d-card__title {
   display: block;
   grid-area: title;
-  align-self: center;
+  align-self: end;
   max-width: 100%;
   min-width: 0;
   color: var(--white, #ffffff);
@@ -267,9 +283,10 @@
 
   position: relative;
   grid-area: play;
+  grid-row: 1 / -1;
   display: inline-flex;
   flex-shrink: 0;
-  align-self: center;
+  align-self: end;
   pointer-events: auto;
   align-items: center;
   justify-content: center;
@@ -322,6 +339,11 @@
   .universe3d-card {
     aspect-ratio: 5 / 6;
   }
+
+  // One modular substep below --ms-1 (desktop unchanged).
+  .universe3d-card__title {
+    font-size: var(--type-heading-sm);
+  }
 }
 
 @include breakpoint(tablet) {
@@ -349,19 +371,19 @@
     }
   }
 
+  .universe3d-card:hover .universe3d-card__media-image {
+    transform: scale(1.045);
+
+    @media (prefers-reduced-motion: reduce) {
+      transform: none;
+    }
+  }
+
   .universe3d-card__media {
     &:not(.universe3d-card__media--empty) {
       // Match empty-state geometry so intrinsic image dimensions cannot collapse
       // the header before decode (avoids layout shift on first paint).
       line-height: 0;
-    }
-
-    &:hover .universe3d-card__media-image {
-      transform: scale(1.045);
-
-      @media (prefers-reduced-motion: reduce) {
-        transform: none;
-      }
     }
   }
 }

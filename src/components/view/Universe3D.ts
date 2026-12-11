@@ -14,6 +14,7 @@ import {
 } from '@features/universe/lib/artistCardPlayButtonPhase';
 import { isUniverseSceneOverlayTarget } from '@shared/lib/universeSceneOverlay';
 import './Universe3D.style.scss';
+import { universe3dArtistCardCornerArrowMarkup } from './universe3dArtistCardCornerArrow';
 import {
   HERO_PREVIEW_CAMERA_Z,
   HERO_PREVIEW_HOVER_BREATH_AMP,
@@ -1652,6 +1653,15 @@ export class Universe3D {
     if (chipsEl instanceof HTMLElement) {
       this.populateArtistCardChips(chipsEl, label);
     }
+    if (slug) {
+      const cornerArrowTemplate = document.createElement('template');
+      cornerArrowTemplate.innerHTML = universe3dArtistCardCornerArrowMarkup().trim();
+      const cornerArrow = cornerArrowTemplate.content.firstElementChild;
+      if (cornerArrow) {
+        card.appendChild(cornerArrow);
+      }
+    }
+
     if (mediaEl instanceof HTMLAnchorElement && slug) {
       this.bindArtistProfileLink(mediaEl, slug);
     }

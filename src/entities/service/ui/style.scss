@@ -1,6 +1,16 @@
 @use 'sass:color';
 @use '../../../scss/abstracts/mixins' as *;
 
+@mixin service-aggregator-external-link-icon-hover-target {
+  .service-buttons__external-link-icon {
+    color: var(--link-color-hover, #ffffff);
+
+    @media (hover: none) and (pointer: coarse) {
+      color: var(--time-color, rgb(255 255 255 / 60%));
+    }
+  }
+}
+
 .service-buttons {
   // External aggregator tiles (Stream / Purchase storefronts) + Buy Album.
   --service-aggregator-tile-radius: var(--ms-01);
@@ -215,15 +225,14 @@
       border-radius: var(--service-aggregator-tile-radius);
     }
 
-    .service-buttons__link:not(.service-buttons__link--download):hover
-      .service-buttons__external-link-icon {
-      color: var(--link-color-hover, #ffffff);
-
-      @media (hover: none) and (pointer: coarse) {
-        color: var(--time-color, rgb(255 255 255 / 60%));
-      }
+    .service-buttons__link:not(.service-buttons__link--download):hover {
+      @include service-aggregator-external-link-icon-hover-target;
     }
   }
+}
+
+.universe3d-card:hover {
+  @include service-aggregator-external-link-icon-hover-target;
 }
 
 @keyframes service-buttons-ownership-shimmer {
