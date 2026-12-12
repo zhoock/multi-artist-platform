@@ -68,26 +68,24 @@
  * Artist hub: neither contact nor the preceding section should grow with main flex
  * (#root … last-of-type { flex: 1 }) — otherwise articles stretch and contact sits on the footer.
  */
-:global(#root main > .artist-hub-content > section#contact-manager.main-background) {
+:global(#root main .artist-hub-content > section#contact-manager.main-background) {
   flex: 0 0 auto;
 }
 
 :global(
-  #root main > .artist-hub-content > section#articles:has(+ section#contact-manager.main-background)
+  #root main .artist-hub-content > section#articles:has(+ section#contact-manager.main-background)
 ) {
   flex: 0 0 auto;
 }
 
 /* After articles: list already has margin-bottom $ms-1 — match albums→next gap (ms-1 − ms-02). */
 :global(
-  #root main > .artist-hub-content > section#articles + section#contact-manager.main-background
+  #root main .artist-hub-content > section#articles + section#contact-manager.main-background
 ) {
   padding-block-start: 0;
   margin-block-start: calc(-1 * (var(--ms-1) - var(--ms-02)));
 }
 
-:global(
-  #root main > .artist-hub-content > section#albums + section#contact-manager.main-background
-) {
+:global(#root main .artist-hub-content > section#albums + section#contact-manager.main-background) {
   padding-block-start: 0;
 }

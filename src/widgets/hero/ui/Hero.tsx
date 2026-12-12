@@ -260,6 +260,7 @@ export function Hero() {
           layout={coverLayout}
           onCoverUnavailable={handleHeroCoverUnavailable}
         />
+        {showArtistHubLayout ? <div className="hero__scrim" aria-hidden="true" /> : null}
       </div>
     </div>
   ) : showArtistHubLayout ? (
@@ -309,7 +310,6 @@ export function Hero() {
   const heroBody = showArtistHubLayout ? (
     <>
       {heroPhotoBlock}
-      <div className="hero__scrim" aria-hidden="true" />
       {heroContent}
     </>
   ) : (

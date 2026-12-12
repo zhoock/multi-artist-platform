@@ -140,18 +140,6 @@ body {
         }
       }
 
-      /*
-       * Artist hub content sits above the hero stacking context (z-index: 0).
-       * Parallax translate paints the photo outside the hero box; this surface
-       * keeps that overflow from showing through About / albums / articles.
-       */
-      > .artist-hub-content {
-        position: relative;
-        z-index: 1;
-        flex: 1 0 auto;
-        background-color: var(--main-background-color, #20201d);
-      }
-
       > .email-verification-banner {
         flex-shrink: 0;
       }
@@ -223,6 +211,26 @@ body {
       min-block-size: 0;
       display: block;
       background: var(--black, #000000);
+    }
+  }
+
+  /*
+   * Artist hub: .artist-hub-content lives under Routes (not main > child).
+   * Opaque surface above hero (z-index: 0); parallax paint must not bleed through skeleton/sections.
+   */
+  #root main:has(> .hero.hero--artist-hub) {
+    background: var(--main-background-color, #20201d);
+
+    .artist-hub-content {
+      position: relative;
+      z-index: 1;
+      flex: 1 0 auto;
+      margin-block-start: -1px;
+      background-color: var(--main-background-color, #20201d);
+
+      .main-background {
+        background-color: transparent;
+      }
     }
   }
 
