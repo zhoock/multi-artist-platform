@@ -5,15 +5,13 @@
   max-width: calc(100vw - 1.5rem);
 
   &__panel {
-    position: relative;
-    width: min(24rem, calc(100vw - 1.5rem));
-    padding: var(--ms-1) var(--ms-1) var(--ms-0);
-    color: var(--text-color, #e6e6e4);
+    @include public-compact-panel-shell(
+      $width: min(24rem, calc(100vw - 1.5rem)),
+      $border: 1px solid var(--dark-greenish-yellow, #c8b06d),
+      $box-shadow: 0 12px 40px rgb(0 0 0 / 50%)
+    );
+
     text-align: center;
-    background: var(--main-background-color, #141413);
-    border: 1px solid var(--dark-greenish-yellow, #c8b06d);
-    border-radius: var(--ms-01);
-    box-shadow: 0 12px 40px rgb(0 0 0 / 50%);
   }
 
   &__close {

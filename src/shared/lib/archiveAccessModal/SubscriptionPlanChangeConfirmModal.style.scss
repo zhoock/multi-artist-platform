@@ -15,9 +15,9 @@
     width: 100%;
     max-width: 32rem;
     overflow: hidden;
-    color: var(--dashboard-text-primary);
-    background: var(--dashboard-card-bg);
-    border: 1px solid var(--dashboard-card-border);
+    color: var(--text-color);
+    background: var(--extra-background-color);
+    border: 1px solid var(--iron-slate);
     border-radius: var(--ms-01);
     box-shadow: 0 4px 20px rgb(0 0 0 / 30%);
     box-sizing: border-box;
@@ -37,10 +37,9 @@
     margin: 0;
     padding: 0;
     padding-right: var(--ms-01);
-    color: var(--dashboard-text-primary);
+    color: var(--text-color);
     line-height: 1.25;
 
-    @include dashboard-isolate-heading;
     @include public-modal-title;
   }
 
@@ -63,7 +62,7 @@
 
   &__message {
     margin: 0;
-    color: var(--dashboard-text-secondary);
+    color: var(--time-color);
     font-size: var(--type-compact);
     line-height: 1.45;
   }
@@ -85,21 +84,21 @@
     padding: 16px;
     text-align: center;
     background: transparent;
-    border: 1px solid var(--dashboard-card-border);
+    border: 1px solid var(--iron-slate);
     border-radius: 12px;
     box-sizing: border-box;
   }
 
   &__plan-label {
     margin: 0;
-    color: var(--dashboard-text-secondary);
+    color: var(--time-color);
     font-size: var(--ms-01);
     line-height: 1.35;
   }
 
   &__plan-name {
     margin: 0;
-    color: var(--dashboard-text-primary);
+    color: var(--text-color);
     font-size: var(--type-compact);
     font-weight: 600;
     line-height: 1.3;
@@ -107,7 +106,7 @@
 
   &__plan-meta {
     margin: 0;
-    color: var(--dashboard-text-secondary);
+    color: var(--time-color);
     font-size: var(--type-compact);
     line-height: 1.35;
   }
@@ -119,12 +118,41 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--dashboard-text-secondary);
+    color: var(--time-color);
     pointer-events: none;
     transform: translate(-50%, -50%);
   }
 
   &__footer {
     margin-top: 0;
+  }
+}
+
+body:has(.user-dashboard) {
+  .subscription-plan-change-modal__card {
+    color: var(--dashboard-text-primary);
+    background: var(--dashboard-card-bg);
+    border-color: var(--dashboard-card-border);
+  }
+
+  .subscription-plan-change-modal__title {
+    color: var(--dashboard-text-primary);
+
+    @include dashboard-isolate-heading;
+  }
+
+  .subscription-plan-change-modal__message,
+  .subscription-plan-change-modal__plan-label,
+  .subscription-plan-change-modal__plan-meta,
+  .subscription-plan-change-modal__compare-arrow {
+    color: var(--dashboard-text-secondary);
+  }
+
+  .subscription-plan-change-modal__plan-name {
+    color: var(--dashboard-text-primary);
+  }
+
+  .subscription-plan-change-modal__plan-column {
+    border-color: var(--dashboard-card-border);
   }
 }

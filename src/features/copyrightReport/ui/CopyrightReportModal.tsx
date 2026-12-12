@@ -256,7 +256,7 @@ export function CopyrightReportModal({ isOpen, onClose, request }: CopyrightRepo
       publicBackdrop
       closeBlocked={submitting}
       aria-labelledby={titleId}
-      initialFocusSelector=".dashboard-form-input"
+      initialFocusSelector=".copyright-report-modal__input"
     >
       <div className="copyright-report-fullscreen">
         <header className="copyright-report-fullscreen__header">
@@ -336,7 +336,7 @@ export function CopyrightReportModal({ isOpen, onClose, request }: CopyrightRepo
                         </label>
                         <input
                           id={nameInputId}
-                          className="dashboard-form-input"
+                          className="copyright-report-modal__input"
                           type="text"
                           value={name}
                           onChange={(e) => setName(e.target.value)}
@@ -356,7 +356,7 @@ export function CopyrightReportModal({ isOpen, onClose, request }: CopyrightRepo
                         </label>
                         <input
                           id={emailInputId}
-                          className="dashboard-form-input"
+                          className="copyright-report-modal__input"
                           type="email"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
@@ -443,7 +443,7 @@ export function CopyrightReportModal({ isOpen, onClose, request }: CopyrightRepo
                       </label>
                       <textarea
                         id={`${descId}-textarea`}
-                        className="dashboard-form-textarea"
+                        className="copyright-report-modal__textarea"
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
                         placeholder={

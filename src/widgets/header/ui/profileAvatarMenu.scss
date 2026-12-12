@@ -60,23 +60,10 @@
 }
 
 .header__profile-menu-item {
-  display: flex;
-  align-items: center;
-  gap: var(--ms-01);
-  inline-size: 100%;
-  margin: 0;
-  padding: var(--ms-01) var(--ms-0);
-  text-align: start;
+  @include public-floating-menu-item-base;
+
   text-decoration: none;
-  background: transparent;
-  border: none;
-  border-radius: var(--ms-02);
-  cursor: pointer;
-  appearance: none;
   font-family: var(--base-font-family);
-  transition:
-    color 0.2s ease,
-    background-color 0.2s ease;
 
   @include adjust-font-size-to($ms-0, 0, 11.125px);
   @include link-colors(
@@ -87,19 +74,15 @@
   @include public-floating-menu-item-hover-focus;
 
   &:focus-visible {
-    box-shadow: inset 0 0 0 2px var(--links-header-color, currentcolor);
+    box-shadow: inset 0 0 0 2px var(--links-header-color);
   }
 
   &--active {
-    @include public-floating-menu-item-active;
+    @include public-floating-menu-item-modifier-active;
   }
 
   &--danger {
-    color: var(--link-hamburger-color, #dddddd);
-
-    &:hover {
-      color: var(--error-color, #cf807d);
-    }
+    @include public-floating-menu-item-modifier-danger;
   }
 }
 
@@ -110,7 +93,7 @@
   pointer-events: none;
 
   &--upgrade {
-    color: var(--dark-greenish-yellow, #c8b06d);
+    color: var(--dark-greenish-yellow);
   }
 
   &--premium {
@@ -118,7 +101,7 @@
   }
 
   &--plan {
-    color: var(--dark-greenish-yellow, #c8b06d);
+    color: var(--dark-greenish-yellow);
   }
 }
 
@@ -131,11 +114,11 @@
 
 .header__profile-menu-item-title {
   &--upgrade {
-    color: var(--dark-greenish-yellow, #c8b06d);
+    color: var(--dark-greenish-yellow);
   }
 
   &--plan {
-    color: var(--dark-greenish-yellow, #c8b06d);
+    color: var(--dark-greenish-yellow);
   }
 }
 
@@ -148,7 +131,7 @@
 .header__profile-menu-item--plan:hover,
 .header__profile-menu-item--plan.header__profile-menu-item--active {
   .header__profile-menu-item-title--plan {
-    color: var(--dark-greenish-yellow, #c8b06d);
+    color: var(--dark-greenish-yellow);
   }
 }
 
@@ -165,7 +148,7 @@
 
 .header__profile-avatar--empty {
   display: inline-flex;
-  color: var(--dark-greenish-yellow, #c9a227);
+  color: var(--dark-greenish-yellow);
   font-size: 0.95rem;
   font-weight: 600;
   line-height: 1;

@@ -192,8 +192,16 @@
     min-inline-size: 0;
   }
 
+  &__input {
+    @include public-form-text-control;
+  }
+
+  &__textarea {
+    @include public-form-textarea-control;
+  }
+
   &__label {
-    @include dashboard-form-label($margin-bottom: 0);
+    @include public-form-label;
   }
 
   &__required {
@@ -222,10 +230,7 @@
   }
 
   &__field-error {
-    margin: var(--ms-02) 0 0;
-    color: var(--pink-terracotta);
-    font-size: var(--dashboard-helper-font-size);
-    line-height: 1.35;
+    @include public-form-field-error;
   }
 
   &__radio-group {
@@ -241,16 +246,13 @@
   }
 
   &__radio {
-    width: var(--ms-0);
-    height: var(--ms-0);
-    margin: 0;
-    cursor: pointer;
-    accent-color: var(--dark-greenish-yellow);
+    @include public-form-choice-control;
   }
 
   &__radio-label {
-    color: var(--dashboard-text-primary);
-    font-size: var(--type-compact);
+    color: var(--white);
+    font-size: var(--ms-01);
+    line-height: 1.4;
     cursor: pointer;
   }
 
@@ -262,17 +264,14 @@
   }
 
   &__checkbox {
-    flex-shrink: 0;
+    @include public-form-choice-control;
+
     margin-block-start: 2px;
-    inline-size: var(--ms-0);
-    block-size: var(--ms-0);
-    accent-color: var(--dark-greenish-yellow);
-    cursor: pointer;
   }
 
   &__agreement-text {
-    color: var(--dashboard-text-primary);
-    font-size: var(--type-compact);
+    color: var(--white);
+    font-size: var(--ms-01);
     line-height: 1.5;
   }
 

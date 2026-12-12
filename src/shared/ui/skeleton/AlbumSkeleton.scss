@@ -8,13 +8,13 @@
   &--context-nav {
     block-size: 1.35em;
     inline-size: 6.5rem;
-    border-radius: var(--ms-02);
+    border-radius: var(--radius-thumb);
   }
 
   &--album-play-icon {
     display: block;
     background: rgb(var(--skeleton-progress-rgb, 255 255 255) / 35%);
-    border-radius: var(--ms-02);
+    border-radius: var(--radius-thumb);
     inline-size: 1em;
     block-size: 1em;
     animation: none;
@@ -95,7 +95,7 @@
     .tracks__symbol {
       inline-size: var(--ms-0);
       block-size: var(--ms-0);
-      border-radius: var(--ms-02);
+      border-radius: var(--radius-thumb);
     }
 
     .tracks__title {

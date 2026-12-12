@@ -948,7 +948,7 @@
       }
 
       &:focus-visible {
-        outline: 2px solid var(--accent-color, #998238);
+        outline: 2px solid var(--outline-color);
         outline-offset: 2px;
         border-radius: var(--public-btn-radius);
       }

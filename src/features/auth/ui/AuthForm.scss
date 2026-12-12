@@ -44,69 +44,22 @@
   }
 
   &__checkbox {
-    flex-shrink: 0;
-    margin: 0;
-    inline-size: var(--ms-0);
-    block-size: var(--ms-0);
-    accent-color: var(--dark-greenish-yellow);
-    cursor: pointer;
-
-    &:focus-visible {
-      outline: 2px solid var(--dark-greenish-yellow);
-      outline-offset: 2px;
-    }
-
-    &:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
+    @include public-form-choice-control;
   }
 
   &__field-error {
-    margin: var(--ms-02) 0 0;
-    color: var(--pink-terracotta);
-    font-size: var(--ms-01);
-    line-height: 1.35;
+    @include public-form-field-error;
   }
 
   &__label {
-    display: block;
-    color: var(--white);
-    font-size: var(--ms-0);
+    @include public-form-label;
   }
 
   &__input {
-    width: 100%;
-    padding: var(--ms-01) var(--ms-01);
-    color: var(--white);
-    font-size: var(--ms-0);
-    background: var(--deep-black);
-    border: 1px solid var(--iron-slate);
-    border-radius: var(--ms-01);
-    transition: border-color 0.2s;
-    box-sizing: border-box;
-
-    &:focus {
-      outline: none;
-      border-color: var(--dark-greenish-yellow);
-    }
+    @include public-form-text-control;
 
     &--invalid {
-      border-color: var(--pink-terracotta);
-
-      &:focus {
-        border-color: var(--pink-terracotta);
-        box-shadow: 0 0 0 2px rgb(207 128 125 / 28%);
-      }
-    }
-
-    &:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    &::placeholder {
-      color: var(--warm-concrete);
+      @include public-form-text-control-invalid;
     }
   }
 

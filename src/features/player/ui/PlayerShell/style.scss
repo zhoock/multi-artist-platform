@@ -202,7 +202,7 @@
     cursor: pointer;
 
     &:focus-visible {
-      outline: 2px solid var(--dark-greenish-yellow, #c8b06d);
+      outline: 2px solid var(--outline-color);
       outline-offset: 2px;
     }
   }

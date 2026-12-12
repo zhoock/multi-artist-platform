@@ -57,6 +57,116 @@ $ms-4: 123.363px; // 6.854rem;
     pointer-events: none;
     background: $disabled-background;
   }
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--outline-color);
+    outline-offset: 2px;
+  }
+}
+
+// Compact public card / modal panel shell (listener welcome, premium success, reset password page).
+@mixin public-compact-panel-shell(
+  $width: min(26rem, calc(100vw - 1.5rem)),
+  $padding: var(--ms-1) var(--ms-1) var(--ms-0),
+  $color: var(--text-color),
+  $background: var(--main-background-color),
+  $border: 1px solid rgb(255 255 255 / 10%),
+  $border-radius: var(--ms-01),
+  $box-shadow: 0 16px 48px rgb(0 0 0 / 55%),
+  $box-sizing: null
+) {
+  position: relative;
+  width: $width;
+  padding: $padding;
+  color: $color;
+  background: $background;
+  border: $border;
+  border-radius: $border-radius;
+  box-shadow: $box-shadow;
+
+  @if $box-sizing {
+    box-sizing: $box-sizing;
+  }
+}
+
+// Public MAP form controls — AuthForm reference (text fields, labels, errors, checkbox/radio)
+@mixin public-form-label {
+  display: block;
+  color: var(--white);
+  font-size: var(--ms-0);
+}
+
+@mixin public-form-field-error {
+  margin: var(--ms-02) 0 0;
+  color: var(--pink-terracotta);
+  font-size: var(--ms-01);
+  line-height: 1.35;
+}
+
+@mixin public-form-text-control {
+  width: 100%;
+  padding: var(--ms-01) var(--ms-01);
+  color: var(--white);
+  font-size: var(--ms-0);
+  background: var(--deep-black);
+  border: 1px solid var(--iron-slate);
+  border-radius: var(--ms-01);
+  transition: border-color 0.2s;
+  box-sizing: border-box;
+
+  &:focus {
+    outline: none;
+    border-color: var(--dark-greenish-yellow);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  &::placeholder {
+    color: var(--warm-concrete);
+  }
+}
+
+@mixin public-form-text-control-invalid {
+  border-color: var(--pink-terracotta);
+
+  &:focus {
+    outline: none;
+    border-color: var(--pink-terracotta);
+  }
+}
+
+@mixin public-form-textarea-control {
+  @include public-form-text-control;
+
+  display: block;
+  min-height: 120px;
+  resize: vertical;
+}
+
+@mixin public-form-choice-control {
+  flex-shrink: 0;
+  margin: 0;
+  inline-size: var(--ms-0);
+  block-size: var(--ms-0);
+  accent-color: var(--dark-greenish-yellow);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--dark-greenish-yellow);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
 }
 
 // Dashboard button system — shared shell (height, radius, typography, transition)
@@ -629,19 +739,93 @@ $desktops: 'width >= 1024px';
 @mixin public-floating-menu-item-hover-focus {
   &:hover,
   &:focus-visible {
-    background: var(--public-floating-menu-item-hover-bg, rgb(255 255 255 / 4%));
+    background: var(--public-floating-menu-item-hover-bg);
     outline: none;
   }
 }
 
 @mixin public-floating-menu-item-active {
-  background: var(--public-floating-menu-item-hover-bg, rgb(255 255 255 / 4%));
+  background: var(--public-floating-menu-item-hover-bg);
 
   &:hover,
   &:focus-visible {
-    background: var(--public-floating-menu-item-hover-bg, rgb(255 255 255 / 4%));
+    background: var(--public-floating-menu-item-hover-bg);
     outline: none;
   }
+}
+
+// Shared row/button chrome for public floating menu items (profile, lang, notifications-style lists, scene search).
+@mixin public-floating-menu-item-base {
+  display: flex;
+  align-items: center;
+  gap: var(--ms-01);
+  inline-size: 100%;
+  width: 100%;
+  margin: 0;
+  padding: var(--ms-01) var(--ms-0);
+  text-align: start;
+  background: transparent;
+  border: none;
+  border-radius: var(--ms-02);
+  cursor: pointer;
+  appearance: none;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+@mixin public-floating-menu-item-colors {
+  color: var(--links-header-color);
+
+  &:hover {
+    color: var(--links-header-color-hover);
+  }
+}
+
+@mixin public-floating-menu-item-modifier-active {
+  @include public-floating-menu-item-active;
+
+  color: var(--links-header-color-hover);
+
+  &:hover {
+    color: var(--links-header-color-hover);
+  }
+}
+
+@mixin public-floating-menu-item-modifier-danger {
+  color: var(--link-hamburger-color);
+
+  &:hover {
+    color: var(--error-color);
+  }
+}
+
+@mixin public-floating-menu-item-modifier-destructive {
+  color: var(--error-color);
+}
+
+// Notification panel rows: multi-line content, uniform padding, dividers (not compact menu buttons).
+@mixin public-floating-menu-notification-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ms-01);
+  width: 100%;
+  margin: 0;
+  padding: var(--ms-01);
+  color: inherit;
+  text-align: start;
+  background: transparent;
+  border: none;
+  border-block-start: 1px solid rgb(255 255 255 / 8%);
+  cursor: pointer;
+  appearance: none;
+  transition: background-color 0.2s ease;
+
+  &:first-child {
+    border-block-start: none;
+  }
+
+  @include public-floating-menu-item-hover-focus;
 }
 
 // https://designmodo.com/vertical-rhythm/

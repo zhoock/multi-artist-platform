@@ -8,7 +8,7 @@
   justify-content: center;
   min-height: 50vh;
   padding: 2rem;
-  background-color: var(--bg-color, #000000);
+  background-color: var(--main-background-color);
   color: var(--text-color, #ffffff);
 }
 
@@ -20,7 +20,7 @@
 
 .error-boundary__title {
   color: var(--text-color, #ffffff);
-  font-size: 1.5rem;
+  font-size: var(--type-heading);
   font-weight: 600;
   margin-bottom: 1.5rem;
 }
@@ -29,7 +29,7 @@
   margin: 1.5rem 0;
   padding: 1rem;
   text-align: left;
-  border-radius: 4px;
+  border-radius: var(--radius-panel);
   background-color: rgb(255 255 255 / 5%);
 }
 
@@ -49,7 +49,7 @@
   padding: 0.75rem;
   color: var(--soft-red);
   font-size: 0.875rem;
-  border-radius: 4px;
+  border-radius: var(--radius-panel);
   margin-top: 0.5rem;
   background-color: rgb(0 0 0 / 30%);
   font-family: 'Courier New', monospace;
@@ -85,7 +85,7 @@
 
   &:hover {
     background-color: var(--primary-color, #ffffff);
-    color: var(--bg-color, #000000);
+    color: var(--main-background-color);
   }
 
   &:active {

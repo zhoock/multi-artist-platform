@@ -120,7 +120,13 @@ export function EmptyState({
 
   return (
     <div
-      className={clsx('empty-state', `empty-state--${layout}`, `empty-state--${tone}`, className)}
+      className={clsx(
+        'empty-state',
+        `empty-state--${layout}`,
+        `empty-state--${tone}`,
+        actionsVariant === 'plain' && 'empty-state--actions-plain',
+        className
+      )}
       role="status"
     >
       {layout === 'tab' ? <div className="empty-state__inner--tab">{content}</div> : content}

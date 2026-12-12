@@ -20,24 +20,7 @@
 }
 
 .user-notification-list__row {
-  display: flex;
-  width: 100%;
-  padding: var(--ms-01);
-  color: inherit;
-  text-align: start;
-  background: transparent;
-  border: none;
-  gap: var(--ms-01);
-  align-items: flex-start;
-  border-block-start: 1px solid rgb(255 255 255 / 8%);
-  cursor: pointer;
-  appearance: none;
-
-  &:first-child {
-    border-block-start: none;
-  }
-
-  @include public-floating-menu-item-hover-focus;
+  @include public-floating-menu-notification-row;
 
   &:hover,
   &:focus-visible {
@@ -145,7 +128,7 @@
 .user-notification-list__row-dot {
   inline-size: 7px;
   block-size: 7px;
-  background: var(--button-lang-menu-color, #998238);
+  background: var(--button-lang-menu-color);
   border-radius: 50%;
 }
 

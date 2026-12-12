@@ -13,9 +13,9 @@ dialog {
     &__card {
       width: min(22.5rem, calc(100vw - 1.5rem));
       padding: var(--ms-1);
-      color: var(--dashboard-text-primary);
-      background: var(--dashboard-card-bg);
-      border: 1px solid var(--dashboard-card-border);
+      color: var(--text-color);
+      background: var(--extra-background-color);
+      border: 1px solid var(--iron-slate);
       border-radius: var(--ms-01);
       box-shadow: 0 4px 20px rgb(0 0 0 / 30%);
       box-sizing: border-box;
@@ -32,14 +32,14 @@ dialog {
     &__title {
       margin: 0;
       padding: 0;
-      color: var(--dashboard-text-primary);
+      padding-right: var(--ms-01);
+      color: var(--text-color);
       font-size: var(--type-heading);
       line-height: 1.25;
       min-width: 0;
       flex: 1;
-      padding-right: var(--ms-01);
 
-      @include dashboard-isolate-heading;
+      @include public-modal-title;
     }
 
     &__close {
@@ -48,7 +48,7 @@ dialog {
 
     &__message {
       margin: 0 0 var(--ms-1);
-      color: var(--dashboard-text-secondary);
+      color: var(--time-color);
       font-size: var(--type-compact);
       line-height: 1.45;
       white-space: pre-line;
@@ -56,7 +56,7 @@ dialog {
 
     &__footer {
       @include dashboard-modal.dashboard-modal-dialog-buttons(
-        $font-size: var(--dashboard-font-size),
+        $font-size: var(--type-compact),
         $line-height: 1.35
       );
 
@@ -97,6 +97,27 @@ dialog {
   }
 }
 
-body:not(:has(.user-dashboard)) dialog.popup .alert-modal__title {
-  @include public-modal-title;
+body:has(.user-dashboard) dialog .alert-modal {
+  &__card {
+    color: var(--dashboard-text-primary);
+    background: var(--dashboard-card-bg);
+    border-color: var(--dashboard-card-border);
+  }
+
+  &__title {
+    color: var(--dashboard-text-primary);
+
+    @include dashboard-isolate-heading;
+  }
+
+  &__message {
+    color: var(--dashboard-text-secondary);
+  }
+
+  &__footer {
+    @include dashboard-modal.dashboard-modal-dialog-buttons(
+      $font-size: var(--dashboard-font-size),
+      $line-height: 1.35
+    );
+  }
 }

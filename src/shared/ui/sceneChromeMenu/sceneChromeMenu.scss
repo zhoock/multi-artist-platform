@@ -11,33 +11,20 @@
   @include public-floating-menu-shell;
 
   &__item {
-    display: flex;
-    width: 100%;
-    margin: 0;
-    padding: var(--ms-01) var(--ms-0);
-    color: var(--link-color-hover, var(--white, #ffffff));
+    @include public-floating-menu-item-base;
+    @include public-floating-menu-item-colors;
+
     font: inherit;
-    text-align: start;
-    background: transparent;
-    border: none;
-    border-radius: var(--ms-02);
-    transition:
-      color 0.2s ease,
-      background-color 0.2s ease;
-    align-items: center;
-    gap: var(--ms-01);
-    cursor: pointer;
-    appearance: none;
     white-space: nowrap;
 
     @include public-floating-menu-item-hover-focus;
 
     &--destructive {
-      color: var(--soft-red, #d17a6d);
+      @include public-floating-menu-item-modifier-destructive;
     }
 
     &--active {
-      @include public-floating-menu-item-active;
+      @include public-floating-menu-item-modifier-active;
     }
   }
 }

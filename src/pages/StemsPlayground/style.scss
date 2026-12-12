@@ -48,10 +48,9 @@
     }
 
     .stems-page__visitor-empty-action {
+      margin: calc(var(--ms-1) + 14px) 0 0;
       text-transform: none;
       letter-spacing: normal;
-
-      @include button-variant($margin: calc(var(--ms-1) + 14px) 0 0);
     }
   }
 
@@ -885,7 +884,7 @@
     touch-action: none;
 
     &:focus-visible {
-      outline: 2px solid var(--accent-color, #998238);
+      outline: 2px solid var(--outline-color);
       outline-offset: -2px;
     }
 

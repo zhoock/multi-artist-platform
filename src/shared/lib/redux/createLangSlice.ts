@@ -82,12 +82,33 @@ export function createLangExtraReducers<
         (
           state: TState,
           action: {
-            meta: { arg: { lang: SupportedLang } };
+            meta: {
+              arg: { lang: SupportedLang };
+              aborted?: boolean;
+              condition?: boolean;
+            };
             payload?: string;
             error?: { message?: string } | string;
           }
         ) => {
           const { lang } = action.meta.arg;
+          const isAbortError =
+            (typeof action.error === 'object' &&
+              action.error !== null &&
+              'name' in action.error &&
+              (action.error as { name?: string }).name === 'AbortError') ||
+            action.payload === 'Aborted';
+
+          // Loader/route remount aborts in-flight fetches — not a real failure (no failure banner).
+          if (action.meta.aborted || action.meta.condition || isAbortError) {
+            const entry = state[lang];
+            if (entry.status === 'loading') {
+              entry.status = 'idle';
+              entry.error = null;
+            }
+            return;
+          }
+
           const entry = state[lang];
           entry.status = 'failed';
 

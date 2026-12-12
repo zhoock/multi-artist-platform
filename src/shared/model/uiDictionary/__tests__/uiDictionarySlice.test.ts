@@ -383,7 +383,24 @@ describe('uiDictionarySlice', () => {
       await promise.catch(() => {});
 
       const state = store.getState();
-      expect(selectUiDictionaryStatus(state, 'en')).toBe('failed');
+      expect(selectUiDictionaryStatus(state, 'en')).toBe('idle');
+      expect(selectUiDictionaryError(state, 'en')).toBeNull();
+    });
+
+    test('abort через thunk.abort не оставляет статус failed', async () => {
+      mockGetJSON.mockImplementation(() => new Promise(() => {}));
+
+      const store = createTestStore();
+      const promise = (store.dispatch as AppDispatch)(fetchUiDictionary({ lang: 'en' }));
+
+      expect(selectUiDictionaryStatus(store.getState(), 'en')).toBe('loading');
+
+      promise.abort();
+      await promise.catch(() => {});
+
+      const state = store.getState();
+      expect(selectUiDictionaryStatus(state, 'en')).toBe('idle');
+      expect(selectUiDictionaryError(state, 'en')).toBeNull();
     });
 
     test('должен позволить повторную загрузку после ошибки', async () => {

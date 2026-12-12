@@ -5,14 +5,7 @@
   max-width: calc(100vw - 1.5rem);
 
   &__panel {
-    position: relative;
-    width: min(26rem, calc(100vw - 1.5rem));
-    padding: var(--ms-1) var(--ms-1) var(--ms-0);
-    color: var(--text-color, #e6e6e4);
-    background: var(--main-background-color, #141413);
-    border: 1px solid rgb(255 255 255 / 10%);
-    border-radius: var(--ms-01);
-    box-shadow: 0 16px 48px rgb(0 0 0 / 55%);
+    @include public-compact-panel-shell;
   }
 
   &__close {

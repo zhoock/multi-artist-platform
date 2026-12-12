@@ -28,10 +28,10 @@ html.theme-dark {
   --link-color-hover: var(--white);
   --links-header-color: var(--light-grey);
   --links-header-color-hover: var(--white);
-  --links-header-color-active: var(--dark-greenish-yellow);
-  --button-lang-menu-color: var(--dark-greenish-yellow);
-  --button-lang-menu-color-hover: var(--dark-greenish-yellow);
-  --button-lang-menu-color-active: var(--dark-greenish-yellow);
+  --links-header-color-active: var(--links-header-color-hover);
+  --button-lang-menu-color: var(--links-header-color);
+  --button-lang-menu-color-hover: var(--links-header-color-hover);
+  --button-lang-menu-color-active: var(--links-header-color-hover);
   --link-hamburger-color: var(--light-grey);
   --link-hamburger-color-hover: var(--white);
   --link-hamburger-color-active: var(--white);

@@ -30,6 +30,9 @@ export const fetchUiDictionary = createAsyncThunk<
       }
       return dictionary;
     } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') {
+        throw error;
+      }
       if (error instanceof Error) {
         return rejectWithValue(error.message);
       }

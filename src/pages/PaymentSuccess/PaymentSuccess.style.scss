@@ -8,7 +8,7 @@
 .payment-success {
   @include dashboard-modal.dashboard-modal-shell($padding: var(--ms-2));
 
-  color: var(--dashboard-text-primary);
+  color: var(--text-color);
   font-size: var(--type-compact);
   line-height: 1.2;
 
@@ -25,17 +25,16 @@
     text-align: center;
 
     p {
-      color: var(--dashboard-text-secondary);
-
-      @include dashboard-font-size;
+      color: var(--time-color);
+      font-size: var(--type-compact);
     }
   }
 
   &__spinner {
     width: 40px;
     height: 40px;
-    border: 3px solid var(--dashboard-card-border);
-    border-top-color: var(--dashboard-text-primary);
+    border: 3px solid var(--iron-slate);
+    border-top-color: var(--text-color);
     border-radius: 50%;
     animation: spin 1s linear infinite;
   }
@@ -49,13 +48,13 @@
   &__status {
     padding: var(--ms-2);
     text-align: center;
-    background: var(--dashboard-card-bg);
-    border: 1px solid var(--dashboard-card-border);
+    background: var(--extra-background-color);
+    border: 1px solid var(--iron-slate);
     border-radius: var(--ms-0);
-    box-shadow: 0 8px 32px var(--dashboard-shadow);
+    box-shadow: 0 8px 32px rgb(var(--black-rgb) / 50%);
 
     &--pending {
-      border-color: var(--dashboard-card-border);
+      border-color: var(--iron-slate);
     }
 
     &--canceled,
@@ -95,15 +94,15 @@
 
   &__title {
     margin: 0;
-    color: var(--dashboard-text-primary);
+    color: var(--text-color);
 
-    @include dashboard-heading-font-size;
+    @include public-modal-title;
   }
 
   &__divider {
     height: 1px;
     margin: var(--ms-1) 0;
-    background: var(--dashboard-divider);
+    background: var(--hr-color);
   }
 
   &__album {
@@ -129,7 +128,7 @@
     }
 
     &--placeholder {
-      background: var(--dashboard-card-border);
+      background: var(--iron-slate);
     }
   }
 
@@ -139,17 +138,15 @@
 
   &__album-title {
     margin: 0 0 var(--ms-01);
-    color: var(--dashboard-text-primary);
+    color: var(--text-color);
+    font-size: var(--type-compact);
     font-weight: 600;
-
-    @include dashboard-font-size;
   }
 
   &__album-artist {
     margin: 0;
-    color: var(--dashboard-text-secondary);
-
-    @include dashboard-font-size;
+    color: var(--time-color);
+    font-size: var(--type-compact);
   }
 
   &__email-block {
@@ -162,7 +159,7 @@
   &__mail-icon {
     flex: 0 0 auto;
     margin-top: 0.1rem;
-    color: var(--dashboard-text-secondary);
+    color: var(--time-color);
   }
 
   &__email-copy {
@@ -171,18 +168,16 @@
 
   &__email-label {
     margin: 0 0 var(--ms-01);
-    color: var(--dashboard-text-secondary);
-
-    @include dashboard-font-size;
+    color: var(--time-color);
+    font-size: var(--type-compact);
   }
 
   &__email-value {
     margin: 0;
     color: var(--dark-greenish-yellow);
+    font-size: var(--type-compact);
     font-weight: 600;
     word-break: break-word;
-
-    @include dashboard-font-size;
   }
 
   &__actions,
@@ -195,10 +190,8 @@
   }
 
   &__message {
-    color: var(--dashboard-text-secondary);
-
-    @include dashboard-font-size;
-
+    color: var(--time-color);
+    font-size: var(--type-compact);
     line-height: 1.5;
     margin-bottom: var(--ms-1);
   }
@@ -206,10 +199,8 @@
   &__muted-note {
     margin-top: var(--ms-1);
     margin-bottom: 0;
-    color: var(--dashboard-text-secondary);
-
-    @include dashboard-font-size;
-
+    color: var(--time-color);
+    font-size: var(--type-compact);
     line-height: 1.45;
     font-style: italic;
   }
@@ -217,24 +208,20 @@
   &__error {
     padding: var(--ms-2);
     text-align: center;
-    background: var(--dashboard-card-bg);
+    background: var(--extra-background-color);
     border: 1px solid rgb(var(--soft-red-rgb) / 50%);
     border-radius: var(--ms-0);
 
     h1 {
-      color: var(--dashboard-text-primary);
-
-      @include dashboard-heading-font-size;
-
+      color: var(--text-color);
+      font-size: var(--type-heading);
       margin-bottom: var(--ms-1);
       line-height: 1.2;
     }
 
     p {
-      color: var(--dashboard-text-secondary);
-
-      @include dashboard-font-size;
-
+      color: var(--time-color);
+      font-size: var(--type-compact);
       margin-bottom: var(--ms-1);
     }
   }

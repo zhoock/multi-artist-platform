@@ -69,7 +69,7 @@
           & + div {
             position: relative;
             border-radius: 50%;
-            box-shadow: inset 13px -13px 0 0 var(--theme-toggler-color, #998238);
+            box-shadow: inset 13px -13px 0 0 var(--theme-toggler-color);
             transition:
               box-shadow var(--theme-toggler-transition-duration)
                 var(--theme-toggler-transition-timing),
@@ -96,14 +96,14 @@
               margin: -4px 0 0 -4px;
               border-radius: 50%;
               box-shadow:
-                0 -20px 0 var(--theme-toggler-color, #998238),
-                0 20px 0 var(--theme-toggler-color, #998238),
-                20px 0 0 var(--theme-toggler-color, #998238),
-                -20px 0 0 var(--theme-toggler-color, #998238),
-                13px 13px 0 var(--theme-toggler-color, #998238),
-                -13px 13px 0 var(--theme-toggler-color, #998238),
-                13px -13px 0 var(--theme-toggler-color, #998238),
-                -13px -13px 0 var(--theme-toggler-color, #998238);
+                0 -20px 0 var(--theme-toggler-color),
+                0 20px 0 var(--theme-toggler-color),
+                20px 0 0 var(--theme-toggler-color),
+                -20px 0 0 var(--theme-toggler-color),
+                13px 13px 0 var(--theme-toggler-color),
+                -13px 13px 0 var(--theme-toggler-color),
+                13px -13px 0 var(--theme-toggler-color),
+                -13px -13px 0 var(--theme-toggler-color);
               transition: transform var(--theme-toggler-transition-duration)
                 var(--theme-toggler-transition-timing);
               transform: scale(0);
@@ -116,7 +116,7 @@
           }
 
           &:checked + div {
-            box-shadow: inset 32px -32px 0 0 var(--theme-toggler-color, #998238);
+            box-shadow: inset 32px -32px 0 0 var(--theme-toggler-color);
             transition:
               transform var(--theme-toggler-transition-duration)
                 var(--theme-toggler-transition-timing),
@@ -125,7 +125,7 @@
             transform: scale(0.5) rotate(0deg);
 
             &::before {
-              background: var(--theme-toggler-color, #998238);
+              background: var(--theme-toggler-color);
               transition: background var(--theme-toggler-transition-duration)
                 var(--theme-toggler-transition-timing);
             }
@@ -189,10 +189,10 @@
     }
 
     &[aria-expanded='true'] {
-      color: var(--links-header-color-active, var(--dark-greenish-yellow, #998238));
+      color: var(--links-header-color-active);
 
       &:hover {
-        color: var(--links-header-color-active, var(--dark-greenish-yellow, #998238));
+        color: var(--links-header-color-active);
       }
     }
 
@@ -226,37 +226,22 @@
     }
 
     .lang-option {
-      display: flex;
-      inline-size: 100%;
+      @include public-floating-menu-item-base;
+      @include public-floating-menu-item-colors;
+
       min-inline-size: 3.25rem;
-      margin: 0;
-      padding: var(--ms-01) var(--ms-0);
-      color: var(--links-header-color, #dddddd);
       font: inherit;
       font-weight: bold;
-      text-align: start;
-      background: transparent;
-      border: none;
-      border-radius: var(--ms-02);
-      cursor: pointer;
-      appearance: none;
-      transition:
-        color 0.2s ease,
-        background-color 0.2s ease;
 
       @include public-floating-menu-item-hover-focus;
 
-      &:hover {
-        color: var(--links-header-color-hover, #ffffff);
-      }
-
       &.active {
-        @include public-floating-menu-item-active;
+        @include public-floating-menu-item-modifier-active;
 
-        color: var(--button-lang-menu-color, #998238);
+        color: var(--button-lang-menu-color-active);
 
         &:hover {
-          color: var(--button-lang-menu-color, #998238);
+          color: var(--button-lang-menu-color-active);
         }
       }
     }

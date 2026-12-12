@@ -44,7 +44,7 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
       height: var(--subscription-plan-modal-viewport-height, 100dvb);
       margin: 0;
       padding: 0;
-      background: var(--dashboard-card-bg);
+      background: var(--extra-background-color);
       border: none;
       border-radius: 0;
       flex-direction: column;
@@ -82,9 +82,9 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
     width: min(58rem, calc(100vw - 1.5rem));
     margin-block: auto;
     padding: var(--ms-1);
-    color: var(--dashboard-text-primary);
-    background: var(--dashboard-card-bg);
-    border: 1px solid var(--dashboard-card-border);
+    color: var(--text-color);
+    background: var(--extra-background-color);
+    border: 1px solid var(--iron-slate);
     border-radius: var(--ms-01);
     box-shadow: 0 4px 20px rgb(0 0 0 / 30%);
     box-sizing: border-box;
@@ -134,8 +134,8 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
       z-index: 10;
       margin-block-end: 0;
       padding: var(--ms-1);
-      background: var(--dashboard-card-bg);
-      border-bottom: 1px solid var(--dashboard-divider);
+      background: var(--extra-background-color);
+      border-bottom: 1px solid var(--hr-color);
     }
   }
 
@@ -148,17 +148,16 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
   &__title {
     margin: 0 0 var(--ms-02);
     padding: 0;
-    color: var(--dashboard-text-primary);
+    color: var(--text-color);
     line-height: 1.25;
 
-    @include dashboard-isolate-heading;
     @include public-modal-title;
   }
 
   &__subtitle {
     margin: 0 auto;
     max-width: 28rem;
-    color: var(--dashboard-text-secondary);
+    color: var(--time-color);
     font-size: var(--type-compact);
     line-height: 1.45;
   }
@@ -173,14 +172,14 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
     gap: 0.75rem;
     margin-block-end: var(--ms-01);
     padding: 0.85rem 1rem;
-    border: 1px solid rgb(var(--dark-greenish-yellow-rgb, 200 176 109) / 45%);
+    border: 1px solid rgb(var(--dark-greenish-yellow-rgb) / 45%);
     border-radius: var(--ms-02);
   }
 
   &__scheduled-banner-icon {
     flex-shrink: 0;
     margin-top: 0.1rem;
-    color: var(--dark-greenish-yellow, #c8b06d);
+    color: var(--dark-greenish-yellow);
   }
 
   &__scheduled-banner-text {
@@ -190,14 +189,14 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
 
   &__scheduled-banner-title {
     margin: 0 0 0.2rem;
-    color: var(--dark-greenish-yellow, #c8b06d);
+    color: var(--dark-greenish-yellow);
     font-size: 0.875rem;
     line-height: 1.35;
   }
 
   &__scheduled-banner-body {
     margin: 0;
-    color: var(--dashboard-text-secondary);
+    color: var(--time-color);
     font-size: var(--type-compact);
     line-height: 1.4;
   }
@@ -206,7 +205,7 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
     flex-shrink: 0;
     margin: 0;
     padding: 0;
-    color: var(--dark-greenish-yellow, #c8b06d);
+    color: var(--dark-greenish-yellow);
     font: inherit;
     font-size: var(--type-compact);
     line-height: 1.35;
@@ -220,7 +219,7 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
     }
 
     &:focus-visible {
-      outline: 2px solid var(--dark-greenish-yellow, #c8b06d);
+      outline: 2px solid var(--dark-greenish-yellow);
       outline-offset: 2px;
     }
   }
@@ -233,12 +232,12 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
     gap: 0.65rem 1rem;
     margin-block: var(--ms-01) 0;
     padding: 0.85rem 0;
-    border-block: 1px solid var(--dashboard-divider);
+    border-block: 1px solid var(--hr-color);
   }
 
   &__benefits-lead {
     margin: 0;
-    color: var(--dashboard-text-secondary);
+    color: var(--time-color);
     font-size: var(--type-compact);
     line-height: 1.4;
     text-align: center;
@@ -259,14 +258,14 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    color: var(--dashboard-text-primary);
+    color: var(--text-color);
     font-size: var(--type-compact);
     line-height: 1.35;
     white-space: nowrap;
 
     &:not(:last-child) {
       padding-inline-end: 0.85rem;
-      border-inline-end: 1px solid var(--dashboard-divider);
+      border-inline-end: 1px solid var(--hr-color);
     }
 
     @media (width <= 900px) {
@@ -279,7 +278,7 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
 
   &__benefits-icon {
     flex-shrink: 0;
-    color: var(--dark-greenish-yellow, #c8b06d);
+    color: var(--dark-greenish-yellow);
   }
 
   &__plans {
@@ -316,21 +315,21 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
     z-index: 1;
     margin: 0;
     padding: 0.12rem 0.5rem;
-    color: var(--dark-greenish-yellow, #c8b06d);
+    color: var(--dark-greenish-yellow);
     font-size: 0.6875rem;
     line-height: 1.2;
     letter-spacing: 0.04em;
     white-space: nowrap;
     text-transform: uppercase;
-    background: var(--dashboard-card-bg);
-    border: 1px solid rgb(var(--dark-greenish-yellow-rgb, 200 176 109) / 45%);
+    background: var(--extra-background-color);
+    border: 1px solid rgb(var(--dark-greenish-yellow-rgb) / 45%);
     border-radius: 999px;
     transform: translate(-50%, -50%);
   }
 
   &__plan-name {
     margin: 0 0 var(--ms-01);
-    color: var(--dashboard-text-primary);
+    color: var(--text-color);
     font-size: clamp(1rem, 2.2vw, 1.125rem);
   }
 
@@ -345,12 +344,12 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
 
   &__plan-limit-prefix,
   &__plan-limit-suffix {
-    color: var(--dashboard-text-secondary);
+    color: var(--time-color);
     font-size: clamp(0.8rem, 1.8vw, 0.95rem);
   }
 
   &__plan-limit-count {
-    color: var(--dark-greenish-yellow, #c8b06d);
+    color: var(--dark-greenish-yellow);
     font-size: clamp(2.5rem, 7vw, 3.35rem);
     line-height: 0.95;
   }
@@ -366,12 +365,12 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
 
   &__plan-price-num,
   &__plan-price-currency {
-    color: var(--dashboard-text-primary);
+    color: var(--text-color);
     font-size: clamp(1.05rem, 2.4vw, 1.2rem);
   }
 
   &__plan-price-period {
-    color: var(--dashboard-text-secondary);
+    color: var(--time-color);
     font-size: clamp(0.85rem, 2vw, 0.95rem);
   }
 
@@ -379,7 +378,7 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
     width: 100%;
     margin: 0 0 var(--ms-0);
     border: none;
-    border-top: 1px solid var(--dashboard-divider);
+    border-top: 1px solid var(--hr-color);
   }
 
   &__plan-cta {
@@ -401,16 +400,16 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
     gap: 0.5rem;
     width: 100%;
     margin: var(--ms-1) 0 0;
-    color: var(--dashboard-text-secondary);
-    font-size: var(--dashboard-helper-font-size);
-    line-height: var(--dashboard-helper-line-height);
+    color: var(--time-color);
+    font-size: var(--type-meta);
+    line-height: 1.4;
     text-align: left;
   }
 
   &__pricing-purpose-icon {
     flex-shrink: 0;
     margin-top: 0.08rem;
-    color: var(--dashboard-text-secondary);
+    color: var(--time-color);
   }
 
   &__pricing-purpose-text {
@@ -419,11 +418,11 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
   }
 
   &__pricing-purpose-lead {
-    color: var(--dark-greenish-yellow, #c8b06d);
+    color: var(--dark-greenish-yellow);
   }
 
   &__pricing-purpose-rest {
-    color: var(--dashboard-text-secondary);
+    color: var(--time-color);
   }
 
   &__autopayment-note {
@@ -432,9 +431,9 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
     gap: var(--ms-02);
     width: 100%;
     margin: var(--ms-1) 0 0;
-    color: var(--dashboard-text-secondary);
-    font-size: var(--dashboard-helper-font-size);
-    line-height: var(--dashboard-helper-line-height);
+    color: var(--time-color);
+    font-size: var(--type-meta);
+    line-height: 1.4;
     text-align: left;
   }
 
@@ -454,15 +453,15 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
   &__autopayment-note-icon {
     flex-shrink: 0;
     margin-top: 0.08rem;
-    color: var(--dashboard-text-secondary);
+    color: var(--time-color);
   }
 
   &__autopayment-note-yookassa {
     margin: 0;
     padding-inline-start: calc(14px + 0.5rem);
-    color: var(--dashboard-text-secondary);
+    color: var(--time-color);
     font-size: var(--ms-01);
-    line-height: var(--dashboard-helper-line-height);
+    line-height: 1.4;
   }
 }
 
@@ -474,9 +473,9 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
     position: relative;
     width: min(22.5rem, calc(100vw - 1.5rem));
     padding: var(--ms-1);
-    color: var(--dashboard-text-primary);
-    background: var(--dashboard-card-bg);
-    border: 1px solid var(--dashboard-card-border);
+    color: var(--text-color);
+    background: var(--extra-background-color);
+    border: 1px solid var(--iron-slate);
     border-radius: var(--ms-01);
     box-shadow: 0 4px 20px rgb(0 0 0 / 30%);
     box-sizing: border-box;
@@ -501,16 +500,15 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
 
   &__icon {
     flex-shrink: 0;
-    color: var(--dark-greenish-yellow, #c8b06d);
+    color: var(--dark-greenish-yellow);
   }
 
   &__title {
     margin: 0;
     padding: 0;
-    color: var(--dashboard-text-primary);
+    color: var(--text-color);
     line-height: 1.25;
 
-    @include dashboard-isolate-heading;
     @include public-modal-title;
   }
 
@@ -520,7 +518,7 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
 
   &__description {
     margin: 0 0 var(--ms-1);
-    color: var(--dashboard-text-secondary);
+    color: var(--time-color);
     font-size: var(--type-compact);
     line-height: 1.45;
   }
@@ -542,18 +540,18 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
 
   &__feature-icon {
     flex-shrink: 0;
-    color: var(--dark-greenish-yellow, #c8b06d);
+    color: var(--dark-greenish-yellow);
   }
 
   &__feature-label {
-    color: var(--dashboard-text-primary);
+    color: var(--text-color);
     font-size: var(--type-compact);
   }
 
   &__divider {
     margin: var(--ms-1) 0;
     border: none;
-    border-top: 1px solid var(--dashboard-divider);
+    border-top: 1px solid var(--hr-color);
   }
 
   &__cta {
@@ -566,5 +564,96 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
     font-size: var(--type-compact);
     line-height: 1.35;
     text-align: center;
+  }
+}
+
+// Dashboard archive tab: preserve dashboard surface/text tokens (shared modal markup).
+body:has(.user-dashboard) {
+  .subscription-plan-modal__card,
+  .add-artist-to-archive-modal__card {
+    color: var(--dashboard-text-primary);
+    background: var(--dashboard-card-bg);
+    border-color: var(--dashboard-card-border);
+  }
+
+  .subscription-plan-modal__header {
+    @include subscription-plan-mobile-fullscreen {
+      background: var(--dashboard-card-bg);
+      border-bottom-color: var(--dashboard-divider);
+    }
+  }
+
+  .subscription-plan-modal__title,
+  .add-artist-to-archive-modal__title {
+    color: var(--dashboard-text-primary);
+
+    @include dashboard-isolate-heading;
+  }
+
+  .subscription-plan-modal__subtitle,
+  .subscription-plan-modal__scheduled-banner-body,
+  .subscription-plan-modal__benefits-lead,
+  .subscription-plan-modal__plan-limit-prefix,
+  .subscription-plan-modal__plan-limit-suffix,
+  .subscription-plan-modal__plan-price-period,
+  .subscription-plan-modal__pricing-purpose,
+  .subscription-plan-modal__pricing-purpose-icon,
+  .subscription-plan-modal__pricing-purpose-rest,
+  .subscription-plan-modal__autopayment-note,
+  .subscription-plan-modal__autopayment-note-icon,
+  .subscription-plan-modal__autopayment-note-yookassa,
+  .add-artist-to-archive-modal__description,
+  .subscription-plan-change-modal__message,
+  .subscription-plan-change-modal__plan-label,
+  .subscription-plan-change-modal__plan-meta,
+  .subscription-plan-change-modal__compare-arrow {
+    color: var(--dashboard-text-secondary);
+  }
+
+  .subscription-plan-modal__benefits-item,
+  .subscription-plan-modal__plan-name,
+  .subscription-plan-modal__plan-price-num,
+  .subscription-plan-modal__plan-price-currency,
+  .subscription-plan-modal__plan-badge,
+  .add-artist-to-archive-modal__feature-label,
+  .subscription-plan-change-modal__plan-name {
+    color: var(--dashboard-text-primary);
+  }
+
+  .subscription-plan-modal__benefits {
+    border-block-color: var(--dashboard-divider);
+  }
+
+  .subscription-plan-modal__benefits-item:not(:last-child) {
+    border-inline-end-color: var(--dashboard-divider);
+  }
+
+  .subscription-plan-modal__plan-divider,
+  .add-artist-to-archive-modal__divider {
+    border-top-color: var(--dashboard-divider);
+  }
+
+  .subscription-plan-modal__plan-badge {
+    background: var(--dashboard-card-bg);
+  }
+
+  .subscription-plan-modal__pricing-purpose,
+  .subscription-plan-modal__autopayment-note {
+    font-size: var(--dashboard-helper-font-size);
+    line-height: var(--dashboard-helper-line-height);
+  }
+
+  .subscription-plan-modal__autopayment-note-yookassa {
+    line-height: var(--dashboard-helper-line-height);
+  }
+}
+
+body:has(.user-dashboard)
+  dialog:not(
+    .toast-viewport-layer,
+    .toast-top-layer
+  ).popup.local-modal.subscription-plan-modal[open] {
+  @include subscription-plan-mobile-fullscreen {
+    background: var(--dashboard-card-bg);
   }
 }
