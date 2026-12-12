@@ -205,7 +205,7 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
     flex-shrink: 0;
     margin: 0;
     padding: 0;
-    color: var(--dark-greenish-yellow);
+    color: var(--link-color);
     font: inherit;
     font-size: var(--type-compact);
     line-height: 1.35;
@@ -213,13 +213,14 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
     background: none;
     border: none;
     cursor: pointer;
+    transition: color 0.2s ease;
 
     &:hover {
-      opacity: 0.85;
+      color: var(--link-color-hover);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--dark-greenish-yellow);
+      outline: 2px solid var(--outline-color, #8f8a44);
       outline-offset: 2px;
     }
   }

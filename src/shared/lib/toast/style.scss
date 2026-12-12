@@ -93,7 +93,7 @@
     display: inline-flex;
     margin-block-start: var(--ms-02);
     padding: 0;
-    color: var(--dark-greenish-yellow);
+    color: var(--link-color);
     font-family: var(--base-font-family);
     font-size: var(--ms-01);
     font-weight: var(--semibold);
@@ -102,10 +102,11 @@
     background: none;
     border: none;
     cursor: pointer;
+    transition: color 0.2s ease;
 
     @media (hover: hover) and (pointer: fine) {
       &:hover {
-        color: var(--white);
+        color: var(--link-color-hover);
       }
     }
   }

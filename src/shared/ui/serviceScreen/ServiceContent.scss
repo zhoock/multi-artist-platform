@@ -69,7 +69,7 @@
 
   &__secondary-link {
     padding: 0;
-    color: inherit;
+    color: var(--link-color);
     font: inherit;
     background: none;
     border: none;
@@ -80,11 +80,11 @@
     transition: color 200ms ease;
 
     &:hover {
-      color: var(--dark-greenish-yellow, #c9b458);
+      color: var(--link-color-hover);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--dark-greenish-yellow, #c9b458);
+      outline: 2px solid var(--outline-color, #8f8a44);
       outline-offset: 2px;
     }
   }

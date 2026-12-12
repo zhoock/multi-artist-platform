@@ -282,16 +282,16 @@ $album-checkout-modal-gap: var(--ms-0);
   }
 
   &__link {
-    color: var(--accent-color);
+    color: var(--link-color);
     text-decoration: underline;
-    transition: opacity 0.2s ease;
+    transition: color 0.2s ease;
 
     &:hover {
-      opacity: 0.85;
+      color: var(--link-color-hover);
     }
 
     &:visited {
-      color: var(--accent-color);
+      color: var(--link-color);
     }
   }
 

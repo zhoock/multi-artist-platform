@@ -289,9 +289,15 @@
   &__more {
     display: block;
     margin: var(--ms-01) auto;
-    color: var(--accent-color, #998238);
+    color: var(--link-color);
 
     @include button-variant($margin: 0, $padding: var(--ms-01));
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        color: var(--link-color-hover);
+      }
+    }
   }
 
   &__thread + &__thread {
@@ -474,7 +480,7 @@
 }
 
 .album-comments__mention {
-  color: var(--accent-color, #998238);
+  color: var(--link-color);
   font-weight: var(--bold, 700);
 }
 
@@ -484,7 +490,7 @@ a.album-comments__mention-link {
 
   &:hover,
   &:focus-visible {
-    color: var(--light-grey);
+    color: var(--link-color-hover);
   }
 
   &:visited {
@@ -612,11 +618,11 @@ a.album-comments__mention-link {
   @include button-variant($margin: 0, $padding: 0, $font-size: var(--type-ui));
 
   &.album-comments__primary-btn {
-    color: var(--accent-color, #998238);
+    color: var(--link-color);
 
     @media (hover: hover) and (pointer: fine) {
       &:hover {
-        color: var(--dark-greenish-yellow, #c1a258);
+        color: var(--link-color-hover);
         background: transparent;
       }
     }
@@ -663,11 +669,11 @@ a.album-comments__mention-link {
   }
 
   &--accent {
-    color: var(--accent-color, #998238);
+    color: var(--link-color);
 
     @media (hover: hover) and (pointer: fine) {
       &:hover:not(:disabled) {
-        color: var(--dark-greenish-yellow, #c1a258);
+        color: var(--link-color-hover);
         text-decoration: none;
       }
     }

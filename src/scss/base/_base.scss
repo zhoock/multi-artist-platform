@@ -285,7 +285,7 @@ body {
     text-underline-offset: 5px;
     transition: all 200ms ease;
 
-    @include link-colors(--link-color, --light-grey, false, --link-color);
+    @include link-colors(--link-color, --link-color-hover, false, --link-color);
 
     @media (hover: none) and (pointer: coarse) {
       &:hover {

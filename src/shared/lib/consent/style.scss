@@ -85,7 +85,13 @@
     transition: color 0.2s ease;
 
     &:hover {
-      color: var(--light-grey);
+      color: var(--link-color-hover);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--outline-color, #8f8a44);
+      outline-offset: 2px;
+      border-radius: 2px;
     }
   }
 
