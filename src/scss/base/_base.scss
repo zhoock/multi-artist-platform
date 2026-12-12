@@ -230,6 +230,11 @@ body {
       --artist-hub-fade-lift: clamp(20rem, 46dvb, 28rem);
     }
 
+    @media (width < 1024px) {
+      /* Tall band: low peak opacity + long ease avoids a visible scrim stripe. */
+      --artist-hub-headline-fade-h: clamp(6.5rem, 22dvb, 11.5rem);
+    }
+
     .artist-hub-content {
       position: relative;
       z-index: 1;
@@ -291,6 +296,32 @@ body {
       > *:not(.artist-hub-headline) {
         position: relative;
         z-index: 2;
+      }
+
+      @media (width < 1024px) {
+        margin-block-start: 0;
+
+        &::before {
+          inset-block: auto 100%;
+          block-size: var(--artist-hub-headline-fade-h);
+          background: linear-gradient(
+            to bottom,
+            rgb(0 0 0 / 0%) 0%,
+            rgb(0 0 0 / 0%) 54%,
+            rgb(0 0 0 / 3%) 63%,
+            rgb(0 0 0 / 7%) 71%,
+            rgb(0 0 0 / 12%) 78%,
+            rgb(0 0 0 / 18%) 84%,
+            rgb(0 0 0 / 26%) 89%,
+            rgb(0 0 0 / 36%) 94%,
+            rgb(0 0 0 / 48%) 98%,
+            rgb(0 0 0 / 58%) 100%
+          );
+        }
+
+        &::after {
+          inset-block-start: 0;
+        }
       }
     }
   }
