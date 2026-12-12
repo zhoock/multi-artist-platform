@@ -82,7 +82,7 @@ export function ArtistHubHeadline() {
     navigate(buildLocalizedPublicPath(lang, '/'));
   };
 
-  const handleTitleClick = (event: MouseEvent<HTMLHeadingElement>) => {
+  const handleTitleClick = (event: MouseEvent<HTMLButtonElement>) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
     if (target.closest('.artist-archive-button, .artist-hub-headline__archive-slot')) {
@@ -91,7 +91,7 @@ export function ArtistHubHeadline() {
     handleNavigateHome();
   };
 
-  const handleTitleKeyDown = (event: KeyboardEvent<HTMLHeadingElement>) => {
+  const handleTitleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
     event.preventDefault();
     handleNavigateHome();
