@@ -19,9 +19,14 @@ function readDocumentScrollY(): number {
   return window.scrollY || document.documentElement.scrollTop || 0;
 }
 
-/** Ease-in (piecewise): ~3px @25%, ~9px @50%, ~19–20px @75% at 28px max. */
+/**
+ * Piecewise ease: ~5px @25%, ~14px @50%, ~23px @75%, 28px @100%.
+ * First half — earlier visible blur; second half — ramp to soft blob.
+ */
 const HERO_SCROLL_BLUR_MID_PROGRESS = 0.5;
-const HERO_SCROLL_BLUR_MID_AMOUNT_FRACTION = 0.32;
+const HERO_SCROLL_BLUR_MID_FRACTION = 0.5;
+const HERO_SCROLL_BLUR_FIRST_HALF_EXPONENT = 1.49;
+const HERO_SCROLL_BLUR_SECOND_HALF_EXPONENT = 0.64;
 
 export function computeHeroScrollBlurPx(scrollProgress: number, blurMaxPx: number): number {
   const progress = clamp(scrollProgress, 0, 1);
@@ -29,15 +34,15 @@ export function computeHeroScrollBlurPx(scrollProgress: number, blurMaxPx: numbe
   if (progress >= 1) return blurMaxPx;
 
   const mid = HERO_SCROLL_BLUR_MID_PROGRESS;
-  const midFrac = HERO_SCROLL_BLUR_MID_AMOUNT_FRACTION;
+  const midFrac = HERO_SCROLL_BLUR_MID_FRACTION;
 
   if (progress <= mid) {
     const t = progress / mid;
-    return blurMaxPx * midFrac * Math.pow(t, 1.55);
+    return blurMaxPx * midFrac * Math.pow(t, HERO_SCROLL_BLUR_FIRST_HALF_EXPONENT);
   }
 
   const t = (progress - mid) / (1 - mid);
-  return blurMaxPx * (midFrac + (1 - midFrac) * Math.pow(t, 0.85));
+  return blurMaxPx * (midFrac + (1 - midFrac) * Math.pow(t, HERO_SCROLL_BLUR_SECOND_HALF_EXPONENT));
 }
 
 function measureHeroGeometry(heroEl: HTMLElement): { heroTop: number; heroHeight: number } {
