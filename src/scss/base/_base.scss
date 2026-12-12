@@ -219,17 +219,78 @@ body {
    * Opaque surface above hero (z-index: 0); parallax paint must not bleed through skeleton/sections.
    */
   #root main:has(> .hero.hero--artist-hub) {
-    background: var(--main-background-color, #20201d);
+    /* ~2× prior clamp(4rem, 14dvb, 8.5rem) / clamp(5.5rem, 11dvb, 10rem) for a longer photo→page fade. */
+    --artist-hub-top-fade-h: clamp(8rem, 28dvb, 17rem);
+
+    /* Shift ::before up vs content so bio/controls sit on darker fade, not bright photo. */
+    --artist-hub-fade-lift: clamp(18rem, 42dvb, 24rem);
+
+    @include breakpoint(desktops) {
+      --artist-hub-top-fade-h: clamp(11rem, 26dvb, 22rem);
+      --artist-hub-fade-lift: clamp(20rem, 46dvb, 28rem);
+    }
 
     .artist-hub-content {
       position: relative;
       z-index: 1;
       flex: 1 0 auto;
-      margin-block-start: -1px;
-      background-color: var(--main-background-color, #20201d);
+      overflow: visible;
+      margin-block-start: calc(-1 * var(--artist-hub-top-fade-h));
+      background-color: transparent;
+
+      /*
+       * Hero photo (z-index 0) → ::before fade → ::after solid → children (z-index 2+).
+       * Fade spans the overlap band (margin-block-start pulls this block over the hero);
+       * ::after starts below that band so it does not paint opaque over the fade.
+       */
+      &::before {
+        content: '';
+        position: absolute;
+        z-index: 1;
+        inset-inline: 0;
+        inset-block-start: calc(-1 * var(--artist-hub-fade-lift));
+
+        /* Bottom edge still at fade-h so ::after alignment and hero overlap stay intact. */
+        block-size: calc(var(--artist-hub-top-fade-h) + var(--artist-hub-fade-lift));
+        pointer-events: none;
+
+        /* Soft top on photo; denser ramp mid-band (bio / actions) without a flat-opacity shelf. */
+        background: linear-gradient(
+          to bottom,
+          rgb(0 0 0 / 0%) 0%,
+          color-mix(in srgb, var(--main-background-color, #20201d) 6%, transparent) 10%,
+          color-mix(in srgb, var(--main-background-color, #20201d) 14%, transparent) 20%,
+          color-mix(in srgb, var(--main-background-color, #20201d) 26%, transparent) 30%,
+          color-mix(in srgb, var(--main-background-color, #20201d) 42%, transparent) 36%,
+          color-mix(in srgb, var(--main-background-color, #20201d) 58%, transparent) 40%,
+          color-mix(in srgb, var(--main-background-color, #20201d) 72%, transparent) 44%,
+          color-mix(in srgb, var(--main-background-color, #20201d) 82%, transparent) 48%,
+          color-mix(in srgb, var(--main-background-color, #20201d) 90%, transparent) 52%,
+          color-mix(in srgb, var(--main-background-color, #20201d) 95%, transparent) 56%,
+          color-mix(in srgb, var(--main-background-color, #20201d) 98%, transparent) 60%,
+          color-mix(in srgb, var(--main-background-color, #20201d) 99%, transparent) 64%,
+          var(--main-background-color, #20201d) 68%,
+          var(--main-background-color, #20201d) 100%
+        );
+      }
+
+      &::after {
+        content: '';
+        position: absolute;
+        z-index: 0;
+        inset-inline: 0;
+        inset-block: var(--artist-hub-top-fade-h) 0;
+        pointer-events: none;
+        background-color: var(--main-background-color, #20201d);
+      }
 
       .main-background {
         background-color: transparent;
+      }
+
+      > *:not(.artist-hub-headline) {
+        position: relative;
+        z-index: 2;
       }
     }
   }

@@ -193,7 +193,7 @@ export function Hero() {
     heroRef: heroRootRef,
     photoPlateRef,
     parallaxRate: 0.45,
-    blurMaxPx: 8,
+    blurMaxPx: 28,
   });
 
   if (hideHeroForArtistOnboarding) {
@@ -260,7 +260,6 @@ export function Hero() {
           layout={coverLayout}
           onCoverUnavailable={handleHeroCoverUnavailable}
         />
-        {showArtistHubLayout ? <div className="hero__scrim" aria-hidden="true" /> : null}
       </div>
     </div>
   ) : showArtistHubLayout ? (
@@ -308,10 +307,7 @@ export function Hero() {
   );
 
   const heroBody = showArtistHubLayout ? (
-    <>
-      {heroPhotoBlock}
-      {heroContent}
-    </>
+    heroPhotoBlock
   ) : (
     <>
       {legacyCoverBlock}

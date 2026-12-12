@@ -46,6 +46,7 @@ import { ArtistOnboardingSkeleton } from './ArtistOnboardingSkeleton';
 import { ArtistPageUnderConstruction } from './ArtistPageUnderConstruction';
 import { ArtistPageBuilderPaymentBar } from './ArtistPageBuilderPaymentBar';
 import { ArtistPageSkeletonMain } from './ArtistPageSkeleton';
+import { ArtistHubHeadline } from './ArtistHubHeadline';
 import { ScrollToExploreHint } from './ScrollToExploreHint';
 import { UNIVERSE_SCENE_OVERLAY_ATTR } from '@shared/lib/universeSceneOverlay';
 import { useArtistPageBuilder } from '@shared/lib/hooks/useArtistPageBuilder';
@@ -481,6 +482,7 @@ export function HomePage() {
       <>
         {artistSeoHelmet}
         <div className="artist-hub-content">
+          <ArtistHubHeadline />
           {fullPageReady ? <ArtistPageBuilderPaymentBar /> : null}
           {showAboutSurface ? (
             <AboutSection

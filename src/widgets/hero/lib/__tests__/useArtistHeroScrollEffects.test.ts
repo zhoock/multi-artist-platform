@@ -1,6 +1,6 @@
 import { describe, expect, it, beforeEach, afterEach, jest } from '@jest/globals';
 import { renderHook } from '@testing-library/react';
-import { useArtistHeroScrollEffects } from '../useArtistHeroScrollEffects';
+import { computeHeroScrollBlurPx, useArtistHeroScrollEffects } from '../useArtistHeroScrollEffects';
 
 describe('useArtistHeroScrollEffects', () => {
   let heroEl: HTMLDivElement;
@@ -48,7 +48,7 @@ describe('useArtistHeroScrollEffects', () => {
         heroRef,
         photoPlateRef,
         parallaxRate: 0.45,
-        blurMaxPx: 8,
+        blurMaxPx: 28,
       })
     );
 
@@ -59,9 +59,12 @@ describe('useArtistHeroScrollEffects', () => {
       requestAnimationFrame(() => {
         const local = 100;
         const expectedParallax = local * (1 - 0.45);
-        const expectedBlur = (local / 400) * 8;
+        const expectedBlur = computeHeroScrollBlurPx(local / 400, 28);
         expect(plateEl.style.getPropertyValue('--hero-parallax-y')).toBe(`${expectedParallax}px`);
-        expect(plateEl.style.getPropertyValue('--hero-blur')).toBe(`${expectedBlur}px`);
+        expect(parseFloat(plateEl.style.getPropertyValue('--hero-blur'))).toBeCloseTo(
+          expectedBlur,
+          5
+        );
         resolve();
       });
     });
@@ -91,5 +94,13 @@ describe('useArtistHeroScrollEffects', () => {
         resolve();
       });
     });
+  });
+
+  it('eases blur toward max in the second half of hero progress', () => {
+    expect(computeHeroScrollBlurPx(0, 28)).toBe(0);
+    expect(computeHeroScrollBlurPx(0.25, 28)).toBeCloseTo(3, 0);
+    expect(computeHeroScrollBlurPx(0.5, 28)).toBeCloseTo(9, 0);
+    expect(computeHeroScrollBlurPx(0.75, 28)).toBeCloseTo(19.5, 0);
+    expect(computeHeroScrollBlurPx(1, 28)).toBe(28);
   });
 });

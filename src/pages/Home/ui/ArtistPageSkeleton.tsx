@@ -19,12 +19,6 @@ export function ArtistPageSkeletonHero() {
       <div className="hero__photo-wrap" aria-hidden="true">
         <div className="hero__photo-plate">
           <div className="artist-page-skeleton__hero-photo" aria-hidden="true" />
-          <div className="hero__scrim" aria-hidden="true" />
-        </div>
-      </div>
-      <div className="hero__content artist-page-skeleton__hero-content">
-        <div className="artist-page-skeleton__hero-headline">
-          <div className="skeleton artist-page-skeleton__hero-title" aria-hidden="true" />
         </div>
       </div>
     </section>
@@ -39,6 +33,9 @@ type ArtistPageSkeletonMainProps = {
 export function ArtistPageSkeletonMain({ withAlbums = true }: ArtistPageSkeletonMainProps = {}) {
   return (
     <div className="artist-page-skeleton__main" aria-busy="true" aria-label="Loading artist page">
+      <div className="artist-page-skeleton__headline-band" aria-hidden="true">
+        <div className="skeleton artist-page-skeleton__headline-title" />
+      </div>
       <section
         id="about"
         className="about main-background artist-page-skeleton__about"

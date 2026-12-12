@@ -404,7 +404,7 @@ main:has(> .email-verification-banner) .hero {
 /* Published artist hub: full-bleed photo, scroll-driven parallax on .hero__photo-plate */
 .hero--artist-hub {
   --hero-parallax-rate: 0.45;
-  --hero-blur-max: 8px;
+  --hero-blur-max: 28px;
 
   display: block;
   align-items: unset;
@@ -462,37 +462,6 @@ main:has(> .email-verification-banner) .hero {
     &.hero__cover-image--pending {
       opacity: 0;
     }
-  }
-
-  .hero__scrim {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background: linear-gradient(
-      to bottom,
-      rgb(0 0 0 / 0%) 38%,
-      rgb(0 0 0 / 18%) 58%,
-      rgb(0 0 0 / 32%) 72%,
-      color-mix(in srgb, var(--main-background-color, #20201d) 55%, transparent) 86%,
-      color-mix(in srgb, var(--main-background-color, #20201d) 88%, transparent) 94%,
-      var(--main-background-color, #20201d) 100%
-    );
-  }
-
-  /*
-   * Overlay at bottom of photo only — geometry matches base .hero__content so
-   * .hero__headline grid (title + archive) stays in one constrained row/column.
-   */
-  .hero__content {
-    position: absolute;
-    z-index: 2;
-    inset-block-end: 0;
-    inset-inline: 0;
-    inline-size: min(100vi, var(--metric-layout-max));
-    margin-inline: auto;
-    padding: 0 $ms-1 $ms-01;
-    pointer-events: none;
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -19,6 +19,27 @@ function readDocumentScrollY(): number {
   return window.scrollY || document.documentElement.scrollTop || 0;
 }
 
+/** Ease-in (piecewise): ~3px @25%, ~9px @50%, ~19–20px @75% at 28px max. */
+const HERO_SCROLL_BLUR_MID_PROGRESS = 0.5;
+const HERO_SCROLL_BLUR_MID_AMOUNT_FRACTION = 0.32;
+
+export function computeHeroScrollBlurPx(scrollProgress: number, blurMaxPx: number): number {
+  const progress = clamp(scrollProgress, 0, 1);
+  if (progress <= 0 || blurMaxPx <= 0) return 0;
+  if (progress >= 1) return blurMaxPx;
+
+  const mid = HERO_SCROLL_BLUR_MID_PROGRESS;
+  const midFrac = HERO_SCROLL_BLUR_MID_AMOUNT_FRACTION;
+
+  if (progress <= mid) {
+    const t = progress / mid;
+    return blurMaxPx * midFrac * Math.pow(t, 1.55);
+  }
+
+  const t = (progress - mid) / (1 - mid);
+  return blurMaxPx * (midFrac + (1 - midFrac) * Math.pow(t, 0.85));
+}
+
 function measureHeroGeometry(heroEl: HTMLElement): { heroTop: number; heroHeight: number } {
   const rect = heroEl.getBoundingClientRect();
   const scrollY = readDocumentScrollY();
@@ -44,8 +65,7 @@ function applyScrollEffects(
 
   const local = clamp(scrollY - heroTop, 0, heroHeight);
   const parallaxTranslateY = local * (1 - parallaxRate);
-  const blurProgress = local / heroHeight;
-  const blurPx = blurProgress * blurMaxPx;
+  const blurPx = computeHeroScrollBlurPx(local / heroHeight, blurMaxPx);
 
   photoPlate.style.setProperty('--hero-parallax-y', `${parallaxTranslateY}px`);
   photoPlate.style.setProperty('--hero-blur', `${blurPx}px`);
@@ -65,7 +85,7 @@ export function useArtistHeroScrollEffects({
   heroRef,
   photoPlateRef,
   parallaxRate = 0.45,
-  blurMaxPx = 8,
+  blurMaxPx = 28,
 }: UseArtistHeroScrollEffectsOptions): void {
   useEffect(() => {
     if (!enabled || getPrefersReducedMotion()) {

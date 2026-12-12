@@ -137,26 +137,6 @@ describe('Hero navigate-home', () => {
     expect(document.querySelector('.hero__canvas')).toBeNull();
   });
 
-  test('click hero title navigates home', async () => {
-    renderWithProviders(<Hero />, {
-      initialEntries: ['/?artist=beatles'],
-      preloadedState: {
-        lang: { current: 'en' },
-        currentArtist: { publicSlug: 'beatles' },
-        artistAlbumCatalog: artistAlbumCatalogState,
-      },
-    });
-
-    await waitFor(() => {
-      expect(screen.getByRole('heading', { level: 1, name: 'Beatles' })).toBeTruthy();
-    });
-
-    fireEvent.click(screen.getByRole('heading', { level: 1, name: 'Beatles' }));
-
-    expect(navigateMock).toHaveBeenCalledWith('/en');
-    expect(sessionStorage.getItem(UNIVERSE_FOCUS_ARTIST_STORAGE_KEY)).toBe('beatles');
-  });
-
   test('keyboard activation navigates home', async () => {
     renderWithProviders(<Hero />, {
       initialEntries: ['/?artist=beatles'],

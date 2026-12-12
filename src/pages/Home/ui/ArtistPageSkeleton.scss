@@ -18,27 +18,18 @@
     background: linear-gradient(180deg, rgb(255 255 255 / 4%) 0%, rgb(255 255 255 / 2%) 100%);
   }
 
-  &__hero-content {
+  &__headline-band {
     position: absolute;
-    z-index: 2;
-    inset-block-end: 0;
+    z-index: 3;
+    inset-block-end: 100%;
     inset-inline: 0;
     inline-size: min(100vi, var(--metric-layout-max));
     margin-inline: auto;
     padding: 0 $ms-1 $ms-01;
+    pointer-events: none;
   }
 
-  &__hero-headline {
-    display: grid;
-    grid-template-areas: 'title';
-    grid-template-columns: minmax(0, 1fr);
-    align-items: end;
-    gap: $ms-01;
-  }
-
-  &__hero-title {
-    grid-area: title;
-    align-self: end;
+  &__headline-title {
     inline-size: min(100%, 18rem);
     block-size: calc(clamp(1.618rem, 1.1474rem + 2.3529vw, 2.618rem) * 1.15);
     margin: 0;
