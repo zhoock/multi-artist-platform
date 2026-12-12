@@ -5,9 +5,9 @@ describe('routeShowsArtistHeroBanner', () => {
     expect(routeShowsArtistHeroBanner('/')).toBe(true);
   });
 
-  test('shows hero on artist-scoped catalogs', () => {
-    expect(routeShowsArtistHeroBanner('/albums')).toBe(true);
-    expect(routeShowsArtistHeroBanner('/articles')).toBe(true);
+  test('hides hero on artist-scoped catalog list routes', () => {
+    expect(routeShowsArtistHeroBanner('/albums')).toBe(false);
+    expect(routeShowsArtistHeroBanner('/articles')).toBe(false);
   });
 
   test('hides hero on album, article, and stems detail routes', () => {

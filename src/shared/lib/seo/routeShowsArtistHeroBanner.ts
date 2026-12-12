@@ -1,8 +1,10 @@
 import { matchPath } from 'react-router-dom';
 
-/** Detail / tool routes where the large artist hero is omitted (content-first layout). */
+/** Catalog list, detail, and tool routes where the large artist hero is omitted (content-first layout). */
 const ARTIST_HERO_BANNER_HIDDEN_ROUTES = [
+  '/albums',
   '/albums/:albumId',
+  '/articles',
   '/articles/:articleId',
   '/stems/mix/:mixId',
   '/stems',
