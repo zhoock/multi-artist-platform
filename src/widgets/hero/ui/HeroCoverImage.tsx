@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   buildHeroCoverFallbackUrls,
   heroCoverFallbackStorageSignature,
+  HERO_COVER_SIZES_ARTIST_HUB,
   resolveHeroCoverSourcesFromUrl,
   resolveHeroStoragePath,
 } from '@shared/lib/artistHeroHeaderImages';
@@ -12,11 +13,16 @@ import { logHeroCoverPhase } from './heroCoverImageDiagnostics';
 const HERO_COVER_INTRINSIC_WIDTH = 1920;
 const HERO_COVER_INTRINSIC_HEIGHT = 1280;
 
+type HeroCoverLayout = 'legacyStrip' | 'artistHubFullBleed';
+
 type HeroCoverImageProps = {
   headerImages: string[];
   visualKey: string;
+  layout?: HeroCoverLayout;
   /** Fired after img load, decode, and two rAF paint frames. */
   onReadyForPaint?: () => void;
+  /** Fired when img finishes loading (for hero geometry remeasure). */
+  onImageLoad?: () => void;
   /** Fired when every header image URL failed to load. */
   onCoverUnavailable?: () => void;
   /** Fired on any load error (including while more fallbacks remain). */
@@ -29,7 +35,9 @@ type HeroCoverImageProps = {
 export function HeroCoverImage({
   headerImages,
   visualKey,
+  layout = 'legacyStrip',
   onReadyForPaint,
+  onImageLoad,
   onCoverUnavailable,
   onCoverLoadError,
 }: HeroCoverImageProps) {
@@ -94,8 +102,13 @@ export function HeroCoverImage({
   const sources = useMemo(() => {
     const url = fallbackUrls[attemptIndex];
     if (!url) return null;
-    return resolveHeroCoverSourcesFromUrl(url);
-  }, [attemptIndex, fallbackUrls]);
+    const resolved = resolveHeroCoverSourcesFromUrl(url);
+    if (!resolved) return null;
+    if (layout === 'artistHubFullBleed') {
+      return { ...resolved, sizes: HERO_COVER_SIZES_ARTIST_HUB };
+    }
+    return resolved;
+  }, [attemptIndex, fallbackUrls, layout]);
 
   const pictureStorageKey = useMemo(() => {
     if (!sources?.jpg) return '';
@@ -129,37 +142,52 @@ export function HeroCoverImage({
     return null;
   }
 
+  const isFullBleed = layout === 'artistHubFullBleed';
+  const pendingClass = coverLoaded ? '' : ' hero__cover-image--pending';
+
+  const picture = (
+    <picture
+      className={isFullBleed ? 'hero__photo-picture' : 'hero__cover'}
+      key={pictureStorageKey}
+    >
+      {sources.webpSrcSet ? (
+        <source srcSet={sources.webpSrcSet} sizes={sources.sizes} type="image/webp" />
+      ) : null}
+      <img
+        ref={imgRef}
+        className={isFullBleed ? `hero__photo${pendingClass}` : `hero__cover-image${pendingClass}`}
+        src={sources.jpg}
+        srcSet={sources.jpgSrcSet}
+        sizes={sources.sizes}
+        alt=""
+        width={HERO_COVER_INTRINSIC_WIDTH}
+        height={HERO_COVER_INTRINSIC_HEIGHT}
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+        onLoad={() => {
+          const path = resolveHeroStoragePath(sources.jpg);
+          loadedStoragePathRef.current = path;
+          logHeroCoverPhase('img-onLoad', { path });
+          setCoverLoaded(true);
+          onImageLoad?.();
+        }}
+        onError={() => {
+          logHeroCoverPhase('img-onError', { src: sources.jpg, attemptIndex });
+          onCoverLoadError?.();
+          advanceOrDismiss();
+        }}
+      />
+    </picture>
+  );
+
+  if (isFullBleed) {
+    return picture;
+  }
+
   return (
     <div className="hero__cover-layer" aria-hidden="true">
-      <picture className="hero__cover" key={pictureStorageKey}>
-        {sources.webpSrcSet ? (
-          <source srcSet={sources.webpSrcSet} sizes={sources.sizes} type="image/webp" />
-        ) : null}
-        <img
-          ref={imgRef}
-          className={`hero__cover-image${coverLoaded ? '' : ' hero__cover-image--pending'}`}
-          src={sources.jpg}
-          srcSet={sources.jpgSrcSet}
-          sizes={sources.sizes}
-          alt=""
-          width={HERO_COVER_INTRINSIC_WIDTH}
-          height={HERO_COVER_INTRINSIC_HEIGHT}
-          loading="eager"
-          fetchpriority="high"
-          decoding="async"
-          onLoad={() => {
-            const path = resolveHeroStoragePath(sources.jpg);
-            loadedStoragePathRef.current = path;
-            logHeroCoverPhase('img-onLoad', { path });
-            setCoverLoaded(true);
-          }}
-          onError={() => {
-            logHeroCoverPhase('img-onError', { src: sources.jpg, attemptIndex });
-            onCoverLoadError?.();
-            advanceOrDismiss();
-          }}
-        />
-      </picture>
+      {picture}
     </div>
   );
 }

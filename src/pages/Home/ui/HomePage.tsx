@@ -480,18 +480,20 @@ export function HomePage() {
     return (
       <>
         {artistSeoHelmet}
-        {fullPageReady ? <ArtistPageBuilderPaymentBar /> : null}
-        {showAboutSurface ? (
-          <AboutSection
-            isAboutModalOpen={isAboutModalOpen}
-            onOpen={() => setIsAboutModalOpen(true)}
-            onClose={() => setIsAboutModalOpen(false)}
-          />
-        ) : null}
-        {showAlbums ? <AlbumsSection isOwner={artistPageAccess.isOwner} /> : null}
-        {fullPageReady ? <ArticlesSection /> : null}
-        {fullPageReady ? <ArtistContactManagerSection /> : null}
-        {!fullPageReady && !showAlbums ? <ArtistPageSkeletonMain /> : null}
+        <div className="artist-hub-content">
+          {fullPageReady ? <ArtistPageBuilderPaymentBar /> : null}
+          {showAboutSurface ? (
+            <AboutSection
+              isAboutModalOpen={isAboutModalOpen}
+              onOpen={() => setIsAboutModalOpen(true)}
+              onClose={() => setIsAboutModalOpen(false)}
+            />
+          ) : null}
+          {showAlbums ? <AlbumsSection isOwner={artistPageAccess.isOwner} /> : null}
+          {fullPageReady ? <ArticlesSection /> : null}
+          {fullPageReady ? <ArtistContactManagerSection /> : null}
+          {!fullPageReady && !showAlbums ? <ArtistPageSkeletonMain /> : null}
+        </div>
       </>
     );
   }

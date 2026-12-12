@@ -66,19 +66,6 @@ jest.mock('@shared/lib/publicArtistsCache', () => ({
   ensurePublicArtistsLoaded: jest.fn(() => Promise.resolve([])),
 }));
 
-jest.mock('@/components/view/loadUniverse3DModule', () => ({
-  loadUniverse3DModule: jest.fn(() =>
-    Promise.resolve({
-      Universe3D: class Universe3D {
-        destroy() {}
-        isArtistCardTarget() {
-          return false;
-        }
-      },
-    })
-  ),
-}));
-
 const artistAlbumCatalogState = {
   status: 'idle' as const,
   error: null,

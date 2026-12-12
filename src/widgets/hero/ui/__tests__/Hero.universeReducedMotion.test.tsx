@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, jest, test } from '@jest/globals';
-import { act, waitFor } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { Hero } from '../Hero';
 import { renderWithProviders } from '@shared/lib/test-utils';
 
@@ -13,6 +13,12 @@ jest.mock('react-router-dom', () => {
     useNavigate: () => navigateMock,
   };
 });
+
+jest.mock('@/components/view/loadUniverse3DModule', () => ({
+  loadUniverse3DModule: jest.fn(() =>
+    Promise.reject(new Error('Universe3D must not load on artist hub'))
+  ),
+}));
 
 jest.mock('@shared/lib/hooks/useArtistPageBuilder', () => ({
   useArtistPageBuilder: (slug: string) => mockUseArtistPageBuilder(slug),
@@ -48,29 +54,6 @@ jest.mock('@shared/lib/publicArtistsCache', () => ({
         headerImages: ['/api/proxy-image?path=users/u1/hero/cover-1920.jpg'],
       },
     ]),
-}));
-
-const universeDestroyMock = jest.fn();
-const Universe3DConstructorMock = jest.fn();
-
-const loadUniverse3DModuleMock = jest.fn(() =>
-  Promise.resolve({
-    Universe3D: class Universe3D {
-      constructor(...args: unknown[]) {
-        Universe3DConstructorMock(...args);
-      }
-      destroy() {
-        universeDestroyMock();
-      }
-      isArtistCardTarget() {
-        return false;
-      }
-    },
-  })
-);
-
-jest.mock('@/components/view/loadUniverse3DModule', () => ({
-  loadUniverse3DModule: () => loadUniverse3DModuleMock(),
 }));
 
 const artistAlbumCatalogState = {
@@ -126,19 +109,16 @@ function renderPublishedHero() {
 }
 
 function completeHeroCoverPaint() {
-  const img = document.querySelector('img.hero__cover-image') as HTMLImageElement | null;
+  const img = document.querySelector('img.hero__photo') as HTMLImageElement | null;
   expect(img).toBeTruthy();
   Object.defineProperty(img!, 'complete', { configurable: true, value: true });
   Object.defineProperty(img!, 'naturalWidth', { configurable: true, value: 1920 });
   img!.dispatchEvent(new Event('load'));
 }
 
-describe('Hero Universe3D and prefers-reduced-motion', () => {
+describe('Hero artist hub and prefers-reduced-motion', () => {
   beforeEach(() => {
     navigateMock.mockReset();
-    loadUniverse3DModuleMock.mockClear();
-    Universe3DConstructorMock.mockClear();
-    universeDestroyMock.mockClear();
     installMatchMedia(false);
 
     mockUseArtistPageBuilder.mockReturnValue({
@@ -169,6 +149,13 @@ describe('Hero Universe3D and prefers-reduced-motion', () => {
       paymentSurfaceReady: true,
     });
 
+    class ResizeObserverMock {
+      observe() {}
+      disconnect() {}
+      unobserve() {}
+    }
+    global.ResizeObserver = ResizeObserverMock as unknown as typeof ResizeObserver;
+
     jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
       queueMicrotask(() => cb(0));
       return 1;
@@ -185,47 +172,31 @@ describe('Hero Universe3D and prefers-reduced-motion', () => {
     }
   });
 
-  test('prefers-reduced-motion: does not load Universe3D module or construct Universe3D', async () => {
+  test('published artist hub renders full-bleed photo without canvas', async () => {
+    renderPublishedHero();
+    completeHeroCoverPaint();
+
+    expect(document.querySelector('.hero--artist-hub')).toBeTruthy();
+    expect(document.querySelector('.hero__canvas')).toBeNull();
+    expect(document.querySelector('img.hero__photo')).toBeTruthy();
+    expect(document.querySelector('.hero__photo-plate')).toBeTruthy();
+  });
+
+  test('prefers-reduced-motion: scroll effects stay at zero', async () => {
     installMatchMedia(true);
     renderPublishedHero();
     completeHeroCoverPaint();
 
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 50));
-    });
-
-    expect(loadUniverse3DModuleMock).not.toHaveBeenCalled();
-    expect(Universe3DConstructorMock).not.toHaveBeenCalled();
-    expect(document.querySelector('.hero__canvas')).toBeNull();
-    expect(document.querySelector('img.hero__cover-image')).toBeTruthy();
-  });
-
-  test('normal motion: loads Universe3D on mount without waiting for cover paint', async () => {
-    renderPublishedHero();
-
-    await waitFor(() => {
-      expect(loadUniverse3DModuleMock).toHaveBeenCalled();
-      expect(Universe3DConstructorMock).toHaveBeenCalled();
-    });
-  });
-
-  test('transition normal → reduce destroys active Universe3D', async () => {
-    const media = installMatchMedia(false);
-    renderPublishedHero();
-    completeHeroCoverPaint();
-
-    await waitFor(() => {
-      expect(Universe3DConstructorMock).toHaveBeenCalled();
-    });
+    const plate = document.querySelector('.hero__photo-plate') as HTMLElement;
+    expect(plate).toBeTruthy();
 
     await act(async () => {
-      media.setReducedMotion(true);
+      Object.defineProperty(window, 'scrollY', { value: 200, writable: true, configurable: true });
+      window.dispatchEvent(new Event('scroll'));
+      await new Promise((resolve) => setTimeout(resolve, 10));
     });
 
-    await waitFor(() => {
-      expect(universeDestroyMock).toHaveBeenCalled();
-    });
-    expect(loadUniverse3DModuleMock.mock.calls.length).toBeGreaterThanOrEqual(1);
-    expect(Universe3DConstructorMock).toHaveBeenCalledTimes(1);
+    expect(plate.style.getPropertyValue('--hero-parallax-y')).toBe('0px');
+    expect(plate.style.getPropertyValue('--hero-blur')).toBe('0px');
   });
 });

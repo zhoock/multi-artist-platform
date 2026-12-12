@@ -5,23 +5,6 @@ import { renderWithProviders } from '@shared/lib/test-utils';
 const navigateMock = jest.fn();
 const mockUseArtistPageBuilder = jest.fn();
 
-const Universe3DConstructorMock = jest.fn();
-jest.mock('@/components/view/loadUniverse3DModule', () => ({
-  loadUniverse3DModule: jest.fn(() =>
-    Promise.resolve({
-      Universe3D: class Universe3D {
-        constructor(...args: unknown[]) {
-          Universe3DConstructorMock(...args);
-        }
-        destroy() {}
-        isArtistCardTarget() {
-          return false;
-        }
-      },
-    })
-  ),
-}));
-
 jest.mock('react-router-dom', () => {
   const actual = jest.requireActual<typeof import('react-router-dom')>('react-router-dom');
   return { ...actual, useNavigate: () => navigateMock };
@@ -101,11 +84,17 @@ const catalogState = {
 };
 
 function queryImg() {
-  return document.querySelector('img.hero__cover-image') as HTMLImageElement | null;
+  return document.querySelector('img.hero__photo') as HTMLImageElement | null;
 }
 
-describe('Hero cover stability (independent canvas)', () => {
+describe('Hero cover stability (artist hub)', () => {
   beforeEach(() => {
+    class ResizeObserverMock {
+      observe() {}
+      disconnect() {}
+      unobserve() {}
+    }
+    global.ResizeObserver = ResizeObserverMock as unknown as typeof ResizeObserver;
     jest.spyOn(Math, 'random').mockReturnValue(0);
     Object.defineProperty(window, 'matchMedia', {
       writable: true,
@@ -124,7 +113,6 @@ describe('Hero cover stability (independent canvas)', () => {
     });
     jest.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined);
     navigateMock.mockReset();
-    Universe3DConstructorMock.mockClear();
     mockUseArtistPageBuilder.mockReturnValue({
       ...baseBuilder,
       headerImages: [HERO_ENCODED],
@@ -135,7 +123,7 @@ describe('Hero cover stability (independent canvas)', () => {
     jest.restoreAllMocks();
   });
 
-  test('1 cover loaded before Universe3D — stays visible after canvas init', async () => {
+  test('cover load clears pending state on artist hub photo', async () => {
     renderWithProviders(<Hero />, {
       initialEntries: ['/?artist=beatles'],
       preloadedState: {
@@ -148,10 +136,8 @@ describe('Hero cover stability (independent canvas)', () => {
     expect(img).toBeTruthy();
     fireEvent.load(img!);
     expect(img?.classList.contains('hero__cover-image--pending')).toBe(false);
-
-    await waitFor(() => expect(Universe3DConstructorMock).toHaveBeenCalled());
-    expect(img?.classList.contains('hero__cover-image--pending')).toBe(false);
-    expect(document.querySelector('.hero__cover-layer')).toBeTruthy();
+    expect(document.querySelector('.hero__photo-wrap')).toBeTruthy();
+    expect(document.querySelector('.hero__canvas')).toBeNull();
   });
 
   test('3 profile-equivalent headerImages renorm does not hide cover', async () => {
@@ -173,7 +159,6 @@ describe('Hero cover stability (independent canvas)', () => {
     });
     rerender(<Hero />);
 
-    await waitFor(() => expect(Universe3DConstructorMock).toHaveBeenCalled());
     const imgAfter = queryImg();
     expect(imgAfter?.classList.contains('hero__cover-image--pending')).toBe(false);
   });
@@ -221,22 +206,5 @@ describe('Hero cover stability (independent canvas)', () => {
 
     expect(queryImg()?.getAttribute('src')).toBe(NEW_HERO);
     expect(queryImg()?.classList.contains('hero__cover-image--pending')).toBe(true);
-  });
-
-  test('6 layer order cover under canvas', async () => {
-    renderWithProviders(<Hero />, {
-      initialEntries: ['/?artist=beatles'],
-      preloadedState: {
-        lang: { current: 'en' },
-        currentArtist: { publicSlug: 'beatles' },
-        artistAlbumCatalog: catalogState,
-      },
-    });
-    await waitFor(() => expect(Universe3DConstructorMock).toHaveBeenCalled());
-    const hero = document.querySelector('.hero');
-    const cover = hero?.querySelector('.hero__cover-layer');
-    const canvas = hero?.querySelector('.hero__canvas');
-    expect(cover && canvas).toBeTruthy();
-    expect(cover!.compareDocumentPosition(canvas!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

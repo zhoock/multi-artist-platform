@@ -400,3 +400,100 @@ main:has(> .email-verification-banner) .hero {
     object-position: right top;
   }
 }
+
+/* Published artist hub: full-bleed photo, scroll-driven parallax on .hero__photo-plate */
+.hero--artist-hub {
+  --hero-parallax-rate: 0.45;
+  --hero-blur-max: 8px;
+
+  display: block;
+  align-items: unset;
+  overflow: visible;
+  background-attachment: scroll;
+  background-image: none !important;
+
+  &::before {
+    display: none;
+  }
+
+  &.hero--has-cover-image {
+    background-image: none !important;
+  }
+
+  .hero__photo-wrap {
+    position: relative;
+    z-index: 0;
+    inline-size: 100%;
+  }
+
+  .hero__photo-wrap--empty {
+    min-block-size: 12rem;
+    background-color: #03040a;
+  }
+
+  .hero__photo-plate {
+    transform: translate3d(0, var(--hero-parallax-y, 0), 0);
+    filter: blur(var(--hero-blur, 0));
+    transform-origin: 50% 0;
+    will-change: transform, filter;
+  }
+
+  .hero__photo-picture {
+    display: block;
+    inline-size: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  .hero__photo {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    max-inline-size: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    vertical-align: top;
+
+    &--pending,
+    &.hero__cover-image--pending {
+      opacity: 0;
+    }
+  }
+
+  .hero__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 0%) 35%,
+      rgb(0 0 0 / 35%) 62%,
+      var(--main-background-color, #20201d) 100%
+    );
+  }
+
+  /*
+   * Overlay at bottom of photo only — geometry matches base .hero__content so
+   * .hero__headline grid (title + archive) stays in one constrained row/column.
+   */
+  .hero__content {
+    position: absolute;
+    z-index: 2;
+    inset-block-end: 0;
+    inset-inline: 0;
+    inline-size: min(100vi, var(--metric-layout-max));
+    margin-inline: auto;
+    padding: 0 $ms-1 $ms-01;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__photo-plate {
+      transform: none;
+      filter: none;
+      will-change: auto;
+    }
+  }
+}

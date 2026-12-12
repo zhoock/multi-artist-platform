@@ -24,6 +24,9 @@ export function filterValidHeroHeaderImages(images: string[] | null | undefined)
 /** Matches HeroCoverImage sizes — derived from existing Hero CSS geometry. */
 export const HERO_COVER_SIZES = '(min-width: 1024px) 25vw, (min-width: 768px) 37vw, 100vw';
 
+/** Full-bleed artist hub hero (`width: 100%` of main). */
+export const HERO_COVER_SIZES_ARTIST_HUB = '100vw';
+
 /**
  * Logical hero image widths in Storage (`{baseName}-{width}.{webp|jpg}`).
  * Must match `netlify/functions/lib/hero-variants.ts` / `generateHeroImageVariants`.

@@ -17,7 +17,6 @@ import {
   filterValidHeroHeaderImages,
   heroHeaderImagesSignature,
 } from '@shared/lib/artistHeroHeaderImages';
-import { ensurePublicArtistsLoaded } from '@shared/lib/publicArtistsCache';
 import { shouldShowArtistPageBuilderBlock } from '@shared/lib/artistPageBuilder';
 import {
   ArtistPageBuilderBlock,
@@ -30,41 +29,19 @@ import { selectArtistAlbumCatalogArtistMissing } from '@entities/album';
 import { selectPublicArtistSlug } from '@shared/model/currentArtist';
 import { selectUiDictionaryFirst } from '@shared/model/uiDictionary';
 import { isAuthOverlayPathname } from '@shared/lib/publicArtistContext';
-import type { SceneArtist } from '@/components/view/universe3dTypes';
-import { getUniverseGenreClusterColorHex } from '@components/view/universe3dClusterColors';
 import { UNIVERSE_FOCUS_ARTIST_STORAGE_KEY } from '@/components/view/universe3dConstants';
-import { loadUniverse3DModule } from '@/components/view/loadUniverse3DModule';
 import { useDashboardModalShell } from '@shared/lib/dashboardModalShellContext';
 import { buildLocalizedPublicPath } from '@shared/lib/i18n/routeLang';
-import { buildArtistPagePath } from '@shared/lib/seo/publicPagePaths';
 import { ArtistArchiveButton } from '@features/artistArchive';
+import { ensurePublicArtistsLoaded } from '@shared/lib/publicArtistsCache';
 import { readStoredProfileDisplayName } from '@shared/lib/profileDisplayName';
 import { ArtistPageSkeletonHero } from '@pages/Home/ui/ArtistPageSkeleton';
 import { usePrefersReducedMotion } from '@shared/lib/motion/prefersReducedMotion';
 import { HeroCoverImage } from './HeroCoverImage';
-import { logHeroCanvasLifecycle } from './heroCanvasLifecycleDiagnostics';
-import { markHeroCanvasInit } from './heroCanvasInitDiagnostics';
+import { useArtistHeroScrollEffects } from '../lib/useArtistHeroScrollEffects';
 import './style.scss';
 
 const defaultArtistName = '';
-
-type HeroUniverseHandle = {
-  destroy: () => void;
-  isArtistCardTarget: (target: Element) => boolean;
-  setHeroNavigateHover: (active: boolean, clientX?: number, clientY?: number) => void;
-};
-
-/** One frame so `.hero__canvas` has layout dimensions before WebGL init. */
-function scheduleHeroUniverseInit(onReady: () => void): () => void {
-  let cancelled = false;
-  const rafId = requestAnimationFrame(() => {
-    if (!cancelled) onReady();
-  });
-  return () => {
-    cancelled = true;
-    cancelAnimationFrame(rafId);
-  };
-}
 
 export function Hero() {
   const [artistPageMeta, setArtistPageMeta] = useState<{
@@ -75,9 +52,8 @@ export function Hero() {
   const navigate = useNavigate();
   const { lang } = useLang() as { lang: 'ru' | 'en' };
   const publicArtistSlug = useAppSelector(selectPublicArtistSlug);
-  const heroCanvasRef = useRef<HTMLDivElement | null>(null);
-  const universeRef = useRef<HeroUniverseHandle | null>(null);
-  const universeArtistSlugRef = useRef<string | null>(null);
+  const heroRootRef = useRef<HTMLDivElement | null>(null);
+  const photoPlateRef = useRef<HTMLDivElement | null>(null);
   const { overlayOpen: dashboardOverlayOpen, surfaceLocation } = useDashboardModalShell();
   const isDashboardRoute = location.pathname.startsWith('/dashboard') && !dashboardOverlayOpen;
   const authOverlayBackground = useMemo<Location | null>(() => {
@@ -116,7 +92,6 @@ export function Hero() {
     ownerHasPublicPageContent,
     showArtistPageHeroPending,
     headerImages,
-    isHeaderImagesReady,
     monetizationEnabled,
     albumDetailsReleaseGatePending,
     catalogReleaseGatePending,
@@ -137,6 +112,7 @@ export function Hero() {
   const showPageBuilderPreReleaseShell = showOwnerBuilderHero && headerImages.length === 0;
   const showOwnerPreReleaseHeroImage = showOwnerBuilderHero && headerImages.length > 0;
   const showPublishedHeroChrome = hasArtistParam && !showOwnerBuilderHero;
+  const showArtistHubLayout = showPublishedHeroChrome;
   const { openDashboard } = useArtistPageBuilderNav();
   const hideHeroForArtistOnboarding =
     hasArtistParam && artistPageAccess.suppressPublishedArtistChrome;
@@ -164,7 +140,6 @@ export function Hero() {
 
   const handleHeroCoverUnavailable = useCallback(() => {
     setHeroCoverVisible(false);
-    markHeroCanvasInit('cover-unavailable');
   }, []);
 
   useEffect(() => {
@@ -197,7 +172,6 @@ export function Hero() {
     };
   }, [artistParamKey, hasArtistParam]);
 
-  const artistAlbumCatalogState = useAppSelector((s) => s.artistAlbumCatalog);
   const catalogArtistMissing = useAppSelector(selectArtistAlbumCatalogArtistMissing);
   const isTitlePending =
     hasArtistParam && !catalogArtistMissing && isProfileLoading && !profileDisplayName.trim();
@@ -209,152 +183,18 @@ export function Hero() {
         (hasArtistParam ? readStoredProfileDisplayName() : '') ||
         defaultArtistName;
 
-  const profileNameForCanvasRef = useRef(profileDisplayName);
-  const headerImagesForCanvasRef = useRef(headerImages);
-  profileNameForCanvasRef.current = profileDisplayName;
-  headerImagesForCanvasRef.current = headerImages;
-
-  const langForCanvasRef = useRef(lang);
-  langForCanvasRef.current = lang;
-
   const ui = useAppSelector((state) => selectUiDictionaryFirst(state, lang));
   const builderCopy = ui?.artistPageBuilder;
 
-  const showHeroUniverse =
-    hasArtistParam &&
-    !!artistParamKey &&
-    !hideHeroForArtistOnboarding &&
-    showPublishedHeroChrome &&
-    !prefersReducedMotion;
+  const scrollEffectsEnabled = showArtistHubLayout && showHeroCoverImage && !prefersReducedMotion;
 
-  const heroLifecycleSnapshot = useMemo(
-    () => ({
-      headerImagesCount: headerImages.length,
-      isHeaderImagesReady,
-      showHeroCoverImage,
-      universeMountedFor: universeArtistSlugRef.current,
-      catalogStatus: artistAlbumCatalogState.status,
-    }),
-    [artistAlbumCatalogState.status, headerImages.length, isHeaderImagesReady, showHeroCoverImage]
-  );
-
-  useEffect(() => {
-    logHeroCanvasLifecycle('state', heroLifecycleSnapshot);
-  }, [heroLifecycleSnapshot]);
-
-  useEffect(() => {
-    if (artistAlbumCatalogState.status === 'succeeded') {
-      logHeroCanvasLifecycle('album-catalog-succeeded', heroLifecycleSnapshot);
-    }
-  }, [artistAlbumCatalogState.status, heroLifecycleSnapshot]);
-
-  useEffect(() => {
-    if (!showHeroUniverse) {
-      universeArtistSlugRef.current = null;
-      return;
-    }
-
-    const el = heroCanvasRef.current;
-    if (!el) return;
-
-    if (universeArtistSlugRef.current === artistParamKey && el.childElementCount > 0) {
-      return;
-    }
-
-    if (universeArtistSlugRef.current !== artistParamKey && universeRef.current) {
-      universeRef.current.destroy();
-      universeRef.current = null;
-      el.replaceChildren();
-    }
-
-    markHeroCanvasInit('prefetch-module');
-    void loadUniverse3DModule().then(() => markHeroCanvasInit('prefetch-module-done'));
-
-    let universe: HeroUniverseHandle | null = null;
-    let cancelled = false;
-
-    const run = async () => {
-      markHeroCanvasInit('init-start');
-      let sceneArtist: SceneArtist | null = null;
-      let allPublicArtists: SceneArtist[] = [];
-
-      try {
-        allPublicArtists = await ensurePublicArtistsLoaded();
-        sceneArtist = allPublicArtists.find((a) => a.publicSlug?.trim() === artistParamKey) ?? null;
-      } catch {
-        // ignore: fallback artist below
-      }
-
-      if (cancelled || !heroCanvasRef.current) return;
-
-      const profileNameNow = profileNameForCanvasRef.current;
-      const headerImagesNow = headerImagesForCanvasRef.current;
-
-      if (!sceneArtist) {
-        sceneArtist = {
-          name: profileNameNow || artistParamKey,
-          publicSlug: artistParamKey,
-          genreCode: 'other',
-          headerImages: headerImagesNow.length > 0 ? [...headerImagesNow] : undefined,
-        };
-      } else if (headerImagesNow.length > 0) {
-        sceneArtist = {
-          ...sceneArtist,
-          headerImages:
-            sceneArtist.headerImages && sceneArtist.headerImages.length > 0
-              ? sceneArtist.headerImages
-              : [...headerImagesNow],
-        };
-      }
-
-      sceneArtist = {
-        ...sceneArtist,
-        clusterColor: getUniverseGenreClusterColorHex(sceneArtist.genreCode || 'other'),
-      };
-
-      if (cancelled || !heroCanvasRef.current) return;
-      if (heroCanvasRef.current.childElementCount > 0) return;
-
-      const { Universe3D } = await loadUniverse3DModule();
-      markHeroCanvasInit('module-loaded');
-      if (cancelled || !heroCanvasRef.current) return;
-      if (heroCanvasRef.current.childElementCount > 0) return;
-
-      universe = new Universe3D(heroCanvasRef.current, [sceneArtist], {
-        disableCameraControls: true,
-        embedInContainer: true,
-        isHeroPreview: true,
-        buildArtistProfileHref: (publicSlug) =>
-          buildArtistPagePath(langForCanvasRef.current, publicSlug),
-      });
-      markHeroCanvasInit('constructor-done');
-      const webglCanvas = heroCanvasRef.current.querySelector('canvas');
-      if (webglCanvas) {
-        markHeroCanvasInit('webgl-canvas-in-dom');
-      }
-      universeRef.current = universe;
-      universeArtistSlugRef.current = artistParamKey;
-      markHeroCanvasInit('universe-mounted');
-    };
-
-    const cancelSchedule = scheduleHeroUniverseInit(() => {
-      void run();
-    });
-
-    return () => {
-      cancelled = true;
-      cancelSchedule();
-    };
-  }, [artistParamKey, showHeroUniverse]);
-
-  useEffect(() => {
-    if (showHeroUniverse) return;
-    const el = heroCanvasRef.current;
-    universeRef.current?.destroy();
-    universeRef.current = null;
-    universeArtistSlugRef.current = null;
-    el?.replaceChildren();
-  }, [showHeroUniverse]);
+  useArtistHeroScrollEffects({
+    enabled: scrollEffectsEnabled,
+    heroRef: heroRootRef,
+    photoPlateRef,
+    parallaxRate: 0.45,
+    blurMaxPx: 8,
+  });
 
   if (hideHeroForArtistOnboarding) {
     return null;
@@ -366,7 +206,8 @@ export function Hero() {
 
   const heroClassName = [
     'hero',
-    showHeroCoverImage ? 'hero--has-cover-image' : '',
+    showArtistHubLayout ? 'hero--artist-hub' : '',
+    showHeroCoverImage && !showArtistHubLayout ? 'hero--has-cover-image' : '',
     showPageBuilderPreReleaseShell ? 'hero--page-builder-pre-release' : '',
     showOwnerPreReleaseHeroImage ? 'hero--page-builder-pre-release-with-image' : '',
     showPublishedHeroChrome ? 'hero--navigate-home' : '',
@@ -392,9 +233,6 @@ export function Hero() {
     ) {
       return;
     }
-    if (universeRef.current?.isArtistCardTarget(target)) {
-      return;
-    }
     handleNavigateHome();
   };
 
@@ -404,22 +242,6 @@ export function Hero() {
     handleNavigateHome();
   };
 
-  const syncHeroNavigateHover = (active: boolean, clientX?: number, clientY?: number) => {
-    universeRef.current?.setHeroNavigateHover(active, clientX, clientY);
-  };
-
-  const handleHeroNavigatePointerEnter = (event: MouseEvent<HTMLElement>) => {
-    syncHeroNavigateHover(true, event.clientX, event.clientY);
-  };
-
-  const handleHeroNavigatePointerMove = (event: MouseEvent<HTMLElement>) => {
-    syncHeroNavigateHover(true, event.clientX, event.clientY);
-  };
-
-  const handleHeroNavigatePointerLeave = () => {
-    syncHeroNavigateHover(false);
-  };
-
   const heroNavigateAriaLabel =
     displayName.trim().length > 0
       ? lang === 'ru'
@@ -427,67 +249,97 @@ export function Hero() {
         : `${displayName}, go to home page`
       : undefined;
 
-  const heroBody = (
-    <>
-      {showHeroCoverImage ? (
+  const coverLayout = showArtistHubLayout ? 'artistHubFullBleed' : 'legacyStrip';
+
+  const heroPhotoBlock = showHeroCoverImage ? (
+    <div className="hero__photo-wrap">
+      <div ref={photoPlateRef} className="hero__photo-plate">
         <HeroCoverImage
           headerImages={headerImages}
           visualKey={heroVisualKey}
+          layout={coverLayout}
           onCoverUnavailable={handleHeroCoverUnavailable}
         />
-      ) : null}
-      {showPublishedHeroChrome && !prefersReducedMotion ? (
-        <div ref={heroCanvasRef} className="hero__canvas" />
-      ) : null}
-      <div className="hero__content">
-        <div className="hero__headline">
-          <div className="hero__headline-main">
-            <h1 className="hero__title">{displayName}</h1>
-            {showPublishedHeroChrome ? (
-              <div className="hero__archive-slot">
-                <ArtistArchiveButton
-                  artistUserId={artistPageMeta?.userId ?? null}
-                  monetizationEnabled={monetizationEnabled}
-                />
-              </div>
-            ) : null}
-          </div>
-          {showHeroImageBuilder ? (
-            <div className="hero__image-slot" aria-hidden={false}>
-              <ArtistPageBuilderBlock
-                layout="section"
-                className="hero__builder-block"
-                icon={<ImagePlusIcon {...artistPageBuilderHeroImageIconProps()} />}
-                title={builderCopy?.hero?.imageTitle ?? 'Band cover'}
-                actionLabel={builderCopy?.hero?.uploadImage ?? 'Upload'}
-                onAction={() => openDashboard('settings', { scrollToHeaderImages: true })}
+      </div>
+    </div>
+  ) : showArtistHubLayout ? (
+    <div className="hero__photo-wrap hero__photo-wrap--empty" aria-hidden />
+  ) : null;
+
+  const legacyCoverBlock =
+    showHeroCoverImage && !showArtistHubLayout ? (
+      <HeroCoverImage
+        headerImages={headerImages}
+        visualKey={heroVisualKey}
+        layout="legacyStrip"
+        onCoverUnavailable={handleHeroCoverUnavailable}
+      />
+    ) : null;
+
+  const heroContent = (
+    <div className="hero__content">
+      <div className="hero__headline">
+        <div className="hero__headline-main">
+          <h1 className="hero__title">{displayName}</h1>
+          {showPublishedHeroChrome ? (
+            <div className="hero__archive-slot">
+              <ArtistArchiveButton
+                artistUserId={artistPageMeta?.userId ?? null}
+                monetizationEnabled={monetizationEnabled}
               />
             </div>
           ) : null}
         </div>
+        {showHeroImageBuilder ? (
+          <div className="hero__image-slot" aria-hidden={false}>
+            <ArtistPageBuilderBlock
+              layout="section"
+              className="hero__builder-block"
+              icon={<ImagePlusIcon {...artistPageBuilderHeroImageIconProps()} />}
+              title={builderCopy?.hero?.imageTitle ?? 'Band cover'}
+              actionLabel={builderCopy?.hero?.uploadImage ?? 'Upload'}
+              onAction={() => openDashboard('settings', { scrollToHeaderImages: true })}
+            />
+          </div>
+        ) : null}
       </div>
+    </div>
+  );
+
+  const heroBody = showArtistHubLayout ? (
+    <>
+      {heroPhotoBlock}
+      <div className="hero__scrim" aria-hidden="true" />
+      {heroContent}
+    </>
+  ) : (
+    <>
+      {legacyCoverBlock}
+      {heroContent}
     </>
   );
 
   if (showPublishedHeroChrome) {
     return (
       <div
+        ref={heroRootRef}
         className={heroClassName}
         tabIndex={0}
         role="button"
         aria-label={heroNavigateAriaLabel}
         onClick={handleHeroNavigateClick}
         onKeyDown={handleHeroNavigateKeyDown}
-        onMouseEnter={showHeroUniverse ? handleHeroNavigatePointerEnter : undefined}
-        onMouseMove={showHeroUniverse ? handleHeroNavigatePointerMove : undefined}
-        onMouseLeave={showHeroUniverse ? handleHeroNavigatePointerLeave : undefined}
       >
         {heroBody}
       </div>
     );
   }
 
-  return <section className={heroClassName}>{heroBody}</section>;
+  return (
+    <section ref={heroRootRef} className={heroClassName}>
+      {heroBody}
+    </section>
+  );
 }
 
 export default Hero;

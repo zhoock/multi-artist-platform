@@ -133,6 +133,23 @@ body {
         @include breakpoint(desktops) {
           block-size: 15vw;
         }
+
+        &.hero--artist-hub {
+          block-size: auto;
+          min-block-size: 0;
+        }
+      }
+
+      /*
+       * Artist hub content sits above the hero stacking context (z-index: 0).
+       * Parallax translate paints the photo outside the hero box; this surface
+       * keeps that overflow from showing through About / albums / articles.
+       */
+      > .artist-hub-content {
+        position: relative;
+        z-index: 1;
+        flex: 1 0 auto;
+        background-color: var(--main-background-color, #20201d);
       }
 
       > .email-verification-banner {

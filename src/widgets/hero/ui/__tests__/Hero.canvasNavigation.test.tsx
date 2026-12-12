@@ -5,10 +5,6 @@ import { renderWithProviders } from '@shared/lib/test-utils';
 import { UNIVERSE_FOCUS_ARTIST_STORAGE_KEY } from '@/components/view/universe3dConstants';
 
 const navigateMock = jest.fn();
-const mockTryActivateArtistFromClick = jest.fn(() => false);
-const mockActivatePrimaryArtist = jest.fn(() => false);
-const mockIsArtistCardTarget = jest.fn(() => false);
-const mockSetHeroNavigateHover = jest.fn();
 
 jest.mock('react-router-dom', () => {
   const actual = jest.requireActual<typeof import('react-router-dom')>('react-router-dom');
@@ -89,29 +85,15 @@ const artistAlbumCatalogState = {
   artistMissing: false,
 };
 
-const Universe3DConstructorMock = jest.fn(function Universe3DMock(
-  this: Record<string, unknown>,
-  container: HTMLElement
-) {
-  const canvas = document.createElement('canvas');
-  container.appendChild(canvas);
-  this.destroy = jest.fn();
-  this.tryActivateArtistFromClick = mockTryActivateArtistFromClick;
-  this.activatePrimaryArtist = mockActivatePrimaryArtist;
-  this.isArtistCardTarget = mockIsArtistCardTarget;
-  this.setHeroNavigateHover = mockSetHeroNavigateHover;
-});
-
-jest.mock('@/components/view/loadUniverse3DModule', () => ({
-  loadUniverse3DModule: jest.fn(() =>
-    Promise.resolve({
-      Universe3D: Universe3DConstructorMock,
-    })
-  ),
-}));
-
-describe('Hero canvas navigation', () => {
+describe('Hero navigate-home', () => {
   beforeEach(() => {
+    class ResizeObserverMock {
+      observe() {}
+      disconnect() {}
+      unobserve() {}
+    }
+    global.ResizeObserver = ResizeObserverMock as unknown as typeof ResizeObserver;
+
     Object.defineProperty(window, 'matchMedia', {
       writable: true,
       configurable: true,
@@ -130,18 +112,10 @@ describe('Hero canvas navigation', () => {
     jest.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined);
 
     navigateMock.mockReset();
-    mockTryActivateArtistFromClick.mockReset();
-    mockTryActivateArtistFromClick.mockReturnValue(false);
-    mockActivatePrimaryArtist.mockReset();
-    mockActivatePrimaryArtist.mockReturnValue(false);
-    mockIsArtistCardTarget.mockReset();
-    mockIsArtistCardTarget.mockReturnValue(false);
-    mockSetHeroNavigateHover.mockReset();
     sessionStorage.clear();
-    Universe3DConstructorMock.mockClear();
   });
 
-  test('click hero section navigates home without activating artist card', async () => {
+  test('click hero section navigates home and stores universe focus', async () => {
     renderWithProviders(<Hero />, {
       initialEntries: ['/?artist=beatles'],
       preloadedState: {
@@ -152,17 +126,15 @@ describe('Hero canvas navigation', () => {
     });
 
     await waitFor(() => {
-      expect(Universe3DConstructorMock).toHaveBeenCalled();
+      expect(screen.getByRole('button', { name: /Beatles, go to home page/i })).toBeTruthy();
     });
 
     const heroButton = screen.getByRole('button', { name: /Beatles, go to home page/i });
     fireEvent.click(heroButton);
 
-    expect(mockTryActivateArtistFromClick).not.toHaveBeenCalled();
-    expect(mockActivatePrimaryArtist).not.toHaveBeenCalled();
     expect(sessionStorage.getItem(UNIVERSE_FOCUS_ARTIST_STORAGE_KEY)).toBe('beatles');
     expect(navigateMock).toHaveBeenCalledWith('/en');
-    expect(document.querySelector('.universe3d-card')).toBeNull();
+    expect(document.querySelector('.hero__canvas')).toBeNull();
   });
 
   test('click hero title navigates home', async () => {
@@ -185,7 +157,7 @@ describe('Hero canvas navigation', () => {
     expect(sessionStorage.getItem(UNIVERSE_FOCUS_ARTIST_STORAGE_KEY)).toBe('beatles');
   });
 
-  test('pointer hover on hero drives universe navigate hover', async () => {
+  test('keyboard activation navigates home', async () => {
     renderWithProviders(<Hero />, {
       initialEntries: ['/?artist=beatles'],
       preloadedState: {
@@ -196,39 +168,12 @@ describe('Hero canvas navigation', () => {
     });
 
     await waitFor(() => {
-      expect(Universe3DConstructorMock).toHaveBeenCalled();
-    });
-
-    const heroButton = screen.getByRole('button', { name: /Beatles, go to home page/i });
-    fireEvent.mouseEnter(heroButton, { clientX: 120, clientY: 80 });
-    expect(mockSetHeroNavigateHover).toHaveBeenCalledWith(true, 120, 80);
-
-    fireEvent.mouseMove(heroButton, { clientX: 200, clientY: 90 });
-    expect(mockSetHeroNavigateHover).toHaveBeenCalledWith(true, 200, 90);
-
-    fireEvent.mouseLeave(heroButton);
-    expect(mockSetHeroNavigateHover).toHaveBeenLastCalledWith(false, undefined, undefined);
-  });
-
-  test('keyboard activation navigates home without opening artist card', async () => {
-    renderWithProviders(<Hero />, {
-      initialEntries: ['/?artist=beatles'],
-      preloadedState: {
-        lang: { current: 'en' },
-        currentArtist: { publicSlug: 'beatles' },
-        artistAlbumCatalog: artistAlbumCatalogState,
-      },
-    });
-
-    await waitFor(() => {
-      expect(Universe3DConstructorMock).toHaveBeenCalled();
+      expect(screen.getByRole('button', { name: /Beatles, go to home page/i })).toBeTruthy();
     });
 
     const heroButton = screen.getByRole('button', { name: /Beatles, go to home page/i });
     fireEvent.keyDown(heroButton, { key: 'Enter' });
 
-    expect(mockActivatePrimaryArtist).not.toHaveBeenCalled();
     expect(navigateMock).toHaveBeenCalledWith('/en');
-    expect(document.querySelector('.universe3d-card')).toBeNull();
   });
 });
