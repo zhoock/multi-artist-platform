@@ -53,6 +53,15 @@ import {
   type HeroGenreLabelPlacementNorm,
 } from './universe3dClusterLabelCanvas';
 import { measureHeroCoverPhotoLeftInCanvasPx } from '@shared/lib/heroGenreLabelPlacementZone';
+import {
+  ARTIST_LABEL_SPRITE_WORLD,
+  computeCloudArtistMinSeparationWorld,
+  estimateArtistLabelScreenRectPx,
+  requiredDiskRadiusForLabelPack,
+  resolveScreenLabelLayout,
+  screenPixelDeltaToWorldOffset,
+  type ScreenLabelRect,
+} from './universe3dArtistLabelLayout';
 
 export { UNIVERSE_FOCUS_ARTIST_STORAGE_KEY } from './universe3dConstants';
 export type { SceneArtist } from './universe3dTypes';
@@ -71,7 +80,7 @@ const CLOUD_ARTIST_Z_FR = 0.68;
 const CLOUD_LABEL_PACK_FR = 0.52;
 /** Clamp min separation to [floor, cap] × clusterSize (world units). */
 const CLOUD_LABEL_MIN_SEP_FLOOR_FR = 0.052;
-const CLOUD_LABEL_MIN_SEP_CAP_FR = 0.22;
+const CLOUD_LABEL_MIN_SEP_CAP_FR = 0.58;
 /** Multiply minDist when a full pass fails to place all points. */
 const CLOUD_LABEL_MIN_RELAX = 0.9;
 const CLOUD_LABEL_MAX_PLACE_ROUNDS = 120;
@@ -93,7 +102,8 @@ function tryPlaceCloudLabels(
   diskRadius: number,
   spreadZHalf: number,
   minDist: number,
-  maxAttemptsPerPoint: number
+  maxAttemptsPerPoint: number,
+  minXyDist?: number
 ): THREE.Vector3[] | null {
   if (count <= 0) {
     return [];
@@ -102,25 +112,42 @@ function tryPlaceCloudLabels(
   const positions: THREE.Vector3[] = [];
   const cellMap = new Map<string, number[]>();
   const minDistSq = minDist * minDist;
+  const minXy = minXyDist ?? 0;
+  const minXySq = minXy * minXy;
+  const enforceXy = minXySq > 0;
+  const cellSize = enforceXy ? Math.min(minDist, minXy) : minDist;
   const scratch = new THREE.Vector3();
 
   const cellKey = (x: number, y: number, z: number) =>
-    `${Math.floor(x / minDist)},${Math.floor(y / minDist)},${Math.floor(z / minDist)}`;
+    enforceXy
+      ? `${Math.floor(x / cellSize)},${Math.floor(y / cellSize)}`
+      : `${Math.floor(x / cellSize)},${Math.floor(y / cellSize)},${Math.floor(z / cellSize)}`;
 
   const tooCloseToExisting = (p: THREE.Vector3): boolean => {
-    const ix = Math.floor(p.x / minDist);
-    const iy = Math.floor(p.y / minDist);
-    const iz = Math.floor(p.z / minDist);
-    for (let dx = -1; dx <= 1; dx++) {
-      for (let dy = -1; dy <= 1; dy++) {
-        for (let dz = -1; dz <= 1; dz++) {
-          const bucket = cellMap.get(cellKey(ix + dx, iy + dy, iz + dz));
+    const ix = Math.floor(p.x / cellSize);
+    const iy = Math.floor(p.y / cellSize);
+    const iz = Math.floor(p.z / cellSize);
+    const zSpan = enforceXy ? 0 : 1;
+    for (let ox = -1; ox <= 1; ox++) {
+      for (let oy = -1; oy <= 1; oy++) {
+        for (let oz = -zSpan; oz <= zSpan; oz++) {
+          const bucket = cellMap.get(
+            enforceXy ? `${ix + ox},${iy + oy}` : `${ix + ox},${iy + oy},${iz + oz}`
+          );
           if (!bucket) {
             continue;
           }
           for (const j of bucket) {
-            if (positions[j].distanceToSquared(p) < minDistSq - 1e-10) {
+            const other = positions[j]!;
+            if (other.distanceToSquared(p) < minDistSq - 1e-10) {
               return true;
+            }
+            if (enforceXy) {
+              const ddx = other.x - p.x;
+              const ddy = other.y - p.y;
+              if (ddx * ddx + ddy * ddy < minXySq - 1e-10) {
+                return true;
+              }
             }
           }
         }
@@ -155,17 +182,39 @@ function tryPlaceCloudLabels(
   return positions;
 }
 
+/** Golden-angle disk. Honors `minDist` in XY by construction; used only if grown rejection sampling fails. */
+function placeLabelsOnSeparationDisk(count: number, minDist: number): THREE.Vector3[] {
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  const radius = requiredDiskRadiusForLabelPack(count, minDist);
+  const positions: THREE.Vector3[] = [];
+  for (let i = 0; i < count; i++) {
+    const r = radius * Math.sqrt((i + 0.5) / count);
+    const theta = i * golden;
+    const z = ((i % 7) / 6 - 0.5) * minDist * 0.45;
+    positions.push(new THREE.Vector3(Math.cos(theta) * r, Math.sin(theta) * r, z));
+  }
+  return positions;
+}
+
+type CloudLabelPlacement = {
+  positions: THREE.Vector3[];
+  /** Final disk radius ÷ the radius requested by the caller. >1 means the cloud grew. */
+  diskScale: number;
+};
+
 /**
- * Uniform samples in a cylinder (disk × z) with minimum 3D separation; relaxes spacing until all fit.
+ * Samples inside a cylinder with a hard minimum XY separation (labels must not stack on the view axis).
+ * If the cloud is too small, the disk grows. Separation is never relaxed below `minSepFloorWorld`.
  */
 function sampleCloudLabelPositionsWithMinSep(
   count: number,
   diskRadius: number,
   spreadZHalf: number,
-  clusterSize: number
-): THREE.Vector3[] {
+  clusterSize: number,
+  minSepFloorWorld?: number
+): CloudLabelPlacement {
   if (count <= 0) {
-    return [];
+    return { positions: [], diskScale: 1 };
   }
 
   const cylVolume = Math.PI * diskRadius * diskRadius * (2 * spreadZHalf);
@@ -174,34 +223,51 @@ function sampleCloudLabelPositionsWithMinSep(
     clusterSize * CLOUD_LABEL_MIN_SEP_FLOOR_FR,
     Math.min(clusterSize * CLOUD_LABEL_MIN_SEP_CAP_FR, minDist)
   );
+  if (minSepFloorWorld !== undefined) {
+    minDist = Math.max(minDist, minSepFloorWorld);
+  }
+
+  const hardFloor = minSepFloorWorld !== undefined;
+  let radius = Math.max(diskRadius, requiredDiskRadiusForLabelPack(count, minDist));
+  let zHalf = spreadZHalf * Math.max(1, radius / Math.max(diskRadius, 1e-6));
+
+  if (hardFloor) {
+    for (let grow = 0; grow < 8; grow++) {
+      const placed = tryPlaceCloudLabels(count, radius, zHalf, minDist, 1800 + grow * 400, minDist);
+      if (placed) {
+        return { positions: placed, diskScale: radius / Math.max(diskRadius, 1e-6) };
+      }
+      radius *= 1.16;
+      zHalf *= 1.06;
+    }
+    return {
+      positions: placeLabelsOnSeparationDisk(count, minDist),
+      diskScale: radius / Math.max(diskRadius, 1e-6),
+    };
+  }
 
   for (let round = 0; round < CLOUD_LABEL_MAX_PLACE_ROUNDS; round++) {
     const maxAp = CLOUD_LABEL_MAX_ATTEMPTS_PER_POINT + round * 400;
-    const placed = tryPlaceCloudLabels(count, diskRadius, spreadZHalf, minDist, maxAp);
+    const placed = tryPlaceCloudLabels(count, radius, zHalf, minDist, maxAp);
     if (placed) {
-      return placed;
+      return { positions: placed, diskScale: radius / Math.max(diskRadius, 1e-6) };
     }
     minDist *= CLOUD_LABEL_MIN_RELAX;
   }
 
-  // Hard cap: micro-separation so rejection succeeds with very high attempt budget.
   const floorD = Math.max(clusterSize * 1e-4, minDist * 0.25);
-  let last = tryPlaceCloudLabels(count, diskRadius, spreadZHalf, floorD, 120_000);
+  const last = tryPlaceCloudLabels(count, radius, zHalf, floorD, 120_000);
   if (last) {
-    return last;
-  }
-  last = tryPlaceCloudLabels(count, diskRadius, spreadZHalf, clusterSize * 1e-5, 200_000);
-  if (last) {
-    return last;
+    return { positions: last, diskScale: radius / Math.max(diskRadius, 1e-6) };
   }
 
   const fallback: THREE.Vector3[] = [];
   const s = new THREE.Vector3();
   for (let i = 0; i < count; i++) {
-    sampleUniformInCloudCylinder(diskRadius, spreadZHalf, s);
+    sampleUniformInCloudCylinder(radius, zHalf, s);
     fallback.push(new THREE.Vector3().copy(s));
   }
-  return fallback;
+  return { positions: fallback, diskScale: radius / Math.max(diskRadius, 1e-6) };
 }
 
 const ARTIST_LABEL_CANVAS_WIDTH = 256;
@@ -235,6 +301,17 @@ export class Universe3D {
   private renderer: THREE.WebGLRenderer;
   private cloudGroups: THREE.Group[] = [];
   private clusterLabels: ClusterLabelRef[] = [];
+
+  private readonly artistLabelLayoutScratch = {
+    anchorWorld: new THREE.Vector3(),
+    baseLabelWorld: new THREE.Vector3(),
+    worldOffset: new THREE.Vector3(),
+    worldOffsetTarget: new THREE.Vector3(),
+    ndc: new THREE.Vector3(),
+  };
+  private readonly artistLabelScreenLayoutItems: ScreenLabelRect[] = [];
+  private readonly artistLabelLayoutMeshes: THREE.Mesh[] = [];
+  private labelLayoutGeneration = 0;
 
   private clock = new THREE.Clock();
   private animationId: number | null = null;
@@ -1057,7 +1134,7 @@ export class Universe3D {
       opacity: 0,
     });
     const sprite = new THREE.Sprite(material);
-    sprite.scale.set(0.5, 0.12, 1);
+    sprite.scale.set(ARTIST_LABEL_SPRITE_WORLD.scaleX, ARTIST_LABEL_SPRITE_WORLD.scaleY, 1);
     sprite.userData.isLabel = true;
     sprite.userData.labelHitUv = this.labelHitUvCache.get(name);
     return sprite;
@@ -1105,12 +1182,28 @@ export class Universe3D {
       return group;
     }
 
-    const labelPositions = sampleCloudLabelPositionsWithMinSep(
+    const minSepWorld = computeCloudArtistMinSeparationWorld({
+      clusterSize,
+      artistNames: roster.map((a) => a.name),
+      diskRadius,
+      spreadZHalf,
+      count: roster.length,
+    });
+    const placement = sampleCloudLabelPositionsWithMinSep(
       roster.length,
       diskRadius,
       spreadZHalf,
-      clusterSize
+      clusterSize,
+      minSepWorld
     );
+    const labelPositions = placement.positions;
+    if (placement.diskScale > 1.02) {
+      for (const child of group.children) {
+        if (child instanceof THREE.Mesh) {
+          child.scale.multiplyScalar(placement.diskScale);
+        }
+      }
+    }
 
     // 🔥 Группы: случайно в цилиндре внутри облака + минимальный 3D зазор между метками
     roster.forEach((user, i) => {
@@ -1138,6 +1231,7 @@ export class Universe3D {
       mesh.userData.searchHighlightProgress = 0;
       mesh.userData.searchDimProgress = 0;
       mesh.userData.navActiveProgress = 0;
+      mesh.userData.labelLayoutOffset = new THREE.Vector3();
 
       const ambientGeo = new THREE.SphereGeometry(0.16, 12, 12);
       const ambientMat = new THREE.MeshBasicMaterial({
@@ -1228,8 +1322,14 @@ export class Universe3D {
     return this.activateArtistFromCurrentRay(options);
   }
 
-  /** Point then label sprites — shared by desktop click and mobile tap. */
+  /** Label text first, then the artist point — a shifted name must not lose the click to a neighbor dot. */
   private activateArtistFromCurrentRay(options?: { dismissCardOnMiss?: boolean }): boolean {
+    const labelNode = this.pickArtistFromLabelRay();
+    if (labelNode) {
+      this.handleArtistNodeActivation(labelNode);
+      return true;
+    }
+
     const intersects = this.raycaster.intersectObjects(this.clickableNodes, true);
 
     for (let i = 0; i < intersects.length; i++) {
@@ -1237,23 +1337,6 @@ export class Universe3D {
       if (artistNode) {
         this.handleArtistNodeActivation(artistNode);
         return true;
-      }
-    }
-
-    const labelSprites = this.collectVisibleArtistLabelSprites();
-    if (labelSprites.length > 0) {
-      const labelHits = this.raycaster.intersectObjects(labelSprites, false);
-      for (let i = 0; i < labelHits.length; i++) {
-        if (!this.isArtistLabelSpriteHit(labelHits[i])) {
-          continue;
-        }
-        const artistNode = this.resolveArtistNodeFromLabelSprite(
-          labelHits[i].object as THREE.Sprite
-        );
-        if (artistNode) {
-          this.handleArtistNodeActivation(artistNode);
-          return true;
-        }
       }
     }
 
@@ -1269,6 +1352,24 @@ export class Universe3D {
     this.mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
     this.mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
     this.raycaster.setFromCamera(this.mouse, this.camera);
+  }
+
+  private pickArtistFromLabelRay(): THREE.Object3D | null {
+    const labelSprites = this.collectVisibleArtistLabelSprites();
+    if (labelSprites.length === 0) {
+      return null;
+    }
+    const labelHits = this.raycaster.intersectObjects(labelSprites, false);
+    for (let i = 0; i < labelHits.length; i++) {
+      if (!this.isArtistLabelSpriteHit(labelHits[i])) {
+        continue;
+      }
+      const artistNode = this.resolveArtistNodeFromLabelSprite(labelHits[i].object as THREE.Sprite);
+      if (artistNode) {
+        return artistNode;
+      }
+    }
+    return null;
   }
 
   private collectVisibleArtistLabelSprites(): THREE.Sprite[] {
@@ -1438,6 +1539,131 @@ export class Universe3D {
 
     card.style.left = `${left}px`;
     card.style.top = `${top}px`;
+  }
+
+  /** Project a world point to WebGL canvas pixel coordinates (origin top-left). */
+  private projectWorldToCanvasPx(world: THREE.Vector3): { x: number; y: number } {
+    const ndc = this.artistLabelLayoutScratch.ndc.copy(world).project(this.camera);
+    const canvas = this.renderer.domElement;
+    const w = Math.max(1, canvas.clientWidth);
+    const h = Math.max(1, canvas.clientHeight);
+    return {
+      x: (ndc.x * 0.5 + 0.5) * w,
+      y: (-ndc.y * 0.5 + 0.5) * h,
+    };
+  }
+
+  /**
+   * Screen-space label de-overlap with smoothed world offsets (stable while the camera moves).
+   */
+  private applyArtistLabelScreenLayout(): void {
+    if (this.isHeroPreview) {
+      return;
+    }
+
+    const canvas = this.renderer.domElement;
+    const viewW = Math.max(1, canvas.clientWidth);
+    const viewH = Math.max(1, canvas.clientHeight);
+    const scratch = this.artistLabelLayoutScratch;
+
+    this.artistLabelScreenLayoutItems.length = 0;
+    this.artistLabelLayoutMeshes.length = 0;
+
+    for (const obj of this.clickableNodes) {
+      const mesh = obj as THREE.Mesh;
+      const sprite = mesh.userData.label as THREE.Sprite | null;
+      if (!sprite?.visible) {
+        continue;
+      }
+      const material = sprite.material as THREE.SpriteMaterial;
+      if (material.opacity < 0.02) {
+        continue;
+      }
+
+      mesh.getWorldPosition(scratch.anchorWorld);
+      const distance = this.camera.position.distanceTo(scratch.anchorWorld);
+      const anchorPx = this.projectWorldToCanvasPx(scratch.anchorWorld);
+      const artist = mesh.userData as SceneArtist;
+      const rect = estimateArtistLabelScreenRectPx({
+        name: artist.name,
+        anchorScreenX: anchorPx.x,
+        anchorScreenY: anchorPx.y,
+        distance,
+        viewportHeightPx: viewH,
+        cameraFovDeg: this.camera.fov,
+      });
+
+      const id = this.artistLabelScreenLayoutItems.length;
+      this.artistLabelScreenLayoutItems.push({
+        id,
+        cx: rect.cx,
+        cy: rect.cy,
+        halfW: rect.halfW,
+        halfH: rect.halfH,
+        offsetX: 0,
+        offsetY: 0,
+      });
+      this.artistLabelLayoutMeshes.push(mesh);
+    }
+
+    this.labelLayoutGeneration += 1;
+    const generation = this.labelLayoutGeneration;
+    const LAYOUT_LERP = 0.18;
+
+    if (this.artistLabelScreenLayoutItems.length >= 2) {
+      resolveScreenLabelLayout(this.artistLabelScreenLayoutItems, {
+        paddingPx: 6,
+        iterations: 12,
+      });
+
+      for (let i = 0; i < this.artistLabelScreenLayoutItems.length; i++) {
+        const item = this.artistLabelScreenLayoutItems[i]!;
+        const mesh = this.artistLabelLayoutMeshes[i]!;
+        mesh.userData.labelLayoutGeneration = generation;
+        mesh.getWorldPosition(scratch.anchorWorld);
+        screenPixelDeltaToWorldOffset(
+          this.camera,
+          scratch.anchorWorld,
+          item.offsetX,
+          item.offsetY,
+          viewW,
+          viewH,
+          scratch.worldOffsetTarget
+        );
+        const layoutOffset = mesh.userData.labelLayoutOffset as THREE.Vector3;
+        layoutOffset.lerp(scratch.worldOffsetTarget, LAYOUT_LERP);
+      }
+    }
+
+    scratch.worldOffset.set(0, 0, 0);
+    for (const obj of this.clickableNodes) {
+      const mesh = obj as THREE.Mesh;
+      const layoutOffset = mesh.userData.labelLayoutOffset as THREE.Vector3 | undefined;
+      if (!layoutOffset) continue;
+      if (mesh.userData.labelLayoutGeneration === generation) continue;
+      layoutOffset.lerp(scratch.worldOffset, LAYOUT_LERP);
+    }
+
+    for (const obj of this.clickableNodes) {
+      const mesh = obj as THREE.Mesh;
+      const sprite = mesh.userData.label as THREE.Sprite | null;
+      if (!sprite?.visible) {
+        continue;
+      }
+      this.positionArtistLabelSprite(mesh, sprite);
+    }
+  }
+
+  private positionArtistLabelSprite(mesh: THREE.Mesh, sprite: THREE.Sprite): void {
+    const scratch = this.artistLabelLayoutScratch;
+    mesh.getWorldPosition(scratch.anchorWorld);
+    scratch.baseLabelWorld.copy(scratch.anchorWorld);
+    const layoutOffset = mesh.userData.labelLayoutOffset as THREE.Vector3 | undefined;
+    if (layoutOffset) {
+      scratch.baseLabelWorld.add(layoutOffset);
+    }
+    scratch.baseLabelWorld.y += ARTIST_LABEL_SPRITE_WORLD.baseYOffset;
+    sprite.position.copy(scratch.baseLabelWorld);
   }
 
   /** Project cluster point to coordinates inside `uiLayer` (matches position:absolute). */
@@ -1901,6 +2127,13 @@ export class Universe3D {
 
     this.raycaster.setFromCamera(this.mouse, this.camera);
 
+    const labelNode = this.pickArtistFromLabelRay();
+    if (labelNode) {
+      this.hoveredObject = labelNode;
+      this.renderer.domElement.style.cursor = 'pointer';
+      return;
+    }
+
     const intersects = this.raycaster.intersectObjects(this.clickableNodes, true);
 
     for (let i = 0; i < intersects.length; i++) {
@@ -1909,24 +2142,6 @@ export class Universe3D {
         this.hoveredObject = artistNode;
         this.renderer.domElement.style.cursor = 'pointer';
         return;
-      }
-    }
-
-    const labelSprites = this.collectVisibleArtistLabelSprites();
-    if (labelSprites.length > 0) {
-      const labelHits = this.raycaster.intersectObjects(labelSprites, false);
-      for (let i = 0; i < labelHits.length; i++) {
-        if (!this.isArtistLabelSpriteHit(labelHits[i])) {
-          continue;
-        }
-        const artistNode = this.resolveArtistNodeFromLabelSprite(
-          labelHits[i].object as THREE.Sprite
-        );
-        if (artistNode) {
-          this.hoveredObject = artistNode;
-          this.renderer.domElement.style.cursor = 'pointer';
-          return;
-        }
       }
     }
 
@@ -2402,7 +2617,6 @@ export class Universe3D {
           this.scene.add(sprite);
           mesh.userData.label = sprite;
         }
-        sprite.position.set(temp.x, temp.y + 0.1, temp.z);
         const material = sprite.material as THREE.SpriteMaterial;
         const labelTarget = isNavActive ? Math.max(t, 0.92) : t;
         material.opacity += (labelTarget - material.opacity) * (isNavActive ? 0.08 : FADE_SPEED);
@@ -2506,6 +2720,8 @@ export class Universe3D {
         labelMat.opacity = Math.min(labelMat.opacity, labelBase);
       }
     });
+
+    this.applyArtistLabelScreenLayout();
 
     const clusterLabelDistances = this.clusterLabels.map(({ center }) =>
       this.camera.position.distanceTo(center)

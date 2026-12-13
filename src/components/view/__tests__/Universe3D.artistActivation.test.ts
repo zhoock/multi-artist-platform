@@ -71,6 +71,18 @@ describe('Universe3D artist activation', () => {
     const container = document.createElement('div');
     Object.defineProperty(container, 'clientWidth', { value: 800, configurable: true });
     Object.defineProperty(container, 'clientHeight', { value: 400, configurable: true });
+    container.getBoundingClientRect = () =>
+      ({
+        left: 0,
+        top: 0,
+        width: 800,
+        height: 400,
+        right: 800,
+        bottom: 400,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      }) as DOMRect;
     document.body.appendChild(container);
 
     const universe = new Universe3D(
@@ -101,15 +113,10 @@ describe('Universe3D artist activation', () => {
     sprite.visible = true;
     mesh.userData.label = sprite;
 
-    let intersectCall = 0;
     jest.spyOn(THREE.Raycaster.prototype, 'intersectObjects').mockImplementation(function (
       this: THREE.Raycaster,
       objects: THREE.Object3D[]
     ) {
-      intersectCall += 1;
-      if (intersectCall === 1) {
-        return [];
-      }
       if (objects.includes(sprite)) {
         sprite.userData.labelHitUv = { u0: 0, u1: 1, v0: 0, v1: 1 };
         return [
