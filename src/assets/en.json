@@ -523,7 +523,7 @@
         "goToAlbum": "Go to album",
         "goToArtist": "Go to artist",
         "addToCollection": "Add to collection",
-        "hideMiniPlayer": "Hide mini player",
+        "hideMiniPlayer": "Close mini player",
         "menuLabel": "Mini player actions"
       }
     },

@@ -1,7 +1,7 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import clsx from 'clsx';
-import { Disc3, EyeOff, ListPlus, SlidersHorizontal, User } from 'lucide-react';
+import { Disc3, ListPlus, SlidersHorizontal, User, X } from 'lucide-react';
 
 import type { MiniPlayerContextMenuLabels } from '@features/player/lib/miniPlayerContextMenuLabels';
 import {
@@ -207,12 +207,7 @@ export const MiniPlayerContextMenu: React.FC<MiniPlayerContextMenuProps> = ({
         className={clsx('mini-player-context-menu__item', 'mini-player-context-menu__item--danger')}
         onClick={onHideMiniPlayer}
       >
-        <EyeOff
-          className="mini-player-context-menu__icon"
-          size={18}
-          strokeWidth={1.75}
-          aria-hidden
-        />
+        <X className="mini-player-context-menu__icon" size={18} strokeWidth={1.75} aria-hidden />
         <span className="mini-player-context-menu__title">{labels.hideMiniPlayer}</span>
       </button>
     </div>,

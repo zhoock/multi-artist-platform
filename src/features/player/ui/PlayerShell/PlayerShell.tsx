@@ -45,6 +45,7 @@ import { getMiniPlayerContextMenuLabels } from '@features/player/lib/miniPlayerC
 import { stripRedundantArtistPrefixFromTrackTitle } from '@features/player/lib/miniPlayerTrackTitle';
 import { readMiniPlayerContextMenuAnchor } from '@features/player/lib/miniPlayerContextMenuPosition';
 import { useSyncMiniPlayerContextMenuAnchor } from '@features/player/lib/useSyncMiniPlayerContextMenuAnchor';
+import { attachDropdownOutsideDismiss } from '@shared/lib/attachDropdownOutsideDismiss';
 import { usePlayerContentLinks } from '@features/player/lib/usePlayerContentLinks';
 import { teardownPlaybackAfterAuthEnd } from '@features/artistArchive/lib/teardownPlaybackAfterAuthEnd';
 import { useArtistArchiveStatus } from '@features/artistArchive/lib/useArtistArchiveStatus';
@@ -557,24 +558,13 @@ export const PlayerShell: React.FC = () => {
   useEffect(() => {
     if (!contextMenuOpen) return undefined;
 
-    const onPointerDown = (event: MouseEvent) => {
-      const target = event.target;
-      if (!(target instanceof Element)) {
-        closeContextMenu();
-        return;
-      }
-      if (target.closest('.mini-player-context-menu')) {
-        return;
-      }
-      const trigger = contextMenuButtonRef.current;
-      if (trigger && (target === trigger || trigger.contains(target))) {
-        return;
-      }
-      if (target.closest('.mini-player')) {
-        return;
-      }
-      closeContextMenu();
-    };
+    const detachOutsideDismiss = attachDropdownOutsideDismiss(
+      {
+        isInside: (target) =>
+          target instanceof Element && Boolean(target.closest('.mini-player-context-menu')),
+      },
+      closeContextMenu
+    );
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -582,10 +572,9 @@ export const PlayerShell: React.FC = () => {
       }
     };
 
-    document.addEventListener('mousedown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
     return () => {
-      document.removeEventListener('mousedown', onPointerDown);
+      detachOutsideDismiss();
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [closeContextMenu, contextMenuOpen]);

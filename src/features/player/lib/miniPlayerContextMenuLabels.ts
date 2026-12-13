@@ -16,7 +16,7 @@ const FALLBACK: Record<SupportedLang, MiniPlayerContextMenuLabels> = {
     goToArtist: 'Перейти к артисту',
     openMixer: 'Открыть микшер',
     addToCollection: 'Добавить в коллекцию',
-    hideMiniPlayer: 'Скрыть мини-плеер',
+    hideMiniPlayer: 'Закрыть мини-плеер',
     menuLabel: 'Действия мини-плеера',
   },
   en: {
@@ -24,7 +24,7 @@ const FALLBACK: Record<SupportedLang, MiniPlayerContextMenuLabels> = {
     goToArtist: 'Go to artist',
     openMixer: 'Open mixer',
     addToCollection: 'Add to collection',
-    hideMiniPlayer: 'Hide mini player',
+    hideMiniPlayer: 'Close mini player',
     menuLabel: 'Mini player actions',
   },
 };

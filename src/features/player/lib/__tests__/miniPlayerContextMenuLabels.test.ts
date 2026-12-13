@@ -4,7 +4,7 @@ import { getMiniPlayerContextMenuLabels } from '../miniPlayerContextMenuLabels';
 
 describe('getMiniPlayerContextMenuLabels', () => {
   test('falls back to Russian defaults', () => {
-    expect(getMiniPlayerContextMenuLabels('ru', null).hideMiniPlayer).toBe('Скрыть мини-плеер');
+    expect(getMiniPlayerContextMenuLabels('ru', null).hideMiniPlayer).toBe('Закрыть мини-плеер');
   });
 
   test('reads ui dictionary overrides', () => {
