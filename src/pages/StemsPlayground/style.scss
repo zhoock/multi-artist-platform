@@ -512,13 +512,17 @@
 
   .mixer-stem--skeleton {
     display: grid;
-    grid-template-columns: auto minmax(4rem, 7rem) 1fr auto auto;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
     align-items: center;
     gap: var(--ms-01);
     padding: var(--ms-01);
     background: rgba(var(--extra-background-color), 0.8);
     border: 1px solid var(--hr-color);
     border-radius: var(--ms-01);
+
+    @include breakpoint(tablet) {
+      grid-template-columns: auto minmax(4rem, 7rem) 1fr auto auto;
+    }
 
     .mixer-stem__skeleton-icon {
       inline-size: 1.5rem;
@@ -527,8 +531,13 @@
     }
 
     .mixer-stem__skeleton-name {
+      display: none;
       block-size: 1rem;
       border-radius: var(--ms-02);
+
+      @include breakpoint(tablet) {
+        display: block;
+      }
     }
 
     .mixer-stem__skeleton-slider {
@@ -611,7 +620,7 @@
 
   .mixer-stem {
     display: grid;
-    grid-template-columns: auto 4rem minmax(0, 1fr) auto auto auto;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
     align-items: center;
     gap: var(--ms-01);
     padding: var(--ms-01);
@@ -650,6 +659,7 @@
     }
 
     &__name {
+      display: none;
       min-width: 0;
       overflow: hidden;
       font-size: var(--type-compact);
@@ -659,6 +669,7 @@
       padding-inline-end: var(--ms-02);
 
       @include breakpoint(tablet) {
+        display: block;
         padding-inline-end: 0;
       }
     }
@@ -727,6 +738,7 @@
     }
 
     &__percent {
+      display: none;
       width: 3.2em;
       color: var(--text-color);
       text-align: right;
@@ -735,6 +747,10 @@
       transition: opacity 0.2s ease;
 
       @include adjust-font-size-to($ms-01, 0.382, $ms-01);
+
+      @include breakpoint(tablet) {
+        display: block;
+      }
     }
 
     &__toggle {
