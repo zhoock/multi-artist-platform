@@ -1,72 +1,12 @@
 @use '../../../scss/abstracts/mixins' as *;
 @use '../../../scss/components/modal' as dashboard-modal;
+@use '../../../scss/components/popup-mobile-fullscreen' as popup-mobile;
 
-// Same viewport as dashboard / article / album shells: phone portrait, and
-// landscape phones whose width crosses $tablets while height is still a phone.
 @mixin subscription-plan-mobile-fullscreen {
-  @media (not ($tablets)), ((not ($desktops)) and (height < 500px)) {
+  @include popup-mobile.popup-mobile-fullscreen-breakpoint {
     @content;
   }
 }
-
-// Desktop: the dialog is the only scroll container. Shared popup rules use
-// `align-items: center` on an overflowing flex child, which clips the start
-// edge (scrollTop cannot go negative). `flex-start` + auto block margins keep
-// short content centered and let tall content scroll from the true top.
-// Mobile: edge-to-edge shell; `__body` scrolls, header stays put.
-dialog.popup.local-modal.subscription-plan-modal[open],
-body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open] {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  overflow: hidden auto;
-}
-
-// Beat `dialog.popup[open]:not(:has(...))` (align-items: center + UA dialog
-// margin) and `dialog.popup.local-modal { margin: auto }` on phones.
-@mixin subscription-plan-fullscreen-dialog {
-  html
-    body
-    dialog:not(
-      .toast-viewport-layer,
-      .toast-top-layer
-    ).popup.local-modal.subscription-plan-modal[open],
-  html
-    body:has(.user-dashboard)
-    dialog:not(
-      .toast-viewport-layer,
-      .toast-top-layer
-    ).popup.local-modal.subscription-plan-modal[open] {
-    @include subscription-plan-mobile-fullscreen {
-      position: fixed;
-      display: flex;
-      width: 100%;
-      height: var(--subscription-plan-modal-viewport-height, 100dvb);
-      margin: 0;
-      padding: 0;
-      background: var(--extra-background-color);
-      border: none;
-      border-radius: 0;
-      flex-direction: column;
-      align-items: stretch;
-      justify-content: flex-start;
-      inset: 0;
-      box-sizing: border-box;
-      max-width: 100%;
-      inline-size: 100%;
-      max-inline-size: 100%;
-      min-height: var(--subscription-plan-modal-viewport-height, 100dvb);
-      max-height: var(--subscription-plan-modal-viewport-height, 100dvb);
-      block-size: var(--subscription-plan-modal-viewport-height, 100dvb);
-      min-block-size: var(--subscription-plan-modal-viewport-height, 100dvb);
-      max-block-size: var(--subscription-plan-modal-viewport-height, 100dvb);
-      overflow: hidden;
-      overscroll-behavior: none;
-    }
-  }
-}
-
-@include subscription-plan-fullscreen-dialog;
 
 .subscription-plan-modal {
   max-width: calc(100vw - 1.5rem);
@@ -88,36 +28,10 @@ body:has(.user-dashboard) dialog.popup.local-modal.subscription-plan-modal[open]
     border-radius: var(--ms-01);
     box-shadow: 0 4px 20px rgb(0 0 0 / 30%);
     box-sizing: border-box;
-
-    @include subscription-plan-mobile-fullscreen {
-      display: flex;
-      flex: 1 1 auto;
-      flex-direction: column;
-      flex-shrink: 1;
-      width: 100%;
-      max-width: 100%;
-      height: 100%;
-      min-height: 0;
-      max-height: none;
-      min-block-size: 0;
-      max-block-size: none;
-      margin: 0;
-      padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0)
-        env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
-      overflow: hidden;
-      border: none;
-      border-radius: 0;
-      box-shadow: none;
-    }
   }
 
   &__body {
     @include subscription-plan-mobile-fullscreen {
-      flex: 1 1 0;
-      min-height: 0;
-      min-width: 0;
-      overflow: hidden auto;
-      overscroll-behavior: contain;
       padding: 0 var(--ms-1) var(--ms-1);
     }
   }

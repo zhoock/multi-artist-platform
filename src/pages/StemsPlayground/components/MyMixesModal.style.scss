@@ -1,12 +1,19 @@
 // src/pages/StemsPlayground/components/MyMixesModal.style.scss
 @use '../../../scss/abstracts/mixins' as *;
 @use '../../../scss/components/modal' as *;
+@use '../../../scss/components/popup-mobile-fullscreen' as popup-mobile;
 
 dialog {
   @include dashboard-modal-dialog-buttons;
 
   .my-mixes-modal {
     @include dashboard-modal-shell;
+
+    @include popup-mobile.popup-mobile-fullscreen-breakpoint {
+      align-items: stretch;
+      min-height: 0;
+      padding: 0;
+    }
 
     &__card {
       display: flex;
@@ -19,6 +26,11 @@ dialog {
         $desktop-height: auto,
         $mobile-max-height: 90vh
       );
+
+      /* stylelint-disable-next-line no-duplicate-selectors -- override panel min-height after @include */
+      & {
+        min-height: auto;
+      }
 
       @include breakpoint(tablet) {
         max-height: 90vh;
@@ -50,7 +62,7 @@ dialog {
     }
 
     &__body {
-      flex: 0 1 auto;
+      flex: 1 1 auto;
       min-block-size: 0;
       padding: var(--ms-01) var(--ms-2) var(--ms-0);
       overflow-y: auto;

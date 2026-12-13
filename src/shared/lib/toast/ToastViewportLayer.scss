@@ -22,4 +22,9 @@ dialog.toast-viewport-layer {
   &[open] {
     display: block;
   }
+
+  &:focus,
+  &:focus-visible {
+    outline: none;
+  }
 }

@@ -2,8 +2,10 @@ import { useEffect, useRef, useState, type LegacyRef, type ReactNode, type RefOb
 import clsx from 'clsx';
 
 import { useBodyScrollLock } from '@shared/lib/hooks/useBodyScrollLock';
+import { useDialogVisualViewportHeight } from '@shared/lib/hooks/useDialogVisualViewportHeight';
 import { promoteToastLayers } from '@shared/lib/toast/useToastLayerDialog';
 import '@shared/ui/popup/style.scss';
+import '@shared/ui/popup/popupMobileFullscreen.scss';
 import './localModal.scss';
 
 export type LocalModalProps = {
@@ -57,6 +59,7 @@ export function LocalModal({
 
   const scrollLockActive = isOpen !== undefined ? isOpen : dialogOpenFromNative;
   useBodyScrollLock(scrollLockActive);
+  useDialogVisualViewportHeight(dialogRef, true);
 
   useEffect(() => {
     const dialog = dialogRef.current;

@@ -1,66 +1,84 @@
-@use '../../../scss/components/modal' as dashboard-modal;
+@use '../../../scss/abstracts/mixins' as *;
+@use '../../../scss/components/modal' as *;
+@use '../../../scss/components/popup-mobile-fullscreen' as popup-mobile;
 
-// Auth dialog: Popup (local-modal) + centered card. Backdrop via dialog::backdrop
-// (--public-modal-backdrop-* tokens in localModal.scss).
+// Auth popup shell matches Save mix (`dashboard-modal-shell` + `dashboard-modal-panel` card).
 
-dialog.popup.local-modal:has(.auth-page) {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  overflow: hidden auto;
-}
+dialog {
+  @include dashboard-modal-dialog-buttons;
 
-.auth-page {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  min-height: 100dvb;
-  padding: var(--ms-0);
-}
+  .auth-page {
+    @include dashboard-modal-shell;
 
-.auth-page__container {
-  position: relative;
-  box-sizing: border-box;
-  width: min(600px, 100%);
-  max-width: 100%;
-  min-width: 0;
-  padding: var(--ms-2);
-  color: var(--white);
-  background: var(--deep-black);
-  border: 1px solid var(--iron-slate);
-  border-radius: var(--ms-0);
-  box-shadow: 0 8px 32px rgb(var(--black-rgb) / 50%);
+    @include popup-mobile.popup-mobile-fullscreen-breakpoint {
+      align-items: stretch;
+      min-height: 0;
+      padding: 0;
+    }
 
-  // Role selection: two cards side-by-side (~60–70% viewport on desktop)
-  &--wide {
-    width: min(960px, 100%);
-    padding: var(--ms-2) var(--ms-2) var(--ms-1);
+    &__container {
+      position: relative;
+      display: flex;
+      flex-direction: column;
 
-    @media (width <= 640px) {
-      padding: var(--ms-1) var(--ms-0) var(--ms-0);
+      @include dashboard-modal-panel(
+        $padding: 0,
+        $gap: 0,
+        $desktop-width: 480px,
+        $desktop-height: auto,
+        $mobile-max-height: 90vh
+      );
+
+      /* stylelint-disable-next-line no-duplicate-selectors -- override panel min-height after @include */
+      & {
+        min-height: auto;
+      }
+
+      @include breakpoint(tablet) {
+        height: auto;
+        min-height: auto;
+        max-height: 90vh;
+      }
+
+      &--wide {
+        @include breakpoint(tablet) {
+          width: min(960px, 100%);
+          max-width: 960px;
+        }
+      }
+
+      > :is(.auth-form, .role-selection) {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        margin: 0;
+        padding: var(--ms-1) var(--ms-2);
+        overflow-y: auto;
+      }
+    }
+
+    &__session-notice {
+      flex-shrink: 0;
+      margin: var(--ms-1) var(--ms-2) 0;
+      padding: 12px 14px;
+      color: var(--dashboard-text-primary);
+      font-size: var(--type-compact);
+      line-height: 1.4;
+      background: rgb(var(--soft-red-rgb) / 18%);
+      border: 1px solid rgb(255 120 120 / 35%);
+      border-radius: 8px;
+    }
+
+    &__close {
+      position: absolute;
+      top: var(--ms-1);
+      right: var(--ms-2);
+      z-index: 1;
+
+      @include dashboard-settings-modal-close;
     }
   }
 }
 
-.auth-page__session-notice {
-  margin: 0 48px 16px 0;
-  padding: 12px 14px;
-  color: var(--white);
-  font-size: var(--type-compact);
-  line-height: 1.4;
-  background: rgb(var(--soft-red-rgb) / 18%);
-  border: 1px solid rgb(255 120 120 / 35%);
-  border-radius: 8px;
-}
-
-.auth-page__close {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-
-  @include dashboard-modal.dashboard-settings-modal-close;
-}
+@include dashboard-nested-modal-backdrop;

@@ -1,308 +1,319 @@
 @use '../../../scss/abstracts/mixins' as *;
-@use '../../../scss/components/modal' as dashboard-modal;
+@use '../../../scss/components/modal' as *;
+@use '../../../scss/components/popup-mobile-fullscreen' as popup-mobile;
 
-// Public centered card modal — shell/buttons aligned with AlertModal + VerifyEmailModal;
-// surface colors with confirmation-modal / artistContactManager public tokens.
-
-$album-checkout-modal-padding: 24px;
 $album-checkout-modal-gap: var(--ms-0);
 
-.album-checkout-modal {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  inline-size: 100%;
-  max-block-size: 100%;
-  min-block-size: 0;
-  min-height: auto;
-  flex: 0 1 auto;
-  padding: var(--ms-0);
-  background: transparent;
+dialog {
+  @include dashboard-modal-dialog-buttons;
 
-  &__container {
-    display: flex;
-    flex-direction: column;
-    gap: $album-checkout-modal-gap;
-    inline-size: 100%;
-    max-inline-size: 480px;
-    max-block-size: 92vh;
-    padding: $album-checkout-modal-padding;
-    overflow-y: auto;
-    color: var(--link-color-hover, #ffffff);
-    font-size: var(--type-compact);
-    line-height: 1.4;
-    font-family: var(--base-font-family, arial, sans-serif);
-    font-weight: 400;
-    background: var(--main-background-color, var(--deep-coal, #20201d));
-    border: 1px solid var(--hr-color, #3d3c3a);
-    border-radius: var(--ms-01);
-    box-shadow: 0 4px 20px rgb(0 0 0 / 30%);
-    box-sizing: border-box;
+  .album-checkout-modal {
+    @include dashboard-modal-shell;
 
-    @include breakpoint(tablet) {
-      max-inline-size: 520px;
+    @include popup-mobile.popup-mobile-fullscreen-breakpoint {
+      align-items: stretch;
+      min-height: 0;
+      padding: 0;
     }
-  }
 
-  &__hero {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: 'cover meta close';
-    gap: var(--ms-1);
-    align-items: center;
-    padding-block-end: $album-checkout-modal-gap;
-    border-block-end: 1px solid var(--hr-color, #3d3c3a);
-  }
+    &__container {
+      display: flex;
+      flex-direction: column;
 
-  &__hero-cover {
-    grid-area: cover;
-    inline-size: 96px;
-    block-size: 96px;
-    background: rgb(0 0 0 / 35%);
-    border-radius: var(--ms-01);
-    overflow: hidden;
-    flex-shrink: 0;
+      @include dashboard-modal-panel(
+        $padding: 0,
+        $gap: 0,
+        $desktop-width: 480px,
+        $desktop-height: auto,
+        $mobile-max-height: 90vh
+      );
 
-    .album-cover {
-      display: block !important;
-      margin: 0;
-      border-radius: var(--ms-01);
-      inline-size: 100% !important;
-      block-size: 100% !important;
+      /* stylelint-disable-next-line no-duplicate-selectors -- override panel sizing after @include */
+      & {
+        min-height: auto;
+        overflow: hidden;
+        color: var(--dashboard-text-primary);
+        font-size: var(--type-compact);
+        line-height: 1.4;
+        font-family: var(--base-font-family, arial, sans-serif);
+        font-weight: 400;
+      }
 
-      picture,
-      img {
-        inline-size: 100% !important;
-        block-size: 100% !important;
-        display: block !important;
-        margin: 0;
-        object-fit: cover;
+      @include breakpoint(tablet) {
+        height: auto;
+        min-height: auto;
+        max-height: 90vh;
+        max-inline-size: 520px;
       }
     }
 
-    &-placeholder {
-      inline-size: 100%;
-      block-size: 100%;
-      background: rgb(255 255 255 / 6%);
-    }
-  }
-
-  &__hero-meta {
-    grid-area: meta;
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    min-inline-size: 0;
-  }
-
-  &__close {
-    grid-area: close;
-    align-self: start;
-
-    @include dashboard-modal.dashboard-settings-modal-close;
-  }
-
-  &__hero-artist,
-  &__hero-album {
-    margin: 0;
-    color: var(--link-color-hover, #ffffff);
-    font-size: var(--type-ui);
-    font-weight: var(--semibold, 600);
-    line-height: 1.1;
-    overflow-wrap: anywhere;
-  }
-
-  &__hero-album {
-    @include dashboard-isolate-heading;
-  }
-
-  // Neutralize global `body h2 { margin-block }` (adjust-font-size-to); physical margins win in cascade.
-  &__hero-meta > h2#{&}__hero-album {
-    margin-top: 0.5em;
-    margin-bottom: 0.785em;
-  }
-
-  &__hero-price {
-    margin: 0;
-    margin-block-start: 6px;
-    color: var(--accent-color);
-    font-size: var(--ms-0);
-    font-weight: var(--semibold, 600);
-    line-height: 1.2;
-  }
-
-  &__form,
-  &__owned,
-  &__auth-gate {
-    display: flex;
-    flex-direction: column;
-    gap: $album-checkout-modal-gap;
-  }
-
-  &__owned,
-  &__auth-gate {
-    align-items: stretch;
-    text-align: start;
-  }
-
-  &__owned-title,
-  &__auth-gate-title {
-    margin: 0;
-    color: var(--link-color-hover, #ffffff);
-    line-height: 1.35;
-
-    @include public-modal-title;
-  }
-
-  &__owned-description,
-  &__auth-gate-description {
-    margin: 0;
-    color: var(--time-color, #9b9b9a);
-    font-size: var(--type-compact);
-    line-height: 1.5;
-  }
-
-  &__auth-gate-benefits {
-    display: flex;
-    flex-direction: column;
-    gap: 0.65rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  &__auth-gate-benefit {
-    display: flex;
-    align-items: center;
-    gap: 0.65rem;
-    color: var(--text-color, #e6e6e4);
-    font-size: var(--type-compact);
-    line-height: 1.4;
-  }
-
-  &__auth-gate-benefit-icon {
-    flex-shrink: 0;
-    color: var(--time-color, #9b9b9a);
-  }
-
-  &__actions {
-    @include dashboard-modal.dashboard-modal-dialog-buttons(
-      $font-size: var(--type-compact),
-      $line-height: 1.35
-    );
-
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: var(--ms-01);
-    margin-top: var(--ms-01);
-  }
-
-  &__button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.55em;
-    min-height: 2.75rem;
-    margin: 0 !important;
-    text-transform: none !important;
-    letter-spacing: normal !important;
-
-    &:focus-visible {
-      outline: 2px solid var(--dark-greenish-yellow);
-      outline-offset: 2px;
+    &__hero {
+      display: grid;
+      flex-shrink: 0;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas: 'cover meta close';
+      gap: var(--ms-1);
+      align-items: center;
+      padding: var(--ms-1) var(--ms-2);
+      border-block-end: 1px solid var(--dashboard-divider);
+      background: var(--dashboard-card-bg);
     }
 
-    &:disabled {
-      cursor: not-allowed;
-      opacity: 0.55;
-    }
-  }
+    &__hero-cover {
+      grid-area: cover;
+      inline-size: 96px;
+      block-size: 96px;
+      background: rgb(0 0 0 / 35%);
+      border-radius: var(--ms-01);
+      overflow: hidden;
+      flex-shrink: 0;
 
-  &__button--outline {
-    @include dashboard-btn-secondary($margin: 0);
-  }
+      .album-cover {
+        display: block !important;
+        margin: 0;
+        border-radius: var(--ms-01);
+        inline-size: 100% !important;
+        block-size: 100% !important;
 
-  &__button--primary {
-    @include dashboard-btn-primary($margin: 0, $padding: var(--ms-01) var(--ms-1));
-  }
+        picture,
+        img {
+          inline-size: 100% !important;
+          block-size: 100% !important;
+          display: block !important;
+          margin: 0;
+          object-fit: cover;
+        }
+      }
 
-  &__button--loading {
-    @include dashboard-modal.dashboard-modal-inline-loading;
-  }
-
-  &__field {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    min-inline-size: 0;
-  }
-
-  &__email-value {
-    margin: 0;
-    color: var(--link-color-hover, #ffffff);
-    font-size: var(--type-compact);
-    font-family: var(--base-font-family, arial, sans-serif);
-    user-select: text;
-  }
-
-  &__label {
-    @include public-form-label;
-
-    margin: 0;
-  }
-
-  &__field-error {
-    @include public-form-field-error;
-
-    display: block;
-  }
-
-  &__agreement {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    cursor: pointer;
-  }
-
-  &__checkbox {
-    @include public-form-choice-control;
-
-    margin-block-start: 2px;
-  }
-
-  &__agreement-text {
-    color: var(--white);
-    font-size: var(--ms-01);
-    line-height: 1.5;
-  }
-
-  &__link {
-    color: var(--link-color);
-    text-decoration: underline;
-    transition: color 0.2s ease;
-
-    &:hover {
-      color: var(--link-color-hover);
+      &-placeholder {
+        inline-size: 100%;
+        block-size: 100%;
+        background: rgb(255 255 255 / 6%);
+      }
     }
 
-    &:visited {
+    &__hero-meta {
+      grid-area: meta;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      min-inline-size: 0;
+    }
+
+    &__close {
+      grid-area: close;
+      align-self: start;
+
+      @include dashboard-settings-modal-close;
+    }
+
+    &__hero-artist,
+    &__hero-album {
+      margin: 0;
+      color: var(--dashboard-text-primary);
+      font-size: var(--type-ui);
+      font-weight: var(--semibold, 600);
+      line-height: 1.1;
+      overflow-wrap: anywhere;
+    }
+
+    &__hero-album {
+      @include dashboard-isolate-heading;
+    }
+
+    &__hero-meta > h2#{&}__hero-album {
+      margin-top: 0.5em;
+      margin-bottom: 0.785em;
+    }
+
+    &__hero-price {
+      margin: 0;
+      margin-block-start: 6px;
+      color: var(--accent-color);
+      font-size: var(--ms-0);
+      font-weight: var(--semibold, 600);
+      line-height: 1.2;
+    }
+
+    &__form,
+    &__owned,
+    &__auth-gate {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      gap: $album-checkout-modal-gap;
+      min-height: 0;
+      padding: var(--ms-1) var(--ms-2);
+      overflow-y: auto;
+    }
+
+    &__owned,
+    &__auth-gate {
+      align-items: stretch;
+      text-align: start;
+    }
+
+    &__owned-title,
+    &__auth-gate-title {
+      margin: 0;
+      color: var(--dashboard-text-primary);
+      line-height: 1.35;
+
+      @include public-modal-title;
+    }
+
+    &__owned-description,
+    &__auth-gate-description {
+      margin: 0;
+      color: var(--dashboard-text-secondary);
+      font-size: var(--type-compact);
+      line-height: 1.5;
+    }
+
+    &__auth-gate-benefits {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    &__auth-gate-benefit {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      color: var(--dashboard-text-primary);
+      font-size: var(--type-compact);
+      line-height: 1.4;
+    }
+
+    &__auth-gate-benefit-icon {
+      flex-shrink: 0;
+      color: var(--dashboard-text-secondary);
+    }
+
+    &__actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: var(--ms-01);
+      margin-top: var(--ms-01);
+
+      @include popup-mobile.popup-mobile-fullscreen-breakpoint {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+
+    &__button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55em;
+      min-height: 2.75rem;
+      margin: 0 !important;
+      text-transform: none !important;
+      letter-spacing: normal !important;
+
+      @include popup-mobile.popup-mobile-fullscreen-breakpoint {
+        inline-size: 100%;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--dark-greenish-yellow);
+        outline-offset: 2px;
+      }
+
+      &:disabled {
+        cursor: not-allowed;
+        opacity: 0.55;
+      }
+    }
+
+    &__button--outline {
+      @include dashboard-btn-secondary($margin: 0);
+    }
+
+    &__button--primary {
+      @include dashboard-btn-primary($margin: 0, $padding: var(--ms-01) var(--ms-1));
+    }
+
+    &__button--loading {
+      @include dashboard-modal-inline-loading;
+    }
+
+    &__field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-inline-size: 0;
+    }
+
+    &__email-value {
+      margin: 0;
+      color: var(--dashboard-text-primary);
+      font-size: var(--type-compact);
+      font-family: var(--base-font-family, arial, sans-serif);
+      user-select: text;
+    }
+
+    &__label {
+      @include public-form-label;
+
+      margin: 0;
+    }
+
+    &__field-error {
+      @include public-form-field-error;
+
+      display: block;
+    }
+
+    &__agreement {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    &__checkbox {
+      @include public-form-choice-control;
+
+      margin-block-start: 2px;
+    }
+
+    &__agreement-text {
+      color: var(--dashboard-text-primary);
+      font-size: var(--ms-01);
+      line-height: 1.5;
+    }
+
+    &__link {
       color: var(--link-color);
-    }
-  }
+      text-decoration: underline;
+      transition: color 0.2s ease;
 
-  &__error {
-    margin: 0;
-    padding: 0.75rem;
-    color: var(--error-color, #cf807d);
-    font-size: var(--ms-01);
-    line-height: 1.45;
-    background: rgb(207 128 125 / 10%);
-    border: 1px solid color-mix(in srgb, var(--error-color, #cf807d) 55%, transparent);
-    border-radius: var(--ms-01);
+      &:hover {
+        color: var(--link-color-hover);
+      }
+
+      &:visited {
+        color: var(--link-color);
+      }
+    }
+
+    &__error {
+      margin: 0;
+      padding: 0.75rem;
+      color: var(--error-color, #cf807d);
+      font-size: var(--ms-01);
+      line-height: 1.45;
+      background: rgb(207 128 125 / 10%);
+      border: 1px solid color-mix(in srgb, var(--error-color, #cf807d) 55%, transparent);
+      border-radius: var(--ms-01);
+    }
   }
 }
+
+@include dashboard-nested-modal-backdrop;

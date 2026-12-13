@@ -4,8 +4,10 @@ import clsx from 'clsx';
 import type { PopupProps } from 'models';
 import { promoteToastLayers } from '@shared/lib/toast/useToastLayerDialog';
 import { useBodyScrollLock } from '@shared/lib/hooks/useBodyScrollLock';
+import { useDialogVisualViewportHeight } from '@shared/lib/hooks/useDialogVisualViewportHeight';
 import { PopupContext } from './PopupContext';
 import './style.scss';
+import './popupMobileFullscreen.scss';
 import '../localModal/localModal.scss';
 import { PLAYER_AMBIENT_GRADIENT_CLASSES } from './playerAmbientBackground';
 
@@ -45,6 +47,7 @@ const PopupComponent = ({
 
   // iOS Safari ignores overflow:hidden on body; fixed-body lock preserves scroll position.
   useBodyScrollLock(isActive);
+  useDialogVisualViewportHeight(dialogRef, publicBackdrop === true);
 
   const restoreFocus = useCallback(() => {
     const target = previouslyFocusedRef.current;

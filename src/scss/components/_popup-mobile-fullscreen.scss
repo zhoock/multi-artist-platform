@@ -1,0 +1,114 @@
+@use '../abstracts/mixins' as *;
+
+/// Visual viewport height set by `useDialogVisualViewportHeight` on `<dialog>`.
+$popup-mobile-fullscreen-viewport-var: '--popup-visual-viewport-height' !default;
+$popup-mobile-fullscreen-bg: var(--extra-background-color) !default;
+
+// Phone portrait + landscape phones whose width crosses tablets while height stays phone-like.
+@mixin popup-mobile-fullscreen-breakpoint {
+  @media (not ($tablets)), ((not ($desktops)) and (height < 500px)) {
+    @content;
+  }
+}
+
+// Desktop / mobile: scroll tall modals from the top (flex-start + auto margins on card).
+@mixin popup-local-modal-dialog-scroll-host {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: hidden auto;
+}
+
+@mixin popup-mobile-fullscreen-dialog-host {
+  @include popup-mobile-fullscreen-breakpoint {
+    position: fixed;
+    display: flex;
+    width: 100%;
+    height: var(#{$popup-mobile-fullscreen-viewport-var}, 100dvb);
+    margin: 0;
+    padding: 0;
+    background: $popup-mobile-fullscreen-bg;
+    border: none;
+    border-radius: 0;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    box-sizing: border-box;
+    inset: 0;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    max-width: 100%;
+    block-size: var(#{$popup-mobile-fullscreen-viewport-var}, 100dvb);
+    min-block-size: var(#{$popup-mobile-fullscreen-viewport-var}, 100dvb);
+    max-block-size: var(#{$popup-mobile-fullscreen-viewport-var}, 100dvb);
+    min-height: var(#{$popup-mobile-fullscreen-viewport-var}, 100dvb);
+    max-height: var(#{$popup-mobile-fullscreen-viewport-var}, 100dvb);
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+}
+
+@mixin popup-mobile-fullscreen-shell {
+  @include popup-mobile-fullscreen-breakpoint {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 0;
+    min-block-size: 0;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+  }
+}
+
+@mixin popup-mobile-fullscreen-surface {
+  @include popup-mobile-fullscreen-breakpoint {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    flex-shrink: 1;
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    max-height: none;
+    min-height: 0;
+    min-block-size: 0;
+    margin: 0;
+    padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0)
+      env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+    overflow: hidden;
+    color: var(--text-color);
+    background: $popup-mobile-fullscreen-bg;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    box-sizing: border-box;
+  }
+}
+
+@mixin popup-mobile-fullscreen-scroll-region {
+  @include popup-mobile-fullscreen-breakpoint {
+    flex: 1 1 0;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@mixin popup-mobile-fullscreen-scrollable-surface {
+  @include popup-mobile-fullscreen-surface;
+
+  @include popup-mobile-fullscreen-breakpoint {
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}

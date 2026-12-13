@@ -1,17 +1,14 @@
 import { readFileSync } from 'node:fs';
 
-/**
- * Regression: album checkout must not use dashboard-modal-shell (min-height: 100vh) inside a
- * flex-centered scrollable dialog, which clipped the hero (cover + title) at the top.
- */
+/** Album checkout uses the same compact dashboard card shell as Save mix / auth. */
 describe('AlbumCheckoutModal layout contract', () => {
-  test('shell does not force viewport min-height inside Popup', () => {
+  test('shell uses dashboard-modal-panel card with scrollable body sections', () => {
     const styles = readFileSync('src/entities/service/ui/AlbumCheckoutModal.style.scss', 'utf8');
 
-    expect(styles).not.toMatch(/dashboard-modal-shell/);
-    expect(styles).toMatch(/\.album-checkout-modal\s*\{[\s\S]*min-height:\s*auto/);
-    expect(styles).toMatch(/min-block-size:\s*0/);
-    expect(styles).toMatch(/flex:\s*0\s+1\s+auto/);
+    expect(styles).toMatch(/dashboard-modal-shell/);
+    expect(styles).toMatch(/dashboard-modal-panel/);
+    expect(styles).toMatch(/&__auth-gate[\s\S]*overflow-y:\s*auto/);
+    expect(styles).toMatch(/&__hero[\s\S]*flex-shrink:\s*0/);
   });
 
   test('popup dialog does not scroll the outer shell for album checkout', () => {

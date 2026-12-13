@@ -1,0 +1,89 @@
+@use '../../../scss/components/popup-mobile-fullscreen' as mobile;
+
+@mixin popup-mobile-dialog-selectors {
+  html body dialog:not(.toast-viewport-layer, .toast-top-layer).popup.local-modal[open],
+  html
+    body:has(.user-dashboard)
+    dialog:not(.toast-viewport-layer, .toast-top-layer).popup.local-modal[open] {
+    @content;
+  }
+}
+
+@include popup-mobile-dialog-selectors {
+  &:has(
+    .save-mix-modal,
+    .my-mixes-modal,
+    .dashboard-compact-modal,
+    .subscription-plan-change-modal,
+    .alert-modal,
+    .auth-page,
+    .album-checkout-modal,
+    .verify-email-modal
+  ) {
+    @include mobile.popup-local-modal-dialog-scroll-host;
+    @include mobile.popup-mobile-fullscreen-dialog-host;
+
+    > :is(
+      .save-mix-modal,
+      .my-mixes-modal,
+      .dashboard-compact-modal,
+      .subscription-plan-change-modal,
+      .alert-modal,
+      .auth-page,
+      .album-checkout-modal,
+      .verify-email-modal
+    ) {
+      @include mobile.popup-mobile-fullscreen-shell;
+
+      :is(
+        .save-mix-modal__card,
+        .my-mixes-modal__card,
+        .dashboard-compact-modal__card,
+        .subscription-plan-change-modal__card,
+        .alert-modal__card,
+        .auth-page__container,
+        .album-checkout-modal__container
+      ) {
+        @include mobile.popup-mobile-fullscreen-surface;
+      }
+
+      :is(.verify-email-modal__container) {
+        @include mobile.popup-mobile-fullscreen-scrollable-surface;
+      }
+    }
+  }
+
+  &.subscription-plan-modal,
+  &.add-artist-to-archive-modal {
+    @include mobile.popup-local-modal-dialog-scroll-host;
+    @include mobile.popup-mobile-fullscreen-dialog-host;
+  }
+
+  &.subscription-plan-modal > .subscription-plan-modal__card,
+  &.add-artist-to-archive-modal > .add-artist-to-archive-modal__card {
+    @include mobile.popup-mobile-fullscreen-surface;
+  }
+
+  &.add-artist-to-archive-modal > .add-artist-to-archive-modal__card {
+    @include mobile.popup-mobile-fullscreen-scroll-region;
+  }
+
+  @include mobile.popup-mobile-fullscreen-breakpoint {
+    :is(
+      .subscription-plan-modal__body,
+      .save-mix-modal__body,
+      .my-mixes-modal__body,
+      .dashboard-compact-modal__body,
+      .subscription-plan-change-modal__body,
+      .auth-page__container > :is(.auth-form, .role-selection),
+      .album-checkout-modal__container
+        > :is(
+          .album-checkout-modal__form,
+          .album-checkout-modal__auth-gate,
+          .album-checkout-modal__owned
+        )
+    ) {
+      @include mobile.popup-mobile-fullscreen-scroll-region;
+    }
+  }
+}

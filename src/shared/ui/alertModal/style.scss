@@ -1,5 +1,6 @@
 @use '../../../scss/abstracts/mixins' as *;
 @use '../../../scss/components/modal' as dashboard-modal;
+@use '../../../scss/components/popup-mobile-fullscreen' as popup-mobile;
 
 dialog {
   .alert-modal {
@@ -9,6 +10,12 @@ dialog {
     min-height: 100vh;
     padding: var(--ms-0);
     background: transparent;
+
+    @include popup-mobile.popup-mobile-fullscreen-breakpoint {
+      align-items: stretch;
+      min-height: 0;
+      padding: 0;
+    }
 
     &__card {
       width: min(22.5rem, calc(100vw - 1.5rem));

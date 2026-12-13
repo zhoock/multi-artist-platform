@@ -91,4 +91,25 @@ describe('popup dialog centering contract', () => {
     expect(childSizing).not.toBeNull();
     expect(childSizing?.[1]).toContain('.popup__focus-sentinel');
   });
+
+  test('public modals use shared mobile fullscreen dialog host', () => {
+    const mobileStyles = readFileSync('src/shared/ui/popup/popupMobileFullscreen.scss', 'utf8');
+    const mixinSource = readFileSync('src/scss/components/_popup-mobile-fullscreen.scss', 'utf8');
+    const popupSource = readFileSync('src/shared/ui/popup/Popup.tsx', 'utf8');
+
+    expect(mobileStyles).toMatch(/save-mix-modal/);
+    expect(mobileStyles).toMatch(/auth-page/);
+    expect(mobileStyles).toMatch(/album-checkout-modal/);
+    expect(mixinSource).toMatch(/--popup-visual-viewport-height/);
+    expect(mixinSource).toMatch(/safe-area-inset-top/);
+    expect(popupSource).toMatch(/useDialogVisualViewportHeight/);
+  });
+
+  test('toast top-layer dialog shell does not show focus ring', () => {
+    const toastTopLayerStyles = readFileSync('src/shared/ui/toastTopLayer/style.scss', 'utf8');
+
+    expect(toastTopLayerStyles).toMatch(
+      /toast-top-layer[\s\S]*:focus-visible[\s\S]*outline:\s*none/
+    );
+  });
 });
