@@ -82,6 +82,16 @@ describe('AboutSection integration tests', () => {
     });
   });
 
+  test('пока описание грузится, рисует скелетон about вместо пустого места', () => {
+    loadTheBandFromDatabase.mockImplementation(
+      () => new Promise((resolve) => setTimeout(() => resolve(['Описание']), 50))
+    );
+
+    renderAboutSection();
+
+    expect(document.querySelector('.artist-page-skeleton__about-preview')).toBeInTheDocument();
+  });
+
   test('не рендерит секцию на странице артиста без заполненного описания', async () => {
     loadTheBandFromDatabase.mockResolvedValue(null);
 

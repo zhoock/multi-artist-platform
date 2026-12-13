@@ -84,7 +84,13 @@ const catalogState = {
 };
 
 function queryImg() {
-  return document.querySelector('img.hero__photo') as HTMLImageElement | null;
+  const pictures = Array.from(document.querySelectorAll('picture.hero__photo-picture'));
+  for (const picture of pictures) {
+    if (picture.querySelector('.hero__photo-placeholder')) continue;
+    const img = picture.querySelector('img.hero__photo');
+    if (img) return img as HTMLImageElement;
+  }
+  return null;
 }
 
 describe('Hero cover stability (artist hub)', () => {

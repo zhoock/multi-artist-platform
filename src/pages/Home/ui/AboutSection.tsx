@@ -18,6 +18,7 @@ import {
   useArtistPageBuilderNav,
 } from '@shared/ui/artistPageBuilder';
 import { User as UserIcon } from 'lucide-react';
+import { ArtistPageSkeletonAbout } from './ArtistPageSkeleton';
 import aboutStyles from './AboutSection.module.scss';
 
 type AboutSectionProps = {
@@ -108,7 +109,7 @@ export function AboutSection({ isAboutModalOpen, onOpen, onClose }: AboutSection
   const showSection = hasFilledBandParagraphs(theBand) || showAboutBuilder;
 
   if (isArtistPage && isLoadingTheBand) {
-    return null;
+    return <ArtistPageSkeletonAbout />;
   }
 
   if (!showSection) {

@@ -129,7 +129,9 @@ describe('Hero stale header images', () => {
         },
       },
     });
-    const img = document.querySelector('img.hero__photo') as HTMLImageElement;
+    const pictures = Array.from(document.querySelectorAll('picture.hero__photo-picture'));
+    const coverPicture = pictures.find((node) => !node.querySelector('.hero__photo-placeholder'));
+    const img = coverPicture?.querySelector('img.hero__photo') as HTMLImageElement;
     await waitFor(() => expect(img).toBeTruthy());
     fireEvent.error(img);
     await waitFor(() => expect(document.querySelector('img.hero__photo')).toBeNull());

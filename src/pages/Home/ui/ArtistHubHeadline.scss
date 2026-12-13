@@ -61,6 +61,14 @@
     pointer-events: auto;
   }
 
+  &__title-skeleton {
+    display: block;
+    inline-size: min(100%, 14rem);
+    block-size: calc(clamp(1.618rem, 1.1474rem + 2.3529vw, 2.618rem) * 1.15);
+    margin: 0;
+    border-radius: var(--ms-01);
+  }
+
   &__title-button {
     margin: 0;
     padding: 0;

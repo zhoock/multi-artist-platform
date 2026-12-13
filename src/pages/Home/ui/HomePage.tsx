@@ -45,7 +45,7 @@ import { ArtistOnboarding } from './ArtistOnboarding';
 import { ArtistOnboardingSkeleton } from './ArtistOnboardingSkeleton';
 import { ArtistPageUnderConstruction } from './ArtistPageUnderConstruction';
 import { ArtistPageBuilderPaymentBar } from './ArtistPageBuilderPaymentBar';
-import { ArtistPageSkeletonMain } from './ArtistPageSkeleton';
+import { ArtistPageSkeletonArticles, ArtistPageSkeletonMain } from './ArtistPageSkeleton';
 import { ArtistHubHeadline } from './ArtistHubHeadline';
 import { ScrollToExploreHint } from './ScrollToExploreHint';
 import { UNIVERSE_SCENE_OVERLAY_ATTR } from '@shared/lib/universeSceneOverlay';
@@ -472,8 +472,6 @@ export function HomePage() {
     const fullPageReady = artistPageAccess.pageReady && shouldRevealFullPage;
     /** Albums grid owns the LCP cover — it must not wait for the remaining surfaces. */
     const showAlbums = fullPageReady || artistPageAccess.albumsSurfaceReady;
-    /** Intro loads in the same window as albums so it can settle above the grid without remounting it. */
-    const showAboutSurface = fullPageReady || showAlbums;
 
     // Slot order stays fixed so the albums grid is not remounted when the page completes.
     // The skeleton never coexists with the albums grid: mounting the grid ahead of a still
@@ -484,17 +482,24 @@ export function HomePage() {
         <div className="artist-hub-content">
           <ArtistHubHeadline />
           {fullPageReady ? <ArtistPageBuilderPaymentBar /> : null}
-          {showAboutSurface ? (
-            <AboutSection
-              isAboutModalOpen={isAboutModalOpen}
-              onOpen={() => setIsAboutModalOpen(true)}
-              onClose={() => setIsAboutModalOpen(false)}
-            />
+          <AboutSection
+            isAboutModalOpen={isAboutModalOpen}
+            onOpen={() => setIsAboutModalOpen(true)}
+            onClose={() => setIsAboutModalOpen(false)}
+          />
+          {showAlbums ? (
+            <AlbumsSection isOwner={artistPageAccess.isOwner} />
+          ) : (
+            <ArtistPageSkeletonMain withAbout={false} withAlbums withArticles />
+          )}
+          {fullPageReady ? (
+            <>
+              <ArticlesSection />
+              <ArtistContactManagerSection />
+            </>
+          ) : showAlbums ? (
+            <ArtistPageSkeletonArticles />
           ) : null}
-          {showAlbums ? <AlbumsSection isOwner={artistPageAccess.isOwner} /> : null}
-          {fullPageReady ? <ArticlesSection /> : null}
-          {fullPageReady ? <ArtistContactManagerSection /> : null}
-          {!fullPageReady && !showAlbums ? <ArtistPageSkeletonMain /> : null}
         </div>
       </>
     );

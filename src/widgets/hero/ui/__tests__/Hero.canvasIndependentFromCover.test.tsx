@@ -111,6 +111,7 @@ describe('Hero artist hub cover', () => {
     });
     await waitFor(() => expect(document.querySelector('.hero--artist-hub')).toBeTruthy());
     expect(document.querySelector('img.hero__photo')).toBeNull();
+    expect(document.querySelector('.hero__photo-placeholder')).toBeTruthy();
     expect(document.querySelector('.hero__canvas')).toBeNull();
   });
 

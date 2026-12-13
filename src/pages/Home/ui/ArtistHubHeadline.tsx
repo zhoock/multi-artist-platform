@@ -12,6 +12,7 @@ import { readStoredProfileDisplayName } from '@shared/lib/profileDisplayName';
 import { useEffectiveSearchParams } from '@shared/lib/hooks/useEffectiveLocation';
 import { UNIVERSE_FOCUS_ARTIST_STORAGE_KEY } from '@/components/view/universe3dConstants';
 import { buildLocalizedPublicPath } from '@shared/lib/i18n/routeLang';
+import '@shared/ui/skeleton/skeleton.scss';
 import './ArtistHubHeadline.scss';
 
 const defaultArtistName = '';
@@ -102,18 +103,22 @@ export function ArtistHubHeadline() {
   }
 
   return (
-    <header className="artist-hub-headline">
+    <header className="artist-hub-headline" aria-busy={isTitlePending || undefined}>
       <div className="artist-hub-headline__headline">
         <div className="artist-hub-headline__headline-main">
           <h1 className="artist-hub-headline__title">
-            <button
-              type="button"
-              className="artist-hub-headline__title-button"
-              onClick={handleTitleClick}
-              onKeyDown={handleTitleKeyDown}
-            >
-              {displayName}
-            </button>
+            {isTitlePending ? (
+              <span className="skeleton artist-hub-headline__title-skeleton" aria-hidden="true" />
+            ) : (
+              <button
+                type="button"
+                className="artist-hub-headline__title-button"
+                onClick={handleTitleClick}
+                onKeyDown={handleTitleKeyDown}
+              >
+                {displayName}
+              </button>
+            )}
           </h1>
           <div className="artist-hub-headline__archive-slot">
             <ArtistArchiveButton

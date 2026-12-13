@@ -153,6 +153,18 @@ function albumsSkeletonBlock() {
 
 describe('HomePage — ранний рендер AlbumsSection (LCP обложка)', () => {
   beforeEach(() => {
+    Object.defineProperty(window, 'matchMedia', {
+      writable: true,
+      configurable: true,
+      value: jest.fn((query: string) => ({
+        matches: false,
+        media: query,
+        addEventListener: jest.fn(),
+        removeEventListener: jest.fn(),
+        dispatchEvent: jest.fn(),
+      })),
+    });
+
     Object.assign(artistPageBuilderStub, {
       isOwner: false,
       ownerResolved: true,
@@ -186,7 +198,7 @@ describe('HomePage — ранний рендер AlbumsSection (LCP обложк
     expect(skeletonWrapper()).not.toBeInTheDocument();
   });
 
-  test('articles / payment gates не блокируют альбомы; about монтируется раньше grid', () => {
+  test('articles / payment gates не блокируют альбомы; about монтируется сразу с hub', () => {
     artistPageBuilderStub.albumsSurfaceReady = true;
 
     renderArtistHome();
@@ -195,6 +207,16 @@ describe('HomePage — ранний рендер AlbumsSection (LCP обложк
     expect(screen.getByTestId('about-section')).toBeInTheDocument();
     expect(screen.queryByTestId('articles-section')).not.toBeInTheDocument();
     expect(screen.queryByTestId('payment-bar')).not.toBeInTheDocument();
+  });
+
+  test('заголовок hub не дублируется скелетоном; about монтируется до готовности каталога', () => {
+    artistPageBuilderStub.albumsSurfaceReady = false;
+
+    renderArtistHome();
+
+    expect(document.querySelector('.artist-page-skeleton__headline-title')).not.toBeInTheDocument();
+    expect(screen.getByTestId('about-section')).toBeInTheDocument();
+    expect(albumsSkeletonBlock()).toBeInTheDocument();
   });
 
   test('about в DOM идёт перед albums', () => {
@@ -234,6 +256,19 @@ describe('HomePage — ранний рендер AlbumsSection (LCP обложк
     renderArtistHome();
 
     expect(screen.queryByTestId('albums-section')).not.toBeInTheDocument();
+  });
+
+  test('каталог готов, статьи ещё нет — только скелетон articles', () => {
+    artistPageBuilderStub.albumsSurfaceReady = true;
+    artistPageBuilderStub.pageReady = false;
+
+    renderArtistHome();
+
+    expect(screen.getByTestId('albums-section')).toBeInTheDocument();
+    expect(
+      document.querySelector('section#articles[aria-label="Loading articles"]')
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId('articles-section')).not.toBeInTheDocument();
   });
 
   test('pageReady + reveal рендерит полную страницу без скелетона', async () => {

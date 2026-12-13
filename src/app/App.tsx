@@ -33,7 +33,7 @@ import { jsonLdScriptText } from '@shared/lib/seo/jsonLd/JsonLdScript';
 import { platformDisplayName } from '@shared/constants/platformBranding';
 import { isHelpLoaderPath } from '@entities/help/lib/helpRouteMatch';
 import { albumsLoader } from '@routes/loaders/albumsLoader';
-import { ArtistPageSkeleton } from '@pages/Home/ui/ArtistPageSkeleton';
+import { ArtistHubDeferredContentSkeleton } from '@pages/Home/ui/ArtistHubDeferredContentSkeleton';
 import { AlbumSkeleton } from '@shared/ui/skeleton';
 import { useLang } from '@app/providers/lang';
 import { useAppDispatch } from '@shared/lib/hooks/useAppDispatch';
@@ -153,7 +153,7 @@ function HomeRouteSuspenseFallback() {
     return null;
   }
 
-  return <ArtistPageSkeleton part="main" />;
+  return <ArtistHubDeferredContentSkeleton />;
 }
 
 const homePageElement = (

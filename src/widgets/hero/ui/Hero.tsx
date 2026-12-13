@@ -35,7 +35,7 @@ import { buildLocalizedPublicPath } from '@shared/lib/i18n/routeLang';
 import { ArtistArchiveButton } from '@features/artistArchive';
 import { ensurePublicArtistsLoaded } from '@shared/lib/publicArtistsCache';
 import { readStoredProfileDisplayName } from '@shared/lib/profileDisplayName';
-import { ArtistPageSkeletonHero } from '@pages/Home/ui/ArtistPageSkeleton';
+import { HeroArtistHubCoverPlaceholder } from './HeroArtistHubCoverPlaceholder';
 import { usePrefersReducedMotion } from '@shared/lib/motion/prefersReducedMotion';
 import { HeroCoverImage } from './HeroCoverImage';
 import { useArtistHeroScrollEffects } from '../lib/useArtistHeroScrollEffects';
@@ -48,6 +48,7 @@ export function Hero() {
     userId: string;
   } | null>(null);
   const [heroCoverVisible, setHeroCoverVisible] = useState(true);
+  const [heroCoverImageLoaded, setHeroCoverImageLoaded] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const { lang } = useLang() as { lang: 'ru' | 'en' };
@@ -90,7 +91,6 @@ export function Hero() {
     builderVisibility,
     hasPublicReleases,
     ownerHasPublicPageContent,
-    showArtistPageHeroPending,
     headerImages,
     monetizationEnabled,
     albumDetailsReleaseGatePending,
@@ -144,9 +144,8 @@ export function Hero() {
 
   useEffect(() => {
     setHeroCoverVisible(true);
+    setHeroCoverImageLoaded(false);
   }, [headerImagesSignature]);
-
-  const showHeroLoadingShell = showArtistPageHeroPending;
 
   useEffect(() => {
     if (!hasArtistParam || !artistParamKey) {
@@ -200,10 +199,6 @@ export function Hero() {
     return null;
   }
 
-  if (showHeroLoadingShell) {
-    return <ArtistPageSkeletonHero />;
-  }
-
   const heroClassName = [
     'hero',
     showArtistHubLayout ? 'hero--artist-hub' : '',
@@ -251,19 +246,54 @@ export function Hero() {
 
   const coverLayout = showArtistHubLayout ? 'artistHubFullBleed' : 'legacyStrip';
 
-  const heroPhotoBlock = showHeroCoverImage ? (
-    <div className="hero__photo-wrap">
+  const heroAwaitingCover = showArtistHubLayout && !showHeroCoverImage;
+  const heroPhotoWrapClassName = [
+    'hero__photo-wrap',
+    heroAwaitingCover || (showHeroCoverImage && !heroCoverImageLoaded)
+      ? 'hero__photo-wrap--awaiting-cover'
+      : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  const heroPhotoBlock = showArtistHubLayout ? (
+    <div className={heroPhotoWrapClassName}>
       <div ref={photoPlateRef} className="hero__photo-plate">
-        <HeroCoverImage
-          headerImages={headerImages}
-          visualKey={heroVisualKey}
-          layout={coverLayout}
-          onCoverUnavailable={handleHeroCoverUnavailable}
-        />
+        {showHeroCoverImage ? (
+          <>
+            <div
+              className={[
+                'hero__photo-placeholder-layer',
+                heroCoverImageLoaded ? 'hero__photo-placeholder-layer--hidden' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              aria-hidden="true"
+            >
+              <HeroArtistHubCoverPlaceholder />
+            </div>
+            <HeroCoverImage
+              headerImages={headerImages}
+              visualKey={heroVisualKey}
+              layout={coverLayout}
+              onCoverUnavailable={handleHeroCoverUnavailable}
+              onImageLoad={() => setHeroCoverImageLoaded(true)}
+            />
+          </>
+        ) : (
+          <HeroArtistHubCoverPlaceholder />
+        )}
       </div>
     </div>
-  ) : showArtistHubLayout ? (
-    <div className="hero__photo-wrap hero__photo-wrap--empty" aria-hidden />
+  ) : showHeroCoverImage ? (
+    <div className="hero__photo-wrap">
+      <HeroCoverImage
+        headerImages={headerImages}
+        visualKey={heroVisualKey}
+        layout={coverLayout}
+        onCoverUnavailable={handleHeroCoverUnavailable}
+      />
+    </div>
   ) : null;
 
   const legacyCoverBlock =
