@@ -179,7 +179,6 @@ function ProfileAvatarMenuComponent({
               <Link
                 className={clsx(
                   'header__profile-menu-item',
-                  'header__profile-menu-item--plan',
                   isCollectionActive && 'header__profile-menu-item--active'
                 )}
                 role="menuitem"
@@ -188,11 +187,9 @@ function ProfileAvatarMenuComponent({
                 onClick={() => updateOpen(false)}
                 aria-current={isCollectionActive ? 'page' : undefined}
               >
-                <IconCollection className="header__profile-menu-icon header__profile-menu-icon--plan" />
+                <IconCollection className="header__profile-menu-icon" />
                 <span className="header__profile-menu-item-text">
-                  <span className="header__profile-menu-item-title header__profile-menu-item-title--plan">
-                    {collectionTitle}
-                  </span>
+                  <span>{collectionTitle}</span>
                   <span className="header__profile-menu-item-subtitle">{collectionSubtitle}</span>
                 </span>
               </Link>

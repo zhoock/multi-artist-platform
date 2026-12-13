@@ -99,10 +99,6 @@
   &--premium {
     color: var(--soft-green);
   }
-
-  &--plan {
-    color: var(--dark-greenish-yellow);
-  }
 }
 
 .header__profile-menu-item-text {
@@ -116,23 +112,12 @@
   &--upgrade {
     color: var(--dark-greenish-yellow);
   }
-
-  &--plan {
-    color: var(--dark-greenish-yellow);
-  }
 }
 
 .header__profile-menu-item-subtitle {
   color: rgb(255 255 255 / 55%);
   font-size: 0.75rem;
   line-height: 1.2;
-}
-
-.header__profile-menu-item--plan:hover,
-.header__profile-menu-item--plan.header__profile-menu-item--active {
-  .header__profile-menu-item-title--plan {
-    color: var(--dark-greenish-yellow);
-  }
 }
 
 .header__profile-avatar {
