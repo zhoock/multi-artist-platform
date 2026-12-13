@@ -25,7 +25,6 @@ import { formatTrackDuration } from '../lib/formatTrackDuration';
 import { MixerStemRow } from './MixerStemRow';
 import { DashboardButton } from '@shared/ui/dashboard';
 import {
-  MIXER_TRANSPORT_PLAY_ICON_SIZE,
   MIXER_WAVE_PLAY_ICON_SIZE,
   playerTransportIconProps,
 } from '@shared/ui/icons/playerActionIcon';
@@ -396,29 +395,6 @@ function MixerPlayerPanelInner(
           {playFeedback}
         </p>
       ) : null}
-
-      <div className="mixer-player__transport">
-        <button
-          className="btn"
-          onClick={() => void togglePlay()}
-          type="button"
-          disabled={transportDisabled}
-          aria-pressed={isPlaying}
-        >
-          <span className="mixer-player__transport-icon" aria-hidden>
-            {isPlaying ? (
-              <Pause {...playerTransportIconProps(MIXER_TRANSPORT_PLAY_ICON_SIZE)} />
-            ) : (
-              <Play
-                {...playerTransportIconProps(MIXER_TRANSPORT_PLAY_ICON_SIZE, {
-                  className: 'mixer-player__transport-icon--play',
-                })}
-              />
-            )}
-          </span>
-          {isPlaying ? labels.pause : labels.play}
-        </button>
-      </div>
 
       <div className="mixer-player__waveform">
         <div className={clsx('stems__wave-wrap', { 'is-loading': loading })}>

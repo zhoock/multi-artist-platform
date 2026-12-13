@@ -14,12 +14,6 @@ export function MixerPlayerPanelSkeleton({ stemRows = 4 }: MixerPlayerPanelSkele
       aria-busy="true"
       aria-label="Loading mixer"
     >
-      <div
-        className="mixer-track-head mixer-track-head--toolbar mixer-track-head--skeleton"
-        aria-hidden="true"
-      >
-        <div className="skeleton mixer-player__skeleton-actions" />
-      </div>
       <div className="skeleton mixer-player__skeleton-waveform" aria-hidden="true" />
       <div className="mixer-stem-list mixer-stem-list--skeleton" aria-hidden="true">
         {Array.from({ length: rows }).map((_, index) => (

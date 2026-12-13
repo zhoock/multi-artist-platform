@@ -611,6 +611,22 @@ export default function StemsPlayground() {
           .join(' · ')
       : '';
 
+  const showMixerPageHead =
+    view === 'mixer' && Boolean(selectedAlbum && selectedTrack) && !suppressBrowseMixerUi;
+
+  const mixerSaveActions = (
+    <>
+      <DashboardButton variant="outline" onClick={handleSaveClick}>
+        <SaveIcon {...dashboardActionIconProps({ size: 16 })} />
+        <span>{stems.saveMix ?? 'Save mix'}</span>
+      </DashboardButton>
+      <DashboardButton variant="outline" onClick={handleMyMixesClick}>
+        <ListIcon {...dashboardActionIconProps({ size: 16 })} />
+        <span>{stems.myMixes ?? 'My mixes'}</span>
+      </DashboardButton>
+    </>
+  );
+
   const mixerContextNav = suppressBrowseMixerUi ? null : view === 'albums' ? (
     <ContextNav mode="artist-only" artistName={siteArtistName} artistTo={artistHubPath} />
   ) : view === 'tracks' && selectedAlbum ? (
@@ -798,7 +814,14 @@ export default function StemsPlayground() {
       <div className="wrapper">
         {mixerContextNav}
 
-        <h2>{pageTitle}</h2>
+        {showMixerPageHead ? (
+          <div className="mixer-page-head">
+            <h2 className="mixer-page-head__title">{pageTitle}</h2>
+            <div className="mixer-page-head__actions">{mixerSaveActions}</div>
+          </div>
+        ) : (
+          <h2>{pageTitle}</h2>
+        )}
 
         <div className="mixer">
           {showTrackDeepLinkShell ? <MixerPlayerPanelSkeleton /> : null}
@@ -843,28 +866,14 @@ export default function StemsPlayground() {
           )}
 
           {view === 'mixer' && selectedAlbum && selectedTrack && (
-            <>
-              <div className="mixer-track-head mixer-track-head--toolbar">
-                <div className="mixer-track-head__actions">
-                  <DashboardButton variant="outline" onClick={handleSaveClick}>
-                    <SaveIcon {...dashboardActionIconProps({ size: 16 })} />
-                    <span>{stems.saveMix ?? 'Save mix'}</span>
-                  </DashboardButton>
-                  <DashboardButton variant="outline" onClick={handleMyMixesClick}>
-                    <ListIcon {...dashboardActionIconProps({ size: 16 })} />
-                    <span>{stems.myMixes ?? 'My mixes'}</span>
-                  </DashboardButton>
-                </div>
-              </div>
-              <MixerPlayerPanel
-                key={selectedTrack.id}
-                ref={panelRef}
-                track={selectedTrack}
-                labels={playerLabels}
-                initialMix={initialMix}
-                sharedNote={sharedNote}
-              />
-            </>
+            <MixerPlayerPanel
+              key={selectedTrack.id}
+              ref={panelRef}
+              track={selectedTrack}
+              labels={playerLabels}
+              initialMix={initialMix}
+              sharedNote={sharedNote}
+            />
           )}
         </div>
       </div>
