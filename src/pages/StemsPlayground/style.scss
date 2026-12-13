@@ -287,9 +287,13 @@
     justify-content: space-between;
     gap: var(--ms-01);
 
+    // heading → .mixer: same as global h2 margin-block-end at 22px (all breakpoints).
+    margin-block-end: calc(22 / 18 * 1rem);
+
     &__title {
       flex: 1 1 auto;
       min-inline-size: 0;
+      margin-block: 0;
     }
 
     &__actions {
@@ -301,6 +305,12 @@
       max-inline-size: 100%;
       min-inline-size: 0;
     }
+  }
+
+  // back → heading: only .mixer-back margin-block-end (--ms-1); same on all breakpoints.
+  > .wrapper > .mixer-back + h2,
+  > .wrapper > .mixer-back + .mixer-page-head {
+    margin-block-start: 0;
   }
 
   .mixer-player__load-error,
@@ -590,6 +600,11 @@
     display: flex;
     flex-direction: column;
     gap: var(--ms-02);
+    margin-block-end: var(--ms-0);
+
+    @include breakpoint(tablet) {
+      gap: 0;
+    }
   }
 
   .mixer-player__time {
@@ -599,12 +614,15 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      padding-block-start: var(--ms-02);
       padding-inline: var(--ms-01);
       color: var(--text-color);
       opacity: 0.65;
       font-variant-numeric: tabular-nums;
 
       @include adjust-font-size-to($ms-01, 0.382, $ms-01);
+
+      margin-block: 0;
 
       time {
         line-height: 1.2;
@@ -822,7 +840,7 @@
   gap: var(--ms-01);
   margin: 0;
   padding: var(--ms-01);
-  background: var(--wave-bg);
+  background: var(--main-background-color);
   border-radius: var(--ms-01);
   overflow: hidden;
 
@@ -832,6 +850,12 @@
 
   &.is-loading {
     cursor: default;
+  }
+}
+
+.stems-page .mixer-player__waveform .stems__wave-wrap {
+  @include breakpoint(tablet) {
+    padding-block-end: var(--ms-02);
   }
 }
 

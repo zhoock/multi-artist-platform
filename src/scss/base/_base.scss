@@ -346,14 +346,7 @@ body {
   h2 {
     @include adjust-font-size-to($ms-1);
 
-    // Mobile: прежний целевой размер (до токена h2), не уменьшать.
     font-size: math.div(22px, 18px) + rem;
-
-    @include breakpoint(tablet) {
-      @include adjust-font-size-to($ms-2);
-
-      font-size: var(--type-heading-sm);
-    }
   }
 
   h3 {
