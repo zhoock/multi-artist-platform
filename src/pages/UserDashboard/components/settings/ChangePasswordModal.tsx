@@ -290,8 +290,6 @@ export function ChangePasswordModal({ isOpen, onClose }: ChangePasswordModalProp
             </div>
           </div>
 
-          <div className="dashboard-compact-modal__divider" aria-hidden="true" />
-
           <footer className="dashboard-modal-footer dashboard-compact-modal__footer">
             <DashboardButton variant="outline" onClick={onClose} disabled={isChangingPassword}>
               {ui?.dashboard?.cancel ?? 'Cancel'}

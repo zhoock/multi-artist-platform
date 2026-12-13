@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { noindexRobotsMetaElement } from '@shared/lib/seo/noindexRobotsMeta';
+import { DashboardButton } from '@shared/ui/dashboard';
 import './ServiceContent.scss';
 
 export type ServiceContentAction = {
   label: string;
   onClick: () => void;
   disabled?: boolean;
+  loading?: boolean;
 };
 
 export type ServiceContentSecondaryAction = {
@@ -50,14 +52,16 @@ export function ServiceContent({
       {extraContent ? <div className="service-content__extra">{extraContent}</div> : null}
 
       {action ? (
-        <button
+        <DashboardButton
           type="button"
+          variant="primary"
           className="service-content__button"
           onClick={action.onClick}
           disabled={action.disabled}
+          loading={action.loading}
         >
           {action.label}
-        </button>
+        </DashboardButton>
       ) : null}
 
       {secondaryAction ? (

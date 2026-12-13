@@ -130,6 +130,12 @@
     background: rgb(0 0 0 / 58%);
   }
 
+  &__subscriber-overlay--renew {
+    .articles__subscriber-overlay-title {
+      color: var(--text-color);
+    }
+  }
+
   &__subscriber-overlay-skeleton {
     display: block;
     background: linear-gradient(
@@ -440,20 +446,10 @@
     max-width: 17rem;
   }
 
-  .article__archive-gate-cta {
+  .article__archive-gate-action {
     inline-size: auto;
     min-inline-size: 10.5rem;
     margin-block-start: 0;
-    text-transform: none;
-    letter-spacing: normal;
-
-    @include button-variant(
-      $color: var(--button-color-hover, #373633),
-      $background: var(--button-accent-fill-surface),
-      $hover-background: var(--button-accent-fill-surface-hover),
-      $margin: 0,
-      $padding: 0.38rem 1rem
-    );
   }
 
   .article__archive-gate-rule + .article__archive-gate-icon {
@@ -468,11 +464,11 @@
     margin-block-start: var(--ms-0);
   }
 
-  .article__archive-gate-hint + .article__archive-gate-cta {
+  .article__archive-gate-hint + .article__archive-gate-action {
     margin-block-start: var(--ms-1);
   }
 
-  .article__archive-gate-cta + .article__archive-gate-rule {
+  .article__archive-gate-action + .article__archive-gate-rule {
     margin-block-start: var(--ms-0);
   }
 

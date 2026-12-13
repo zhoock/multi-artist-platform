@@ -4,6 +4,7 @@ import { useLang } from '@app/providers/lang';
 import { useFocusOnOpen } from '@shared/lib/hooks/useFocusOnOpen';
 import { useAppSelector } from '@shared/lib/hooks/useAppSelector';
 import { selectUiDictionaryFirst } from '@shared/model/uiDictionary';
+import { DashboardButton } from '@shared/ui/dashboard';
 import './AuthForm.scss';
 import './ForgotPasswordForm.scss';
 
@@ -166,9 +167,15 @@ export function LoginForm({ onSuccess, onSwitchToRegister, onForgotPassword }: L
         </div>
       ) : null}
 
-      <button type="submit" className="auth-form__submit" disabled={loading}>
+      <DashboardButton
+        type="submit"
+        variant="primary"
+        className="auth-form__submit"
+        disabled={loading}
+        loading={loading}
+      >
         {loading ? copy.submitting : copy.submit}
-      </button>
+      </DashboardButton>
 
       {onSwitchToRegister && (
         <div className="auth-form__switch">

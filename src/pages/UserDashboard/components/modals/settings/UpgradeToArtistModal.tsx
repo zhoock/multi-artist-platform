@@ -167,8 +167,6 @@ export function UpgradeToArtistModal({ isOpen, onClose, onUpgraded }: UpgradeToA
             </div>
           </div>
 
-          <div className="dashboard-compact-modal__divider" aria-hidden="true" />
-
           <footer className="dashboard-modal-footer dashboard-compact-modal__footer">
             <DashboardButton as={PopupCloseButton} variant="outline" disabled={loading}>
               {copy.cancel}

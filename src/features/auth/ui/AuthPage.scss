@@ -5,7 +5,14 @@
 // Auth popup shell matches Save mix (`dashboard-modal-shell` + `dashboard-modal-panel` card).
 
 dialog {
-  @include dashboard-modal-dialog-buttons;
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @include dashboard-isolate-heading;
+  }
 
   .auth-page {
     @include dashboard-modal-shell;

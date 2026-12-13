@@ -62,6 +62,7 @@ import {
 } from '@entities/article/lib/resolveArticlePaywallKind';
 import { isArticlePaywallOverlayPending } from '@entities/article/lib/resolveArticlePaywallOverlay';
 import { useSiteArtistDisplayName } from '@shared/lib/hooks/useSiteArtistDisplayName';
+import { DashboardButton } from '@shared/ui/dashboard';
 import '@entities/article/ui/style.scss';
 
 export function ArticlePage() {
@@ -511,9 +512,14 @@ function ArticleContent({
             {renewGateTitle}
           </h3>
           <p className="article__archive-gate-hint">{renewGateHint}</p>
-          <button type="button" className="article__archive-gate-cta" onClick={handleRenewGate}>
+          <DashboardButton
+            type="button"
+            variant="primary"
+            className="article__archive-gate-action"
+            onClick={handleRenewGate}
+          >
             {renewCtaLabel}
-          </button>
+          </DashboardButton>
           <div className="article__archive-gate-rule" aria-hidden="true" />
         </div>
       );
@@ -532,15 +538,17 @@ function ArticleContent({
             {activateGateTitle}
           </h3>
           <p className="article__archive-gate-hint">{activateGateHint}</p>
-          <button
+          <DashboardButton
             type="button"
-            className="article__archive-gate-cta"
+            variant="primary"
+            className="article__archive-gate-action"
             disabled={archiveActivating}
+            loading={archiveActivating}
             aria-busy={archiveActivating}
             onClick={() => void handleActivateGate()}
           >
             {archiveActivating ? activateLoadingLabel : activateCtaLabel}
-          </button>
+          </DashboardButton>
           <div className="article__archive-gate-rule" aria-hidden="true" />
         </div>
       );
@@ -565,6 +573,8 @@ function ArticleContent({
       (archiveAdding ||
         archiveButtonState === 'in_collection_active' ||
         archiveButtonState === 'loading');
+    const gateButtonVariant =
+      !isSubscription && archiveButtonState === 'in_collection_active' ? 'outline' : 'primary';
 
     return (
       <div
@@ -580,15 +590,17 @@ function ArticleContent({
           {gateTitle}
         </h3>
         <p className="article__archive-gate-hint">{gateHint}</p>
-        <button
+        <DashboardButton
           type="button"
-          className="article__archive-gate-cta"
+          variant={gateButtonVariant}
+          className="article__archive-gate-action"
           disabled={gateButtonDisabled}
+          loading={!isSubscription && archiveAdding}
           aria-busy={!isSubscription && archiveAdding}
           onClick={isSubscription ? handleSubscriptionGate : () => void handleArchiveGate()}
         >
           {gateCta}
-        </button>
+        </DashboardButton>
         <div className="article__archive-gate-rule" aria-hidden="true" />
       </div>
     );

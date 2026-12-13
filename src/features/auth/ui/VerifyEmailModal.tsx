@@ -10,6 +10,7 @@ import {
 } from '@shared/lib/emailVerification';
 import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
 import { ModalCloseIcon } from '@shared/ui/icons/ModalCloseIcon';
+import { DashboardButton } from '@shared/ui/dashboard';
 import { ChangeEmailModal } from './ChangeEmailModal';
 import './VerifyEmailModal.style.scss';
 
@@ -124,22 +125,25 @@ export function VerifyEmailModal({ isOpen, onContinueLater, onClose }: VerifyEma
             ) : null}
 
             <div className="verify-email-modal__actions">
-              <button
+              <DashboardButton
                 type="button"
-                className="verify-email-modal__button verify-email-modal__button--secondary"
+                variant="outline"
+                className="verify-email-modal__action"
                 onClick={() => setShowChangeEmail(true)}
                 disabled={loading}
               >
                 {copy.changeEmail}
-              </button>
-              <button
+              </DashboardButton>
+              <DashboardButton
                 type="button"
-                className="verify-email-modal__button verify-email-modal__button--primary"
+                variant="primary"
+                className="verify-email-modal__action"
                 onClick={handleResend}
                 disabled={loading || isCoolingDown}
+                loading={loading}
               >
                 {loading ? copy.submitting : resendLabel}
-              </button>
+              </DashboardButton>
             </div>
 
             <PopupCloseButton type="button" className="verify-email-modal__footer-link">

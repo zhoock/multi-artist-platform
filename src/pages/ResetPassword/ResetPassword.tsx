@@ -11,6 +11,8 @@ import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
 import { isPasswordLongEnough } from '@shared/lib/auth/passwordPolicy';
 import { PasswordStrengthIndicator } from '@shared/ui/passwordStrength';
 import { ModalBackdrop } from '@shared/ui/localModal';
+import { DashboardButton } from '@shared/ui/dashboard';
+import { useFocusOnOpen } from '@shared/lib/hooks/useFocusOnOpen';
 import '@features/auth/ui/AuthForm.scss';
 import './ResetPassword.scss';
 
@@ -160,6 +162,7 @@ export default function ResetPassword() {
   // initial render on its presence so an empty `?token=` URL goes straight to
   // a clear error state instead of letting the user fill the form for nothing.
   const tokenMissing = !token.trim();
+  const passwordInputRef = useFocusOnOpen<HTMLInputElement>(!tokenMissing);
 
   useEffect(() => {
     if (tokenMissing) {
@@ -247,13 +250,14 @@ export default function ResetPassword() {
             {copy.successTitle}
           </h1>
           <p className="reset-password-page__body">{copy.successBody}</p>
-          <button
+          <DashboardButton
             type="button"
+            variant="primary"
             className="auth-form__submit reset-password-page__cta"
             onClick={handleGoToLogin}
           >
             {copy.goToLogin}
-          </button>
+          </DashboardButton>
         </div>
       </section>
     );
@@ -290,6 +294,7 @@ export default function ResetPassword() {
             </label>
             <div className="reset-password-form__input-wrap">
               <input
+                ref={passwordInputRef}
                 id="reset-new-password"
                 name="new-password"
                 type={showPassword ? 'text' : 'password'}
@@ -304,10 +309,6 @@ export default function ResetPassword() {
                 }}
                 autoComplete="new-password"
                 disabled={loading || tokenMissing}
-                // Dedicated page reached from an email link — focusing the
-                // single primary input matches the user's one job here.
-
-                autoFocus={!tokenMissing}
                 aria-invalid={!!passwordFieldError}
                 aria-describedby={
                   passwordFieldError ? 'reset-new-password-error' : 'reset-strength-label'
@@ -379,9 +380,15 @@ export default function ResetPassword() {
             ) : null}
           </div>
 
-          <button type="submit" className="auth-form__submit" disabled={loading || tokenMissing}>
+          <DashboardButton
+            type="submit"
+            variant="primary"
+            className="auth-form__submit"
+            disabled={loading || tokenMissing}
+            loading={loading}
+          >
             {loading ? copy.submitting : copy.submit}
-          </button>
+          </DashboardButton>
 
           <button
             type="button"

@@ -58,12 +58,6 @@ dialog {
       width: 100%;
     }
 
-    &__close-action {
-      width: 100%;
-
-      @include dashboard-btn-ghost($margin: 0);
-    }
-
     .add-artist-to-archive-modal__close {
       @include dashboard-modal.map-modal-header-close;
     }

@@ -6,9 +6,8 @@
 
 dialog {
   .user-dashboard {
-    // Shared public-site components (e.g. EmptyState) must keep dashboard control radii.
+    // Legacy non-kit controls in dashboard shell (e.g. plain EmptyState) keep compact public radius.
     --public-btn-radius: var(--ms-02);
-    --dashboard-btn-radius: var(--ms-01);
 
     // Header
     &__header {

@@ -9,6 +9,7 @@ import { useAppSelector } from '@shared/lib/hooks/useAppSelector';
 import { selectUiDictionaryFirst } from '@shared/model/uiDictionary';
 import { isPasswordLongEnough } from '@shared/lib/auth/passwordPolicy';
 import { PasswordStrengthIndicator } from '@shared/ui/passwordStrength';
+import { DashboardButton } from '@shared/ui/dashboard';
 import './AuthForm.scss';
 
 type RegisterField = 'name' | 'email' | 'password' | 'confirmPassword';
@@ -348,13 +349,15 @@ export function RegisterForm({
         </label>
       </div>
 
-      <button
+      <DashboardButton
         type="submit"
+        variant="primary"
         className="auth-form__submit"
         disabled={loading || !userAgreementAccepted}
+        loading={loading}
       >
         {loading ? copy.submitting : copy.submit}
-      </button>
+      </DashboardButton>
 
       {onSwitchToLogin && (
         <div className="auth-form__switch">

@@ -113,26 +113,7 @@
 
   &__scheduled-banner-details {
     flex-shrink: 0;
-    margin: 0;
-    padding: 0;
-    color: var(--link-color);
-    font: inherit;
-    font-size: var(--type-compact);
-    line-height: 1.35;
-    text-decoration: underline;
-    background: none;
-    border: none;
-    cursor: pointer;
-    transition: color 0.2s ease;
-
-    &:hover {
-      color: var(--link-color-hover);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--outline-color, #8f8a44);
-      outline-offset: 2px;
-    }
+    align-self: center;
   }
 
   &__benefits {

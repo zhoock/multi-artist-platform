@@ -65,14 +65,7 @@
 
   &__submit {
     width: 100%;
-    text-transform: none;
-    letter-spacing: normal;
-
-    @include dashboard-btn-primary(
-      $margin: var(--ms-1) 0 0,
-      $padding: var(--ms-01) var(--ms-0),
-      $font-size: 1rem
-    );
+    margin: var(--ms-1) 0 0;
   }
 
   &__switch {

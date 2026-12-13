@@ -4,6 +4,7 @@ import { useLang } from '@app/providers/lang';
 import { useFocusOnOpen } from '@shared/lib/hooks/useFocusOnOpen';
 import { useAppSelector } from '@shared/lib/hooks/useAppSelector';
 import { selectUiDictionaryFirst } from '@shared/model/uiDictionary';
+import { DashboardButton } from '@shared/ui/dashboard';
 import './AuthForm.scss';
 import './ForgotPasswordForm.scss';
 
@@ -126,13 +127,14 @@ export function ForgotPasswordForm({ onBackToLogin, initialEmail = '' }: ForgotP
         </div>
         <h2 className="auth-form__title forgot-password-success__title">{copy.sentTitle}</h2>
         <p className="forgot-password-success__body">{copy.sentBody}</p>
-        <button
+        <DashboardButton
           type="button"
+          variant="primary"
           className="auth-form__submit forgot-password-success__cta"
           onClick={onBackToLogin}
         >
           {copy.sentBackToLogin}
-        </button>
+        </DashboardButton>
       </div>
     );
   }
@@ -176,9 +178,15 @@ export function ForgotPasswordForm({ onBackToLogin, initialEmail = '' }: ForgotP
         ) : null}
       </div>
 
-      <button type="submit" className="auth-form__submit" disabled={loading}>
+      <DashboardButton
+        type="submit"
+        variant="primary"
+        className="auth-form__submit"
+        disabled={loading}
+        loading={loading}
+      >
         {loading ? copy.submitting : copy.submit}
-      </button>
+      </DashboardButton>
 
       <button
         type="button"

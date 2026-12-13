@@ -69,8 +69,6 @@ export function BillingModalShell({
 
           <div className="dashboard-compact-modal__body billing-modal__body">{children}</div>
 
-          <div className="dashboard-compact-modal__divider" aria-hidden="true" />
-
           <footer className="dashboard-modal-footer dashboard-compact-modal__footer">
             <DashboardButton as={PopupCloseButton} variant="outline" disabled={loading}>
               {cancelLabel}

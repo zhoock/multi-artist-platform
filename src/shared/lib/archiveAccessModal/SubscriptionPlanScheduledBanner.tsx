@@ -4,6 +4,7 @@ import {
   getPlanDisplayName,
   type SubscriptionPlanSlug,
 } from '@shared/lib/payment/subscriptionPlans';
+import { DashboardButton } from '@shared/ui/dashboard';
 
 type Props = {
   targetPlanSlug: SubscriptionPlanSlug;
@@ -35,13 +36,14 @@ export function SubscriptionPlanScheduledBanner({
         <p className="subscription-plan-modal__scheduled-banner-title">{title}</p>
         <p className="subscription-plan-modal__scheduled-banner-body">{body}</p>
       </div>
-      <button
+      <DashboardButton
         type="button"
+        variant="outline"
         className="subscription-plan-modal__scheduled-banner-details"
         onClick={onDetails}
       >
         {detailsLabel}
-      </button>
+      </DashboardButton>
     </div>
   );
 }

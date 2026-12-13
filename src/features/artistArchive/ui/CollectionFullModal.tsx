@@ -61,7 +61,7 @@ export function CollectionFullModal({
       publicBackdrop
       aria-labelledby="collection-full-modal-title"
     >
-      <div className="collection-full-modal" onClick={(event) => event.stopPropagation()}>
+      <div className="collection-full-modal">
         <div
           className="collection-full-modal__card add-artist-to-archive-modal__card"
           role="document"
@@ -104,9 +104,14 @@ export function CollectionFullModal({
             >
               {manageLabel}
             </DashboardButton>
-            <button type="button" className="collection-full-modal__close-action" onClick={onClose}>
+            <DashboardButton
+              type="button"
+              variant="outline"
+              className="collection-full-modal__action"
+              onClick={onClose}
+            >
               {closeLabel}
-            </button>
+            </DashboardButton>
           </div>
         </div>
       </div>

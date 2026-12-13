@@ -185,8 +185,6 @@ export function AddStemModal({ isOpen, lang, labels, onClose, onSubmit }: AddSte
             {error && <p className="add-stem-modal__error">{error}</p>}
           </div>
 
-          <div className="dashboard-compact-modal__divider" aria-hidden="true" />
-
           <footer className="dashboard-modal-footer dashboard-compact-modal__footer">
             <DashboardButton as={PopupCloseButton} variant="outline" disabled={submitting}>
               {labels.cancel}

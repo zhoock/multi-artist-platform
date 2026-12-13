@@ -89,7 +89,6 @@ export function ConfirmationModal({
               <p className="dashboard-compact-modal__hint">{irreversibleHintText}</p>
             ) : null}
           </div>
-          <div className="dashboard-compact-modal__divider" aria-hidden="true" />
           <footer className="dashboard-modal-footer dashboard-compact-modal__footer">
             <DashboardButton as={PopupCloseButton} variant="outline">
               {cancelText}

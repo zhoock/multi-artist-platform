@@ -175,7 +175,7 @@ export function ArticlePreview({
           <div
             className={`articles__subscriber-overlay${
               overlayPending ? ' articles__subscriber-overlay--pending' : ''
-            }`}
+            }${paywallKind === 'renew' ? ' articles__subscriber-overlay--renew' : ''}`}
             aria-hidden="true"
           >
             {overlayPending ? (

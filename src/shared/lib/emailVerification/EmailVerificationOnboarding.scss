@@ -52,35 +52,7 @@
   }
 
   &__button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.55em;
     width: 100%;
-    min-height: 2.75rem;
-    margin: 0;
-    padding: var(--ms-01) var(--ms-0);
-    color: var(--email-onboarding-accent);
-    font-size: var(--dashboard-font-size);
-    line-height: 1.35;
-    background: transparent;
-    border: 1px solid rgb(var(--dark-greenish-yellow-rgb) / 55%);
-    border-radius: var(--public-btn-radius);
-    cursor: pointer;
-    transition:
-      color 0.2s ease,
-      border-color 0.2s ease,
-      background-color 0.2s ease;
-
-    &:disabled {
-      cursor: not-allowed;
-      opacity: 0.55;
-    }
-
-    &:hover:not(:disabled) {
-      background: rgb(var(--dark-greenish-yellow-rgb) / 8%);
-      border-color: rgb(var(--dark-greenish-yellow-rgb) / 75%);
-    }
   }
 
   &__footnote {

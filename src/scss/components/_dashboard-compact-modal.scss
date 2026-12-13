@@ -90,12 +90,6 @@ dialog {
       font-style: italic;
     }
 
-    &__divider {
-      flex-shrink: 0;
-
-      @include dashboard-modal-divider;
-    }
-
     &__footer {
       flex-shrink: 0;
     }

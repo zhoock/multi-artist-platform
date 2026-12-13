@@ -141,23 +141,11 @@
   }
 
   &__cta {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
     width: 100%;
     max-width: 100%;
     min-width: 0;
     white-space: normal;
     line-height: 1.35;
-    text-transform: none;
-    letter-spacing: normal;
-
-    @include dashboard-btn-primary(
-      $margin: 0,
-      $padding: var(--ms-01) var(--ms-0),
-      $font-size: 0.9375rem
-    );
   }
 
   &__cta-icon {
@@ -166,15 +154,6 @@
     pointer-events: none;
   }
 
-  &__card--listener &__cta {
-    @include dashboard-btn-secondary(
-      $margin: 0,
-      $padding: var(--ms-01) var(--ms-0),
-      $font-size: 0.9375rem
-    );
-  }
-
-  // After dashboard-btn-* (`margin: 0`) so equal-height cards pin CTAs to the bottom.
   &__card &__cta {
     margin-top: auto;
   }

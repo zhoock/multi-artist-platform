@@ -18,6 +18,7 @@ import { selectUiDictionaryFirst } from '@shared/model/uiDictionary';
 import type { AccountType } from '@shared/lib/accountType';
 import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
 
+import { DashboardButton } from '@shared/ui/dashboard';
 import './RoleSelectionScreen.scss';
 
 interface RoleSelectionScreenProps {
@@ -157,14 +158,15 @@ export function RoleSelectionScreen({ onSelect, onSwitchToLogin }: RoleSelection
               {copy.listenerFeatureMix}
             </li>
           </ul>
-          <button
+          <DashboardButton
             type="button"
+            variant="outline"
             className="role-selection__cta"
             onClick={() => onSelect('listener')}
           >
             <span>{stripTrailingArrow(copy.listenerCta)}</span>
             <ArrowRightIcon {...roleCtaIconProps} />
-          </button>
+          </DashboardButton>
         </article>
 
         <article className="role-selection__card role-selection__card--artist">
@@ -208,10 +210,15 @@ export function RoleSelectionScreen({ onSelect, onSwitchToLogin }: RoleSelection
               {copy.artistFeatureMix}
             </li>
           </ul>
-          <button type="button" className="role-selection__cta" onClick={() => onSelect('artist')}>
+          <DashboardButton
+            type="button"
+            variant="primary"
+            className="role-selection__cta"
+            onClick={() => onSelect('artist')}
+          >
             <span>{stripTrailingArrow(copy.artistCta)}</span>
             <ArrowRightIcon {...roleCtaIconProps} />
-          </button>
+          </DashboardButton>
         </article>
       </div>
 

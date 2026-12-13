@@ -45,17 +45,7 @@
 
   &__button {
     width: 280px;
-    height: 56px;
-    min-height: 56px;
-    text-transform: none;
-    letter-spacing: normal;
-
-    @include dashboard-btn-primary(
-      $margin: 0,
-      $padding: 0 1.25rem,
-      $font-size: 1rem,
-      $border-radius: var(--public-btn-radius)
-    );
+    max-width: 100%;
   }
 
   &__secondary {

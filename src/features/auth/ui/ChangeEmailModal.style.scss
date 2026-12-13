@@ -1,0 +1,38 @@
+@use '../../../scss/abstracts/mixins' as *;
+@use '../../../scss/components/dashboard-compact-modal';
+
+dialog {
+  .change-email-modal {
+    &__icon {
+      display: flex;
+      flex-shrink: 0;
+      color: var(--dark-greenish-yellow);
+    }
+
+    &__field {
+      @include dashboard-form-field;
+    }
+
+    &__label {
+      @include dashboard-form-label;
+    }
+
+    &__input {
+      @include dashboard-form-input;
+    }
+
+    &__error-message {
+      padding: var(--ms-01) var(--ms-0);
+      color: var(--soft-red);
+      font-size: var(--ms-0);
+      background: var(--dashboard-error-bg);
+      border: 1px solid var(--dashboard-error-border);
+      border-radius: var(--ms-01);
+      margin-bottom: var(--ms-0);
+    }
+  }
+}
+
+body:not(:has(.user-dashboard)) dialog.popup .dashboard-compact-modal__title {
+  @include public-modal-title;
+}

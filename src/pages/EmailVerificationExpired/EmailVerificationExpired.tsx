@@ -66,6 +66,7 @@ export default function EmailVerificationExpired() {
         label: loading ? copy.submitting : resendLabel,
         onClick: handleSendNewLink,
         disabled: loading || isCoolingDown,
+        loading,
       }}
       secondaryAction={{
         label: copy.backToLogin,

@@ -159,43 +159,14 @@
   }
 
   &__actions {
-    @include dashboard-modal.dashboard-modal-dialog-buttons(
-      $font-size: var(--dashboard-font-size),
-      $line-height: 1.35
-    );
-
     display: flex;
     gap: var(--ms-01);
     margin-top: 0.15rem;
   }
 
-  &__button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+  &__action {
     flex: 1;
-    min-height: 2.75rem;
-    margin: 0 !important;
-    text-transform: none !important;
-    letter-spacing: normal !important;
-
-    &:focus-visible {
-      outline: 2px solid var(--dark-greenish-yellow);
-      outline-offset: 2px;
-    }
-
-    &:disabled {
-      cursor: not-allowed;
-      opacity: 0.55;
-    }
-  }
-
-  &__button--secondary {
-    @include dashboard-btn-secondary($margin: 0);
-  }
-
-  &__button--primary {
-    @include dashboard-btn-primary($margin: 0);
+    min-width: 0;
   }
 
   &__footer-link {

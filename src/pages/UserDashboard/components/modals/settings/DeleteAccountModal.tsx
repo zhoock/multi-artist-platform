@@ -141,8 +141,6 @@ export function DeleteAccountModal({ isOpen, onClose, onDeleted, copy }: DeleteA
             </div>
           </form>
 
-          <div className="dashboard-compact-modal__divider" aria-hidden="true" />
-
           <footer className="dashboard-modal-footer dashboard-compact-modal__footer">
             <DashboardButton as={PopupCloseButton} variant="outline" disabled={loading}>
               {copy.cancel}

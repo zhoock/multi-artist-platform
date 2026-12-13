@@ -165,7 +165,7 @@
     color: var(--dashboard-text-secondary);
     background: transparent;
     border: 1px solid transparent;
-    border-radius: var(--ms-02);
+    border-radius: var(--dashboard-btn-radius);
     cursor: pointer;
     transition:
       color 150ms ease,

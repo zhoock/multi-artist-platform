@@ -10,6 +10,7 @@ import { useArchiveAccessModal } from '@shared/lib/archiveAccessModal';
 import { useArtistPageBuilderNav } from '@shared/ui/artistPageBuilder/useArtistPageBuilderNav';
 import { SubscriberContentLockIcon } from '@shared/ui/icons/SubscriberContentLockIcon';
 import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
+import { DashboardButton } from '@shared/ui/dashboard';
 import { ArchiveApiError } from '@shared/api/archive';
 
 import {
@@ -34,10 +35,10 @@ type Props = {
 function ArchiveButtonLayoutPlaceholder({ label }: { label: string }) {
   return (
     <div className="artist-archive-button artist-archive-button--layout-placeholder" aria-hidden>
-      <span className="artist-archive-button__btn">
+      <DashboardButton type="button" variant="primary" tabIndex={-1}>
         <SubscriberContentLockIcon className="artist-archive-button__lock-icon" size={14} />
-        <span>{label}</span>
-      </span>
+        {label}
+      </DashboardButton>
     </div>
   );
 }
@@ -147,8 +148,9 @@ export function ArtistArchiveButton({ artistUserId, monetizationEnabled = false 
     return null;
   }
 
-  const isDisabled =
+  const isBusy =
     buttonState === 'loading' || buttonState === 'adding' || buttonState === 'activating';
+  const variant = buttonState === 'in_collection_active' ? 'outline' : 'primary';
 
   const buttonLabel =
     buttonState === 'loading'
@@ -170,13 +172,12 @@ export function ArtistArchiveButton({ artistUserId, monetizationEnabled = false 
   return (
     <>
       <div className="artist-archive-button">
-        <button
+        <DashboardButton
           type="button"
-          className={`artist-archive-button__btn artist-archive-button__btn--${buttonState}`}
-          disabled={isDisabled}
-          aria-busy={
-            buttonState === 'loading' || buttonState === 'adding' || buttonState === 'activating'
-          }
+          variant={variant}
+          disabled={isBusy}
+          loading={buttonState === 'adding' || buttonState === 'activating'}
+          aria-busy={isBusy}
           onClick={handleClick}
         >
           {buttonState === 'can_add' ? (
@@ -192,8 +193,8 @@ export function ArtistArchiveButton({ artistUserId, monetizationEnabled = false 
               <CheckIcon {...dashboardActionIconProps({ size: 14 })} />
             </span>
           ) : null}
-          <span>{buttonLabel}</span>
-        </button>
+          {buttonLabel}
+        </DashboardButton>
 
         {error ? (
           <button

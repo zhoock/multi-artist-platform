@@ -1,6 +1,6 @@
 import { useState, FormEvent } from 'react';
 import { Mail as MailIcon } from 'lucide-react';
-import { Popup, PopupCloseButton } from '@shared/ui/popup';
+import { Popup } from '@shared/ui/popup';
 import { changeVerificationEmail, refreshAuthSession } from '@shared/lib/auth';
 import { useAuthSessionUser } from '@shared/lib/hooks/useAuthSessionUser';
 import { useFocusOnOpen } from '@shared/lib/hooks/useFocusOnOpen';
@@ -10,8 +10,10 @@ import {
   resolveVerificationEmailSend,
 } from '@shared/lib/emailVerification';
 import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
+import { ModalCloseButton } from '@shared/ui/modal';
 import { ModalCloseIcon } from '@shared/ui/icons/ModalCloseIcon';
-import './VerifyEmailModal.style.scss';
+import { DashboardButton } from '@shared/ui/dashboard';
+import './ChangeEmailModal.style.scss';
 
 interface ChangeEmailModalProps {
   isOpen: boolean;
@@ -50,7 +52,6 @@ export function ChangeEmailModal({ isOpen, onBack, onClose }: ChangeEmailModalPr
       return;
     }
     if (resolution.kind === 'already-verified') {
-      // Nothing to change — sync session and close the modal so banner/onboarding self-hide.
       void refreshAuthSession();
       onBack();
       return;
@@ -63,67 +64,66 @@ export function ChangeEmailModal({ isOpen, onBack, onClose }: ChangeEmailModalPr
     : copy.sendVerificationEmail;
 
   return (
-    <Popup
-      isActive={isOpen}
-      onClose={onClose}
-      closeBlocked={loading}
-      bgColor="rgba(var(--deep-black-rgb) / 95%)"
-    >
-      <div className="verify-email-modal">
-        <form className="verify-email-modal__container" onSubmit={handleSubmit} noValidate>
-          <div className="verify-email-modal__header">
-            <div className="verify-email-modal__title-row">
-              <span className="verify-email-modal__icon" aria-hidden="true">
+    <Popup isActive={isOpen} onClose={onClose} closeBlocked={loading}>
+      <div className="dashboard-compact-modal change-email-modal">
+        <form className="dashboard-compact-modal__card" onSubmit={handleSubmit} noValidate>
+          <header className="dashboard-compact-modal__header">
+            <div className="dashboard-compact-modal__title-row">
+              <span className="change-email-modal__icon" aria-hidden="true">
                 <MailIcon {...dashboardActionIconProps({ size: 22, strokeWidth: 1.75 })} />
               </span>
-              <h2 className="verify-email-modal__title">{copy.changeEmailTitle}</h2>
+              <h2 className="dashboard-compact-modal__title">{copy.changeEmailTitle}</h2>
             </div>
-            <PopupCloseButton
-              className="verify-email-modal__close"
+            <ModalCloseButton
+              className="dashboard-compact-modal__close"
+              onClick={onClose}
               disabled={loading}
               aria-label={copy.close}
             >
               <ModalCloseIcon />
-            </PopupCloseButton>
+            </ModalCloseButton>
+          </header>
+
+          <div className="dashboard-compact-modal__body">
+            <p className="dashboard-compact-modal__message--secondary">{copy.changeEmailBody}</p>
+
+            {error ? (
+              <div className="change-email-modal__error-message" role="alert">
+                {error}
+              </div>
+            ) : null}
+
+            <div className="change-email-modal__field">
+              <label htmlFor="change-verification-email" className="change-email-modal__label">
+                {copy.newEmailLabel}
+              </label>
+              <input
+                ref={emailInputRef}
+                id="change-verification-email"
+                type="email"
+                className="change-email-modal__input"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder={copy.newEmailPlaceholder}
+                autoComplete="email"
+                disabled={loading}
+              />
+            </div>
           </div>
 
-          <p className="verify-email-modal__message">{copy.changeEmailBody}</p>
-          {error ? <div className="verify-email-modal__error">{error}</div> : null}
-
-          <div className="verify-email-modal__field">
-            <label htmlFor="change-verification-email" className="verify-email-modal__label">
-              {copy.newEmailLabel}
-            </label>
-            <input
-              ref={emailInputRef}
-              id="change-verification-email"
-              type="email"
-              className="verify-email-modal__input"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder={copy.newEmailPlaceholder}
-              autoComplete="email"
-              disabled={loading}
-            />
-          </div>
-
-          <div className="verify-email-modal__actions">
-            <button
-              type="button"
-              className="verify-email-modal__button verify-email-modal__button--secondary"
-              onClick={onBack}
-              disabled={loading}
-            >
+          <footer className="dashboard-modal-footer dashboard-compact-modal__footer">
+            <DashboardButton type="button" variant="outline" onClick={onBack} disabled={loading}>
               {copy.back}
-            </button>
-            <button
+            </DashboardButton>
+            <DashboardButton
               type="submit"
-              className="verify-email-modal__button verify-email-modal__button--primary"
+              variant="primary"
               disabled={loading || isCoolingDown}
+              loading={loading}
             >
               {loading ? copy.submitting : submitLabel}
-            </button>
-          </div>
+            </DashboardButton>
+          </footer>
         </form>
       </div>
     </Popup>

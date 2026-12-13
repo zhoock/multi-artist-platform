@@ -9,6 +9,7 @@ import { getEmailVerificationOnboardingBody } from './getEmailVerificationOnboar
 import { useEmailVerificationCopy } from './useEmailVerificationCopy';
 import { useResendCooldown } from './useResendCooldown';
 import { resolveVerificationEmailSend } from './resolveVerificationEmailSendResult';
+import { DashboardButton } from '@shared/ui/dashboard';
 import './EmailVerificationOnboarding.scss';
 
 type EmailVerificationOnboardingProps = {
@@ -108,15 +109,17 @@ export function EmailVerificationOnboarding({ context }: EmailVerificationOnboar
           </div>
         ) : null}
 
-        <button
+        <DashboardButton
           type="button"
+          variant="primary"
           className="email-verification-onboarding__button"
           onClick={handleSend}
           disabled={loading || isCoolingDown}
+          loading={loading}
         >
           <SendIcon />
           <span>{loading ? copy.submitting : sendLabel}</span>
-        </button>
+        </DashboardButton>
 
         {user?.email ? (
           <p className="email-verification-onboarding__footnote">
