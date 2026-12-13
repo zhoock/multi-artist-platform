@@ -200,41 +200,16 @@
     box-sizing: border-box;
   }
 
-  // Same header grid as `public-fullscreen-text` (About): title aligns with body gutter, not a centered card.
   &__header {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    flex-shrink: 0;
-    align-items: center;
-    padding-block: var(--ms-0);
-    padding-block-start: max(var(--ms-0), env(safe-area-inset-top, 0px));
-    padding-inline: max(var(--ms-1), env(safe-area-inset-left, 0px))
-      max(var(--ms-1), env(safe-area-inset-right, 0px));
-    border-block-end: 1px solid var(--hr-color, #3d3c3a);
-    background: var(--main-background-color, #20201d);
+    @include dashboard-modal.map-modal-header-bar-fullscreen;
   }
 
   &__header-main {
-    grid-column: 1 / -1;
-    grid-row: 1;
-    display: flex;
-    justify-content: flex-start;
-    min-inline-size: 0;
-    inline-size: 100%;
-
-    // Full-row grid cell sits under the close control in column 2; without this,
-    // the title shell captures pointer/touch before the later sibling close button.
-    pointer-events: none;
-
-    > * {
-      pointer-events: auto;
-    }
+    @include dashboard-modal.map-modal-header-main;
   }
 
   &__title {
-    margin: 0;
-
-    @include public-modal-title;
+    @include dashboard-modal.map-modal-header-title($color: var(--link-color-hover, #ffffff));
   }
 
   &__count {
@@ -244,14 +219,9 @@
   }
 
   &__close {
-    grid-column: 2;
-    grid-row: 1;
-    position: relative;
-    z-index: 1;
-    pointer-events: auto;
     appearance: none;
 
-    @include dashboard-modal.dashboard-settings-modal-close;
+    @include dashboard-modal.map-modal-header-close;
   }
 
   &__body {
@@ -306,19 +276,10 @@
     margin-block-start: var(--ms-01);
   }
 
-  // Single horizontal gutter via `__column`, not header + column (narrow viewports).
   @media (width < 768px) {
-    &__header {
-      padding-inline: 0;
-    }
-
-    &__close {
-      margin-inline-end: max(var(--ms-1), env(safe-area-inset-right, 0px));
-    }
-
     &__column {
-      padding-inline: max(var(--ms-1), env(safe-area-inset-left, 0px))
-        max(var(--ms-1), env(safe-area-inset-right, 0px));
+      padding-inline: max(var(--ms-2), env(safe-area-inset-left, 0px))
+        max(var(--ms-2), env(safe-area-inset-right, 0px));
     }
   }
 }

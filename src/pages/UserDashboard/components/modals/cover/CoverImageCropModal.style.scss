@@ -20,11 +20,7 @@
   }
 
   &__header {
-    @include dashboard-modal-header(
-      $padding: var(--ms-1) var(--ms-2),
-      $border-bottom: var(--dashboard-card-border),
-      $flex-shrink: 0
-    );
+    @include map-modal-header-bar($border-bottom: var(--dashboard-card-border));
   }
 
   &__title {
@@ -32,7 +28,7 @@
   }
 
   &__close {
-    @include dashboard-settings-modal-close;
+    @include map-modal-header-close;
   }
 
   &__instruction {

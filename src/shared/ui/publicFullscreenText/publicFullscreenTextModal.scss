@@ -1,52 +1,6 @@
 @use '../../../scss/abstracts/mixins' as *;
 
-// Text reader: same header metrics as Comments; title column spans full row so it aligns with body.
-.album-comments-fullscreen.public-fullscreen-text {
-  .album-comments-fullscreen__header {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-  }
-
-  .album-comments-fullscreen__header-main {
-    grid-column: 1 / -1;
-    grid-row: 1;
-    display: flex;
-    justify-content: flex-start;
-    min-inline-size: 0;
-    inline-size: 100%;
-    pointer-events: none;
-
-    > * {
-      pointer-events: auto;
-    }
-  }
-
-  .album-comments-fullscreen__close {
-    grid-column: 2;
-    grid-row: 1;
-    position: relative;
-    z-index: 1;
-    pointer-events: auto;
-  }
-
-  // Header has extra padding-inline vs body; on narrow screens the title column shifts left of body text.
-  @media (width < 768px) {
-    .album-comments-fullscreen__header {
-      padding-inline: 0;
-    }
-
-    .album-comments-fullscreen__column {
-      padding-inline: max(var(--ms-1), env(safe-area-inset-left, 0px))
-        max(var(--ms-1), env(safe-area-inset-right, 0px));
-    }
-
-    .album-comments-fullscreen__close {
-      margin-inline-end: max(var(--ms-1), env(safe-area-inset-right, 0px));
-    }
-  }
-}
-
+// Fullscreen text reader reuses album-comments fullscreen header shell (MAP map-modal-header-*).
 .public-fullscreen-text__body {
   color: var(--text-color, #dddddd);
   font-size: var(--ms-0);

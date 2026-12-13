@@ -49,11 +49,14 @@ dialog.popup:has(.user-dashboard) {
 
   .user-dashboard {
     display: flex;
+    width: 100%;
     font-size: var(--dashboard-font-size);
+    line-height: 1.2;
     align-items: center;
     justify-content: center;
+    box-sizing: border-box;
+    max-width: 100%;
     min-height: 100vh;
-    line-height: 1.2;
 
     @include dashboard-fullscreen-shell {
       flex-direction: column;

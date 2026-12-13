@@ -103,47 +103,49 @@ export function VerifyEmailModal({ isOpen, onContinueLater, onClose }: VerifyEma
             </PopupCloseButton>
           </div>
 
-          <p className="verify-email-modal__message">{copy.verifyBody}</p>
-          {user?.email ? <p className="verify-email-modal__email">{user.email}</p> : null}
-          {success ? (
-            <div className="verify-email-modal__success" role="status" aria-live="polite">
-              <span className="verify-email-modal__success-icon" aria-hidden="true">
-                <CheckIcon />
-              </span>
-              <div className="verify-email-modal__success-copy">
-                <p className="verify-email-modal__success-title">{copy.verificationSentTitle}</p>
-                <p className="verify-email-modal__success-body">{copy.verificationSentBody}</p>
+          <div className="verify-email-modal__body">
+            <p className="verify-email-modal__message">{copy.verifyBody}</p>
+            {user?.email ? <p className="verify-email-modal__email">{user.email}</p> : null}
+            {success ? (
+              <div className="verify-email-modal__success" role="status" aria-live="polite">
+                <span className="verify-email-modal__success-icon" aria-hidden="true">
+                  <CheckIcon />
+                </span>
+                <div className="verify-email-modal__success-copy">
+                  <p className="verify-email-modal__success-title">{copy.verificationSentTitle}</p>
+                  <p className="verify-email-modal__success-body">{copy.verificationSentBody}</p>
+                </div>
               </div>
-            </div>
-          ) : null}
-          {error ? (
-            <div className="verify-email-modal__error" role="alert">
-              {error}
-            </div>
-          ) : null}
+            ) : null}
+            {error ? (
+              <div className="verify-email-modal__error" role="alert">
+                {error}
+              </div>
+            ) : null}
 
-          <div className="verify-email-modal__actions">
-            <button
-              type="button"
-              className="verify-email-modal__button verify-email-modal__button--secondary"
-              onClick={() => setShowChangeEmail(true)}
-              disabled={loading}
-            >
-              {copy.changeEmail}
-            </button>
-            <button
-              type="button"
-              className="verify-email-modal__button verify-email-modal__button--primary"
-              onClick={handleResend}
-              disabled={loading || isCoolingDown}
-            >
-              {loading ? copy.submitting : resendLabel}
-            </button>
+            <div className="verify-email-modal__actions">
+              <button
+                type="button"
+                className="verify-email-modal__button verify-email-modal__button--secondary"
+                onClick={() => setShowChangeEmail(true)}
+                disabled={loading}
+              >
+                {copy.changeEmail}
+              </button>
+              <button
+                type="button"
+                className="verify-email-modal__button verify-email-modal__button--primary"
+                onClick={handleResend}
+                disabled={loading || isCoolingDown}
+              >
+                {loading ? copy.submitting : resendLabel}
+              </button>
+            </div>
+
+            <PopupCloseButton type="button" className="verify-email-modal__footer-link">
+              {copy.continueLater}
+            </PopupCloseButton>
           </div>
-
-          <PopupCloseButton type="button" className="verify-email-modal__footer-link">
-            {copy.continueLater}
-          </PopupCloseButton>
         </div>
       </div>
     </Popup>

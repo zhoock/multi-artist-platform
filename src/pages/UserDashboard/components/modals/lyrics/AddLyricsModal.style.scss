@@ -15,12 +15,7 @@ dialog {
     &__header {
       flex-shrink: 0;
 
-      @include dashboard-modal-header(
-        $gap: var(--ms-0),
-        $padding: var(--ms-1) var(--ms-2),
-        $border-bottom: var(--dashboard-divider),
-        $background: var(--dashboard-card-bg)
-      );
+      @include map-modal-header-bar;
     }
 
     &__header-main {
@@ -55,7 +50,7 @@ dialog {
     }
 
     &__close {
-      @include dashboard-settings-modal-close;
+      @include map-modal-header-close;
     }
 
     &__preview-button {

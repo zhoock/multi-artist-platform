@@ -292,16 +292,18 @@ export function AuthPage() {
             <div
               className={`auth-page__container${showRoleSelection ? ' auth-page__container--wide' : ''}`}
             >
-              <h2 id="auth-page-title" className="visually-hidden">
-                {mode === 'register'
-                  ? 'Create account'
-                  : mode === 'forgot'
-                    ? 'Reset password'
-                    : 'Sign in'}
-              </h2>
-              <PopupCloseButton className="auth-page__close" aria-label="Закрыть">
-                <ModalCloseIcon />
-              </PopupCloseButton>
+              <header className="auth-page__header">
+                <h2 id="auth-page-title" className="visually-hidden">
+                  {mode === 'register'
+                    ? 'Create account'
+                    : mode === 'forgot'
+                      ? 'Reset password'
+                      : 'Sign in'}
+                </h2>
+                <PopupCloseButton className="auth-page__header-close" aria-label="Закрыть">
+                  <ModalCloseIcon />
+                </PopupCloseButton>
+              </header>
               {sessionExpiredMessage ? (
                 <p className="auth-page__session-notice" role="status">
                   {sessionExpiredMessage}

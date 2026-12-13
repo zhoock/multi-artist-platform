@@ -249,13 +249,7 @@ dialog {
       top: 0;
       z-index: 10;
 
-      @include dashboard-modal-header(
-        $justify-content: space-between,
-        $gap: var(--ms-0),
-        $padding: var(--ms-1) var(--ms-1),
-        $border-bottom: var(--dashboard-divider),
-        $background: var(--dashboard-card-bg)
-      );
+      @include map-modal-header-bar($padding-inline: var(--ms-1));
     }
 
     &__header-end {
@@ -266,7 +260,7 @@ dialog {
     }
 
     &__close {
-      @include dashboard-settings-modal-close;
+      @include map-modal-header-close;
     }
 
     &__status {

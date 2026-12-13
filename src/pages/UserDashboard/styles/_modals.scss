@@ -13,18 +13,15 @@ dialog {
       }
 
       &__header {
-        @include dashboard-modal-header(
-          $padding: var(--ms-1) var(--ms-2),
-          $border-bottom: var(--dashboard-divider)
-        );
+        @include map-modal-header-bar;
       }
 
       &__close {
-        @include dashboard-settings-modal-close;
+        @include map-modal-header-close;
       }
 
       &__title {
-        @include dashboard-modal-title($margin: 0, $padding: 0);
+        @include map-modal-header-title;
       }
 
       &__content {

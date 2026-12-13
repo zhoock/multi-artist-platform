@@ -152,41 +152,45 @@ export function ListenerWelcomeModal({ dialogRef, open, onDismiss }: ListenerWel
       closeOnBackdropClick
     >
       <div className="listener-welcome-modal__panel">
-        <button
-          type="button"
-          className="listener-welcome-modal__close"
-          onClick={handleDismiss}
-          aria-label={copy.close}
-        >
-          <ModalCloseIcon />
-        </button>
+        <header className="listener-welcome-modal__header">
+          <button
+            type="button"
+            className="listener-welcome-modal__close"
+            onClick={handleDismiss}
+            aria-label={copy.close}
+          >
+            <ModalCloseIcon />
+          </button>
+        </header>
 
-        <h2 id="listener-welcome-title" className="listener-welcome-modal__title">
-          {copy.welcomePrefix}
-          <span className="listener-welcome-modal__site-name">{copy.siteName}</span>
-        </h2>
+        <div className="listener-welcome-modal__body">
+          <h2 id="listener-welcome-title" className="listener-welcome-modal__title">
+            {copy.welcomePrefix}
+            <span className="listener-welcome-modal__site-name">{copy.siteName}</span>
+          </h2>
 
-        <div className="listener-welcome-modal__divider" aria-hidden="true" />
+          <div className="listener-welcome-modal__divider" aria-hidden="true" />
 
-        <p className="listener-welcome-modal__subtitle">{copy.subtitle}</p>
+          <p className="listener-welcome-modal__subtitle">{copy.subtitle}</p>
 
-        <ul className="listener-welcome-modal__features">
-          {features.map((feature) => (
-            <li key={feature.id} className="listener-welcome-modal__feature">
-              <span className="listener-welcome-modal__feature-icon">
-                <FeatureIcon name={feature.id} />
-              </span>
-              <span>{feature.label}</span>
-            </li>
-          ))}
-        </ul>
+          <ul className="listener-welcome-modal__features">
+            {features.map((feature) => (
+              <li key={feature.id} className="listener-welcome-modal__feature">
+                <span className="listener-welcome-modal__feature-icon">
+                  <FeatureIcon name={feature.id} />
+                </span>
+                <span>{feature.label}</span>
+              </li>
+            ))}
+          </ul>
 
-        <button type="button" className="listener-welcome-modal__cta" onClick={handleDismiss}>
-          {copy.startExploring}
-          <span className="listener-welcome-modal__cta-arrow" aria-hidden="true">
-            →
-          </span>
-        </button>
+          <button type="button" className="listener-welcome-modal__cta" onClick={handleDismiss}>
+            {copy.startExploring}
+            <span className="listener-welcome-modal__cta-arrow" aria-hidden="true">
+              →
+            </span>
+          </button>
+        </div>
       </div>
     </LocalModal>
   );

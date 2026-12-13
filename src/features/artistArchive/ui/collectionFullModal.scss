@@ -11,26 +11,23 @@ dialog {
     background: transparent;
 
     &__card {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
       text-align: center;
     }
 
     &__header {
-      position: relative;
-      min-height: calc(var(--ms-1) * 1.5);
-      margin-block-end: var(--ms-01);
+      @include dashboard-modal.map-modal-header-bar-public;
 
-      .add-artist-to-archive-modal__close {
-        position: absolute;
-        top: 0;
-        right: 0;
-        margin-inline-start: 0;
-      }
+      justify-content: flex-end;
     }
 
     &__icon-wrap {
       display: flex;
       justify-content: center;
-      margin-block-end: var(--ms-01);
+      margin-block: var(--ms-01) var(--ms-01);
+      padding-inline: var(--ms-2);
     }
 
     &__icon {
@@ -38,17 +35,13 @@ dialog {
     }
 
     &__title {
-      margin: 0 0 var(--ms-01);
-      padding: 0;
-      color: var(--dashboard-text-primary);
-      line-height: 1.25;
+      margin: 0 var(--ms-2) var(--ms-01);
 
-      @include dashboard-isolate-heading;
-      @include public-modal-title;
+      @include dashboard-modal.map-modal-header-title($color: var(--dashboard-text-primary));
     }
 
     &__message {
-      margin: 0 0 var(--ms-1);
+      margin: 0 var(--ms-2) var(--ms-1);
       color: var(--dashboard-text-secondary);
       font-size: var(--type-compact);
       line-height: 1.45;
@@ -58,6 +51,7 @@ dialog {
       display: flex;
       flex-direction: column;
       gap: var(--ms-01);
+      padding: 0 var(--ms-2) var(--ms-1);
     }
 
     &__action {
@@ -68,6 +62,10 @@ dialog {
       width: 100%;
 
       @include dashboard-btn-ghost($margin: 0);
+    }
+
+    .add-artist-to-archive-modal__close {
+      @include dashboard-modal.map-modal-header-close;
     }
   }
 }

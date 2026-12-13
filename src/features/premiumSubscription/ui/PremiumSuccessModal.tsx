@@ -148,73 +148,77 @@ export function PremiumSuccessModalView({ dialogRef, open, onClose }: Props) {
       onClose={dismiss}
     >
       <div className="premium-success-modal__panel">
-        <button
-          type="button"
-          className="premium-success-modal__close"
-          aria-label={closeLabel}
-          onClick={dismiss}
-        >
-          <ModalCloseIcon />
-        </button>
+        <header className="premium-success-modal__header">
+          <button
+            type="button"
+            className="premium-success-modal__close"
+            aria-label={closeLabel}
+            onClick={dismiss}
+          >
+            <ModalCloseIcon />
+          </button>
+        </header>
 
-        <div className="premium-success-modal__icon-wrap">
-          <IconPremiumSuccess className="premium-success-modal__icon" />
-        </div>
+        <div className="premium-success-modal__body">
+          <div className="premium-success-modal__icon-wrap">
+            <IconPremiumSuccess className="premium-success-modal__icon" />
+          </div>
 
-        <h2 id="premium-success-modal-title" className="premium-success-modal__title">
-          {title}
-        </h2>
-        {planLabel ? <p className="premium-success-modal__plan">{planLabel}</p> : null}
-        <p className="premium-success-modal__subtitle">{subtitle}</p>
+          <h2 id="premium-success-modal-title" className="premium-success-modal__title">
+            {title}
+          </h2>
+          {planLabel ? <p className="premium-success-modal__plan">{planLabel}</p> : null}
+          <p className="premium-success-modal__subtitle">{subtitle}</p>
 
-        {artist ? (
-          <div className="premium-success-modal__artist">
-            <div className="premium-success-modal__artist-cover">
-              {artist.cover ? (
-                <img src={artist.cover} alt="" loading="lazy" decoding="async" />
-              ) : (
-                <span className="premium-success-modal__artist-cover-fallback" aria-hidden>
-                  {artist.name.charAt(0).toUpperCase()}
+          {artist ? (
+            <div className="premium-success-modal__artist">
+              <div className="premium-success-modal__artist-cover">
+                {artist.cover ? (
+                  <img src={artist.cover} alt="" loading="lazy" decoding="async" />
+                ) : (
+                  <span className="premium-success-modal__artist-cover-fallback" aria-hidden>
+                    {artist.name.charAt(0).toUpperCase()}
+                  </span>
+                )}
+              </div>
+              <div className="premium-success-modal__artist-meta">
+                <span className="premium-success-modal__artist-name">{artist.name}</span>
+                <span className="premium-success-modal__artist-genre">{artist.genreLabel}</span>
+              </div>
+              {artistInArchive ? (
+                <span className="premium-success-modal__artist-added" aria-live="polite">
+                  ✓
                 </span>
+              ) : (
+                <button
+                  type="button"
+                  className="premium-success-modal__artist-add"
+                  disabled={adding || !isPremium}
+                  aria-busy={adding}
+                  onClick={() => void handleAdd()}
+                >
+                  + {addLabel}
+                </button>
               )}
             </div>
-            <div className="premium-success-modal__artist-meta">
-              <span className="premium-success-modal__artist-name">{artist.name}</span>
-              <span className="premium-success-modal__artist-genre">{artist.genreLabel}</span>
-            </div>
-            {artistInArchive ? (
-              <span className="premium-success-modal__artist-added" aria-live="polite">
-                ✓
-              </span>
-            ) : (
-              <button
-                type="button"
-                className="premium-success-modal__artist-add"
-                disabled={adding || !isPremium}
-                aria-busy={adding}
-                onClick={() => void handleAdd()}
-              >
-                + {addLabel}
-              </button>
-            )}
+          ) : null}
+
+          {addError ? (
+            <p className="premium-success-modal__error" role="alert">
+              {addError}
+            </p>
+          ) : null}
+
+          <p className="premium-success-modal__slots-hint">{slotsHint}</p>
+
+          <div className="premium-success-modal__actions">
+            <button type="button" className="premium-success-modal__cta" onClick={handleGoArchive}>
+              {goArchiveLabel}
+            </button>
+            <button type="button" className="premium-success-modal__secondary" onClick={dismiss}>
+              {maybeLaterLabel}
+            </button>
           </div>
-        ) : null}
-
-        {addError ? (
-          <p className="premium-success-modal__error" role="alert">
-            {addError}
-          </p>
-        ) : null}
-
-        <p className="premium-success-modal__slots-hint">{slotsHint}</p>
-
-        <div className="premium-success-modal__actions">
-          <button type="button" className="premium-success-modal__cta" onClick={handleGoArchive}>
-            {goArchiveLabel}
-          </button>
-          <button type="button" className="premium-success-modal__secondary" onClick={dismiss}>
-            {maybeLaterLabel}
-          </button>
         </div>
       </div>
     </LocalModal>

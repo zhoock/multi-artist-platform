@@ -5,25 +5,36 @@
   max-width: calc(100vw - 1.5rem);
 
   &__panel {
-    @include public-compact-panel-shell;
+    @include public-compact-panel-shell($padding: 0);
+
+    overflow: hidden;
+  }
+
+  &__header {
+    @include dashboard-modal.map-modal-header-bar-public(
+      $background: var(--main-background-color),
+      $border-bottom: rgb(255 255 255 / 10%)
+    );
+
+    justify-content: flex-end;
+  }
+
+  &__body {
+    padding: var(--ms-1) var(--ms-2) var(--ms-0);
+    text-align: center;
   }
 
   &__close {
-    position: absolute;
-    top: var(--ms-01);
-    right: var(--ms-01);
-
-    @include dashboard-modal.dashboard-settings-modal-close;
+    @include dashboard-modal.map-modal-header-close;
   }
 
   &__title {
     margin: 0 0 var(--ms-01);
-    padding-inline-end: 2rem;
     color: rgb(255 255 255 / 88%);
     line-height: 1.35;
     text-align: center;
 
-    @include public-modal-title;
+    @include dashboard-modal.map-modal-header-title($color: rgb(255 255 255 / 88%));
   }
 
   &__site-name {

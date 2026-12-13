@@ -7,19 +7,30 @@
   &__panel {
     @include public-compact-panel-shell(
       $width: min(24rem, calc(100vw - 1.5rem)),
+      $padding: 0,
       $border: 1px solid var(--dark-greenish-yellow, #c8b06d),
       $box-shadow: 0 12px 40px rgb(0 0 0 / 50%)
     );
 
+    overflow: hidden;
     text-align: center;
   }
 
-  &__close {
-    position: absolute;
-    top: var(--ms-01);
-    right: var(--ms-01);
+  &__header {
+    @include dashboard-modal.map-modal-header-bar-public(
+      $background: var(--main-background-color),
+      $border-bottom: rgb(255 255 255 / 10%)
+    );
 
-    @include dashboard-modal.dashboard-settings-modal-close;
+    justify-content: flex-end;
+  }
+
+  &__body {
+    padding: var(--ms-1) var(--ms-2) var(--ms-0);
+  }
+
+  &__close {
+    @include dashboard-modal.map-modal-header-close;
   }
 
   &__icon-wrap {
@@ -34,9 +45,8 @@
 
   &__title {
     margin: 0 0 var(--ms-01);
-    color: #ffffff;
 
-    @include public-modal-title;
+    @include dashboard-modal.map-modal-header-title($color: #ffffff);
   }
 
   &__plan {

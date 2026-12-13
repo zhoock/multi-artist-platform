@@ -29,28 +29,15 @@ dialog {
     }
 
     &__header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--ms-01);
-      margin-block-end: var(--ms-01);
+      @include dashboard-modal.map-modal-header-bar-public;
     }
 
     &__title {
-      margin: 0;
-      padding: 0;
-      padding-right: var(--ms-01);
-      color: var(--text-color);
-      font-size: var(--type-heading);
-      line-height: 1.25;
-      min-width: 0;
-      flex: 1;
-
-      @include public-modal-title;
+      @include dashboard-modal.map-modal-header-title($color: var(--text-color));
     }
 
     &__close {
-      @include dashboard-modal.dashboard-settings-modal-close;
+      @include dashboard-modal.map-modal-header-close;
     }
 
     &__message {

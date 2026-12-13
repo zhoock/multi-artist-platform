@@ -19,10 +19,10 @@
   &__container {
     display: flex;
     flex-direction: column;
-    gap: var(--ms-0);
     width: 100%;
     max-width: 500px;
-    padding: 24px;
+    overflow: hidden;
+    padding: 0;
     color: var(--dashboard-text-primary);
     background: var(--dashboard-card-bg);
     border: 1px solid var(--dashboard-card-border);
@@ -36,19 +36,11 @@
   }
 
   &__header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--ms-01);
-    margin-bottom: var(--ms-01);
+    @include dashboard-modal.map-modal-header-bar;
   }
 
   &__title-row {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--ms-01);
-    min-width: 0;
-    flex: 1;
+    @include dashboard-modal.map-modal-header-main;
   }
 
   &__icon {
@@ -67,16 +59,18 @@
   }
 
   &__title {
-    margin: 0;
-    padding: 0;
-    color: var(--text-color);
-    line-height: 1.25;
-
-    @include public-modal-title;
+    @include dashboard-modal.map-modal-header-title;
   }
 
   &__close {
-    @include dashboard-modal.dashboard-settings-modal-close;
+    @include dashboard-modal.map-modal-header-close;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ms-0);
+    padding: var(--ms-1) var(--ms-2);
   }
 
   &__message {

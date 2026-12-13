@@ -22,6 +22,7 @@
     width: 100%;
     max-width: 32rem;
     overflow: hidden;
+    padding: 0;
     color: var(--text-color);
     background: var(--extra-background-color);
     border: 1px solid var(--iron-slate);
@@ -31,34 +32,22 @@
   }
 
   &__header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--ms-01);
-    padding: var(--ms-1) var(--ms-1) var(--ms-0);
+    @include dashboard-modal.map-modal-header-bar-public($padding-inline: var(--ms-1));
   }
 
   &__title {
-    min-width: 0;
-    flex: 1;
-    margin: 0;
-    padding: 0;
-    padding-right: var(--ms-01);
-    color: var(--text-color);
-    line-height: 1.25;
-
-    @include public-modal-title;
+    @include dashboard-modal.map-modal-header-title($color: var(--text-color));
   }
 
   &__close {
-    @include dashboard-modal.dashboard-settings-modal-close;
+    @include dashboard-modal.map-modal-header-close;
   }
 
   &__body {
     display: flex;
     flex-direction: column;
     gap: var(--ms-0);
-    padding: 0 var(--ms-1) var(--ms-0);
+    padding: 0 var(--ms-2) var(--ms-0);
   }
 
   &__messages {

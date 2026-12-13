@@ -60,7 +60,8 @@
   $justify-content: space-between,
   $align-items: center,
   $gap: null,
-  $padding: null,
+  // ~24% less block padding than --ms-1 (φ step: ms-1 − ms-02), horizontal --ms-2
+  $padding: calc(var(--ms-1) - var(--ms-02)) var(--ms-2),
   $border-bottom: null,
   $flex-shrink: null,
   $background: null
@@ -78,9 +79,7 @@
     gap: $gap;
   }
 
-  @if $padding {
-    padding: $padding;
-  }
+  padding: $padding;
 
   @if $border-bottom {
     border-bottom: 1px solid $border-bottom;
@@ -89,6 +88,95 @@
   @if $background {
     background: $background;
   }
+}
+
+// MAP canonical modal header metrics (card + fullscreen shells).
+@mixin map-modal-header-metrics(
+  $border-bottom: var(--dashboard-divider),
+  $background: var(--dashboard-card-bg),
+  $padding-inline: var(--ms-2)
+) {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  padding: calc(var(--ms-1) - var(--ms-02)) $padding-inline;
+  background: $background;
+  border-bottom: 1px solid $border-bottom;
+}
+
+@mixin map-modal-header-bar(
+  $border-bottom: var(--dashboard-divider),
+  $background: var(--dashboard-card-bg),
+  $padding-inline: var(--ms-2)
+) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ms-0);
+
+  @include map-modal-header-metrics(
+    $border-bottom: $border-bottom,
+    $background: $background,
+    $padding-inline: $padding-inline
+  );
+}
+
+@mixin map-modal-header-bar-public(
+  $padding-inline: var(--ms-2),
+  $border-bottom: var(--hr-color, var(--dashboard-divider)),
+  $background: var(--extra-background-color, var(--dashboard-card-bg))
+) {
+  @include map-modal-header-bar(
+    $border-bottom: $border-bottom,
+    $background: $background,
+    $padding-inline: $padding-inline
+  );
+}
+
+@mixin map-modal-header-bar-fullscreen(
+  $border-bottom: var(--hr-color, #3d3c3a),
+  $background: var(--main-background-color, #20201d)
+) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ms-0);
+  box-sizing: border-box;
+  flex-shrink: 0;
+  padding-block: max(calc(var(--ms-1) - var(--ms-02)), env(safe-area-inset-top, 0px))
+    calc(var(--ms-1) - var(--ms-02));
+  padding-inline: max(var(--ms-2), env(safe-area-inset-left, 0px))
+    max(var(--ms-2), env(safe-area-inset-right, 0px));
+  background: $background;
+  border-block-end: 1px solid $border-bottom;
+}
+
+@mixin map-modal-header-main() {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--ms-01);
+  min-width: 0;
+  min-inline-size: 0;
+}
+
+@mixin map-modal-header-title($font-weight: null, $color: null) {
+  @include dashboard-modal-title(
+    $margin: 0,
+    $padding: 0,
+    $font-weight: $font-weight,
+    $line-height: 1.25
+  );
+
+  min-width: 0;
+  flex: 1;
+
+  @if $color {
+    color: $color;
+  }
+}
+
+@mixin map-modal-header-close() {
+  @include dashboard-settings-modal-close;
 }
 
 @mixin dashboard-modal-title(

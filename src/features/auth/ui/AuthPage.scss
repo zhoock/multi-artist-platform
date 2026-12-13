@@ -58,6 +58,16 @@ dialog {
       }
     }
 
+    &__header {
+      @include map-modal-header-bar;
+
+      justify-content: flex-end;
+    }
+
+    &__header-close {
+      @include map-modal-header-close;
+    }
+
     &__session-notice {
       flex-shrink: 0;
       margin: var(--ms-1) var(--ms-2) 0;
@@ -68,15 +78,6 @@ dialog {
       background: rgb(var(--soft-red-rgb) / 18%);
       border: 1px solid rgb(255 120 120 / 35%);
       border-radius: 8px;
-    }
-
-    &__close {
-      position: absolute;
-      top: var(--ms-1);
-      right: var(--ms-2);
-      z-index: 1;
-
-      @include dashboard-settings-modal-close;
     }
   }
 }

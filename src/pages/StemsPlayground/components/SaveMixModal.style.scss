@@ -40,22 +40,15 @@ dialog {
     }
 
     &__header {
-      flex-shrink: 0;
-
-      @include dashboard-modal-header(
-        $gap: var(--ms-0),
-        $padding: var(--ms-1) var(--ms-2),
-        $border-bottom: var(--dashboard-divider),
-        $background: var(--dashboard-card-bg)
-      );
+      @include map-modal-header-bar;
     }
 
     &__title {
-      @include dashboard-modal-title($margin: 0, $padding: 0, $font-weight: 700);
+      @include map-modal-header-title($font-weight: 700);
     }
 
     &__close {
-      @include dashboard-settings-modal-close;
+      @include map-modal-header-close;
     }
 
     &__body {

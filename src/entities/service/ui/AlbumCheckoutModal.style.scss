@@ -48,15 +48,13 @@ dialog {
     }
 
     &__hero {
+      @include map-modal-header-metrics;
+
       display: grid;
-      flex-shrink: 0;
       grid-template-columns: auto minmax(0, 1fr) auto;
       grid-template-areas: 'cover meta close';
       gap: var(--ms-1);
       align-items: center;
-      padding: var(--ms-1) var(--ms-2);
-      border-block-end: 1px solid var(--dashboard-divider);
-      background: var(--dashboard-card-bg);
     }
 
     &__hero-cover {
@@ -102,9 +100,9 @@ dialog {
 
     &__close {
       grid-area: close;
-      align-self: start;
+      align-self: center;
 
-      @include dashboard-settings-modal-close;
+      @include map-modal-header-close;
     }
 
     &__hero-artist,

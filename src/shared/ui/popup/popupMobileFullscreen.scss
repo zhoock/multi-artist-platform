@@ -10,16 +10,18 @@
 }
 
 @include popup-mobile-dialog-selectors {
+  // Nested `<dialog>` nodes (billing/alerts inside dashboard markup) must not turn the
+  // dashboard shell into a local-modal scroll host — it shrinks `.user-dashboard` to min-content.
   &:has(
-    .save-mix-modal,
-    .my-mixes-modal,
-    .dashboard-compact-modal,
-    .subscription-plan-change-modal,
-    .alert-modal,
-    .auth-page,
-    .album-checkout-modal,
-    .verify-email-modal
-  ) {
+      .save-mix-modal,
+      .my-mixes-modal,
+      .dashboard-compact-modal,
+      .subscription-plan-change-modal,
+      .alert-modal,
+      .auth-page,
+      .album-checkout-modal,
+      .verify-email-modal
+    ):not(:has(.user-dashboard)) {
     @include mobile.popup-local-modal-dialog-scroll-host;
     @include mobile.popup-mobile-fullscreen-dialog-host;
 

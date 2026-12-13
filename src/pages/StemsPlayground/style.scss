@@ -773,22 +773,23 @@
 
     &__toggle {
       display: inline-flex;
-      align-items: center;
-      justify-content: center;
       width: 30px;
       height: 30px;
       color: var(--dashboard-btn-secondary-text);
-      font-weight: var(--medium);
+      font-size: var(--type-ui);
       background: transparent;
       border: 1px solid var(--dashboard-btn-secondary-border);
       border-radius: 50%;
-      cursor: pointer;
       transition:
         color var(--dashboard-btn-transition-duration) var(--dashboard-btn-transition-easing),
         background-color var(--dashboard-btn-transition-duration)
           var(--dashboard-btn-transition-easing),
         border-color var(--dashboard-btn-transition-duration) var(--dashboard-btn-transition-easing),
         opacity var(--dashboard-btn-transition-duration) var(--dashboard-btn-transition-easing);
+      align-items: center;
+      justify-content: center;
+      font-weight: var(--medium);
+      cursor: pointer;
 
       @include dashboard-focus-ring;
 

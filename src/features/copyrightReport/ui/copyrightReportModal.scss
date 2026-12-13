@@ -22,9 +22,15 @@
     max-inline-size: var(--copyright-report-content-max);
     min-inline-size: 0;
     margin-inline: auto;
-    padding-inline: max(var(--ms-1), env(safe-area-inset-left, 0px))
-      max(var(--ms-1), env(safe-area-inset-right, 0px));
+    padding-inline: 0;
     box-sizing: border-box;
+  }
+
+  &__header > &__column {
+    flex: 1;
+    min-inline-size: 0;
+    max-inline-size: none;
+    margin-inline: 0;
   }
 
   &__body > &__column {
@@ -36,19 +42,15 @@
   }
 
   &__header {
-    position: relative;
-    flex-shrink: 0;
-    padding-block: var(--ms-0);
-    padding-block-start: max(var(--ms-0), env(safe-area-inset-top, 0px));
-    border-block-end: 1px solid var(--hr-color, #3d3c3a);
-    background: var(--main-background-color, #20201d);
+    @include dashboard-modal.map-modal-header-bar-fullscreen;
+
+    align-items: flex-start;
   }
 
   &__title {
-    margin: 0;
-    line-height: 1.2;
+    @include dashboard-modal.map-modal-header-title($color: var(--link-color-hover, #ffffff));
 
-    @include public-modal-title;
+    flex: none;
   }
 
   &__lead {
@@ -60,13 +62,11 @@
   }
 
   &__close {
-    position: absolute;
-    top: max(var(--ms-0), env(safe-area-inset-top, 0px));
-    right: max(var(--ms-1), env(safe-area-inset-right, 0px));
-    z-index: 1;
+    flex-shrink: 0;
+    align-self: flex-start;
     appearance: none;
 
-    @include dashboard-modal.dashboard-settings-modal-close;
+    @include dashboard-modal.map-modal-header-close;
   }
 
   &__body {
