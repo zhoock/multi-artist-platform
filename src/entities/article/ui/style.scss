@@ -472,6 +472,19 @@
     margin-block-start: var(--ms-0);
   }
 
+  .article__archive-gate--renew {
+    .article__archive-gate-rule + .article__archive-gate-icon,
+    .article__archive-gate-icon + .article__archive-gate-title,
+    .article__archive-gate-title + .article__archive-gate-hint,
+    .article__archive-gate-action + .article__archive-gate-rule {
+      margin-block-start: var(--ms-01);
+    }
+
+    .article__archive-gate-hint + .article__archive-gate-action {
+      margin-block-start: 0;
+    }
+  }
+
   /* Цитата — вставка в стиле музыкальных журналов */
   .article__quote {
     position: relative;
@@ -510,30 +523,10 @@
 }
 
 /* stylelint-disable no-descending-specificity -- ArticlePage wrapper rhythm follows shared `.article` rules */
-// Public ArticlePage: tighter vertical rhythm (~10–20%), design tokens only; not catalog `.articles`.
+// Public ArticlePage: tighter vertical rhythm for body copy only; headings use global `body` styles.
 .article > .wrapper {
   > time {
     margin-block-end: var(--ms-01);
-  }
-
-  > h2 {
-    margin-block-end: var(--ms-0);
-  }
-
-  h4:not([class]) {
-    margin-block-end: var(--ms-01);
-  }
-
-  h3:not([class]) {
-    margin-block: var(--ms-1) var(--ms-01);
-
-    &:first-of-type {
-      margin-block-start: 0;
-    }
-
-    + h4:not([class]) {
-      margin-block-start: 0;
-    }
   }
 
   p {
@@ -550,12 +543,6 @@
     img {
       margin-block-end: 0;
     }
-  }
-
-  // media block → next section: compact gap without tightening in-section caption → h4.
-  .article__media-figure + h3:not([class]),
-  .uncollapse + h3:not([class]) {
-    margin-block-start: var(--ms-0);
   }
 
   .article__media-figure:has(+ h3:not([class])) .article__media-caption {
