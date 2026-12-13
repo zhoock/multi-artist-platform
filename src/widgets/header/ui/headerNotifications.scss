@@ -45,7 +45,7 @@
   inset-inline-end: 2px;
   inline-size: 7px;
   block-size: 7px;
-  background: var(--button-lang-menu-color);
+  background: var(--accent-color);
   border-radius: 50%;
 }
 
@@ -150,6 +150,6 @@
 .header__notifications-row-dot {
   inline-size: 7px;
   block-size: 7px;
-  background: var(--button-lang-menu-color);
+  background: var(--accent-color);
   border-radius: 50%;
 }

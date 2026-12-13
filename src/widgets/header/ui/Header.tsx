@@ -16,6 +16,7 @@ import { House as HouseIcon } from 'lucide-react';
 import { ProfileAvatarMenu } from './ProfileAvatarMenu';
 import { HeaderNotificationsBell } from './HeaderNotificationsBell';
 import { buildLocalizedPublicPath, withLangPrefix } from '@shared/lib/i18n/routeLang';
+import { attachHeaderDropdownOutsideDismiss } from '../lib/headerDropdownOutsideDismiss';
 import './style.scss';
 
 const LANG_OPTIONS: SupportedLang[] = ['en', 'ru'];
@@ -56,17 +57,10 @@ const HeaderComponent = ({
   const [notifOpen, setNotifOpen] = useState(false);
   const langRef = useRef<HTMLDivElement>(null);
 
-  // Закрываем меню языка при клике вне
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      const t = e.target as Node;
-      if (langRef.current && !langRef.current.contains(t)) {
-        setLangOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+    if (!langOpen) return;
+    return attachHeaderDropdownOutsideDismiss(langRef.current, () => setLangOpen(false));
+  }, [langOpen]);
 
   // Смена языка: URL (source of truth на public routes) + Redux; uiDictionary подгружается в Layout
   const changeLang = (newLang: SupportedLang) => {

@@ -22,6 +22,7 @@ import {
 import { usePremiumSubscription } from '@features/premiumSubscription';
 import { formatCollectionMenuSubtitle } from '@shared/lib/payment/subscriptionPlans';
 import { COLLECTION_DASHBOARD_PATH, SUBSCRIPTION_DASHBOARD_PATH } from '@shared/lib/accountType';
+import { attachHeaderDropdownOutsideDismiss } from '../lib/headerDropdownOutsideDismiss';
 import './profileAvatarMenu.scss';
 
 export type ProfileAvatarMenuProps = {
@@ -64,13 +65,9 @@ function ProfileAvatarMenuComponent({
   }, [closeWhenLangMenuOpen, updateOpen]);
 
   useEffect(() => {
-    const onDocMouseDown = (e: MouseEvent) => {
-      const t = e.target as Node;
-      if (wrapRef.current && !wrapRef.current.contains(t)) updateOpen(false);
-    };
-    document.addEventListener('mousedown', onDocMouseDown);
-    return () => document.removeEventListener('mousedown', onDocMouseDown);
-  }, [updateOpen]);
+    if (!menuOpen) return;
+    return attachHeaderDropdownOutsideDismiss(wrapRef.current, () => updateOpen(false));
+  }, [menuOpen, updateOpen]);
 
   useEffect(() => {
     if (!menuOpen) return;

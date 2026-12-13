@@ -20,6 +20,7 @@ import {
   useUserNotificationsLiveRefresh,
 } from '@features/userNotifications';
 import { markUnreadListenerCollectionAddsAsRead } from '@features/userNotifications/lib/markUnreadListenerCollectionAddsAsRead';
+import { attachHeaderDropdownOutsideDismiss } from '../lib/headerDropdownOutsideDismiss';
 import './headerNotifications.scss';
 import '@features/userNotifications/ui/userNotificationList.scss';
 
@@ -104,13 +105,9 @@ function HeaderNotificationsBellComponent({
   }, [closeWhenSiblingMenuOpen, updateOpen]);
 
   useEffect(() => {
-    const onDocMouseDown = (e: MouseEvent) => {
-      const t = e.target as Node;
-      if (wrapRef.current && !wrapRef.current.contains(t)) updateOpen(false);
-    };
-    document.addEventListener('mousedown', onDocMouseDown);
-    return () => document.removeEventListener('mousedown', onDocMouseDown);
-  }, [updateOpen]);
+    if (!open) return;
+    return attachHeaderDropdownOutsideDismiss(wrapRef.current, () => updateOpen(false));
+  }, [open, updateOpen]);
 
   useEffect(() => {
     if (!open) return;
