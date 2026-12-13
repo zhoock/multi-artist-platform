@@ -13,7 +13,7 @@ type MixerBackNavProps = {
 export function MixerBackNav({ onBack, ariaLabel, children }: MixerBackNavProps) {
   return (
     <button type="button" className="mixer-back" onClick={onBack} aria-label={ariaLabel}>
-      <ChevronLeftIcon className="mixer-back__icon" aria-hidden size={20} />
+      <ChevronLeftIcon className="mixer-back__icon" aria-hidden strokeWidth={2} />
       <span className="mixer-back__crumb">{children}</span>
     </button>
   );

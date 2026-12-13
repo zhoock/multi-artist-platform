@@ -46,8 +46,8 @@ import { useMixerCatalog } from './lib/useMixerCatalog';
 import { useMixerNavigation } from './lib/useMixerNavigation';
 import { resolveMixerTrackDeepLinkOutcome } from './lib/applyMixerTrackDeepLink';
 import { readMixerTrackDeepLinkFromSearchParams } from './lib/readMixerTrackDeepLink';
-import { pluralizeTracks, type TrackCountLabels } from './lib/pluralizeTracks';
 import { formatTrackDuration } from './lib/formatTrackDuration';
+import { pluralizeTracks, type TrackCountLabels } from './lib/pluralizeTracks';
 import { MixerAlbumList } from './components/MixerAlbumList';
 import { MixerTrackList } from './components/MixerTrackList';
 import { MixerAlbumListSkeleton } from './components/MixerAlbumListSkeleton';
@@ -593,6 +593,44 @@ export default function StemsPlayground() {
     backToAlbums();
   }, [backToAlbums]);
 
+  const selectedAlbumBackMeta =
+    selectedAlbum != null
+      ? [
+          selectedAlbum.year,
+          selectedAlbum.tracksStatus === 'loaded'
+            ? pluralizeTracks(selectedAlbum.tracks.length, lang, trackCountLabels)
+            : pluralizeTracks(
+                selectedAlbum.listedTrackCount > 0
+                  ? selectedAlbum.listedTrackCount
+                  : selectedAlbum.tracks.length,
+                lang,
+                trackCountLabels
+              ),
+        ]
+          .filter(Boolean)
+          .join(' · ')
+      : '';
+
+  const mixerContextNav = suppressBrowseMixerUi ? null : view === 'albums' ? (
+    <ContextNav mode="artist-only" artistName={siteArtistName} artistTo={artistHubPath} />
+  ) : view === 'tracks' && selectedAlbum ? (
+    <MixerBackNav onBack={handleBackToAlbums} ariaLabel={selectAlbumHint || pageTitle}>
+      <span className="mixer-back__title">{selectedAlbum.title}</span>
+      {selectedAlbumBackMeta ? (
+        <span className="mixer-back__meta">{selectedAlbumBackMeta}</span>
+      ) : null}
+    </MixerBackNav>
+  ) : view === 'mixer' && selectedAlbum && selectedTrack ? (
+    <MixerBackNav onBack={handleBackToTracks} ariaLabel={pageTitle}>
+      <span className="mixer-back__title">{selectedTrack.title}</span>
+      <span className="mixer-back__meta">
+        {[selectedAlbum.title, formatTrackDuration(selectedTrack.duration)]
+          .filter(Boolean)
+          .join(' · ')}
+      </span>
+    </MixerBackNav>
+  ) : null;
+
   const myMixesLabels = {
     title: stems.myMixes ?? 'My mixes',
     empty: stems.noMixes ?? 'No saved mixes yet',
@@ -758,9 +796,7 @@ export default function StemsPlayground() {
       />
 
       <div className="wrapper">
-        {view === 'albums' && !suppressBrowseMixerUi ? (
-          <ContextNav mode="artist-only" artistName={siteArtistName} artistTo={artistHubPath} />
-        ) : null}
+        {mixerContextNav}
 
         <h2>{pageTitle}</h2>
 
@@ -782,25 +818,6 @@ export default function StemsPlayground() {
 
           {view === 'tracks' && !suppressBrowseMixerUi && selectedAlbum && (
             <>
-              <MixerBackNav onBack={handleBackToAlbums} ariaLabel={selectAlbumHint || pageTitle}>
-                <span className="mixer-back__title">{selectedAlbum.title}</span>
-                <span className="mixer-back__meta">
-                  {[
-                    selectedAlbum.year,
-                    selectedAlbum.tracksStatus === 'loaded'
-                      ? pluralizeTracks(selectedAlbum.tracks.length, lang, trackCountLabels)
-                      : pluralizeTracks(
-                          selectedAlbum.listedTrackCount > 0
-                            ? selectedAlbum.listedTrackCount
-                            : selectedAlbum.tracks.length,
-                          lang,
-                          trackCountLabels
-                        ),
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </span>
-              </MixerBackNav>
               {tracksLoadingAlbumId === selectedAlbum.albumId ||
               selectedAlbum.tracksStatus === 'loading' ||
               selectedAlbum.tracksStatus === 'idle' ? (
@@ -827,15 +844,7 @@ export default function StemsPlayground() {
 
           {view === 'mixer' && selectedAlbum && selectedTrack && (
             <>
-              <div className="mixer-track-head">
-                <MixerBackNav onBack={handleBackToTracks} ariaLabel={pageTitle}>
-                  <span className="mixer-back__title">{selectedTrack.title}</span>
-                  <span className="mixer-back__meta">
-                    {[selectedAlbum.title, formatTrackDuration(selectedTrack.duration)]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </span>
-                </MixerBackNav>
+              <div className="mixer-track-head mixer-track-head--toolbar">
                 <div className="mixer-track-head__actions">
                   <DashboardButton variant="outline" onClick={handleSaveClick}>
                     <SaveIcon {...dashboardActionIconProps({ size: 16 })} />
