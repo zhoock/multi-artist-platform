@@ -650,7 +650,7 @@ export default function StemsPlayground() {
   const myMixesLabels = {
     title: stems.myMixes ?? 'My mixes',
     empty: stems.noMixes ?? 'No saved mixes yet',
-    apply: stems.apply ?? 'Apply',
+    loadMix: stems.loadMix ?? 'Load mix',
     delete: stems.delete ?? 'Delete',
     cancel: stems.cancel ?? 'Cancel',
     copyLink: stems.copyLink ?? 'Copy link',

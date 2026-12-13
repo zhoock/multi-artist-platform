@@ -2,8 +2,8 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle as AlertCircleIcon,
+  Import as ImportIcon,
   Link as LinkIcon,
-  Play as PlayIcon,
   Trash2 as TrashIcon,
 } from 'lucide-react';
 import clsx from 'clsx';
@@ -22,7 +22,7 @@ import './MyMixesModal.style.scss';
 export type MyMixesModalLabels = {
   title: string;
   empty: string;
-  apply: string;
+  loadMix: string;
   delete: string;
   cancel: string;
   copyLink: string;
@@ -62,7 +62,7 @@ function formatDeleteDescription(template: string, mixName: string): string {
   return template.replace('{name}', mixName);
 }
 
-/** Список сохранённых миксов с действиями Apply / Delete / Copy Link. */
+/** Список сохранённых миксов с действиями Load / Delete / Copy Link. */
 export function MyMixesModal({
   isOpen,
   mixes,
@@ -162,10 +162,10 @@ export function MyMixesModal({
                               <DashboardButton
                                 variant="icon"
                                 onClick={() => onApply(mix)}
-                                aria-label={labels.apply}
-                                title={labels.apply}
+                                aria-label={labels.loadMix}
+                                title={labels.loadMix}
                               >
-                                <PlayIcon {...dashboardActionIconProps()} />
+                                <ImportIcon {...dashboardActionIconProps()} />
                               </DashboardButton>
                               <DashboardButton
                                 variant="icon"
