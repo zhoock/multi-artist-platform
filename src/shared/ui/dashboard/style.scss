@@ -124,6 +124,12 @@
   letter-spacing: normal;
   text-decoration: none;
 
+  &--full-width {
+    align-self: stretch;
+    width: 100%;
+    max-width: 100%;
+  }
+
   &--primary {
     display: inline-flex;
     align-items: center;
@@ -213,6 +219,15 @@
 
 .dashboard-modal-footer {
   @include dashboard-modal-footer;
+}
+
+.dashboard-modal-action-row {
+  @include dashboard-modal-action-row;
+}
+
+// All popups/dialogs: compact dashboard actions (overrides legacy width: 100% on modal CTAs).
+dialog:not(.toast-viewport-layer, .toast-top-layer) {
+  @include dashboard-modal-button-layout-defaults;
 }
 
 .dashboard-expandable-row-trigger {

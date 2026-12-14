@@ -160,12 +160,13 @@
 
   &__actions {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     gap: var(--ms-01);
     margin-top: 0.15rem;
   }
 
   &__action {
-    flex: 1;
     min-width: 0;
   }
 

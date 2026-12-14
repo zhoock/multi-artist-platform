@@ -197,11 +197,6 @@ dialog {
       justify-content: flex-end;
       gap: var(--ms-01);
       margin-top: var(--ms-01);
-
-      @include popup-mobile.popup-mobile-fullscreen-breakpoint {
-        flex-direction: column;
-        align-items: stretch;
-      }
     }
 
     &__button {
@@ -213,10 +208,6 @@ dialog {
       margin: 0 !important;
       text-transform: none !important;
       letter-spacing: normal !important;
-
-      @include popup-mobile.popup-mobile-fullscreen-breakpoint {
-        inline-size: 100%;
-      }
 
       &:focus-visible {
         outline: 2px solid var(--dark-greenish-yellow);

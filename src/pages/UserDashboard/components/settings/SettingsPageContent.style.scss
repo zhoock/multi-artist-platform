@@ -202,11 +202,7 @@
 
     &__avatar-actions {
       flex-flow: column nowrap;
-      align-items: stretch;
-
-      .dashboard-button {
-        width: 100%;
-      }
+      align-items: flex-end;
     }
 
     &__avatar-hint {
@@ -248,8 +244,7 @@
 
     .dashboard-row--action > .dashboard-button {
       grid-column: auto;
-      justify-self: stretch;
-      width: 100%;
+      justify-self: end;
     }
   }
 }

@@ -665,6 +665,8 @@ export interface IInterface {
       submitting: string;
       hasAccount: string;
       signIn: string;
+      welcomeTitle?: string;
+      welcomeSubtitle?: string;
     };
     emailVerification?: {
       verifyTitle: string;

@@ -11,9 +11,11 @@ type DashboardButtonProps<T extends ElementType = 'button'> = {
   className?: string;
   loading?: boolean;
   destructive?: boolean;
+  /** Full-width inside narrow cards (pricing tier, role picker); default is content width. */
+  fullWidth?: boolean;
 } & Omit<
   ComponentPropsWithoutRef<T>,
-  'as' | 'children' | 'className' | 'variant' | 'loading' | 'destructive'
+  'as' | 'children' | 'className' | 'variant' | 'loading' | 'destructive' | 'fullWidth'
 >;
 
 export function DashboardButton<T extends ElementType = 'button'>({
@@ -23,6 +25,7 @@ export function DashboardButton<T extends ElementType = 'button'>({
   className,
   loading = false,
   destructive = false,
+  fullWidth = false,
   ...rest
 }: DashboardButtonProps<T>) {
   const Component = (as ?? 'button') as ElementType;
@@ -40,6 +43,7 @@ export function DashboardButton<T extends ElementType = 'button'>({
         `dashboard-button--${variant}`,
         loading && 'dashboard-button--loading',
         destructive && 'dashboard-button--destructive',
+        fullWidth && 'dashboard-button--full-width',
         className
       )}
     >

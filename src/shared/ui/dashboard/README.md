@@ -17,6 +17,9 @@
 
 Плюс CSS-класс `.dashboard-modal-footer` для футеров модалок.
 
+**Ширина в модалках:** по умолчанию кнопки по содержимому (в т.ч. в `<dialog>`).  
+Исключение — `fullWidth` на `DashboardButton` (`.dashboard-button--full-width`): например CTA тарифа в карточке subscription plan.
+
 **Удаление:** `destructive` + подтверждение с `variant="primary"`.  
 `destructive` — только для delete / remove / disconnect / потери данных. Logout, Cancel, Download — обычный `outline`.
 

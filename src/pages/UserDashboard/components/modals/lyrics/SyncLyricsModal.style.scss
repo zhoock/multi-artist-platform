@@ -574,15 +574,11 @@ dialog {
       }
 
       &__actions-bar {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
         gap: var(--ms-0);
         width: 100%;
-
-        .sync-lyrics-modal__button {
-          width: 100%;
-          justify-content: center;
-        }
       }
     }
 

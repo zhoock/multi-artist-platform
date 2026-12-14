@@ -11,6 +11,7 @@ import './ForgotPasswordForm.scss';
 interface ForgotPasswordFormProps {
   onBackToLogin: () => void;
   initialEmail?: string;
+  onPhaseChange?: (phase: 'form' | 'sent') => void;
 }
 
 function MailIcon() {
@@ -50,7 +51,11 @@ function MailIcon() {
   );
 }
 
-export function ForgotPasswordForm({ onBackToLogin, initialEmail = '' }: ForgotPasswordFormProps) {
+export function ForgotPasswordForm({
+  onBackToLogin,
+  initialEmail = '',
+  onPhaseChange,
+}: ForgotPasswordFormProps) {
   const { lang } = useLang();
   const ui = useAppSelector((state) => selectUiDictionaryFirst(state, lang));
 
@@ -116,6 +121,7 @@ export function ForgotPasswordForm({ onBackToLogin, initialEmail = '' }: ForgotP
       return;
     }
     setSent(true);
+    onPhaseChange?.('sent');
   };
 
   if (sent) {
@@ -125,7 +131,6 @@ export function ForgotPasswordForm({ onBackToLogin, initialEmail = '' }: ForgotP
           <MailIcon />
           <span className="forgot-password-success__icon-dot" aria-hidden="true" />
         </div>
-        <h2 className="auth-form__title forgot-password-success__title">{copy.sentTitle}</h2>
         <p className="forgot-password-success__body">{copy.sentBody}</p>
         <DashboardButton
           type="button"
@@ -146,7 +151,6 @@ export function ForgotPasswordForm({ onBackToLogin, initialEmail = '' }: ForgotP
       method="post"
       noValidate
     >
-      <h2 className="auth-form__title">{copy.title}</h2>
       <p className="forgot-password-form__body">{copy.body}</p>
 
       {error && <div className="auth-form__error">{error}</div>}

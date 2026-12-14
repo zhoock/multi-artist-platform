@@ -5,6 +5,8 @@
 // Auth popup shell matches Save mix (`dashboard-modal-shell` + `dashboard-modal-panel` card).
 
 dialog {
+  @include dashboard-modal-dialog-buttons;
+
   h1,
   h2,
   h3,
@@ -67,8 +69,10 @@ dialog {
 
     &__header {
       @include map-modal-header-bar;
+    }
 
-      justify-content: flex-end;
+    &__header-title {
+      @include map-modal-header-title;
     }
 
     &__header-close {

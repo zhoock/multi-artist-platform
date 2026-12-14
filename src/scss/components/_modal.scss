@@ -15,6 +15,8 @@
   h6 {
     @include dashboard.dashboard-isolate-heading;
   }
+
+  @include dashboard.dashboard-modal-button-layout-defaults;
 }
 
 @mixin dashboard-modal-shell($padding: var(--ms-2), $background: transparent) {

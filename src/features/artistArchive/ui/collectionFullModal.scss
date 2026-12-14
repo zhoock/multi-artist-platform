@@ -49,13 +49,10 @@ dialog {
 
     &__actions {
       display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
+      justify-content: flex-end;
       gap: var(--ms-01);
       padding: 0 var(--ms-2) var(--ms-1);
-    }
-
-    &__action {
-      width: 100%;
     }
 
     .add-artist-to-archive-modal__close {

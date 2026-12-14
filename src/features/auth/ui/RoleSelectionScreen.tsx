@@ -124,7 +124,6 @@ export function RoleSelectionScreen({ onSelect, onSwitchToLogin }: RoleSelection
   return (
     <div className="role-selection">
       <div className="role-selection__intro">
-        <h2 className="role-selection__title">{copy.welcomeTitle}</h2>
         <p className="role-selection__subtitle">{copy.welcomeSubtitle}</p>
       </div>
 

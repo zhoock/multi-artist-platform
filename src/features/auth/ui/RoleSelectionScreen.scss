@@ -14,14 +14,6 @@
     text-align: center;
   }
 
-  &__title {
-    margin: 0 0 var(--ms-01);
-    color: var(--text-color);
-    font-family: var(--base-accent-font, inherit);
-
-    @include public-modal-title;
-  }
-
   &__subtitle {
     margin: 0;
     color: var(--warm-concrete);
@@ -141,8 +133,6 @@
   }
 
   &__cta {
-    width: 100%;
-    max-width: 100%;
     min-width: 0;
     white-space: normal;
     line-height: 1.35;

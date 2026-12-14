@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import {
   useNavigate,
   useSearchParams,
@@ -44,6 +44,7 @@ import { RoleSelectionScreen } from './RoleSelectionScreen';
 import { VerifyEmailModal } from './VerifyEmailModal';
 import { ForgotPasswordForm } from './ForgotPasswordForm';
 import type { AccountType } from '@shared/lib/accountType';
+import { resolveAuthPageHeaderTitle, type AuthPageHeaderScreen } from './authPageHeaderTitle';
 import './AuthPage.scss';
 import './RoleSelectionScreen.scss';
 
@@ -113,6 +114,7 @@ export function AuthPage() {
   const [registerStep, setRegisterStep] = useState<RegisterStep>('role');
   const [selectedAccountType, setSelectedAccountType] = useState<AccountType>('listener');
   const [forgotInitialEmail, setForgotInitialEmail] = useState('');
+  const [forgotPasswordPhase, setForgotPasswordPhase] = useState<'form' | 'sent'>('form');
   const [showVerifyEmailModal, setShowVerifyEmailModal] = useState(() =>
     Boolean((location.state as { showVerifyEmail?: boolean } | null)?.showVerifyEmail)
   );
@@ -212,6 +214,12 @@ export function AuthPage() {
   }, [searchParams]);
 
   useEffect(() => {
+    if (mode !== 'forgot') {
+      setForgotPasswordPhase('form');
+    }
+  }, [mode]);
+
+  useEffect(() => {
     if (isAuthenticated() && !showVerifyEmailModal && !needsVerification) {
       void finishPostAuthNavigation();
     }
@@ -221,6 +229,19 @@ export function AuthPage() {
   // Scroll-lock вешается ДО early return, иначе нарушим rules-of-hooks.
   const isHidden = isAuthenticated() && !showVerifyEmailModal && !needsVerification;
   const showAuthForm = !showVerifyEmailModal && !isHidden;
+  const showRoleSelection = mode === 'register' && registerStep === 'role';
+
+  const headerScreen = useMemo((): AuthPageHeaderScreen => {
+    if (mode === 'login') return { kind: 'login' };
+    if (mode === 'forgot') return { kind: 'forgot', phase: forgotPasswordPhase };
+    if (showRoleSelection) return { kind: 'register-role' };
+    return { kind: 'register-form', accountType: selectedAccountType };
+  }, [mode, forgotPasswordPhase, showRoleSelection, selectedAccountType]);
+
+  const headerTitle = useMemo(
+    () => resolveAuthPageHeaderTitle(lang, ui, headerScreen),
+    [lang, ui, headerScreen]
+  );
 
   const handleCloseAuth = useCallback(() => {
     if (postAuthNavigationStartedRef.current) return;
@@ -269,8 +290,6 @@ export function AuthPage() {
     finishPostAuthNavigation();
   };
 
-  const showRoleSelection = mode === 'register' && registerStep === 'role';
-
   return (
     <>
       <NoindexHelmet />
@@ -293,12 +312,8 @@ export function AuthPage() {
               className={`auth-page__container${showRoleSelection ? ' auth-page__container--wide' : ''}`}
             >
               <header className="auth-page__header">
-                <h2 id="auth-page-title" className="visually-hidden">
-                  {mode === 'register'
-                    ? 'Create account'
-                    : mode === 'forgot'
-                      ? 'Reset password'
-                      : 'Sign in'}
+                <h2 id="auth-page-title" className="auth-page__header-title">
+                  {headerTitle}
                 </h2>
                 <PopupCloseButton className="auth-page__header-close" aria-label="Закрыть">
                   <ModalCloseIcon />
@@ -325,6 +340,7 @@ export function AuthPage() {
                 <ForgotPasswordForm
                   initialEmail={forgotInitialEmail}
                   onBackToLogin={() => setMode('login')}
+                  onPhaseChange={setForgotPasswordPhase}
                 />
               ) : showRoleSelection ? (
                 <RoleSelectionScreen

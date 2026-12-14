@@ -89,6 +89,7 @@ export function SubscriptionPlanCard({
       <DashboardButton
         type="button"
         variant={buttonVariant}
+        fullWidth
         className="subscription-plan-modal__plan-cta"
         disabled={isButtonDisabled}
         loading={isLoading}

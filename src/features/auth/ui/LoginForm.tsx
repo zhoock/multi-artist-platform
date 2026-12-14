@@ -95,8 +95,6 @@ export function LoginForm({ onSuccess, onSwitchToRegister, onForgotPassword }: L
 
   return (
     <form className="auth-form" onSubmit={handleSubmit} method="post" autoComplete="on" noValidate>
-      <h2 className="auth-form__title">{copy.title}</h2>
-
       {error && <div className="auth-form__error">{error}</div>}
 
       <div className="auth-form__field">

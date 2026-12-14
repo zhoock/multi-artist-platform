@@ -543,6 +543,25 @@ $ms-4: 123.363px; // 6.854rem;
   text-align: left;
 }
 
+// Modal / popup actions: compact buttons unless `.dashboard-button--full-width`.
+@mixin dashboard-modal-button-layout-defaults {
+  .dashboard-button:not(.dashboard-button--full-width) {
+    width: auto;
+    max-width: 100%;
+    flex: 0 0 auto;
+  }
+}
+
+@mixin dashboard-modal-action-row($justify: flex-end, $gap: var(--ms-0)) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: $justify;
+  gap: $gap;
+
+  @include dashboard-modal-button-layout-defaults;
+}
+
 @mixin dashboard-modal-footer(
   $padding: var(--ms-01) var(--ms-1),
   $border-color: var(--dashboard-divider),
@@ -550,6 +569,7 @@ $ms-4: 123.363px; // 6.854rem;
 ) {
   display: flex;
   flex-shrink: 0;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: var(--ms-0);
@@ -557,6 +577,8 @@ $ms-4: 123.363px; // 6.854rem;
   margin-top: $margin-top;
   border-top: 1px solid $border-color;
   background: var(--dashboard-card-bg);
+
+  @include dashboard-modal-button-layout-defaults;
 
   > .dashboard-button,
   > button {

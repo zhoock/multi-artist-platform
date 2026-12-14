@@ -59,6 +59,18 @@ describe('DashboardButton', () => {
     expect(container.querySelector('.dashboard-button--destructive')).toBeTruthy();
   });
 
+  it('renders fullWidth modifier when requested', () => {
+    render(
+      <DashboardButton variant="primary" fullWidth onClick={() => undefined}>
+        Continue
+      </DashboardButton>
+    );
+
+    expect(screen.getByRole('button', { name: 'Continue' }).className).toContain(
+      'dashboard-button--full-width'
+    );
+  });
+
   it('supports polymorphic Link', () => {
     render(
       <MemoryRouter>

@@ -199,8 +199,6 @@ export function RegisterForm({
         </button>
       ) : null}
 
-      <h2 className="auth-form__title">{copy.title}</h2>
-
       {error && <div className="auth-form__error">{error}</div>}
 
       <div className="auth-form__field">

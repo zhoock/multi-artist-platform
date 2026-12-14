@@ -20,6 +20,8 @@
   }
 
   &__body {
+    display: flex;
+    flex-direction: column;
     padding: var(--ms-1) var(--ms-2) var(--ms-0);
     text-align: center;
   }
@@ -97,7 +99,7 @@
   }
 
   &__cta {
-    width: 100%;
+    align-self: flex-end;
     text-transform: none;
     letter-spacing: normal;
 
