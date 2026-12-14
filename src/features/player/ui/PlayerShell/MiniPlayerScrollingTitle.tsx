@@ -1,7 +1,19 @@
-import type { CSSProperties } from 'react';
+import type { ChangeEvent, CSSProperties, PointerEvent, RefObject } from 'react';
 import clsx from 'clsx';
 
 import { useMiniPlayerTitleMarquee } from '@features/player/lib/useMiniPlayerTitleMarquee';
+
+type MiniPlayerProgressProps = {
+  progress: number;
+  progressInputRef: RefObject<HTMLInputElement>;
+  progressAriaLabel: string;
+  seekEnabled: boolean;
+  onProgressChange: (event: ChangeEvent<HTMLInputElement>) => void;
+  onProgressPointerDown: (event: PointerEvent<HTMLInputElement>) => void;
+  onProgressPointerMove: (event: PointerEvent<HTMLInputElement>) => void;
+  onProgressPointerUp: (event: PointerEvent<HTMLInputElement>) => void;
+  onProgressPointerCancel: (event: PointerEvent<HTMLInputElement>) => void;
+};
 
 type MiniPlayerScrollingTitleProps = {
   hoverTitle: string;
@@ -9,6 +21,7 @@ type MiniPlayerScrollingTitleProps = {
   artistLabel: string;
   trackLabel: string;
   compactTitle: string;
+  progress: MiniPlayerProgressProps;
 };
 
 type TitleSegmentProps = {
@@ -60,6 +73,7 @@ export function MiniPlayerScrollingTitle({
   artistLabel,
   trackLabel,
   compactTitle,
+  progress,
 }: MiniPlayerScrollingTitleProps) {
   const contentKey = showTitleStack ? `${artistLabel}\u0000${trackLabel}` : compactTitle.trim();
 
@@ -119,6 +133,27 @@ export function MiniPlayerScrollingTitle({
           </span>
         </span>
       </span>
+      <input
+        ref={progress.progressInputRef}
+        className="mini-player__progress"
+        type="range"
+        min={0}
+        max={100}
+        step={0.1}
+        value={progress.progress}
+        disabled={!progress.seekEnabled}
+        aria-label={progress.progressAriaLabel}
+        onChange={progress.onProgressChange}
+        onInput={progress.onProgressChange}
+        onClick={(event) => event.stopPropagation()}
+        onPointerDown={(event) => {
+          event.stopPropagation();
+          progress.onProgressPointerDown(event);
+        }}
+        onPointerMove={progress.onProgressPointerMove}
+        onPointerUp={progress.onProgressPointerUp}
+        onPointerCancel={progress.onProgressPointerCancel}
+      />
     </span>
   );
 }

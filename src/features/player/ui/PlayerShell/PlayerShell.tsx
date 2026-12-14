@@ -68,6 +68,7 @@ import {
   playerAmbientBackgroundDependencyKey,
   resolvePlayerAmbientBackgroundGradient,
 } from '@features/player/lib/playerAmbientBackground';
+import { useMiniPlayerSeek } from '@features/player/lib/useMiniPlayerSeek';
 
 const DEFAULT_BG = 'rgba(var(--extra-background-color-rgb) / 80%)';
 
@@ -115,6 +116,7 @@ export const PlayerShell: React.FC = () => {
   const currentTrack = useAppSelector(playerSelectors.selectCurrentTrack);
   const isPlaying = useAppSelector(playerSelectors.selectIsPlaying);
   const time = useAppSelector(playerSelectors.selectTime);
+  const progress = useAppSelector(playerSelectors.selectProgress);
   const isSeeking = useAppSelector(playerSelectors.selectIsSeeking);
   const hasPlaylist = useAppSelector(playerSelectors.selectHasPlaylist);
   const sourceLocation = useAppSelector(playerSelectors.selectSourceLocation);
@@ -470,6 +472,34 @@ export const PlayerShell: React.FC = () => {
     }, 150);
   }, [dispatch, handleNext, isPlaying]);
 
+  const miniPlayerSeek = useMiniPlayerSeek({
+    isPlaying,
+    time,
+    progress,
+    isSeekingRef,
+    seekProtectionUntilRef,
+  });
+
+  const miniPlayerProgressControl = useMemo(
+    () => ({
+      progress: miniPlayerSeek.displayProgress,
+      seekEnabled: Number.isFinite(time.duration) && time.duration > 0,
+      progressInputRef: miniPlayerSeek.progressInputRef,
+      onProgressChange: miniPlayerSeek.handleProgressChange,
+      onProgressPointerDown: miniPlayerSeek.progressPointerHandlers.onPointerDown,
+      onProgressPointerMove: miniPlayerSeek.progressPointerHandlers.onPointerMove,
+      onProgressPointerUp: miniPlayerSeek.progressPointerHandlers.onPointerUp,
+      onProgressPointerCancel: miniPlayerSeek.progressPointerHandlers.onPointerCancel,
+    }),
+    [
+      miniPlayerSeek.displayProgress,
+      time.duration,
+      miniPlayerSeek.progressInputRef,
+      miniPlayerSeek.handleProgressChange,
+      miniPlayerSeek.progressPointerHandlers,
+    ]
+  );
+
   const forwardHandlers = useMemo(
     () => ({
       onMouseDown: (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -771,6 +801,7 @@ export const PlayerShell: React.FC = () => {
             contextMenuButtonRef={contextMenuButtonRef}
             onOpenContextMenu={handleToggleContextMenu}
             contextMenuOpen={contextMenuOpen}
+            progressControl={miniPlayerProgressControl}
           />
           <MiniPlayerContextMenu
             open={contextMenuOpen}

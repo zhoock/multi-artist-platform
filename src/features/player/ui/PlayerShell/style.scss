@@ -6,6 +6,8 @@
   --mini-player-transport-size: 48px;
   --mini-player-cover-size: 40px;
   --mini-player-chrome-inline: var(--ms-0, 12px);
+  --mini-player-progress-fill: var(--light-grey, #dddddd);
+  --mini-player-progress-track: var(--wave-progress-fill);
 
   position: fixed;
   inset-inline: 0;
@@ -70,12 +72,14 @@
 
   &__title {
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
     flex: 1;
     margin: 0;
     min-width: 0;
     block-size: var(--mini-player-cover-size);
-    font-size: var(--type-ui);
+    font-size: var(--type-compact);
   }
 
   &__title-line {
@@ -117,7 +121,8 @@
     overflow: hidden;
     inline-size: 100%;
     min-inline-size: 0;
-    block-size: 100%;
+    flex: 1 1 auto;
+    min-block-size: 0;
 
     &--marquee {
       mask-image: linear-gradient(
@@ -185,6 +190,87 @@
     min-inline-size: max-content;
   }
 
+  &__progress {
+    --progress-width: 0%;
+    --mini-player-progress-thickness: calc(var(--ms-02) * 0.65 * 0.82);
+
+    display: none;
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(
+      to right,
+      var(--mini-player-progress-fill) var(--progress-width),
+      var(--mini-player-progress-track) var(--progress-width)
+    );
+    border: none;
+    border-radius: var(--mini-player-progress-thickness);
+    inline-size: 100%;
+    block-size: var(--ms-02);
+    appearance: none;
+    cursor: pointer;
+    touch-action: none;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 100% var(--mini-player-progress-thickness);
+
+    &::-webkit-slider-runnable-track {
+      block-size: var(--mini-player-progress-thickness);
+      background: transparent;
+      border: none;
+      border-radius: var(--mini-player-progress-thickness);
+    }
+
+    &::-moz-range-track {
+      block-size: var(--mini-player-progress-thickness);
+      background: transparent;
+      border: none;
+      border-radius: var(--mini-player-progress-thickness);
+    }
+
+    &::-webkit-slider-thumb {
+      appearance: none;
+      inline-size: var(--ms-0);
+      block-size: var(--ms-0);
+      margin-block-start: calc((var(--mini-player-progress-thickness) - var(--ms-0)) / 2);
+      background: var(--mini-player-progress-fill);
+      border: none;
+      border-radius: 50%;
+      opacity: 0;
+    }
+
+    &::-moz-range-thumb {
+      inline-size: var(--ms-0);
+      block-size: var(--ms-0);
+      background: var(--mini-player-progress-fill);
+      border: none;
+      border-radius: 50%;
+      opacity: 0;
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.5;
+    }
+
+    @include breakpoint(tablet) {
+      position: absolute;
+      display: block;
+      inset-inline: 0;
+      inset-block-end: 0;
+    }
+  }
+
+  @include breakpoint(tablet) {
+    &__title {
+      position: relative;
+      overflow: hidden;
+    }
+
+    &__title-viewport {
+      padding-block-end: calc(var(--ms-02) + var(--ms-02));
+    }
+  }
+
   &__expand {
     display: flex;
     flex: 1;
@@ -215,7 +301,7 @@
       $color: var(--mini-player-button, var(--mini-player-text, var(--black, #000000))),
       $background: transparent,
       $hover-color: var(--mini-player-button, var(--mini-player-text, var(--black, #000000))),
-      $hover-background: rgb(255 255 255 / 18%),
+      $hover-background: var(--mini-player-progress-track),
       $margin: 0,
       $padding: 0,
       $border-radius: 50%
@@ -254,7 +340,6 @@
     }
 
     &:active {
-      background-color: rgb(255 255 255 / 10%);
       transform: scale(0.85);
     }
 
@@ -264,6 +349,7 @@
       }
 
       &:active {
+        background-color: var(--mini-player-progress-fill);
         transform: scale(0.9);
       }
     }
@@ -305,10 +391,6 @@
 
     &__expand {
       gap: var(--ms-01);
-    }
-
-    &__title {
-      font-size: var(--type-compact);
     }
 
     &__controls {

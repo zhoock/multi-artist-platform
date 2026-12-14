@@ -27,6 +27,17 @@ const noopForwardHandlers = {
   onTouchEnd: jest.fn(),
 };
 
+const noopProgressControl = {
+  progress: 35,
+  seekEnabled: true,
+  progressInputRef: { current: null },
+  onProgressChange: jest.fn(),
+  onProgressPointerDown: jest.fn(),
+  onProgressPointerMove: jest.fn(),
+  onProgressPointerUp: jest.fn(),
+  onProgressPointerCancel: jest.fn(),
+};
+
 describe('MiniPlayer accessibility', () => {
   beforeEach(() => {
     mockUseAppSelector.mockReturnValue(null);
@@ -42,6 +53,7 @@ describe('MiniPlayer accessibility', () => {
         onToggle={jest.fn()}
         onExpand={jest.fn()}
         forwardHandlers={noopForwardHandlers}
+        progressControl={noopProgressControl}
       />
     );
 
@@ -62,6 +74,7 @@ describe('MiniPlayer accessibility', () => {
         onToggle={jest.fn()}
         onExpand={onExpand}
         forwardHandlers={noopForwardHandlers}
+        progressControl={noopProgressControl}
       />
     );
 
@@ -81,6 +94,7 @@ describe('MiniPlayer accessibility', () => {
         onToggle={jest.fn()}
         onExpand={jest.fn()}
         forwardHandlers={noopForwardHandlers}
+        progressControl={noopProgressControl}
       />
     );
 
@@ -100,6 +114,7 @@ describe('MiniPlayer accessibility', () => {
         onToggle={jest.fn()}
         onExpand={jest.fn()}
         forwardHandlers={noopForwardHandlers}
+        progressControl={noopProgressControl}
       />
     );
 
@@ -125,6 +140,7 @@ describe('MiniPlayer accessibility', () => {
         onExpand={onExpand}
         forwardHandlers={noopForwardHandlers}
         onOpenContextMenu={onOpenContextMenu}
+        progressControl={noopProgressControl}
       />
     );
 
@@ -156,6 +172,7 @@ describe('MiniPlayer accessibility', () => {
         onToggle={jest.fn()}
         onExpand={jest.fn()}
         forwardHandlers={noopForwardHandlers}
+        progressControl={noopProgressControl}
       />
     );
 
@@ -168,9 +185,27 @@ describe('MiniPlayer accessibility', () => {
         onToggle={jest.fn()}
         onExpand={jest.fn()}
         forwardHandlers={noopForwardHandlers}
+        progressControl={noopProgressControl}
       />
     );
 
     expect(screen.getByRole('button', { name: 'Pause' })).toBeTruthy();
+  });
+
+  test('renders track progress range with accessible name', () => {
+    mockUseLang.mockReturnValue({ lang: 'en', setLang: jest.fn() });
+
+    render(
+      <MiniPlayer
+        title="Track"
+        isPlaying={false}
+        onToggle={jest.fn()}
+        onExpand={jest.fn()}
+        forwardHandlers={noopForwardHandlers}
+        progressControl={noopProgressControl}
+      />
+    );
+
+    expect(screen.getByRole('slider', { name: 'Track position' })).toBeTruthy();
   });
 });

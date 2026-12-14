@@ -1,5 +1,11 @@
 // src/features/player/ui/PlayerShell/MiniPlayer.tsx
-import React, { useCallback, useMemo } from 'react';
+import React, {
+  useCallback,
+  useMemo,
+  type ChangeEvent,
+  type PointerEvent,
+  type RefObject,
+} from 'react';
 import clsx from 'clsx';
 import { MoreHorizontal, Pause, Play, SkipForward } from 'lucide-react';
 import AlbumCover from '@entities/album/ui/AlbumCover';
@@ -29,6 +35,17 @@ interface ForwardHandlers {
   onTouchEnd: (event: React.TouchEvent<HTMLButtonElement>) => void;
 }
 
+type MiniPlayerProgressControlProps = {
+  progress: number;
+  seekEnabled: boolean;
+  progressInputRef: RefObject<HTMLInputElement>;
+  onProgressChange: (event: ChangeEvent<HTMLInputElement>) => void;
+  onProgressPointerDown: (event: PointerEvent<HTMLInputElement>) => void;
+  onProgressPointerMove: (event: PointerEvent<HTMLInputElement>) => void;
+  onProgressPointerUp: (event: PointerEvent<HTMLInputElement>) => void;
+  onProgressPointerCancel: (event: PointerEvent<HTMLInputElement>) => void;
+};
+
 interface MiniPlayerProps {
   /** Fallback single-line label when artist metadata is missing. */
   title: string;
@@ -44,6 +61,7 @@ interface MiniPlayerProps {
   contextMenuButtonRef?: React.Ref<HTMLButtonElement>;
   onOpenContextMenu?: () => void;
   contextMenuOpen?: boolean;
+  progressControl: MiniPlayerProgressControlProps;
 }
 
 export const MiniPlayer: React.FC<MiniPlayerProps> = ({
@@ -59,11 +77,13 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
   contextMenuButtonRef,
   onOpenContextMenu,
   contextMenuOpen = false,
+  progressControl,
 }) => {
   const { lang } = useLang();
   const ui = useAppSelector((state) => selectPlayerUiForA11y(state, lang));
   const labels = useMemo(() => getPlayerA11yLabels(lang, ui), [lang, ui]);
   const contextMenuLabels = useMemo(() => getMiniPlayerContextMenuLabels(lang, ui), [lang, ui]);
+  const progressAriaLabel = lang === 'en' ? 'Track position' : 'Позиция трека';
 
   const artistLabel = artist?.trim() ?? '';
   const trackLabel = useMemo(() => {
@@ -117,6 +137,17 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
           artistLabel={artistLabel}
           trackLabel={trackLabel}
           compactTitle={title}
+          progress={{
+            progress: progressControl.progress,
+            progressInputRef: progressControl.progressInputRef,
+            progressAriaLabel,
+            seekEnabled: progressControl.seekEnabled,
+            onProgressChange: progressControl.onProgressChange,
+            onProgressPointerDown: progressControl.onProgressPointerDown,
+            onProgressPointerMove: progressControl.onProgressPointerMove,
+            onProgressPointerUp: progressControl.onProgressPointerUp,
+            onProgressPointerCancel: progressControl.onProgressPointerCancel,
+          }}
         />
       </button>
 

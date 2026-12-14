@@ -60,6 +60,16 @@ describe('display-only album cover image sources', () => {
         onToggle={jest.fn()}
         onExpand={jest.fn()}
         forwardHandlers={noopForwardHandlers}
+        progressControl={{
+          progress: 0,
+          seekEnabled: false,
+          progressInputRef: { current: null },
+          onProgressChange: jest.fn(),
+          onProgressPointerDown: jest.fn(),
+          onProgressPointerMove: jest.fn(),
+          onProgressPointerUp: jest.fn(),
+          onProgressPointerCancel: jest.fn(),
+        }}
       />
     );
 
