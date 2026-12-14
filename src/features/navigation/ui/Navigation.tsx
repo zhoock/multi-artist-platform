@@ -9,6 +9,7 @@ import { useAppSelector } from '@shared/lib/hooks/useAppSelector';
 import { selectUiDictionaryFirst } from '@shared/model/uiDictionary';
 import { selectPublicArtistSlug } from '@shared/model/currentArtist';
 import { isHelpLoaderPath } from '@entities/help/lib/helpRouteMatch';
+import { isStemsLoaderPath } from '@routes/loaders/albumsLoader';
 import { buildLocalizedPublicPathWithArtist } from '@shared/lib/seo/publicPagePaths';
 import { useEffectiveSearchParams } from '@shared/lib/hooks/useEffectiveLocation';
 import './style.scss';
@@ -21,6 +22,7 @@ const NavigationComponent = ({ onToggle }: NavigationProps) => {
   const publicArtistSlugFromStore = useAppSelector(selectPublicArtistSlug);
   const publicArtistSlug =
     searchParams.get('artist')?.trim() || publicArtistSlugFromStore?.trim() || null;
+  const mixerNavActive = isStemsLoaderPath(location.pathname);
 
   // UI словарь загружается через loader
 
@@ -52,8 +54,8 @@ const NavigationComponent = ({ onToggle }: NavigationProps) => {
               title={label ?? undefined}
               aria-label={label ?? undefined}
               onClick={onToggle}
-              className={({ isActive, isPending }) =>
-                clsx('header__link', { active: isActive, pending: isPending })
+              className={({ isPending }) =>
+                clsx('header__link', { active: mixerNavActive, pending: isPending })
               }
             >
               <SlidersHorizontalIcon

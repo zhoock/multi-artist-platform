@@ -508,7 +508,6 @@ dialog.popup[open]:has(.player) > .player-fullscreen__close {
   @include dashboard-settings-modal-close;
 
   color: var(--white, #ffffff);
-  border-radius: 50%;
 
   &:hover:not(:disabled) {
     color: var(--white, #ffffff);

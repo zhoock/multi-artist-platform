@@ -13,6 +13,8 @@ export interface CatalogAlbum {
   cover: string;
   releaseDate: string;
   trackCount: number;
+  /** Listable tracks with stems for public Mixer (`stemsTrackCount` from thin catalog API). */
+  stemsTrackCount: number;
   /** Sum of track durations in seconds. */
   duration: number;
   userId: string;
@@ -58,6 +60,10 @@ export function normalizeCatalogAlbum(raw: unknown): CatalogAlbum | null {
     cover: coverImgFromStorageField(v.cover),
     releaseDate: typeof v.releaseDate === 'string' ? v.releaseDate : '',
     trackCount: typeof v.trackCount === 'number' && !Number.isNaN(v.trackCount) ? v.trackCount : 0,
+    stemsTrackCount:
+      typeof v.stemsTrackCount === 'number' && !Number.isNaN(v.stemsTrackCount)
+        ? v.stemsTrackCount
+        : 0,
     duration: typeof v.duration === 'number' && !Number.isNaN(v.duration) ? v.duration : 0,
     userId: typeof v.userId === 'string' ? v.userId : '',
     isPublished: v.isPublished === true,

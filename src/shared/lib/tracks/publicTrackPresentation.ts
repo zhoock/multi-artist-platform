@@ -36,3 +36,15 @@ export function isPublicListedTrack(
     isMixerOnlyTrack(visibility, stemsVisibility)
   );
 }
+
+/** Listed tracks that expose stems in the public Mixer catalog (thin API `stemsTrackCount`). */
+export function isMixerStemCatalogTrack(
+  hasStems: boolean | null | undefined,
+  visibility: unknown,
+  stemsVisibility: unknown,
+  processingStatus: string | null | undefined
+): boolean {
+  if (hasStems !== true) return false;
+  if (normalizeStemsVisibility(stemsVisibility) === 'hidden') return false;
+  return isPublicListedTrack(visibility, stemsVisibility, processingStatus);
+}

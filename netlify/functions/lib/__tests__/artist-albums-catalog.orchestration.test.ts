@@ -313,6 +313,7 @@ describe('artist-albums-catalog orchestration', () => {
             cover: 'cover-key',
             releaseDate: '1965-10-03',
             trackCount: 1,
+            stemsTrackCount: 1,
             duration: 180,
             userId: USER_ID,
             isPublished: true,
@@ -443,6 +444,7 @@ describe('artist-albums-catalog flat join reconstruction', () => {
       cover: 'cover-en',
       releaseDate: '2025-02-20',
       trackCount: 3,
+      stemsTrackCount: 0,
       duration: 60,
       isPublished: true,
       isPublic: true,
@@ -504,7 +506,7 @@ describe('artist-albums-catalog flat join reconstruction', () => {
 
     expect(catalog).toHaveLength(1);
     // One track, and the merge keeps the longest duration rather than summing the locales.
-    expect(catalog[0]).toMatchObject({ trackCount: 1, duration: 200 });
+    expect(catalog[0]).toMatchObject({ trackCount: 1, stemsTrackCount: 0, duration: 200 });
   });
 
   it('merges divergent per-locale visibility to the most open value', async () => {
@@ -537,7 +539,12 @@ describe('artist-albums-catalog flat join reconstruction', () => {
     expect(catalog).toHaveLength(1);
     // Most-open visibility makes it countable; most-open stems_visibility plus OR'd has_stems
     // makes it a stems album.
-    expect(catalog[0]).toMatchObject({ trackCount: 1, duration: 90, hasStems: true });
+    expect(catalog[0]).toMatchObject({
+      trackCount: 1,
+      stemsTrackCount: 1,
+      duration: 90,
+      hasStems: true,
+    });
   });
 
   it('counts stems from a hidden track whose stems stay public', async () => {
@@ -573,7 +580,12 @@ describe('artist-albums-catalog flat join reconstruction', () => {
     // A hidden track stays listable while its stems are open, so it keeps counting and sets
     // hasStems. Only the track hidden on both axes drops out of trackCount / duration, and its
     // has_stems does not reach hasStems either.
-    expect(catalog[0]).toMatchObject({ trackCount: 2, duration: 180, hasStems: true });
+    expect(catalog[0]).toMatchObject({
+      trackCount: 2,
+      stemsTrackCount: 1,
+      duration: 180,
+      hasStems: true,
+    });
   });
 
   it('shows the owner an unpublished album that anonymous viewers never see', async () => {
@@ -604,6 +616,7 @@ describe('artist-albums-catalog flat join reconstruction', () => {
     expect(ownerCatalog[0]).toMatchObject({
       albumId: 'draft',
       trackCount: 1,
+      stemsTrackCount: 0,
       duration: 42,
       isPublished: false,
       isPublic: false,
@@ -666,7 +679,17 @@ describe('artist-albums-catalog flat join reconstruction', () => {
 
     // Album order follows the SQL ORDER BY, not the repeated flat rows.
     expect(catalog.map((a) => a.albumId)).toEqual(['b-album', 'c-album']);
-    expect(catalog[0]).toMatchObject({ title: 'B EN', trackCount: 2, duration: 30 });
-    expect(catalog[1]).toMatchObject({ title: 'C RU', trackCount: 1, duration: 30 });
+    expect(catalog[0]).toMatchObject({
+      title: 'B EN',
+      trackCount: 2,
+      stemsTrackCount: 0,
+      duration: 30,
+    });
+    expect(catalog[1]).toMatchObject({
+      title: 'C RU',
+      trackCount: 1,
+      stemsTrackCount: 0,
+      duration: 30,
+    });
   });
 });

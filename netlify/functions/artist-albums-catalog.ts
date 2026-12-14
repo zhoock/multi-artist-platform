@@ -24,7 +24,10 @@ import { resolveEffectiveContentVisibility } from '../../src/shared/lib/payment/
 import { normalizeTrackVisibility } from '../../src/shared/lib/tracks/trackVisibility';
 import { normalizeStemsVisibility } from '../../src/shared/lib/stems/stemsVisibility';
 import { mergeCatalogTrackLocales } from './lib/mergeCatalogTrackLocales';
-import { isPublicListedTrack } from '../../src/shared/lib/tracks/publicTrackPresentation';
+import {
+  isMixerStemCatalogTrack,
+  isPublicListedTrack,
+} from '../../src/shared/lib/tracks/publicTrackPresentation';
 export interface CatalogAlbumDto {
   albumId: string;
   slug: string;
@@ -32,6 +35,8 @@ export interface CatalogAlbumDto {
   cover: string;
   releaseDate: string;
   trackCount: number;
+  /** Publicly listable tracks with stems available in Mixer (`has_stems`, stems not hidden). */
+  stemsTrackCount: number;
   duration: number;
   userId: string;
   isPublished: boolean;
@@ -313,6 +318,7 @@ export const handler: Handler = async (
       }
 
       let trackCount = 0;
+      let stemsTrackCount = 0;
       let duration = 0;
       let hasLockedTracks = false;
       let hasStems = false;
@@ -321,6 +327,17 @@ export const handler: Handler = async (
         const stemsVis = normalizeStemsVisibility(track.stems_visibility);
         if (track.has_stems === true && stemsVis !== 'hidden') {
           hasStems = true;
+        }
+
+        if (
+          isMixerStemCatalogTrack(
+            track.has_stems,
+            track.visibility,
+            track.stems_visibility,
+            track.processing_status
+          )
+        ) {
+          stemsTrackCount += 1;
         }
 
         if (
@@ -353,6 +370,7 @@ export const handler: Handler = async (
         cover: coverImgFromStorageField(shared.cover),
         releaseDate: parseReleaseDate(shared.release),
         trackCount,
+        stemsTrackCount,
         duration,
         userId: shared.user_id ?? targetUserId,
         isPublished,

@@ -2,6 +2,7 @@
 import type { SupportedLang } from '@shared/model/lang';
 import type { MixerAlbum } from '../lib/types';
 import { pluralizeTracks, type TrackCountLabels } from '../lib/pluralizeTracks';
+import { resolveMixerAlbumDisplayTrackCount } from '../lib/resolveMixerAlbumDisplayTrackCount';
 import { MixerAlbumCard } from './MixerAlbumCard';
 import { MixerAlbumListSkeleton } from './MixerAlbumListSkeleton';
 
@@ -38,7 +39,7 @@ export function MixerAlbumList({
           key={album.albumId}
           album={album}
           trackCountLabel={pluralizeTracks(
-            album.listedTrackCount > 0 ? album.listedTrackCount : album.tracks.length,
+            resolveMixerAlbumDisplayTrackCount(album),
             lang,
             trackCountLabels
           )}

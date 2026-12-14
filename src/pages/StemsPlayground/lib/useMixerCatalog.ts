@@ -39,7 +39,7 @@ function catalogToMixerAlbumShell(album: CatalogAlbum): MixerAlbum {
     year: yearFromReleaseDate(album.releaseDate),
     cover: album.cover || undefined,
     userId: album.userId || undefined,
-    listedTrackCount: album.trackCount,
+    listedTrackCount: album.stemsTrackCount,
     tracks: [],
     tracksStatus: 'idle',
   };
@@ -135,6 +135,8 @@ export function useMixerCatalog(): MixerCatalog {
         ) {
           return {
             ...shell,
+            listedTrackCount:
+              existing.tracksStatus === 'loaded' ? existing.tracks.length : shell.listedTrackCount,
             tracks: existing.tracks,
             tracksStatus: existing.tracksStatus,
           };
@@ -197,7 +199,7 @@ export function useMixerCatalog(): MixerCatalog {
             ),
             cover: resolved.cover || undefined,
             userId: storageUserId,
-            listedTrackCount: current?.listedTrackCount ?? resolved.tracks.length,
+            listedTrackCount: tracks.length,
             tracks,
             tracksStatus: 'loaded',
           };

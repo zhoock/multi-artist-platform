@@ -23,6 +23,7 @@ const playMock = jest.fn<(from?: number) => Promise<void>>();
 const disposeMock = jest.fn();
 const seekMock = jest.fn<(time: number) => Promise<void>>();
 let mockCurrentTime = 0;
+let mockIsPlaying = false;
 const mockDuration = 60;
 
 jest.mock('@audio/stemsEngine', () => {
@@ -39,7 +40,9 @@ jest.mock('@audio/stemsEngine', () => {
       getCurrentTime: () => mockCurrentTime,
       getDuration: () => mockDuration,
       seek: (time: number) => seekMock(time),
-      isPlaying: false,
+      get isPlaying() {
+        return mockIsPlaying;
+      },
       setVolume: jest.fn(),
       setMuted: jest.fn(),
       setSolo: jest.fn(),
@@ -118,6 +121,7 @@ describe('MixerPlayerPanel error handling', () => {
     disposeMock.mockReset();
     seekMock.mockReset();
     mockCurrentTime = 0;
+    mockIsPlaying = false;
     playMock.mockResolvedValue(undefined);
     seekMock.mockImplementation(async (time: number) => {
       mockCurrentTime = time;
@@ -200,6 +204,52 @@ describe('MixerPlayerPanel error handling', () => {
   });
 });
 
+function wavePlayButton() {
+  return screen.getAllByRole('button', { name: /^(Play|Pause)$/ })[0];
+}
+
+describe('MixerPlayerPanel transport aria-pressed', () => {
+  beforeEach(() => {
+    loadAllMock.mockReset();
+    playMock.mockReset();
+    disposeMock.mockReset();
+    mockCurrentTime = 0;
+    mockIsPlaying = false;
+    playMock.mockImplementation(async () => {
+      mockIsPlaying = true;
+    });
+    loadAllMock.mockResolvedValue({
+      loadedStemIds: ['stem-a', 'stem-b'],
+      failedStemIds: [],
+    });
+  });
+
+  test('play sets aria-pressed true; pause returns to false', async () => {
+    render(<MixerPlayerPanel track={baseTrack} labels={labels} />);
+
+    await waitFor(() => {
+      expect(wavePlayButton()).not.toBeDisabled();
+    });
+
+    expect(wavePlayButton()).toHaveAttribute('aria-pressed', 'false');
+    expect(wavePlayButton()).toHaveAccessibleName('Play');
+
+    fireEvent.click(wavePlayButton());
+
+    await waitFor(() => {
+      expect(wavePlayButton()).toHaveAttribute('aria-pressed', 'true');
+    });
+    expect(wavePlayButton()).toHaveAccessibleName('Pause');
+
+    fireEvent.click(wavePlayButton());
+
+    await waitFor(() => {
+      expect(wavePlayButton()).toHaveAttribute('aria-pressed', 'false');
+    });
+    expect(wavePlayButton()).toHaveAccessibleName('Play');
+  });
+});
+
 describe('MixerPlayerPanel seek accessibility', () => {
   beforeEach(() => {
     loadAllMock.mockReset();
@@ -207,6 +257,7 @@ describe('MixerPlayerPanel seek accessibility', () => {
     disposeMock.mockReset();
     seekMock.mockReset();
     mockCurrentTime = 0;
+    mockIsPlaying = false;
     playMock.mockResolvedValue(undefined);
     seekMock.mockImplementation(async (time: number) => {
       mockCurrentTime = time;

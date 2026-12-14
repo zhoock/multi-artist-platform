@@ -25,7 +25,6 @@ import {
 import { buildPublicSiteUrl } from '@shared/lib/publicSiteOrigin';
 import { buildPublicPageHreflangUrls } from '@shared/lib/seo/buildPublicPageHreflangUrls';
 import { useSiteArtistDisplayName } from '@shared/lib/hooks/useSiteArtistDisplayName';
-import { ContextNav } from '@shared/ui/contextNav';
 import { sanitizeReturnPath } from '@shared/lib/authReturnUrl';
 import { buildAuthPath } from '@shared/lib/internalAppUrls';
 import { useArchiveAccessModal } from '@shared/lib/archiveAccessModal';
@@ -46,8 +45,8 @@ import { useMixerCatalog } from './lib/useMixerCatalog';
 import { useMixerNavigation } from './lib/useMixerNavigation';
 import { resolveMixerTrackDeepLinkOutcome } from './lib/applyMixerTrackDeepLink';
 import { readMixerTrackDeepLinkFromSearchParams } from './lib/readMixerTrackDeepLink';
-import { formatTrackDuration } from './lib/formatTrackDuration';
-import { pluralizeTracks, type TrackCountLabels } from './lib/pluralizeTracks';
+import type { TrackCountLabels } from './lib/pluralizeTracks';
+import { resolveMixerBackCrumb } from './lib/resolveMixerBackCrumb';
 import { MixerAlbumList } from './components/MixerAlbumList';
 import { MixerTrackList } from './components/MixerTrackList';
 import { MixerAlbumListSkeleton } from './components/MixerAlbumListSkeleton';
@@ -257,6 +256,8 @@ export default function StemsPlayground() {
   });
   const artistHubPath = buildArtistPagePath(lang, artistSlug);
   const selectAlbumHint = stems.selectAlbumHint ?? '';
+  const backArtistPageLabel =
+    stems.backArtistPage ?? (lang === 'ru' ? 'Страница артиста' : 'Artist page');
   const seoDescription = selectAlbumHint || pageTitle;
   const noAlbumsLabel = stems.noAlbums ?? '';
   const { isOwner, ownerResolved } = useArtistPageBuilder(artistSlug);
@@ -593,23 +594,31 @@ export default function StemsPlayground() {
     backToAlbums();
   }, [backToAlbums]);
 
-  const selectedAlbumBackMeta =
-    selectedAlbum != null
-      ? [
-          selectedAlbum.year,
-          selectedAlbum.tracksStatus === 'loaded'
-            ? pluralizeTracks(selectedAlbum.tracks.length, lang, trackCountLabels)
-            : pluralizeTracks(
-                selectedAlbum.listedTrackCount > 0
-                  ? selectedAlbum.listedTrackCount
-                  : selectedAlbum.tracks.length,
-                lang,
-                trackCountLabels
-              ),
-        ]
-          .filter(Boolean)
-          .join(' · ')
-      : '';
+  const renderMixerBackCrumbLines = (crumb: { title: string; meta: string }) => (
+    <>
+      <span className="mixer-back__title">{crumb.title}</span>
+      {crumb.meta ? <span className="mixer-back__meta">{crumb.meta}</span> : null}
+    </>
+  );
+
+  const albumsLevelBackNav = (() => {
+    if (!artistHubPath.trim()) return null;
+    const crumb = resolveMixerBackCrumb({
+      view: 'albums',
+      siteArtistName,
+      backArtistPageLabel,
+      selectedAlbum: null,
+      selectedTrack: null,
+      lang,
+      trackCountLabels,
+    });
+    if (!crumb) return null;
+    return (
+      <MixerBackNav to={artistHubPath} ariaLabel={crumb.title || backArtistPageLabel}>
+        {renderMixerBackCrumbLines(crumb)}
+      </MixerBackNav>
+    );
+  })();
 
   const showMixerPageHead =
     view === 'mixer' && Boolean(selectedAlbum && selectedTrack) && !suppressBrowseMixerUi;
@@ -627,23 +636,24 @@ export default function StemsPlayground() {
     </>
   );
 
+  const activeMixerBackCrumb = resolveMixerBackCrumb({
+    view,
+    siteArtistName,
+    backArtistPageLabel,
+    selectedAlbum,
+    selectedTrack,
+    lang,
+    trackCountLabels,
+  });
+
   const mixerContextNav = suppressBrowseMixerUi ? null : view === 'albums' ? (
-    <ContextNav mode="artist-only" artistName={siteArtistName} artistTo={artistHubPath} />
-  ) : view === 'tracks' && selectedAlbum ? (
-    <MixerBackNav onBack={handleBackToAlbums} ariaLabel={selectAlbumHint || pageTitle}>
-      <span className="mixer-back__title">{selectedAlbum.title}</span>
-      {selectedAlbumBackMeta ? (
-        <span className="mixer-back__meta">{selectedAlbumBackMeta}</span>
-      ) : null}
-    </MixerBackNav>
-  ) : view === 'mixer' && selectedAlbum && selectedTrack ? (
-    <MixerBackNav onBack={handleBackToTracks} ariaLabel={pageTitle}>
-      <span className="mixer-back__title">{selectedTrack.title}</span>
-      <span className="mixer-back__meta">
-        {[selectedAlbum.title, formatTrackDuration(selectedTrack.duration)]
-          .filter(Boolean)
-          .join(' · ')}
-      </span>
+    albumsLevelBackNav
+  ) : activeMixerBackCrumb ? (
+    <MixerBackNav
+      onBack={view === 'tracks' ? handleBackToAlbums : handleBackToTracks}
+      ariaLabel={view === 'tracks' ? selectAlbumHint || pageTitle : pageTitle}
+    >
+      {renderMixerBackCrumbLines(activeMixerBackCrumb)}
     </MixerBackNav>
   ) : null;
 
@@ -673,7 +683,7 @@ export default function StemsPlayground() {
           hreflang={hreflang}
         />
         <div className="wrapper">
-          <ContextNav mode="artist-only" artistName={siteArtistName} artistTo={artistHubPath} />
+          {albumsLevelBackNav}
           <h2>{pageTitle}</h2>
           <div className="mixer">
             <MixerAlbumListSkeleton />
@@ -693,7 +703,7 @@ export default function StemsPlayground() {
           hreflang={hreflang}
         />
         <div className="wrapper">
-          <ContextNav mode="artist-only" artistName={siteArtistName} artistTo={artistHubPath} />
+          {albumsLevelBackNav}
           <h2>{pageTitle}</h2>
           <div className="mixer-level__error" role="alert">
             <p className="mixer-level__error-text">{sharedMixLoadErrorText}</p>
@@ -721,7 +731,7 @@ export default function StemsPlayground() {
           hreflang={hreflang}
         />
         <div className="wrapper">
-          <ContextNav mode="artist-only" artistName={siteArtistName} artistTo={artistHubPath} />
+          {albumsLevelBackNav}
           <h2>{pageTitle}</h2>
           <div className="mixer-level__error" role="alert">
             <p className="mixer-level__error-text">{sharedMixApplyErrorText}</p>
@@ -749,9 +759,7 @@ export default function StemsPlayground() {
           hreflang={hreflang}
         />
         <div className="wrapper">
-          {!showTrackDeepLinkShell ? (
-            <ContextNav mode="artist-only" artistName={siteArtistName} artistTo={artistHubPath} />
-          ) : null}
+          {!showTrackDeepLinkShell ? albumsLevelBackNav : null}
           <h2>{pageTitle}</h2>
           <div className="mixer">
             {showTrackDeepLinkShell ? <MixerPlayerPanelSkeleton /> : <MixerAlbumListSkeleton />}
@@ -771,7 +779,7 @@ export default function StemsPlayground() {
           hreflang={hreflang}
         />
         <div className="wrapper">
-          <ContextNav mode="artist-only" artistName={siteArtistName} artistTo={artistHubPath} />
+          {albumsLevelBackNav}
           <h2>{pageTitle}</h2>
           <StemsPlaygroundOwnerEmptyState ui={ui} dashboardAlbums={dashboardAlbums} />
         </div>

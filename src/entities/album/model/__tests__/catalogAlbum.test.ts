@@ -10,6 +10,7 @@ describe('CatalogAlbum model', () => {
       cover: 'cover-key',
       releaseDate: '2020-01-01',
       trackCount: 12,
+      stemsTrackCount: 4,
       duration: 3600,
       userId: 'user-1',
       isPublished: true,
@@ -25,6 +26,7 @@ describe('CatalogAlbum model', () => {
       cover: 'cover-key',
       releaseDate: '2020-01-01',
       trackCount: 12,
+      stemsTrackCount: 4,
       duration: 3600,
       userId: 'user-1',
       isPublished: true,
@@ -33,6 +35,17 @@ describe('CatalogAlbum model', () => {
       hasStems: true,
     });
     expect(isCatalogAlbum(album)).toBe(true);
+  });
+
+  test('normalizeCatalogAlbum defaults stemsTrackCount to 0', () => {
+    const album = normalizeCatalogAlbum({
+      albumId: 'a1',
+      title: 'T',
+      cover: '',
+      trackCount: 3,
+      userId: 'u',
+    });
+    expect(album?.stemsTrackCount).toBe(0);
   });
 
   test('normalizeCatalogAlbum defaults hasStems to false', () => {

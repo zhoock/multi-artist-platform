@@ -57,6 +57,7 @@ const rubberSoulCatalog: CatalogAlbum = {
   cover: 'rubber-soul-cover',
   releaseDate: '1965-12-03',
   trackCount: 1,
+  stemsTrackCount: 0,
   duration: 180,
   userId: 'beatles-user',
   isPublished: true,

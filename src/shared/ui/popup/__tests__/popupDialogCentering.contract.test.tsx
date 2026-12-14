@@ -48,6 +48,7 @@ describe('popup dialog centering contract', () => {
     expect(playerShell).not.toMatch(/PopupHamburgerToggle/);
     expect(shellStyles).toMatch(/player-fullscreen__close/);
     expect(shellStyles).toMatch(/dashboard-settings-modal-close/);
+    expect(shellStyles).not.toMatch(/>\s*\.player-fullscreen__close[\s\S]*?border-radius:\s*50%/);
     expect(shellStyles).toMatch(/inset-block-start: 9px/);
     expect(shellStyles).toMatch(/inset-inline-end: 29px/);
   });

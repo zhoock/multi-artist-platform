@@ -67,6 +67,7 @@ describe('bootstrapPublicArtistPageSurfaces (LCP path)', () => {
                 cover: 'cover.jpg',
                 releaseDate: '2020',
                 trackCount: 1,
+                stemsTrackCount: 0,
                 duration: 100,
                 userId: 'u1',
                 isPublished: true,

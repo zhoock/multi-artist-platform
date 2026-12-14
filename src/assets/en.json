@@ -529,6 +529,7 @@
     },
     "stems": {
       "pageTitle": "Mixer",
+      "backArtistPage": "Artist page",
       "selectAlbumHint": "Choose an album to open its tracks and stems",
       "noAlbums": "No albums with stems yet",
       "emptyTitle": "Stems are not available yet",

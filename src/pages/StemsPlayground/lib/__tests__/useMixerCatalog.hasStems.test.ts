@@ -20,6 +20,7 @@ function catalogAlbum(
     cover: partial.cover ?? '',
     releaseDate: partial.releaseDate ?? '',
     trackCount: partial.trackCount ?? 1,
+    stemsTrackCount: partial.stemsTrackCount ?? 0,
     duration: partial.duration ?? 0,
     userId: partial.userId ?? 'user-1',
     isPublished: partial.isPublished ?? true,

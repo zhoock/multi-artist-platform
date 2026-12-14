@@ -35,6 +35,7 @@ const catalogRow = (overrides: Record<string, unknown> = {}) => ({
   cover: 'c',
   releaseDate: '2024-01-01',
   trackCount: 2,
+  stemsTrackCount: 0,
   duration: 360,
   userId: 'u1',
   isPublished: true,

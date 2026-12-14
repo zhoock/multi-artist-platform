@@ -41,7 +41,7 @@ export type MixerAlbum = {
   cover?: string;
   /** Владелец альбома в storage (users/{id}/...). */
   userId?: string;
-  /** CatalogAlbum.trackCount — для карточки списка до загрузки стемов. */
+  /** CatalogAlbum.stemsTrackCount (или фактический список после загрузки стемов). */
   listedTrackCount: number;
   tracks: MixerTrack[];
   tracksStatus: MixerAlbumTracksStatus;

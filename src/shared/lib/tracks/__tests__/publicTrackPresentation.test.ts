@@ -1,6 +1,7 @@
 import { describe, expect, test } from '@jest/globals';
 import {
   isMixerOnlyTrack,
+  isMixerStemCatalogTrack,
   isPublicListedTrack,
   isPublicPlayableTrack,
 } from '../publicTrackPresentation';
@@ -33,6 +34,14 @@ describe('publicTrackPresentation', () => {
   test('missing status (pre-pipeline row) counts as ready', () => {
     expect(isPublicPlayableTrack('public', null)).toBe(true);
     expect(isPublicPlayableTrack('public', undefined)).toBe(true);
+  });
+
+  test('isMixerStemCatalogTrack requires has_stems and listable stems', () => {
+    expect(isMixerStemCatalogTrack(true, 'public', 'public', 'ready')).toBe(true);
+    expect(isMixerStemCatalogTrack(false, 'public', 'public', 'ready')).toBe(false);
+    expect(isMixerStemCatalogTrack(true, 'public', 'hidden', 'ready')).toBe(false);
+    expect(isMixerStemCatalogTrack(true, 'hidden', 'public', 'ready')).toBe(true);
+    expect(isMixerStemCatalogTrack(true, 'public', 'public', 'pending')).toBe(false);
   });
 
   test('a public track with visible stems but pending audio is not mixer-only', () => {

@@ -32,11 +32,7 @@
       place-items: center;
       text-decoration: none;
 
-      @include link-colors(
-        --links-header-color,
-        --links-header-color-hover,
-        --links-header-color-active
-      );
+      @include link-colors(--links-header-color, --links-header-color-hover, false);
 
       &-icon {
         display: block;
@@ -110,3 +106,25 @@ dialog {
     }
   }
 }
+
+/* stylelint-disable no-descending-specificity -- desktop header and mobile dialog share mixer nav link tones */
+.header .header__links-list .header__link:active:not(.active),
+dialog .header .header__links-list .header__link:active:not(.active) {
+  color: var(--links-header-color-active);
+}
+
+.header .header__links-list .header__link.active,
+dialog .header .header__links-list .header__link.active {
+  color: var(--accent-color);
+}
+
+.header .header__links-list .header__link.active:active,
+dialog .header .header__links-list .header__link.active:active {
+  color: var(--links-header-color-active);
+}
+
+.header .header__links-list .header__link.active:hover,
+dialog .header .header__links-list .header__link.active:hover {
+  color: var(--links-header-color-hover);
+}
+/* stylelint-enable no-descending-specificity */
