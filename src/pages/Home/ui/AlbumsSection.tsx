@@ -24,6 +24,7 @@ import { selectUiDictionaryFirst } from '@shared/model/uiDictionary';
 import { useSiteArtistDisplayName } from '@shared/lib/hooks/useSiteArtistDisplayName';
 import { formatAlbumDisplayFullName } from '@shared/lib/profileDisplayName';
 import { shouldShowAlbumsLoadingShell } from '@shared/lib/hooks/useShowAlbumsLoadingShell';
+import { getArtistHubAlbumsSkeletonCount } from '../lib/artistHubSurfaceGridCount';
 import { shouldShowArtistPageBuilderBlock } from '@shared/lib/artistPageBuilder';
 import { useArtistPageBuilder } from '@shared/lib/hooks/useArtistPageBuilder';
 import {
@@ -160,7 +161,7 @@ export function AlbumsSection({ isOwner = false }: { isOwner?: boolean }) {
         />
 
         {showAlbumsLoadingShell ? (
-          <AlbumsSkeleton count={initialCount} />
+          <AlbumsSkeleton count={getArtistHubAlbumsSkeletonCount()} />
         ) : catalogStatus === 'failed' || catalogError ? (
           <ErrorI18n code="albumsLoadFailed" />
         ) : showAlbumBuilder ? (

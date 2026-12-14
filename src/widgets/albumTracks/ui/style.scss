@@ -168,10 +168,6 @@
         .tracks__meta {
           align-self: center;
         }
-
-        &.tracks__btn--playing {
-          overflow: hidden;
-        }
       }
 
       &:last-child {
@@ -374,33 +370,11 @@
       }
 
       &--playing {
-        position: relative;
-        overflow: hidden;
-        color: var(--link-color-hover, #ffffff);
-
-        // Прогресс-бар в виде фона
-        &::before {
-          content: '';
-          position: absolute;
-          top: 0;
-          left: 0;
-          z-index: 0;
-          width: var(--progress, 0%);
-          height: 100%;
-          background: rgb(255 255 255 / 12%);
-          transition: width 0.1s linear;
-          pointer-events: none;
-        }
-
-        // Контент должен быть поверх прогресс-бара
-        .tracks__symbol,
-        .tracks__title,
-        .tracks__title-text,
-        .tracks__meta,
-        .tracks__duration {
-          position: relative;
-          z-index: 1;
-        }
+        color: var(--button-color-hover, #373633);
+        background: var(--button-background-color-hover);
+        border-radius: var(--album-track-row-hover-radius);
+        border-block-start-color: var(--button-background-color-hover);
+        border-block-end-color: var(--button-background-color-hover);
 
         .tracks__symbol-index,
         .tracks__symbol-play {
@@ -416,19 +390,13 @@
           color: var(--link-color-hover, #ffffff);
         }
 
+        & + button {
+          border-block-start-color: transparent;
+        }
+
         @media (hover: hover) and (pointer: fine) {
           &:enabled:hover:not(.tracks__btn--locked),
           &:enabled:focus-visible:not(.tracks__btn--locked) {
-            color: var(--link-color-hover, #ffffff);
-            background: var(--main-background-color, #20201d);
-            border-radius: var(--album-track-row-hover-radius);
-            border-block-start-color: var(--hr-color, #3d3c3a);
-            border-block-end-color: var(--hr-color, #3d3c3a);
-
-            &::before {
-              background: rgb(255 255 255 / 18%);
-            }
-
             .tracks__symbol-equalizer {
               opacity: 0;
               transform: scale(0.75);

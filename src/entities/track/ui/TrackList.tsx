@@ -103,7 +103,6 @@ export function TrackList({ tracks, album, store, onSelectTrack }: TrackListProp
   const [currentAlbumId, setCurrentAlbumId] = React.useState<string | null>(
     (store.getState() as RootState).player.albumId ?? null
   );
-  const [progress, setProgress] = React.useState((store.getState() as RootState).player.progress);
   const [playerPlaylistSignature, setPlayerPlaylistSignature] = React.useState(() =>
     buildPlaylistSignature(initialState.player.playlist)
   );
@@ -131,7 +130,6 @@ export function TrackList({ tracks, album, store, onSelectTrack }: TrackListProp
       setShuffle(playerState.shuffle);
       setCurrentAlbumId(playerState.albumId ?? null);
       setCurrentTrackId(playerState.playlist[playerState.currentTrackIndex]?.id ?? null);
-      setProgress(playerState.progress);
       setPlayerPlaylistSignature(buildPlaylistSignature(playerState.playlist));
     });
     const currentState = store.getState() as RootState;
@@ -142,7 +140,6 @@ export function TrackList({ tracks, album, store, onSelectTrack }: TrackListProp
     setCurrentTrackId(
       currentState.player.playlist[currentState.player.currentTrackIndex]?.id ?? null
     );
-    setProgress(currentState.player.progress);
     setPlayerPlaylistSignature(buildPlaylistSignature(currentState.player.playlist));
     return unsubscribe;
   }, [store]);
@@ -187,13 +184,6 @@ export function TrackList({ tracks, album, store, onSelectTrack }: TrackListProp
               'tracks__btn--playing': isPlayingNow,
               'tracks__btn--locked': playbackLocked,
             })}
-            style={
-              isPlayingNow
-                ? {
-                    ['--progress' as string]: `${progress}%`,
-                  }
-                : undefined
-            }
             aria-label={
               playbackLocked
                 ? `${trackLockedAriaLabel}: ${track.title}`
@@ -222,7 +212,7 @@ export function TrackList({ tracks, album, store, onSelectTrack }: TrackListProp
                   <span className="tracks__symbol-pause" aria-hidden>
                     <Pause {...playerTransportIconProps(TRACK_LIST_PAUSE_ICON_SIZE)} />
                   </span>
-                  <span className="tracks__symbol-equalizer" aria-hidden={true}>
+                  <span className="tracks__symbol-equalizer" aria-hidden>
                     <span />
                     <span />
                     <span />
