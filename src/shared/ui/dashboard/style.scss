@@ -225,7 +225,7 @@
   @include dashboard-modal-action-row;
 }
 
-// All popups/dialogs: compact dashboard actions (overrides legacy width: 100% on modal CTAs).
+// Popups/dialogs: compact primary/outline actions (icon targets excluded in mixin).
 dialog:not(.toast-viewport-layer, .toast-top-layer) {
   @include dashboard-modal-button-layout-defaults;
 }

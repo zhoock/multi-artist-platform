@@ -543,9 +543,9 @@ $ms-4: 123.363px; // 6.854rem;
   text-align: left;
 }
 
-// Modal / popup actions: compact buttons unless `.dashboard-button--full-width`.
+// Modal / popup actions: compact text buttons unless full-width; icon hit targets unchanged.
 @mixin dashboard-modal-button-layout-defaults {
-  .dashboard-button:not(.dashboard-button--full-width) {
+  .dashboard-button:not(.dashboard-button--full-width, .dashboard-button--icon) {
     width: auto;
     max-width: 100%;
     flex: 0 0 auto;
