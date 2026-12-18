@@ -1,25 +1,8 @@
-import { describe, test, expect, jest, beforeEach } from '@jest/globals';
+import { describe, test, expect } from '@jest/globals';
 import { screen, waitFor } from '@testing-library/react';
 import { Footer } from '../ui/Footer';
 import { renderWithProviders } from '@shared/lib/test-utils';
 import { DEFAULT_SUPPORT_EMAIL } from '@shared/lib/supportEmail';
-
-const loadSocialLinksFromDatabase =
-  jest.fn<(options?: Record<string, unknown>) => Promise<Record<string, string>>>();
-
-jest.mock('@entities/user/lib', () => ({
-  loadSocialLinksFromDatabase: (options?: Record<string, unknown>) =>
-    loadSocialLinksFromDatabase(options),
-  loadTheBandFromDatabase: jest.fn(() => Promise.resolve(null)),
-  loadHeaderImagesFromDatabase: jest.fn(() => Promise.resolve([])),
-}));
-
-jest.mock('@shared/lib/hooks/useArtistPageBuilder', () => ({
-  useArtistPageBuilder: jest.fn(() => ({
-    builderVisibility: { mode: 'hidden', canShowBlocks: false },
-    showArtistPageSkeleton: false,
-  })),
-}));
 
 const uiDictionaryState = {
   en: {
@@ -60,65 +43,14 @@ function renderFooter(initialEntries: string[] = ['/?artist=test-artist']) {
 }
 
 describe('Footer integration tests', () => {
-  beforeEach(() => {
-    loadSocialLinksFromDatabase.mockReset();
-    loadSocialLinksFromDatabase.mockResolvedValue({});
-  });
-
-  test('отображает соцсети артиста из профиля', async () => {
-    loadSocialLinksFromDatabase.mockResolvedValue({
-      youtube: 'https://www.youtube.com/@test-artist',
-      instagram: 'https://www.instagram.com/test-artist/',
-      facebook: 'https://www.facebook.com/test-artist/',
-      vk: 'https://vk.com/test-artist',
-    });
-
+  test('не отображает соцсети артиста в подвале', async () => {
     renderFooter();
 
     await waitFor(() => {
-      expect(screen.getByRole('link', { name: /youtube/i })).toBeInTheDocument();
+      expect(screen.getByText(/© 2026/i)).toBeInTheDocument();
     });
 
-    expect(screen.getByRole('link', { name: /instagram/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /facebook/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /vk/i })).toBeInTheDocument();
-
-    const youtubeLink = screen.getByRole('link', { name: /youtube/i });
-    expect(youtubeLink).toHaveAttribute('href', 'https://www.youtube.com/@test-artist');
-    expect(youtubeLink).toHaveAttribute('target', '_blank');
-    expect(youtubeLink).toHaveAttribute('rel', 'noopener noreferrer');
-
-    expect(loadSocialLinksFromDatabase).toHaveBeenCalledWith({
-      artistSlugOverride: 'test-artist',
-    });
-  });
-
-  test('не отображает соцсети без контекста артиста', async () => {
-    renderWithProviders(<Footer />, {
-      initialEntries: ['/'],
-      preloadedState: {
-        lang: { current: 'en' },
-        uiDictionary: uiDictionaryState,
-        currentArtist: { publicSlug: null },
-      },
-    });
-
-    await waitFor(() => {
-      expect(loadSocialLinksFromDatabase).not.toHaveBeenCalled();
-    });
-
-    expect(screen.queryByRole('link', { name: /youtube/i })).not.toBeInTheDocument();
-  });
-
-  test('не отображает пустые соцсети', async () => {
-    loadSocialLinksFromDatabase.mockResolvedValue({});
-
-    renderFooter();
-
-    await waitFor(() => {
-      expect(loadSocialLinksFromDatabase).toHaveBeenCalled();
-    });
-
+    expect(screen.queryByRole('link', { name: /instagram/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /youtube/i })).not.toBeInTheDocument();
   });
 
@@ -126,7 +58,7 @@ describe('Footer integration tests', () => {
     renderFooter();
 
     await waitFor(() => {
-      expect(screen.getByText(/© 2026 Название сайта/i)).toBeInTheDocument();
+      expect(screen.getByText(/© 2026/i)).toBeInTheDocument();
     });
   });
 

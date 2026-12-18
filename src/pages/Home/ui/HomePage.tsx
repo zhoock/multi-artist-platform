@@ -39,6 +39,7 @@ import { HeaderNotificationsBell, ProfileAvatarMenu } from '@widgets/header';
 import { UniverseFloatingSearch } from '@features/universeSearch';
 import { AboutSection } from './AboutSection';
 import { ArtistContactManagerSection } from './ArtistContactManagerSection';
+import { ArtistSocialLinksSection } from './ArtistSocialLinksSection';
 import { AlbumsSection } from './AlbumsSection';
 import { ArticlesSection } from './ArticlesSection';
 import { ArtistOnboarding } from './ArtistOnboarding';
@@ -496,6 +497,7 @@ export function HomePage() {
             <>
               <ArticlesSection />
               <ArtistContactManagerSection />
+              <ArtistSocialLinksSection />
             </>
           ) : showAlbums ? (
             <ArtistPageSkeletonArticles />

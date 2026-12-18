@@ -293,6 +293,11 @@ body {
         background-color: transparent;
       }
 
+      > section#artist-social-links.main-background {
+        flex: 0 0 auto;
+        padding-block: var(--ms-01) var(--ms-2);
+      }
+
       > *:not(.artist-hub-headline) {
         position: relative;
         z-index: 2;

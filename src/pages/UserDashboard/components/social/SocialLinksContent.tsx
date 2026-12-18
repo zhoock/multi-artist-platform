@@ -15,6 +15,7 @@ import {
   normalizeSocialLinksForSave,
   parseSocialLinksFromApi,
   SOCIAL_PLATFORMS,
+  SOCIAL_PLATFORM_ICON_CLASS,
   socialLinksFormStatesEqual,
   socialLinksToFormState,
   type SocialLinksFormState,
@@ -29,13 +30,6 @@ interface SocialLinksContentProps {
   onNotAuthorized?: () => void;
   onSaveError?: (message: string) => void;
 }
-
-const PLATFORM_ICON_CLASS: Record<SocialPlatform, string> = {
-  instagram: 'icon-instagram',
-  facebook: 'icon-facebook',
-  youtube: 'icon-youtube',
-  vk: 'icon-vk',
-};
 
 export function SocialLinksContent({
   active,
@@ -185,7 +179,7 @@ export function SocialLinksContent({
                 label={
                   <span className="social-links__field-label">
                     <span
-                      className={`social-links__icon ${PLATFORM_ICON_CLASS[platform]}`}
+                      className={`social-links__icon ${SOCIAL_PLATFORM_ICON_CLASS[platform]}`}
                       aria-hidden="true"
                     />
                     {copy?.platforms?.[platform] ?? platform}

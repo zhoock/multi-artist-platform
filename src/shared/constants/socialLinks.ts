@@ -2,6 +2,13 @@ export const SOCIAL_PLATFORMS = ['instagram', 'facebook', 'youtube', 'vk'] as co
 
 export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number];
 
+export const SOCIAL_PLATFORM_ICON_CLASS: Record<SocialPlatform, string> = {
+  instagram: 'icon-instagram',
+  facebook: 'icon-facebook',
+  youtube: 'icon-youtube',
+  vk: 'icon-vk',
+};
+
 export type SocialLinks = Partial<Record<SocialPlatform, string>>;
 
 export type SocialLinksFormState = Record<SocialPlatform, string>;

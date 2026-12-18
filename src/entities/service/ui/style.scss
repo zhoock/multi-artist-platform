@@ -229,6 +229,15 @@
       @include service-aggregator-external-link-icon-hover-target;
     }
   }
+
+  &__list--artist-social {
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: var(--ms-01);
+
+    @include breakpoint(tablet) {
+      gap: var(--ms-1);
+    }
+  }
 }
 
 .universe3d-card:hover {

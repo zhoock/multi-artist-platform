@@ -23,6 +23,8 @@ const ruUiDictionary: IInterface = {
   buttons: {},
   titles: {},
   header: {
+    signIn: 'Войти',
+    openProfile: 'Мой профиль',
     contactManager: { ariaLabel: 'Контакт менеджера' },
   },
   artistContactManager: {

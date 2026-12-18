@@ -12,33 +12,6 @@ body #root .footer {
     padding-block: var(--ms-1);
   }
 
-  .social-networks {
-    &-list {
-      display: grid;
-      grid-gap: 1.618em;
-      grid-template-columns: repeat(4, 50px);
-      justify-content: space-between;
-      text-align: center;
-      margin-block-end: 0;
-
-      @include breakpoint(tablet) {
-        justify-content: start;
-      }
-
-      &__item {
-        font-size: var(--ms-2);
-      }
-    }
-
-    &__link {
-      color: var(--social-networks-background-color, #373633);
-
-      &:hover {
-        color: var(--link-color, var(--white));
-      }
-    }
-  }
-
   .copyright-list {
     display: flex;
     flex-wrap: wrap;
@@ -69,8 +42,4 @@ body #root .footer {
       text-decoration: underline;
     }
   }
-}
-
-.footer__social-builder {
-  margin-block-end: var(--ms-1);
 }
