@@ -27,10 +27,13 @@
   }
 
   &__header > &__column {
-    flex: 1;
-    min-inline-size: 0;
-    max-inline-size: none;
-    margin-inline: 0;
+    @include dashboard-modal.map-modal-header-main-fullscreen;
+
+    flex-direction: column;
+    align-items: stretch;
+    max-inline-size: var(--copyright-report-content-max);
+    padding-inline: var(--ms-1);
+    box-sizing: border-box;
   }
 
   &__body > &__column {
@@ -43,14 +46,14 @@
 
   &__header {
     @include dashboard-modal.map-modal-header-bar-fullscreen;
-
-    align-items: flex-start;
   }
 
   &__title {
     @include dashboard-modal.map-modal-header-title($color: var(--link-color-hover, #ffffff));
 
     flex: none;
+    text-align: start;
+    pointer-events: auto;
   }
 
   &__lead {
@@ -62,10 +65,9 @@
   }
 
   &__close {
-    flex-shrink: 0;
-    align-self: flex-start;
     appearance: none;
 
+    @include dashboard-modal.map-modal-header-close-fullscreen;
     @include dashboard-modal.map-modal-header-close;
   }
 

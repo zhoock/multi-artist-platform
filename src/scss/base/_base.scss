@@ -298,6 +298,24 @@ body {
         padding-block: var(--ms-01) var(--ms-2);
       }
 
+      > section#contact-manager.main-background {
+        flex: 0 0 auto;
+        padding-block: var(--ms-01) var(--ms-2);
+      }
+
+      > section#articles:has(+ section#contact-manager.main-background) {
+        flex: 0 0 auto;
+      }
+
+      > section#articles + section#contact-manager.main-background {
+        padding-block-start: 0;
+        margin-block-start: calc(-1 * (var(--ms-1) - var(--ms-02)));
+      }
+
+      > section#albums + section#contact-manager.main-background {
+        padding-block-start: 0;
+      }
+
       > *:not(.artist-hub-headline) {
         position: relative;
         z-index: 2;

@@ -205,11 +205,26 @@
   }
 
   &__header-main {
-    @include dashboard-modal.map-modal-header-main;
+    @include dashboard-modal.map-modal-header-main-fullscreen;
+  }
+
+  &__header-main > &__column {
+    display: flex;
+    justify-content: flex-start;
+    inline-size: 100%;
+    max-inline-size: var(--album-comments-content-max);
+    margin-inline: auto;
+    padding-inline: var(--ms-1);
+    box-sizing: border-box;
   }
 
   &__title {
     @include dashboard-modal.map-modal-header-title($color: var(--link-color-hover, #ffffff));
+
+    flex: none;
+    inline-size: 100%;
+    text-align: start;
+    pointer-events: auto;
   }
 
   &__count {
@@ -221,6 +236,7 @@
   &__close {
     appearance: none;
 
+    @include dashboard-modal.map-modal-header-close-fullscreen;
     @include dashboard-modal.map-modal-header-close;
   }
 

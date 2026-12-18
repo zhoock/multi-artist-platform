@@ -72,7 +72,7 @@ describe('ArtistContactManagerModal', () => {
     );
 
     expect(screen.getByText(TEST_MANAGER_EMAIL)).toBeInTheDocument();
-    expect(screen.queryByText(labels.email)).not.toBeInTheDocument();
+    expect(screen.getByText(labels.email)).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: labels.openTelegram })).not.toBeInTheDocument();
   });
 
@@ -90,7 +90,7 @@ describe('ArtistContactManagerModal', () => {
     const link = screen.getByRole('link', { name: labels.openTelegram });
     expect(link).toHaveAttribute('href', 'https://t.me/manager');
     expect(screen.getByText('@manager')).toBeInTheDocument();
-    expect(screen.queryByText(labels.telegram)).not.toBeInTheDocument();
+    expect(screen.getByText(labels.telegram)).toBeInTheDocument();
   });
 
   test('PopupCloseButton closes via dialog (center and edge of hit target)', async () => {

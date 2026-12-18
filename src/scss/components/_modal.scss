@@ -138,10 +138,9 @@
   $border-bottom: var(--hr-color, #3d3c3a),
   $background: var(--main-background-color, #20201d)
 ) {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--ms-0);
   box-sizing: border-box;
   flex-shrink: 0;
   padding-block: max(calc(var(--ms-1) - var(--ms-02)), env(safe-area-inset-top, 0px))
@@ -150,6 +149,27 @@
     max(var(--ms-2), env(safe-area-inset-right, 0px));
   background: $background;
   border-block-end: 1px solid $border-bottom;
+}
+
+// Fullscreen bar: title layer spans the bar; children use the same centered content column as the body.
+@mixin map-modal-header-main-fullscreen() {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--ms-01);
+  min-width: 0;
+  min-inline-size: 0;
+  pointer-events: none;
+}
+
+@mixin map-modal-header-close-fullscreen() {
+  grid-column: 3;
+  grid-row: 1;
+  place-self: center end;
+  z-index: 1;
+  pointer-events: auto;
 }
 
 @mixin map-modal-header-main() {

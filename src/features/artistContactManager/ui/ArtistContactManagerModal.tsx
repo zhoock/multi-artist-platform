@@ -7,9 +7,12 @@ import {
   normalizeTelegramContactHref,
 } from '@shared/lib/parseTelegramFromSocialLinks';
 import { toast } from '@shared/lib/toast/toastApi';
+import { DashboardCard } from '@shared/ui/dashboard';
+import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
 import { TelegramBrandIcon } from './TelegramBrandIcon';
 import '@features/albumComments/ui/albumComments.scss';
-import './artistContactManager.scss';
+import '@features/userNotifications/ui/userNotificationList.scss';
+import '@shared/ui/emptyState/style.scss';
 
 export type ArtistContactManagerModalLabels = {
   title: string;
@@ -56,10 +59,20 @@ export function ArtistContactManagerModal({
     }
   }, [labels.emailCopied, managerEmail]);
 
+  const showTelegram = Boolean(telegramHref && telegramDisplay);
+  const showEmail = Boolean(managerEmail?.trim());
+
   return (
     <Popup isActive={isOpen} onClose={onClose} publicBackdrop aria-labelledby={titleId}>
-      <div className="album-comments-fullscreen artist-contact-manager">
+      <div className="album-comments-fullscreen">
         <header className="album-comments-fullscreen__header">
+          <div className="album-comments-fullscreen__header-main">
+            <div className="album-comments-fullscreen__column">
+              <h2 id={titleId} className="album-comments-fullscreen__title">
+                {labels.title}
+              </h2>
+            </div>
+          </div>
           <PopupCloseButton
             type="button"
             className="album-comments-fullscreen__close"
@@ -70,61 +83,65 @@ export function ArtistContactManagerModal({
         </header>
 
         <div className="album-comments-fullscreen__body">
-          <div className="album-comments-fullscreen__column artist-contact-manager__content">
-            <div className="artist-contact-manager__intro">
-              <div className="artist-contact-manager__icon-wrap" aria-hidden>
-                <MailIcon className="artist-contact-manager__icon" strokeWidth={1.5} aria-hidden />
-              </div>
-              <h2 id={titleId} className="artist-contact-manager__title">
-                {labels.title}
-              </h2>
-              <p id={descriptionId} className="artist-contact-manager__description">
+          <div className="album-comments-fullscreen__column">
+            <div className="empty-state empty-state--inline">
+              <p id={descriptionId} className="empty-state__description">
                 {labels.description}
               </p>
             </div>
 
-            <div className="artist-contact-manager__channels" aria-describedby={descriptionId}>
-              {telegramHref && telegramDisplay ? (
-                <a
-                  className="artist-contact-manager__channel"
-                  href={telegramHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={labels.openTelegram}
-                >
-                  <span className="artist-contact-manager__channel-icon" aria-hidden>
-                    <TelegramBrandIcon />
-                  </span>
-                  <span className="artist-contact-manager__channel-value">{telegramDisplay}</span>
-                  <ExternalLinkIcon
-                    className="artist-contact-manager__channel-trailing"
-                    strokeWidth={2}
-                    aria-hidden
-                  />
-                </a>
-              ) : null}
+            {showTelegram || showEmail ? (
+              <DashboardCard>
+                <ul className="user-notification-list" aria-describedby={descriptionId}>
+                  {showTelegram ? (
+                    <li>
+                      <a
+                        className="user-notification-list__row"
+                        href={telegramHref ?? undefined}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={labels.openTelegram}
+                      >
+                        <TelegramBrandIcon size={20} aria-hidden />
+                        <span className="user-notification-list__row-main">
+                          <span className="user-notification-list__row-body">
+                            {labels.telegram}
+                          </span>
+                          <span className="user-notification-list__row-title">
+                            {telegramDisplay}
+                          </span>
+                        </span>
+                        <span className="user-notification-list__row-meta" aria-hidden>
+                          <ExternalLinkIcon {...dashboardActionIconProps({ size: 16 })} />
+                        </span>
+                      </a>
+                    </li>
+                  ) : null}
 
-              {managerEmail ? (
-                <button
-                  type="button"
-                  className="artist-contact-manager__channel"
-                  onClick={() => {
-                    void handleCopyEmail();
-                  }}
-                  aria-label={labels.copyEmail}
-                >
-                  <span className="artist-contact-manager__channel-icon" aria-hidden>
-                    <MailIcon strokeWidth={1.75} aria-hidden />
-                  </span>
-                  <span className="artist-contact-manager__channel-value">{managerEmail}</span>
-                  <CopyIcon
-                    className="artist-contact-manager__channel-trailing"
-                    strokeWidth={2}
-                    aria-hidden
-                  />
-                </button>
-              ) : null}
-            </div>
+                  {showEmail ? (
+                    <li>
+                      <button
+                        type="button"
+                        className="user-notification-list__row"
+                        aria-label={labels.copyEmail}
+                        onClick={() => {
+                          void handleCopyEmail();
+                        }}
+                      >
+                        <MailIcon {...dashboardActionIconProps({ size: 20 })} aria-hidden />
+                        <span className="user-notification-list__row-main">
+                          <span className="user-notification-list__row-body">{labels.email}</span>
+                          <span className="user-notification-list__row-title">{managerEmail}</span>
+                        </span>
+                        <span className="user-notification-list__row-meta" aria-hidden>
+                          <CopyIcon {...dashboardActionIconProps({ size: 16 })} />
+                        </span>
+                      </button>
+                    </li>
+                  ) : null}
+                </ul>
+              </DashboardCard>
+            ) : null}
           </div>
         </div>
       </div>

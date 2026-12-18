@@ -8,7 +8,6 @@ import { ArtistPageBuilderBlock, useArtistPageBuilderNav } from '@shared/ui/arti
 import { Mail as MailIcon } from 'lucide-react';
 import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
 import { usePublicArtistManagerContacts } from '@features/artistContactManager';
-import sectionStyles from './ArtistContactManagerSection.module.scss';
 
 export function ArtistContactManagerSection() {
   const { lang } = useLang();
@@ -35,31 +34,25 @@ export function ArtistContactManagerSection() {
     ui?.artistPageBuilder?.managerContacts?.title ?? 'Manager contacts for your audience';
 
   return (
-    <section
-      id="contact-manager"
-      className={`${sectionStyles.section} main-background`}
-      aria-label={sectionLabel}
-    >
+    <section id="contact-manager" className="main-background" aria-label={sectionLabel}>
       <div className="wrapper">
-        <div className={sectionStyles.sectionManagerBuilder}>
-          <ArtistPageBuilderBlock
-            layout="section"
-            className="artist-page-builder-block--compact"
-            icon={
-              <MailIcon {...dashboardActionIconProps({ size: 18, strokeWidth: 1.5 })} aria-hidden />
-            }
-            title={
-              ui?.artistPageBuilder?.managerContacts?.title ??
-              'Add manager contacts for your audience'
-            }
-            description={
-              ui?.artistPageBuilder?.managerContacts?.text ??
-              'Add Telegram and email so listeners can reach your manager for concerts and press.'
-            }
-            actionLabel={ui?.artistPageBuilder?.managerContacts?.cta ?? 'Set up manager contacts →'}
-            onAction={() => openDashboard('settings', { scrollToManagerContacts: true })}
-          />
-        </div>
+        <ArtistPageBuilderBlock
+          layout="section"
+          className="artist-page-builder-block--compact"
+          icon={
+            <MailIcon {...dashboardActionIconProps({ size: 18, strokeWidth: 1.5 })} aria-hidden />
+          }
+          title={
+            ui?.artistPageBuilder?.managerContacts?.title ??
+            'Add manager contacts for your audience'
+          }
+          description={
+            ui?.artistPageBuilder?.managerContacts?.text ??
+            'Add Telegram and email so listeners can reach your manager for concerts and press.'
+          }
+          actionLabel={ui?.artistPageBuilder?.managerContacts?.cta ?? 'Set up manager contacts →'}
+          onAction={() => openDashboard('settings', { scrollToManagerContacts: true })}
+        />
       </div>
     </section>
   );
