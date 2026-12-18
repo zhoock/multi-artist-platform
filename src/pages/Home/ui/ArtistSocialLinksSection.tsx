@@ -12,6 +12,7 @@ import {
 } from '@shared/ui/artistPageBuilder';
 import { useArtistSocialLinks } from '@shared/lib/hooks/useArtistSocialLinks';
 import { ArtistSocialNetworkButtons } from '@entities/service/ui/ArtistSocialNetworkButtons';
+import { ArtistSocialNetworkButtonsSkeleton } from '@entities/service/ui/ArtistSocialNetworkButtonsSkeleton';
 import { Link2 as Link2Icon } from 'lucide-react';
 import '@entities/service/ui/style.scss';
 
@@ -37,11 +38,7 @@ export function ArtistSocialLinksSection() {
     [builderVisibility, isArtistPage, isOwner, resolved, showArtistPageSkeleton, socialItems.length]
   );
 
-  if (!isArtistPage || !resolved || showArtistPageSkeleton) {
-    return null;
-  }
-
-  if (socialItems.length === 0 && !showSocialBuilder) {
+  if (!isArtistPage) {
     return null;
   }
 
@@ -49,6 +46,24 @@ export function ArtistSocialLinksSection() {
     ui?.dashboard?.socialLinks?.title ??
     ui?.dashboard?.tabs?.socialLinks ??
     (lang === 'en' ? 'Social links' : 'Соцсети');
+
+  if (!resolved) {
+    return (
+      <section
+        id="artist-social-links"
+        className="artist-social-links main-background"
+        aria-label={listAriaLabel}
+      >
+        <div className="wrapper">
+          <ArtistSocialNetworkButtonsSkeleton listAriaLabel={listAriaLabel} />
+        </div>
+      </section>
+    );
+  }
+
+  if (socialItems.length === 0 && !showSocialBuilder) {
+    return null;
+  }
 
   return (
     <section

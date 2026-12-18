@@ -497,11 +497,11 @@ export function HomePage() {
             <>
               <ArticlesSection />
               <ArtistContactManagerSection />
-              <ArtistSocialLinksSection />
             </>
           ) : showAlbums ? (
             <ArtistPageSkeletonArticles />
           ) : null}
+          <ArtistSocialLinksSection />
         </div>
       </>
     );

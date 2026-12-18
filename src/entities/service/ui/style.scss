@@ -237,6 +237,18 @@
     @include breakpoint(tablet) {
       gap: var(--ms-1);
     }
+
+    .service-buttons__link.skeleton {
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--text-color, #dddddd) 12%, transparent) 0%,
+        color-mix(in srgb, var(--text-color, #dddddd) 22%, transparent) 50%,
+        color-mix(in srgb, var(--text-color, #dddddd) 12%, transparent) 100%
+      );
+      background-size: 200% 100%;
+      animation: service-buttons-ownership-shimmer 1.2s ease-in-out infinite;
+      pointer-events: none;
+    }
   }
 }
 

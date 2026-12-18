@@ -79,6 +79,35 @@ describe('ArtistSocialLinksSection integration tests', () => {
     loadSocialLinksFromDatabase.mockResolvedValue({});
   });
 
+  test('показывает скелетон кнопок соцсетей до загрузки данных', async () => {
+    let resolveLoad!: (value: Record<string, string>) => void;
+    loadSocialLinksFromDatabase.mockImplementation(
+      () =>
+        new Promise<Record<string, string>>((resolve) => {
+          resolveLoad = resolve;
+        })
+    );
+
+    renderSocialSection();
+
+    const section = document.getElementById('artist-social-links');
+    expect(section).toBeInTheDocument();
+
+    const skeletonLinks = document.querySelectorAll(
+      '.service-buttons__list--artist-social .service-buttons__link.skeleton'
+    );
+    expect(skeletonLinks).toHaveLength(4);
+    expect(document.querySelector('.service-buttons__list--artist-social')).toHaveAttribute(
+      'aria-busy',
+      'true'
+    );
+
+    resolveLoad({});
+    await waitFor(() => {
+      expect(document.getElementById('artist-social-links')).not.toBeInTheDocument();
+    });
+  });
+
   test('не показывает блок без ссылок и без конструктора', async () => {
     renderSocialSection();
 
@@ -86,7 +115,9 @@ describe('ArtistSocialLinksSection integration tests', () => {
       expect(loadSocialLinksFromDatabase).toHaveBeenCalled();
     });
 
-    expect(document.getElementById('artist-social-links')).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(document.getElementById('artist-social-links')).not.toBeInTheDocument();
+    });
   });
 
   test('показывает кнопки соцсетей в стиле service-buttons', async () => {
@@ -97,14 +128,50 @@ describe('ArtistSocialLinksSection integration tests', () => {
     renderSocialSection();
 
     await waitFor(() => {
-      expect(document.getElementById('artist-social-links')).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /instagram/i })).toBeInTheDocument();
     });
+
+    expect(
+      document.querySelectorAll(
+        '.service-buttons__list--artist-social .service-buttons__link.skeleton'
+      )
+    ).toHaveLength(0);
 
     const instagramLink = screen.getByRole('link', { name: /instagram/i });
     expect(instagramLink).toHaveClass('service-buttons__link', 'icon-instagram');
     expect(instagramLink).toHaveAttribute('href', 'https://www.instagram.com/test-artist/');
     expect(instagramLink).toHaveAttribute('target', '_blank');
     expect(document.querySelector('.service-buttons__list--artist-social')).toBeTruthy();
+  });
+
+  test('показывает скелетон при showArtistPageSkeleton, пока соцсети грузятся', async () => {
+    let resolveLoad!: (value: Record<string, string>) => void;
+    loadSocialLinksFromDatabase.mockImplementation(
+      () =>
+        new Promise<Record<string, string>>((resolve) => {
+          resolveLoad = resolve;
+        })
+    );
+    useArtistPageBuilderMock.mockReturnValue({
+      builderVisibility: { canShowBlocks: false, mode: 'hidden' },
+      isOwner: false,
+      monetizationEnabled: false,
+      showArtistPageSkeleton: true,
+    });
+
+    renderSocialSection();
+
+    expect(document.getElementById('artist-social-links')).toBeInTheDocument();
+    expect(
+      document.querySelectorAll(
+        '.service-buttons__list--artist-social .service-buttons__link.skeleton'
+      )
+    ).toHaveLength(4);
+
+    resolveLoad({});
+    await waitFor(() => {
+      expect(document.getElementById('artist-social-links')).not.toBeInTheDocument();
+    });
   });
 
   test('не рендерится без контекста артиста', () => {
