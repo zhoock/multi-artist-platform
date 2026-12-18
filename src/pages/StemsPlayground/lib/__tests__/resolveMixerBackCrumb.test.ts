@@ -14,7 +14,7 @@ const album: MixerAlbum = {
   title: 'Album One',
   year: '2020',
   userId: 'user-1',
-  cover: null,
+  cover: undefined,
   tracksStatus: 'loaded',
   listedTrackCount: 0,
   tracks: [

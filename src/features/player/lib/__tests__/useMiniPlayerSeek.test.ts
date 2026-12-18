@@ -2,7 +2,7 @@
 
 import { describe, expect, test, jest, beforeEach } from '@jest/globals';
 import { act, renderHook } from '@testing-library/react';
-import type { PointerEvent as ReactPointerEvent } from 'react';
+import type { MutableRefObject, PointerEvent as ReactPointerEvent, RefObject } from 'react';
 
 import { useMiniPlayerSeek } from '../useMiniPlayerSeek';
 import { audioController } from '@features/player/model/lib/audioController';
@@ -48,6 +48,13 @@ function fakeRange() {
       toJSON: () => ({}),
     }) as DOMRect;
   return { el, captured };
+}
+
+function attachProgressInputRef(
+  progressInputRef: RefObject<HTMLInputElement>,
+  el: HTMLInputElement
+): void {
+  (progressInputRef as MutableRefObject<HTMLInputElement | null>).current = el;
 }
 
 function pointerEventFor(
@@ -96,7 +103,7 @@ describe('useMiniPlayerSeek', () => {
     const { result } = renderSeekHook(20);
     const { el } = fakeRange();
     act(() => {
-      result.current.progressInputRef.current = el;
+      attachProgressInputRef(result.current.progressInputRef, el);
     });
 
     act(() => {
@@ -129,7 +136,7 @@ describe('useMiniPlayerSeek', () => {
     const { result, rerender } = renderSeekHook(20);
     const { el } = fakeRange();
     act(() => {
-      result.current.progressInputRef.current = el;
+      attachProgressInputRef(result.current.progressInputRef, el);
     });
 
     act(() => {
@@ -157,7 +164,7 @@ describe('useMiniPlayerSeek', () => {
     const { result, rerender } = renderSeekHook(10);
     const { el } = fakeRange();
     act(() => {
-      result.current.progressInputRef.current = el;
+      attachProgressInputRef(result.current.progressInputRef, el);
     });
 
     rerender({ progress: 42 });
@@ -171,7 +178,7 @@ describe('useMiniPlayerSeek', () => {
     const { result, rerender } = renderSeekHook(10);
     const { el } = fakeRange();
     act(() => {
-      result.current.progressInputRef.current = el;
+      attachProgressInputRef(result.current.progressInputRef, el);
       isSeekingRef.current = true;
     });
 
