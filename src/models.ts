@@ -585,6 +585,9 @@ export interface IInterface {
       manageSubscription?: string;
       logOut: string;
     };
+    contactManager?: {
+      ariaLabel: string;
+    };
   };
   /** Модалка регистрации / входа (публичный сайт) */
   auth?: {

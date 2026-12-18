@@ -15,6 +15,7 @@ import { Hamburger } from '@shared/ui/hamburger';
 import { House as HouseIcon } from 'lucide-react';
 import { ProfileAvatarMenu } from './ProfileAvatarMenu';
 import { HeaderNotificationsBell } from './HeaderNotificationsBell';
+import { HeaderArtistContactManager } from './HeaderArtistContactManager';
 import { buildLocalizedPublicPath, withLangPrefix } from '@shared/lib/i18n/routeLang';
 import { attachHeaderDropdownOutsideDismiss } from '../lib/headerDropdownOutsideDismiss';
 import './style.scss';
@@ -55,6 +56,7 @@ const HeaderComponent = ({
     : location;
   const [langOpen, setLangOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [contactManagerOpen, setContactManagerOpen] = useState(false);
   const langRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -125,34 +127,57 @@ const HeaderComponent = ({
           {isAuthed ? (
             <>
               <HeaderNotificationsBell
-                closeWhenSiblingMenuOpen={langOpen}
+                closeWhenSiblingMenuOpen={langOpen || contactManagerOpen}
                 onOpenChange={(open) => {
                   setNotifOpen(open);
-                  if (open) setLangOpen(false);
+                  if (open) {
+                    setLangOpen(false);
+                    setContactManagerOpen(false);
+                  }
                 }}
               />
-              <ProfileAvatarMenu
-                closeWhenLangMenuOpen={langOpen || notifOpen}
+              <HeaderArtistContactManager
+                closeWhenSiblingMenuOpen={langOpen || notifOpen}
                 onOpenChange={(open) => {
+                  setContactManagerOpen(open);
                   if (open) {
                     setLangOpen(false);
                     setNotifOpen(false);
                   }
                 }}
               />
+              <ProfileAvatarMenu
+                closeWhenLangMenuOpen={langOpen || notifOpen || contactManagerOpen}
+                onOpenChange={(open) => {
+                  if (open) {
+                    setLangOpen(false);
+                    setNotifOpen(false);
+                    setContactManagerOpen(false);
+                  }
+                }}
+              />
             </>
           ) : (
-            <Link
-              className="header__sign-in"
-              to={{ pathname: '/auth', search: `?${authParams.toString()}` }}
-              state={{ backgroundLocation: authBackgroundLocation }}
-              onClick={() => {
-                clearPremiumCheckoutAuthIntent();
-                setLangOpen(false);
-              }}
-            >
-              {ui?.header?.signIn ?? 'Sign in'}
-            </Link>
+            <>
+              <HeaderArtistContactManager
+                closeWhenSiblingMenuOpen={langOpen}
+                onOpenChange={(open) => {
+                  setContactManagerOpen(open);
+                  if (open) setLangOpen(false);
+                }}
+              />
+              <Link
+                className="header__sign-in"
+                to={{ pathname: '/auth', search: `?${authParams.toString()}` }}
+                state={{ backgroundLocation: authBackgroundLocation }}
+                onClick={() => {
+                  clearPremiumCheckoutAuthIntent();
+                  setLangOpen(false);
+                }}
+              >
+                {ui?.header?.signIn ?? 'Sign in'}
+              </Link>
+            </>
           )}
           {onNavMenuToggle ? (
             <Hamburger

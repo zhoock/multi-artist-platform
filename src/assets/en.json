@@ -38,6 +38,9 @@
         "premiumActive": "Active support",
         "manageSubscription": "Open Collection",
         "logOut": "Log out"
+      },
+      "contactManager": {
+        "ariaLabel": "Contact manager"
       }
     },
     "auth": {

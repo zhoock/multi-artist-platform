@@ -1,5 +1,5 @@
 import { describe, test, expect, jest, beforeEach } from '@jest/globals';
-import { screen, waitFor, act } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import type { IInterface } from '@models';
 import { ArtistContactManagerSection } from '../ArtistContactManagerSection';
 import { renderWithProviders } from '@shared/lib/test-utils';
@@ -100,12 +100,9 @@ describe('ArtistContactManagerSection integration tests', () => {
     });
 
     expect(document.getElementById('contact-manager')).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: /связаться с менеджером/i })
-    ).not.toBeInTheDocument();
   });
 
-  test('показывает ссылку «Связаться с менеджером» и открывает fullscreen popup', async () => {
+  test('не показывает публичную ссылку посетителю при заполненных контактах', async () => {
     fetchPublicArtistUserProfile.mockResolvedValue({
       managerTelegramUrl: null,
       managerEmail: 'manager@test.com',
@@ -114,16 +111,13 @@ describe('ArtistContactManagerSection integration tests', () => {
     renderContactSection();
 
     await waitFor(() => {
-      expect(document.getElementById('contact-manager')).toBeInTheDocument();
+      expect(fetchPublicArtistUserProfile).toHaveBeenCalled();
     });
 
-    const contactTrigger = screen.getByRole('button', { name: /связаться с менеджером/i });
-    await act(async () => {
-      contactTrigger.click();
-    });
-
-    expect(screen.getByRole('heading', { name: /связаться с менеджером/i })).toBeInTheDocument();
-    expect(document.querySelector('.artist-contact-manager')).toBeInTheDocument();
+    expect(document.getElementById('contact-manager')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /связаться с менеджером/i })
+    ).not.toBeInTheDocument();
   });
 
   test('показывает конструктор контактов владельцу без заполненных полей', async () => {

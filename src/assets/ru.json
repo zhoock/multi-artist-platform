@@ -30,6 +30,9 @@
         "loadMore": "Показать ещё",
         "loadError": "Не удалось загрузить уведомления."
       },
+      "contactManager": {
+        "ariaLabel": "Контакт менеджера"
+      },
       "avatarMenu": {
         "dashboard": "Панель управления",
         "myArtistPage": "Моя страница артиста",
