@@ -90,21 +90,18 @@
 
   &__metric-head {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 6px;
     min-width: 0;
   }
 
   &__metric-icon-wrap {
     display: inline-flex;
-    width: 32px;
-    height: 32px;
-    color: var(--audience-chart-accent);
-    background: rgb(255 255 255 / 6%);
-    border-radius: 50%;
+    color: var(--dashboard-text-secondary);
     flex-shrink: 0;
     align-items: center;
-    justify-content: center;
+    margin-block-start: calc((var(--fs-sm, 0.8125rem) * 1.25 - 16px) / 2);
+    line-height: 0;
 
     svg {
       flex-shrink: 0;
@@ -149,7 +146,7 @@
   &__panel-show-all {
     flex-shrink: 0;
     padding: 0;
-    color: var(--audience-chart-accent);
+    color: var(--dashboard-text-secondary);
     font: inherit;
     font-size: var(--fs-sm, 0.875rem);
     white-space: nowrap;
@@ -159,6 +156,7 @@
 
     @media (hover: hover) and (pointer: fine) {
       &:hover {
+        color: var(--dashboard-text-primary);
         text-decoration: underline;
         text-underline-offset: 0.15em;
       }
@@ -450,7 +448,7 @@
 
   &__rank-plays {
     flex-shrink: 0;
-    color: var(--audience-chart-accent);
+    color: var(--audience-text);
     font-variant-numeric: tabular-nums;
     text-align: right;
     white-space: nowrap;
@@ -583,7 +581,7 @@
 
   &__link-button {
     padding: 0;
-    color: var(--audience-chart-accent);
+    color: var(--dashboard-text-secondary);
     font: inherit;
     text-align: left;
     background: none;
@@ -593,6 +591,7 @@
 
     @media (hover: hover) and (pointer: fine) {
       &:hover {
+        color: var(--dashboard-text-primary);
         text-decoration: underline;
         text-underline-offset: 0.15em;
       }
@@ -678,7 +677,7 @@
 
   &__revenue-line-icon {
     flex-shrink: 0;
-    color: var(--audience-chart-accent);
+    color: var(--dashboard-text-secondary);
     opacity: 0.9;
   }
 

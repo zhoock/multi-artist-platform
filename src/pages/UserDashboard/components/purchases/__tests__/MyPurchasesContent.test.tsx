@@ -208,7 +208,6 @@ describe('MyPurchasesContent', () => {
     expect(screen.queryByText('Tracks')).toBeNull();
     expect(screen.queryByText(/Show tracks/i)).toBeNull();
     expect(screen.queryByText(/Downloads:/)).toBeNull();
-    expect(container.querySelector('.my-purchases__download.dashboard-button--icon')).toBeTruthy();
     expect(
       container.querySelector('.my-purchases__remove.dashboard-button--destructive')
     ).toBeTruthy();

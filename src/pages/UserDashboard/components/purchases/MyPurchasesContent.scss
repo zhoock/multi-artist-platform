@@ -98,17 +98,6 @@ dialog {
         margin-inline-start: auto;
       }
 
-      &__download {
-        color: var(--dark-greenish-yellow);
-
-        @media (hover: hover) and (pointer: fine) {
-          &:hover:not(:disabled) {
-            color: var(--dark-greenish-yellow);
-            background: rgb(var(--dashboard-accent-rgb) / 11%);
-          }
-        }
-      }
-
       &__remove {
         color: var(--dashboard-btn-destructive-text);
       }

@@ -222,7 +222,6 @@ export function MyPurchasesContent({ active, onMountPinChange }: MyPurchasesCont
 
                       <div className="my-purchases__actions">
                         <DashboardButton
-                          className="my-purchases__download"
                           variant="icon"
                           aria-label={copy?.download ?? 'Download'}
                           disabled={isDownloading || trackCount === 0}
