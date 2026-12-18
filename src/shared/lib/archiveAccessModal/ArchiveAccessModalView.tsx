@@ -22,16 +22,13 @@ import {
   pickSubscriptionClientErrorCopy,
   resolveSubscriptionClientError,
 } from '@shared/lib/subscription/resolveSubscriptionClientError';
-import { isSubscriptionAutoRenewClientEnabled } from '@shared/lib/subscription/isSubscriptionAutoRenewClientEnabled';
 import { useAuthSessionUser } from '@shared/lib/hooks/useAuthSessionUser';
 import { LocalModal } from '@shared/ui/localModal';
 import { AlertModal } from '@shared/ui/alertModal';
 import { ScheduleDowngradeConfirmModal } from '@pages/UserDashboard/components/archive/billingModals';
 
-import { SubscriptionPlanBenefits } from './SubscriptionPlanBenefits';
 import { SubscriptionPlanCard } from './SubscriptionPlanCard';
-import { SubscriptionPricingAutopaymentDisclosure } from './SubscriptionPricingAutopaymentDisclosure';
-import { SubscriptionPricingPurposeDisclosure } from './SubscriptionPricingPurposeDisclosure';
+import { SubscriptionPlanModalInfoFooter } from './SubscriptionPlanModalInfoFooter';
 import { SubscriptionPlanChangeConfirmModal } from './SubscriptionPlanChangeConfirmModal';
 import { SubscriptionPlanScheduledBanner } from './SubscriptionPlanScheduledBanner';
 import { ScheduledPlanChangeDetailsModal } from './ScheduledPlanChangeDetailsModal';
@@ -99,12 +96,12 @@ export function ArchiveAccessModalView({ dialogRef, onClose }: Props) {
 
   const title =
     ui?.titles?.subscriptionPlanPickerTitle ??
-    (lang === 'en' ? 'Choose your plan' : 'Выберите план');
+    (lang === 'en' ? 'Choose your plan' : 'Выберите тариф');
   const subtitle =
     ui?.titles?.subscriptionPlanPickerSubtitle ??
     (lang === 'en'
-      ? 'Support more artists and unlock more music.'
-      : 'Поддержите больше артистов и откройте больше музыки.');
+      ? 'Choose how many artists to collect.'
+      : 'Выберите, сколько артистов добавить в коллекцию.');
   const closeLabel = ui?.buttons?.articleLockedDialogClose ?? (lang === 'en' ? 'Close' : 'Закрыть');
 
   const scheduledPlanChange = resolveActiveScheduledPlanChange({
@@ -128,8 +125,6 @@ export function ArchiveAccessModalView({ dialogRef, onClose }: Props) {
     ui?.titles?.subscriptionPlanScheduledBannerDetails ?? (lang === 'en' ? 'Details' : 'Подробнее');
   const alertModalTitle = ui?.dashboard?.error ?? (lang === 'en' ? 'Error' : 'Ошибка');
   const alertModalButtonText = ui?.buttons?.ok ?? (lang === 'en' ? 'OK' : 'OK');
-  const showPricingAutopaymentDisclosure = isSubscriptionAutoRenewClientEnabled();
-
   const showErrorAlert = useCallback((message: string) => {
     setAlertModal({ message });
   }, []);
@@ -348,8 +343,6 @@ export function ArchiveAccessModalView({ dialogRef, onClose }: Props) {
               />
             ) : null}
 
-            <SubscriptionPlanBenefits lang={lang} ui={ui} />
-
             <div className="subscription-plan-modal__plans" role="list">
               {SUBSCRIPTION_PLAN_SLUGS.map((planSlug) => (
                 <SubscriptionPlanCard
@@ -370,11 +363,7 @@ export function ArchiveAccessModalView({ dialogRef, onClose }: Props) {
               ))}
             </div>
 
-            <SubscriptionPricingPurposeDisclosure lang={lang} ui={ui} />
-
-            {showPricingAutopaymentDisclosure ? (
-              <SubscriptionPricingAutopaymentDisclosure lang={lang} ui={ui} />
-            ) : null}
+            <SubscriptionPlanModalInfoFooter lang={lang} ui={ui} />
 
             {emailBlocked ? (
               <p className="subscription-plan-modal__error" role="status">

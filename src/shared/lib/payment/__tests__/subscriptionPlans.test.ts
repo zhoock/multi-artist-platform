@@ -3,6 +3,7 @@ import { describe, expect, test } from '@jest/globals';
 import {
   comparePlanTiers,
   formatCollectionMenuSubtitle,
+  formatPlanArtistLimitLine,
   formatPlanArtistLimitParts,
   formatPlanStatusLabel,
   formatPlanSupportDuration,
@@ -56,6 +57,16 @@ describe('formatPlanArtistLimitParts', () => {
     expect(formatPlanArtistLimitParts('collector', 'ru').suffix).toBe('артистов');
     expect(formatPlanArtistLimitParts('collector', 'ru').count).toBe('2');
     expect(formatPlanArtistLimitParts('archivist', 'ru').count).toBe('3');
+  });
+});
+
+describe('formatPlanArtistLimitLine', () => {
+  test('formats compact artist limits for plan picker cards', () => {
+    expect(formatPlanArtistLimitLine('explorer', 'en')).toBe('1 artist');
+    expect(formatPlanArtistLimitLine('collector', 'en')).toBe('2 artists');
+    expect(formatPlanArtistLimitLine('explorer', 'ru')).toBe('1 артист');
+    expect(formatPlanArtistLimitLine('collector', 'ru')).toBe('2 артиста');
+    expect(formatPlanArtistLimitLine('archivist', 'ru')).toBe('3 артиста');
   });
 });
 
@@ -182,7 +193,7 @@ describe('resolvePlanCardAction', () => {
       })
     ).toEqual({
       label: 'Renew Collector',
-      variant: 'outline',
+      variant: 'primary',
       badge: 'expired',
       disabled: false,
     });

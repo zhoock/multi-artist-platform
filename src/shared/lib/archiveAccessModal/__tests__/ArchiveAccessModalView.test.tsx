@@ -812,7 +812,7 @@ describe('ArchiveAccessModalView plan change confirmation', () => {
   });
 });
 
-describe('ArchiveAccessModalView pricing autopayment disclosure', () => {
+describe('ArchiveAccessModalView plan modal info footer', () => {
   beforeEach(() => {
     getMyArchiveMock.mockReset();
     getTokenMock.mockReset();
@@ -823,56 +823,33 @@ describe('ArchiveAccessModalView pricing autopayment disclosure', () => {
     getMyArchiveMock.mockResolvedValue(buildNoSubscriptionArchiveResponse());
   });
 
-  test('shows compact disclosure below plan cards when auto-renew flag is on', async () => {
+  test('shows two-column info footer below plan cards', async () => {
     isAutoRenewClientEnabledMock.mockReturnValue(true);
     renderNoSubscriptionModal();
     await openModal();
 
     expect(
       screen.getByText(
-        /Subscription unlocks tracks, articles, stems, and album downloads for artists in your collection\./
+        /Unlock tracks, articles, stems and downloads from artists in your collection\./
       )
     ).toBeTruthy();
-    expect(screen.getByRole('note')).toBeTruthy();
-    expect(
-      screen.getByText(
-        /Auto-renewal: when you pay for the selected plan, your payment method will be saved/
-      )
-    ).toBeTruthy();
-    expect(
-      screen.getByText(/The next charge will be at the selected plan price every 30 days/)
-    ).toBeTruthy();
-    expect(
-      screen.getByText(
-        /On the YooKassa page you will separately confirm saving your payment method/
-      )
-    ).toBeTruthy();
-    expect(
-      document.querySelector(
-        '.subscription-plan-modal__plan-card .subscription-plan-modal__autopayment-note'
-      )
-    ).toBeNull();
-
-    const purpose = document.querySelector('.subscription-plan-modal__pricing-purpose');
-    const autopayment = document.querySelector('.subscription-plan-modal__autopayment-note');
-    expect(purpose).toBeTruthy();
-    expect(autopayment).toBeTruthy();
-    expect(
-      purpose!.compareDocumentPosition(autopayment!) & Node.DOCUMENT_POSITION_FOLLOWING
-    ).toBeTruthy();
+    expect(screen.getByText(/Subscriptions renew automatically every 30 days/)).toBeTruthy();
+    expect(document.querySelector('.subscription-plan-modal__info-footer')).toBeTruthy();
+    expect(document.querySelector('.subscription-plan-modal__pricing-purpose')).toBeNull();
+    expect(document.querySelector('.subscription-plan-modal__autopayment-note')).toBeNull();
+    expect(document.querySelector('.subscription-plan-modal__benefits')).toBeNull();
   });
 
-  test('shows payment purpose disclosure even when auto-renew flag is off', async () => {
+  test('shows info footer even when auto-renew flag is off', async () => {
     isAutoRenewClientEnabledMock.mockReturnValue(false);
     renderNoSubscriptionModal();
     await openModal();
 
     expect(
       screen.getByText(
-        /Subscription unlocks tracks, articles, stems, and album downloads for artists in your collection\./
+        /Unlock tracks, articles, stems and downloads from artists in your collection\./
       )
     ).toBeTruthy();
-    expect(screen.queryByRole('note')).toBeNull();
     expect(screen.queryByText(/Auto-renewal: when you pay for the selected plan/i)).toBeNull();
   });
 

@@ -36,12 +36,7 @@ export function SubscriptionPlanScheduledBanner({
         <p className="subscription-plan-modal__scheduled-banner-title">{title}</p>
         <p className="subscription-plan-modal__scheduled-banner-body">{body}</p>
       </div>
-      <DashboardButton
-        type="button"
-        variant="outline"
-        className="subscription-plan-modal__scheduled-banner-details"
-        onClick={onDetails}
-      >
+      <DashboardButton type="button" variant="outline" onClick={onDetails}>
         {detailsLabel}
       </DashboardButton>
     </div>

@@ -143,7 +143,7 @@ export function AddArtistToArchiveModalView({ dialogRef, pendingAccess, onClose 
           <DashboardButton
             type="button"
             variant="primary"
-            className="add-artist-to-archive-modal__cta"
+            fullWidth
             disabled={adding || !artistUserId}
             loading={adding}
             onClick={() => void handleAdd()}

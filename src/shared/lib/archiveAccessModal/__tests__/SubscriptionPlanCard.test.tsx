@@ -33,9 +33,7 @@ describe('SubscriptionPlanCard', () => {
     );
 
     expect(screen.getByText('Collector')).toBeTruthy();
-    expect(screen.getByText('Up to')).toBeTruthy();
-    expect(screen.getByText(String(PLAN_CATALOG.collector.slotsLimit))).toBeTruthy();
-    expect(screen.getByText('artists')).toBeTruthy();
+    expect(screen.getByText('2 artists')).toBeTruthy();
     expect(screen.getByText('/ month')).toBeTruthy();
     expect(screen.queryByText('Unlocked tracks')).toBeNull();
     expect(screen.getByRole('button', { name: 'Choose Collector' })).toBeTruthy();

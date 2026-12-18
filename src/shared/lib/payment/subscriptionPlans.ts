@@ -156,6 +156,26 @@ export function formatPlanArtistLimitParts(
   };
 }
 
+/** Compact artist limit line for subscription plan picker cards. */
+export function formatPlanArtistLimitLine(
+  planSlug: SubscriptionPlanSlug,
+  lang: 'en' | 'ru'
+): string {
+  const count = PLAN_CATALOG[planSlug].slotsLimit;
+  if (lang === 'ru') {
+    const mod10 = count % 10;
+    const mod100 = count % 100;
+    const suffix =
+      mod10 === 1 && mod100 !== 11
+        ? 'артист'
+        : mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)
+          ? 'артиста'
+          : 'артистов';
+    return `${count} ${suffix}`;
+  }
+  return count === 1 ? '1 artist' : `${count} artists`;
+}
+
 export function formatPlanPricePeriod(_planSlug: SubscriptionPlanSlug, lang: 'en' | 'ru'): string {
   return lang === 'en' ? '/ month' : '/ мес.';
 }
@@ -263,7 +283,7 @@ export function resolvePlanCardAction(params: {
     }
     return {
       label: params.lang === 'en' ? `Renew ${name}` : `Возобновить ${name}`,
-      variant: 'outline',
+      variant: 'primary',
       badge: 'expired',
       disabled: false,
     };

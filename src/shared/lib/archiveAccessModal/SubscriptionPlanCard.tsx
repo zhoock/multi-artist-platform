@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 
 import {
-  formatPlanArtistLimitParts,
+  formatPlanArtistLimitLine,
   formatPlanPricePeriod,
   getPlanDisplayName,
   getPlanPriceCurrencyDisplay,
@@ -32,7 +32,7 @@ export function SubscriptionPlanCard({
   onSelect,
 }: Props) {
   const planName = getPlanDisplayName(planSlug);
-  const artistLimit = formatPlanArtistLimitParts(planSlug, lang);
+  const artistLimitLine = formatPlanArtistLimitLine(planSlug, lang);
   const priceAmount = getPlanPriceDisplayAmount(planSlug);
   const priceCurrency = getPlanPriceCurrencyDisplay();
   const pricePeriod = formatPlanPricePeriod(planSlug, lang);
@@ -47,8 +47,6 @@ export function SubscriptionPlanCard({
   const badgeLabel = getPlanCardBadgeLabel(badge, lang);
   const isLoading = loadingPlan === planSlug;
   const isButtonDisabled = Boolean(loadingPlan) || disabled;
-  const buttonVariant = scheduledTargetPlanSlug ? variant : disabled ? 'outline' : 'primary';
-
   const redirectingLabel = lang === 'en' ? 'Redirecting…' : 'Переход к оплате…';
 
   return (
@@ -62,18 +60,16 @@ export function SubscriptionPlanCard({
       aria-labelledby={`subscription-plan-${planSlug}-title`}
     >
       {badgeLabel ? (
-        <span className="subscription-plan-modal__plan-badge">{badgeLabel}</span>
+        <span className="subscription-plan-modal__plan-badge" role="status">
+          {badgeLabel}
+        </span>
       ) : null}
 
       <h3 id={`subscription-plan-${planSlug}-title`} className="subscription-plan-modal__plan-name">
         {planName}
       </h3>
 
-      <div className="subscription-plan-modal__plan-limit">
-        <span className="subscription-plan-modal__plan-limit-prefix">{artistLimit.prefix}</span>
-        <span className="subscription-plan-modal__plan-limit-count">{artistLimit.count}</span>
-        <span className="subscription-plan-modal__plan-limit-suffix">{artistLimit.suffix}</span>
-      </div>
+      <p className="subscription-plan-modal__plan-limit-line">{artistLimitLine}</p>
 
       <p
         className="subscription-plan-modal__plan-price"
@@ -84,22 +80,21 @@ export function SubscriptionPlanCard({
         <span className="subscription-plan-modal__plan-price-period">{pricePeriod}</span>
       </p>
 
-      <hr className="subscription-plan-modal__plan-divider" aria-hidden />
-
-      <DashboardButton
-        type="button"
-        variant={buttonVariant}
-        fullWidth
-        className="subscription-plan-modal__plan-cta"
-        disabled={isButtonDisabled}
-        loading={isLoading}
-        onClick={() => {
-          if (isButtonDisabled) return;
-          onSelect(planSlug);
-        }}
-      >
-        {isLoading ? redirectingLabel : label}
-      </DashboardButton>
+      <div className="subscription-plan-modal__plan-action">
+        <DashboardButton
+          type="button"
+          variant={variant}
+          fullWidth
+          disabled={isButtonDisabled}
+          loading={isLoading}
+          onClick={() => {
+            if (isButtonDisabled) return;
+            onSelect(planSlug);
+          }}
+        >
+          {isLoading ? redirectingLabel : label}
+        </DashboardButton>
+      </div>
     </DashboardCard>
   );
 }
