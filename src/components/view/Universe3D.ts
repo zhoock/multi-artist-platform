@@ -54,7 +54,9 @@ import {
 } from './universe3dClusterLabelCanvas';
 import { measureHeroCoverPhotoLeftInCanvasPx } from '@shared/lib/heroGenreLabelPlacementZone';
 import {
+  ARTIST_LABEL_CANVAS,
   ARTIST_LABEL_SPRITE_WORLD,
+  artistLabelCenteredLineX,
   computeCloudArtistMinSeparationWorld,
   estimateArtistLabelScreenRectPx,
   requiredDiskRadiusForLabelPack,
@@ -1025,7 +1027,6 @@ export class Universe3D {
   private computeArtistLabelHitUv(
     ctx: CanvasRenderingContext2D,
     displayLines: string[],
-    textX: number,
     startY: number,
     lineHeight: number
   ): ArtistLabelHitUv {
@@ -1040,8 +1041,9 @@ export class Universe3D {
       const baselineY = startY + i * lineHeight;
       const boxLeft = metrics.actualBoundingBoxLeft ?? 0;
       const boxRight = metrics.actualBoundingBoxRight ?? metrics.width;
-      const left = textX + boxLeft;
-      const right = textX + boxRight;
+      const lineX = artistLabelCenteredLineX(ARTIST_LABEL_CANVAS_WIDTH, metrics.width);
+      const left = lineX + boxLeft;
+      const right = lineX + boxRight;
       const ascent = metrics.actualBoundingBoxAscent ?? lineHeight;
       const descent = metrics.actualBoundingBoxDescent ?? 4;
       hitLeft = Math.min(hitLeft, left);
@@ -1111,14 +1113,14 @@ export class Universe3D {
 
       displayLines = displayLines.map((line) => this.truncateText(ctx, line, maxWidth));
 
-      const lineHeight = 24;
-      const startY = 28;
-      const textX = 10;
+      const { lineHeight, textBaselineY } = ARTIST_LABEL_CANVAS;
       displayLines.forEach((line, i) => {
-        ctx.fillText(line, textX, startY + i * lineHeight);
+        const lineWidth = ctx.measureText(line).width;
+        const lineX = artistLabelCenteredLineX(ARTIST_LABEL_CANVAS_WIDTH, lineWidth);
+        ctx.fillText(line, lineX, textBaselineY + i * lineHeight);
       });
 
-      const hitUv = this.computeArtistLabelHitUv(ctx, displayLines, textX, startY, lineHeight);
+      const hitUv = this.computeArtistLabelHitUv(ctx, displayLines, textBaselineY, lineHeight);
       this.labelHitUvCache.set(name, hitUv);
 
       texture = new THREE.CanvasTexture(canvas);

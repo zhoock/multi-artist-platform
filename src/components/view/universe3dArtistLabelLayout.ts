@@ -6,15 +6,22 @@ export const ARTIST_LABEL_CANVAS = {
   height: 64,
   font: '24px Arial',
   textX: 10,
+  /** First line baseline in canvas pixels (more space below glyphs → sits closer to artist point). */
+  textBaselineY: 32,
   lineHeight: 24,
   pad: 4,
 } as const;
+
+/** Horizontal origin for a line when each line is centered on the label canvas. */
+export function artistLabelCenteredLineX(canvasWidth: number, lineWidth: number): number {
+  return (canvasWidth - lineWidth) / 2;
+}
 
 export const ARTIST_LABEL_SPRITE_WORLD = {
   scaleX: 0.5,
   scaleY: 0.12,
   /** Vertical lift of the label anchor above the artist point (world units). */
-  baseYOffset: 0.1,
+  baseYOffset: 0.05,
 } as const;
 
 /** Extra gap between artist points after label footprint is accounted for. */
@@ -159,12 +166,12 @@ export type ArtistLabelWorldFootprint = {
 /** Glyph box of the drawn name, not the full transparent label canvas. */
 export function artistLabelWorldFootprint(name: string): ArtistLabelWorldFootprint {
   const { textWidth, lineCount } = measureArtistLabelCanvasExtents(name);
-  const { width, height, textX, lineHeight, pad } = ARTIST_LABEL_CANVAS;
+  const { width, height, lineHeight, pad, textBaselineY } = ARTIST_LABEL_CANVAS;
   const { scaleX, scaleY } = ARTIST_LABEL_SPRITE_WORLD;
-  const startY = 28;
+  const startY = textBaselineY;
 
-  const left = textX;
-  const right = textX + textWidth;
+  const left = artistLabelCenteredLineX(width, textWidth);
+  const right = left + textWidth;
   const top = startY - lineHeight * 0.8;
   const bottom = startY + (lineCount - 1) * lineHeight + lineHeight * 0.25;
 

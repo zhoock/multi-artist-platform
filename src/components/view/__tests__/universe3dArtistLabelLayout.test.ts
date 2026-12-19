@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {
+  artistLabelWorldFootprint,
   artistLabelWorldHalfExtents,
   computeCloudArtistMinSeparationWorld,
   countScreenLabelOverlaps,
@@ -58,6 +59,11 @@ describe('universe3dArtistLabelLayout', () => {
     const overlapX = items[0]!.halfW + items[1]!.halfW + 8 - Math.abs(ax - bx);
     const overlapY = items[0]!.halfH + items[1]!.halfH + 8 - Math.abs(ay - by);
     expect(overlapX <= 0 || overlapY <= 0).toBe(true);
+  });
+
+  test('artist label glyph box is centered on sprite (dot sits under name center)', () => {
+    const foot = artistLabelWorldFootprint('Смоляное чучелко');
+    expect(Math.abs(foot.centerOffsetX)).toBeLessThan(0.01);
   });
 
   test('measureArtistLabelCanvasExtents returns sensible width in jsdom', () => {
