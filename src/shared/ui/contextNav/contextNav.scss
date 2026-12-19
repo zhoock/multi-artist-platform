@@ -48,9 +48,9 @@
     gap: 0;
     justify-content: center;
     box-sizing: border-box;
-    inline-size: var(--ms-2);
-    block-size: var(--ms-2);
-    min-block-size: var(--ms-2);
+    inline-size: calc(var(--ms-2) - var(--ms-01));
+    block-size: calc(var(--ms-2) - var(--ms-01));
+    min-block-size: calc(var(--ms-2) - var(--ms-01));
     border-radius: 50%;
     background-color: transparent;
 

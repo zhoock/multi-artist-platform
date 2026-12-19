@@ -573,8 +573,8 @@
     background: var(--button-accent-fill-surface) !important;
     border: 0;
     border-radius: 50%;
-    inline-size: var(--ms-2);
-    block-size: var(--ms-2);
+    inline-size: calc(var(--ms-2) - var(--ms-01));
+    block-size: calc(var(--ms-2) - var(--ms-01));
 
     @include button-variant($margin: 0, $padding: 0, $border-radius: 50%);
 

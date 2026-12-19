@@ -43,7 +43,7 @@
       grid-template-columns: repeat(3, min-content);
     }
 
-    // Main Share toggle — same block-size as comments pill (`.share-list__link` defaults).
+    // Main Share toggle — same block-size as comments pill (`share-list__link` circle).
     .share-list__item:first-child > .share-list__link {
       box-sizing: border-box;
     }
@@ -113,8 +113,8 @@
 
   .album-comments-actions-bar & {
     box-sizing: border-box;
-    block-size: var(--ms-2);
-    min-block-size: var(--ms-2);
+    block-size: calc(var(--ms-2) - var(--ms-01));
+    min-block-size: calc(var(--ms-2) - var(--ms-01));
     inline-size: auto;
     width: auto;
     max-inline-size: none;

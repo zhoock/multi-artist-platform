@@ -9,8 +9,9 @@ import type { SupportedLang } from '@shared/model/lang';
 import { downloadPublicAlbumAdditionalContent } from '@shared/api/albumAdditionalContent';
 import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
 
-const archiveActionIconProps = dashboardActionIconProps({ size: 18, strokeWidth: 1.75 });
 import { useArchiveAccessModal } from '@shared/lib/archiveAccessModal';
+
+const archiveActionIconProps = dashboardActionIconProps({ size: 18, strokeWidth: 1.75 });
 import { useAppSelector } from '@shared/lib/hooks/useAppSelector';
 import { selectUiDictionaryFirst } from '@shared/model/uiDictionary';
 
@@ -74,11 +75,11 @@ export function AlbumAdditionalContentPublicRow({
       <span className="tracks__symbol album-additional-content-public__symbol" aria-hidden>
         <ArchiveIcon {...dashboardActionIconProps({ size: 18 })} />
       </span>
-      <span className="tracks__title">
+      <span className="tracks__title service-buttons__download-copy">
         <span className="tracks__title-text">{content.title}</span>
+        <span className="service-buttons__download-subtitle">{metaLine}</span>
       </span>
       <span className="tracks__meta">
-        <span className="album-additional-content-public__meta">{metaLine}</span>
         <button
           type="button"
           className="share-list__link"

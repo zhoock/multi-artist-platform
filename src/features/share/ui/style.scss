@@ -22,8 +22,10 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: var(--ms-2);
-    height: var(--ms-2);
+
+    // Public circular icon hit target: one φ step below --ms-2 (~−23% area).
+    width: calc(var(--ms-2) - var(--ms-01));
+    height: calc(var(--ms-2) - var(--ms-01));
     color: var(--link-button-color, #dddddd);
     background: var(--link-button-background-color, #373633);
     border: 0;

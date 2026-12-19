@@ -112,6 +112,8 @@
     &.tracks__btn {
       cursor: default;
       pointer-events: none;
+      align-items: center;
+      white-space: normal;
 
       &:active {
         scale: 1;
@@ -125,16 +127,11 @@
       }
     }
 
-    &__meta {
-      flex: 0 1 auto;
-      min-width: 0;
-      overflow: hidden;
-      color: var(--time-color, #9b9b9a);
-      font-size: calc(var(--ms-0) * 0.85);
-      line-height: 1.35;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      opacity: 0.72;
+    .tracks__title.service-buttons__download-copy {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.2rem;
+      min-inline-size: 0;
     }
 
     .share-list__link {
