@@ -239,7 +239,7 @@ export function TrackList({ tracks, album, store, onSelectTrack }: TrackListProp
                 <span className="tracks__duration-lock" aria-hidden>
                   <LockIcon
                     {...dashboardActionIconProps({
-                      size: 14,
+                      size: TRACK_LIST_PLAY_ICON_SIZE,
                       className: 'tracks__lock-icon',
                     })}
                   />

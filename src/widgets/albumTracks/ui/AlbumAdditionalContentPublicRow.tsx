@@ -1,4 +1,5 @@
 import React, { useCallback, useState } from 'react';
+import clsx from 'clsx';
 import { Archive as ArchiveIcon, Download as DownloadIcon, Lock as LockIcon } from 'lucide-react';
 import type { AlbumAdditionalContentMeta } from '@shared/lib/albums/albumAdditionalContent';
 import {
@@ -7,13 +8,13 @@ import {
 } from '@shared/lib/albums/albumAdditionalContent';
 import type { SupportedLang } from '@shared/model/lang';
 import { downloadPublicAlbumAdditionalContent } from '@shared/api/albumAdditionalContent';
-import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
-
 import { useArchiveAccessModal } from '@shared/lib/archiveAccessModal';
-
-const archiveActionIconProps = dashboardActionIconProps({ size: 18, strokeWidth: 1.75 });
 import { useAppSelector } from '@shared/lib/hooks/useAppSelector';
 import { selectUiDictionaryFirst } from '@shared/model/uiDictionary';
+import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
+import { TRACK_LIST_PLAY_ICON_SIZE } from '@shared/ui/icons/playerActionIcon';
+
+const archiveDownloadIconProps = dashboardActionIconProps({ size: 18, strokeWidth: 1.75 });
 
 type AlbumAdditionalContentPublicRowProps = {
   artistSlug: string;
@@ -67,34 +68,68 @@ export function AlbumAdditionalContentPublicRow({
     });
   }, [artistSlug, artistUserId, handleDownload, requestAccess]);
 
-  return (
-    <div
-      className="tracks__btn tracks__btn--additional album-additional-content-public"
-      role="listitem"
-    >
+  const rowClassName = clsx(
+    'tracks__btn tracks__btn--additional album-additional-content-public',
+    downloadLocked && 'tracks__btn--locked'
+  );
+
+  const rowBody = (
+    <>
       <span className="tracks__symbol album-additional-content-public__symbol" aria-hidden>
-        <ArchiveIcon {...dashboardActionIconProps({ size: 18 })} />
+        <ArchiveIcon
+          {...dashboardActionIconProps({
+            size: 18,
+            ...(downloadLocked ? { className: 'tracks__lock-icon' } : {}),
+          })}
+        />
       </span>
       <span className="tracks__title service-buttons__download-copy">
         <span className="tracks__title-text">{content.title}</span>
         <span className="service-buttons__download-subtitle">{metaLine}</span>
       </span>
       <span className="tracks__meta">
-        <button
-          type="button"
-          className="share-list__link"
-          disabled={!downloadLocked && downloading}
-          aria-label={downloadLocked ? lockedAriaLabel : downloadAriaLabel}
-          title={downloadLocked ? lockedAriaDescription : undefined}
-          onClick={() => (downloadLocked ? handleLockedClick() : void handleDownload())}
-        >
-          {downloadLocked ? (
-            <LockIcon {...archiveActionIconProps} />
-          ) : (
-            <DownloadIcon {...archiveActionIconProps} />
-          )}
-        </button>
+        {downloadLocked ? (
+          <span className="tracks__duration-lock" aria-hidden>
+            <LockIcon
+              {...dashboardActionIconProps({
+                size: TRACK_LIST_PLAY_ICON_SIZE,
+                className: 'tracks__lock-icon',
+              })}
+            />
+          </span>
+        ) : (
+          <button
+            type="button"
+            className="share-list__link"
+            disabled={downloading}
+            aria-label={downloadAriaLabel}
+            onClick={() => void handleDownload()}
+          >
+            <DownloadIcon {...archiveDownloadIconProps} />
+          </button>
+        )}
       </span>
+    </>
+  );
+
+  if (downloadLocked) {
+    return (
+      <button
+        type="button"
+        className={rowClassName}
+        aria-label={[lockedAriaLabel, content.title, lockedAriaDescription]
+          .filter(Boolean)
+          .join(', ')}
+        onClick={() => handleLockedClick()}
+      >
+        {rowBody}
+      </button>
+    );
+  }
+
+  return (
+    <div className={rowClassName} role="listitem">
+      {rowBody}
     </div>
   );
 }

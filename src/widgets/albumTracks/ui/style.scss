@@ -109,7 +109,7 @@
   }
 
   .album-additional-content-public {
-    &.tracks__btn {
+    &.tracks__btn:not(.tracks__btn--locked) {
       cursor: default;
       pointer-events: none;
       align-items: center;
@@ -125,6 +125,11 @@
           background: var(--main-background-color, #20201d);
         }
       }
+    }
+
+    &.tracks__btn--locked {
+      align-items: center;
+      white-space: normal;
     }
 
     .tracks__title.service-buttons__download-copy {
@@ -393,7 +398,8 @@
           color: var(--time-color, #9b9b9a);
         }
 
-        .tracks__duration {
+        .tracks__duration,
+        .service-buttons__download-subtitle {
           color: var(--time-color, #9b9b9a);
         }
 
@@ -407,7 +413,8 @@
             border-block-end-color: var(--hr-color, #3d3c3a);
 
             .tracks__title-text,
-            .tracks__duration {
+            .tracks__duration,
+            .service-buttons__download-subtitle {
               color: var(--time-color, #9b9b9a);
             }
           }
