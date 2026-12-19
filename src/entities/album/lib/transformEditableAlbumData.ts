@@ -14,6 +14,7 @@ import { normalizeTrackVisibility } from '@shared/lib/tracks/trackVisibility';
 
 import { coverImgFromStorageField } from '@shared/lib/albumCoverStorage';
 import { resolveAlbumEditableForDisplay } from './resolveAlbumEditableDisplay';
+import type { AlbumAdditionalContentMeta } from '@shared/lib/albums/albumAdditionalContent';
 
 export interface AlbumData {
   id: string;
@@ -28,6 +29,7 @@ export interface AlbumData {
   isPublished?: boolean;
   copyrightRestricted?: boolean;
   tracks: TrackData[];
+  additionalContent?: AlbumAdditionalContentMeta | null;
 }
 
 export interface TrackData {
@@ -169,6 +171,7 @@ export function transformEditableAlbumToAlbumData(
         })
       : undefined,
     tracks,
+    additionalContent: source.additionalContent ?? null,
   };
 }
 

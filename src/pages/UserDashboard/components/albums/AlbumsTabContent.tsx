@@ -49,6 +49,7 @@ import { AlbumLifecycleBadge } from './AlbumLifecycleBadge';
 import { AlbumNoTracksEmptyState } from './AlbumNoTracksEmptyState';
 import { AlbumsEmptyState } from './AlbumsEmptyState';
 import { getAlbumVisibilityFromIsPublic } from './albumVisibilityOptions';
+import { AlbumAdditionalContentSection } from './AlbumAdditionalContentSection';
 import { SortableTrackItem } from './SortableTrackItem';
 import type { LyricsAction } from './trackLyricsHelpers';
 import './AlbumsTab.scss';
@@ -109,6 +110,17 @@ type AlbumsTabContentProps = {
   onRetryTrackProcessing?: (albumId: string, trackId: string) => void;
   replacingTrackId?: string | null;
   onReplaceTrackAudio?: (albumId: string, trackId: string, trackTitle: string, file: File) => void;
+  additionalContentAccessMenuAlbumId: string | null;
+  onAdditionalContentAccessMenuChange: (albumId: string | null) => void;
+  isUploadingAdditionalContent: Record<string, boolean>;
+  additionalContentUploadProgress: Record<string, number>;
+  onAdditionalContentUpload: (albumId: string, file: File) => void;
+  onAdditionalContentTitleChange: (albumId: string, title: string) => Promise<void>;
+  onAdditionalContentVisibilityChange: (
+    albumId: string,
+    visibility: TrackVisibility
+  ) => Promise<void>;
+  onAdditionalContentDeleteRequest: (albumId: string, title: string) => void;
 };
 
 const albumTrackKey = (albumId: string, trackId: string) => `${albumId}:${trackId}`;
@@ -168,6 +180,14 @@ export function AlbumsTabContent({
   onRetryTrackProcessing,
   replacingTrackId,
   onReplaceTrackAudio,
+  additionalContentAccessMenuAlbumId,
+  onAdditionalContentAccessMenuChange,
+  isUploadingAdditionalContent,
+  additionalContentUploadProgress,
+  onAdditionalContentUpload,
+  onAdditionalContentTitleChange,
+  onAdditionalContentVisibilityChange,
+  onAdditionalContentDeleteRequest,
 }: AlbumsTabContentProps) {
   const editAlbumPreloadHandlers = bindDashboardPreloadIntentHandlers(onPreloadEditAlbum);
   const artistInCatalog = useMemo(
@@ -650,6 +670,28 @@ export function AlbumsTabContent({
                       </SortableContext>
                     </DndContext>
                   ) : null}
+
+                  <AlbumAdditionalContentSection
+                    albumId={album.id}
+                    content={
+                      albumsFromStore.find(
+                        (a) => a.albumId === album.albumId || a.albumId === album.id
+                      )?.additionalContent ?? album.additionalContent
+                    }
+                    ui={ui ?? undefined}
+                    lang={lang}
+                    uploading={Boolean(isUploadingAdditionalContent[album.id])}
+                    uploadProgress={additionalContentUploadProgress[album.id] ?? 0}
+                    accessMenuOpen={additionalContentAccessMenuAlbumId === album.id}
+                    onAccessMenuOpenChange={(open) =>
+                      onAdditionalContentAccessMenuChange(open ? album.id : null)
+                    }
+                    onPickFile={onAdditionalContentUpload}
+                    onReplaceFile={onAdditionalContentUpload}
+                    onTitleChange={onAdditionalContentTitleChange}
+                    onVisibilityChange={onAdditionalContentVisibilityChange}
+                    onDeleteRequest={onAdditionalContentDeleteRequest}
+                  />
 
                   {showPublishControls ? (
                     <div className="user-dashboard__album-publish-footer">

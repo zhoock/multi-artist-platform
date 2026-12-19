@@ -65,6 +65,11 @@
     @include public-muted-icon-control-tones($with-background-transition: true);
     @include public-muted-icon-control-hover-bg-on-self;
 
+    svg {
+      display: block;
+      color: currentcolor;
+    }
+
     &.active {
       color: var(--dashboard-text-primary);
       background-color: var(--link-button-background-color, #373633);

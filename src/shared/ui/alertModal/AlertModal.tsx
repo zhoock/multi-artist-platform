@@ -3,8 +3,8 @@
  * Заменяет системные window.alert()
  */
 
-import clsx from 'clsx';
 import { useId } from 'react';
+import { DashboardButton } from '@shared/ui/dashboard';
 import { ModalCloseIcon } from '@shared/ui/icons/ModalCloseIcon';
 import { Popup, PopupCloseButton } from '../popup';
 import './style.scss';
@@ -60,50 +60,47 @@ export function AlertModal({
       aria-labelledby={dialogAriaLabelledBy}
     >
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- shield only; not a control */}
-      <div className="alert-modal" onClick={(event) => event.stopPropagation()}>
-        <div className="alert-modal__card">
-          <header className="alert-modal__header">
+      <div
+        className="dashboard-compact-modal alert-modal"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="dashboard-compact-modal__card">
+          <header className="dashboard-compact-modal__header">
             {title ? (
-              <h2 id={titleId} className="alert-modal__title">
+              <h2 id={titleId} className="dashboard-compact-modal__title">
                 {title}
               </h2>
             ) : null}
-            <PopupCloseButton type="button" className="alert-modal__close" aria-label={closeLabel}>
+            <PopupCloseButton className="dashboard-compact-modal__close" aria-label={closeLabel}>
               <ModalCloseIcon />
             </PopupCloseButton>
           </header>
 
-          <p id={title ? undefined : messageId} className="alert-modal__message">
-            {message}
-          </p>
+          <div className="dashboard-compact-modal__body">
+            <p id={title ? undefined : messageId} className="dashboard-compact-modal__message">
+              {message}
+            </p>
+          </div>
 
-          <footer className="alert-modal__footer">
+          <footer className="dashboard-modal-footer dashboard-compact-modal__footer">
             {secondaryButton ? (
-              <button
+              <DashboardButton
                 type="button"
-                className={clsx(
-                  'alert-modal__button',
-                  'alert-modal__button--secondary',
-                  'dashboard-button',
-                  'dashboard-button--outline'
-                )}
+                variant="outline"
                 disabled={secondaryButton.disabled}
                 onClick={secondaryButton.onClick}
               >
                 {secondaryButton.text}
-              </button>
+              </DashboardButton>
             ) : null}
-            <button
+            <DashboardButton
               type="button"
-              className={clsx(
-                'alert-modal__button',
-                'dashboard-button',
-                isDestructive ? 'dashboard-button--destructive' : 'dashboard-button--primary'
-              )}
+              variant="primary"
+              destructive={isDestructive}
               onClick={handleAction}
             >
               {buttonText}
-            </button>
+            </DashboardButton>
           </footer>
         </div>
       </div>

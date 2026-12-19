@@ -33,14 +33,21 @@ import {
   isTrackPlaybackBlocked,
   resolveFirstPlayableIndex,
 } from '@shared/lib/tracks/trackPlayback';
+import { isAdditionalContentDownloadBlocked } from '@shared/lib/albums/albumAdditionalContent';
+import { AlbumAdditionalContentPublicRow } from './AlbumAdditionalContentPublicRow';
 import { AlbumTracksEmptyState } from './AlbumTracksEmptyState';
 import { AlbumPageDescription } from './AlbumPageDescription';
 import { AlbumCommentsSection } from '@features/albumComments';
+import '@features/share/ui/style.scss';
 import './style.scss';
 
 /** Сигнатура для React.memo — иначе при смене visibility/playbackLocked без смены albumId список не обновлялся. */
 function albumTracksMemoSignature(album: AlbumDetails): string {
-  const head = `${album.albumId}\0${album.title}\0${String((album.cover ?? '').length)}\0${album.description ?? ''}`;
+  const ac = album.additionalContent;
+  const acSig = ac
+    ? `${ac.title}\0${ac.visibility}\0${ac.fileSizeBytes}\0${ac.photoCount}\0${isAdditionalContentDownloadBlocked(ac) ? 1 : 0}`
+    : '';
+  const head = `${album.albumId}\0${album.title}\0${String((album.cover ?? '').length)}\0${album.description ?? ''}\0${acSig}`;
   const tail = (album.tracks ?? [])
     .map(
       (t) =>
@@ -358,6 +365,21 @@ const AlbumTracksComponent = ({
           onSelectTrack={handleTrackSelect}
           store={store}
         />
+      ) : null}
+
+      {album.additionalContent &&
+      album.additionalContent.visibility !== 'hidden' &&
+      artistSlugFromUrl ? (
+        <div className="tracks album-additional-content-public-list" role="list">
+          <AlbumAdditionalContentPublicRow
+            artistSlug={artistSlugFromUrl}
+            artistUserId={album.userId}
+            albumId={album.albumId}
+            content={album.additionalContent}
+            lang={lang}
+            downloadAriaLabel={ui?.buttons?.downloadArchive ?? 'Download archive'}
+          />
+        </div>
       ) : null}
 
       <AlbumPageDescription description={album.description ?? ''} albumTitle={album.title} />

@@ -101,6 +101,11 @@ import {
   notifyPublicSurfaceChanged,
 } from '@shared/lib/publicSurfaceSync';
 import {
+  deleteAlbumAdditionalContent,
+  patchAlbumAdditionalContent,
+  uploadAlbumAdditionalContentZip,
+} from '@shared/api/albumAdditionalContent';
+import {
   applyTrackLyricsBundle,
   resolveTrackLyricsBundle,
   saveTrackLyricsContentApi,
@@ -178,6 +183,7 @@ import {
   resolveTrackUploadErrorCopy,
   resolveTrackUploadFailureReason,
 } from '@shared/lib/tracks/trackUploadErrorMessages';
+import { resolveAdditionalContentErrorMessage } from '@shared/lib/albums/albumAdditionalContentErrors';
 import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
 import { ExternalLink as ExternalLinkIcon } from 'lucide-react';
 import {
@@ -476,6 +482,15 @@ function UserDashboard() {
   const trackUploadAbortControllersRef = useRef<Record<string, AbortController>>({});
   const [articleAccessMenuArticleId, setArticleAccessMenuArticleId] = useState<string | null>(null);
   const [albumAccessMenuAlbumId, setAlbumAccessMenuAlbumId] = useState<string | null>(null);
+  const [additionalContentAccessMenuAlbumId, setAdditionalContentAccessMenuAlbumId] = useState<
+    string | null
+  >(null);
+  const [isUploadingAdditionalContent, setIsUploadingAdditionalContent] = useState<
+    Record<string, boolean>
+  >({});
+  const [additionalContentUploadProgress, setAdditionalContentUploadProgress] = useState<
+    Record<string, number>
+  >({});
   const [albumsData, setAlbumsData] = useState<AlbumData[]>([]);
   const { flashes: dashboardRowFlashes, flashRow: flashDashboardRow } = useDashboardRowFlash();
 
@@ -706,6 +721,28 @@ function UserDashboard() {
       setSubscriptionContentReady(false);
     }
   }, [subscriptionMounted]);
+
+  const dashboardErrorAlertTitle = useMemo(
+    () => ui?.dashboard?.error ?? (lang === 'ru' ? 'Ошибка' : 'Error'),
+    [lang, ui?.dashboard?.error]
+  );
+
+  const dashboardAlertCloseLabel = useMemo(
+    () => ui?.buttons?.articleLockedDialogClose ?? (lang === 'ru' ? 'Закрыть' : 'Close'),
+    [lang, ui?.buttons?.articleLockedDialogClose]
+  );
+
+  const showDashboardErrorAlert = useCallback(
+    (message: string, title?: string) => {
+      setAlertModal({
+        isOpen: true,
+        title: title ?? dashboardErrorAlertTitle,
+        message,
+        variant: 'error',
+      });
+    },
+    [dashboardErrorAlertTitle]
+  );
 
   const onAvatarAlert = useCallback(
     ({ message, variant = 'error' }: { message: string; variant?: 'error' | 'warning' }) => {
@@ -1389,6 +1426,104 @@ function UserDashboard() {
         variant: 'error',
       });
     }
+  };
+
+  const refetchOwnerAlbums = useCallback(async () => {
+    await dispatch(fetchDashboardAlbums({ force: true, ownerDashboard: true })).unwrap();
+  }, [dispatch]);
+
+  const handleAdditionalContentUpload = async (albumId: string, file: File) => {
+    const defaultTitle =
+      ui?.dashboard?.additionalContent?.defaultTitle ??
+      (lang === 'en' ? 'Photo Archive' : 'Фотоархив');
+    setIsUploadingAdditionalContent((prev) => ({ ...prev, [albumId]: true }));
+    setAdditionalContentUploadProgress((prev) => ({ ...prev, [albumId]: 0 }));
+    try {
+      await uploadAlbumAdditionalContentZip(albumId, file, {
+        title: defaultTitle,
+        lang,
+        ui,
+        onProgress: (percent) =>
+          setAdditionalContentUploadProgress((prev) => ({ ...prev, [albumId]: percent })),
+      });
+      await refetchOwnerAlbums();
+      notifyPublicSurfaceChanged(
+        { type: 'albumContentChanged', albumId },
+        { artistSlug: resolvePublicArtistSlugForRefresh() }
+      );
+    } catch (error) {
+      showDashboardErrorAlert(resolveAdditionalContentErrorMessage(error, lang, ui));
+    } finally {
+      setIsUploadingAdditionalContent((prev) => ({ ...prev, [albumId]: false }));
+      setAdditionalContentUploadProgress((prev) => {
+        const next = { ...prev };
+        delete next[albumId];
+        return next;
+      });
+    }
+  };
+
+  const handleAdditionalContentTitleChange = async (albumId: string, title: string) => {
+    try {
+      await patchAlbumAdditionalContent(albumId, { title });
+      await refetchOwnerAlbums();
+      notifyPublicSurfaceChanged(
+        { type: 'albumContentChanged', albumId },
+        { artistSlug: resolvePublicArtistSlugForRefresh() }
+      );
+    } catch (error) {
+      showDashboardErrorAlert(resolveAdditionalContentErrorMessage(error, lang, ui));
+    }
+  };
+
+  const handleAdditionalContentVisibilityChange = async (
+    albumId: string,
+    visibility: TrackVisibility
+  ) => {
+    try {
+      await patchAlbumAdditionalContent(albumId, { visibility });
+      await refetchOwnerAlbums();
+      notifyPublicSurfaceChanged(
+        { type: 'albumContentChanged', albumId },
+        { artistSlug: resolvePublicArtistSlugForRefresh() }
+      );
+    } catch (error) {
+      showDashboardErrorAlert(resolveAdditionalContentErrorMessage(error, lang, ui));
+    }
+  };
+
+  const handleAdditionalContentDeleteRequest = (albumId: string, title: string) => {
+    const template =
+      ui?.dashboard?.additionalContent?.confirmDelete ??
+      (lang === 'en'
+        ? 'Delete additional content "{name}"?'
+        : 'Удалить дополнительный контент «{name}»?');
+    setConfirmationModal({
+      isOpen: true,
+      title:
+        ui?.dashboard?.additionalContent?.deleteAria ??
+        (lang === 'en' ? 'Delete archive' : 'Удалить архив'),
+      message: template.replace('{name}', title),
+      variant: 'danger',
+      irreversibleHint:
+        ui?.dashboard?.confirmActionIrreversible ??
+        (lang === 'en' ? 'This action cannot be undone.' : 'Это действие нельзя отменить.'),
+      onConfirm: () => {
+        setConfirmationModal(null);
+        void (async () => {
+          try {
+            await deleteAlbumAdditionalContent(albumId);
+            await refetchOwnerAlbums();
+            notifyPublicSurfaceChanged(
+              { type: 'albumContentChanged', albumId },
+              { artistSlug: resolvePublicArtistSlugForRefresh() }
+            );
+          } catch (error) {
+            showDashboardErrorAlert(resolveAdditionalContentErrorMessage(error, lang, ui));
+          }
+        })();
+      },
+    });
   };
 
   const handleArticleVisibilityChange = async (articleId: string, visibility: TrackVisibility) => {
@@ -2910,6 +3045,24 @@ function UserDashboard() {
                               onRetryTrackProcessing={handleRetryTrackProcessing}
                               replacingTrackId={replacingTrackId}
                               onReplaceTrackAudio={handleReplaceTrackAudioRequest}
+                              additionalContentAccessMenuAlbumId={
+                                additionalContentAccessMenuAlbumId
+                              }
+                              onAdditionalContentAccessMenuChange={
+                                setAdditionalContentAccessMenuAlbumId
+                              }
+                              isUploadingAdditionalContent={isUploadingAdditionalContent}
+                              additionalContentUploadProgress={additionalContentUploadProgress}
+                              onAdditionalContentUpload={(albumId, file) => {
+                                void handleAdditionalContentUpload(albumId, file);
+                              }}
+                              onAdditionalContentTitleChange={handleAdditionalContentTitleChange}
+                              onAdditionalContentVisibilityChange={
+                                handleAdditionalContentVisibilityChange
+                              }
+                              onAdditionalContentDeleteRequest={
+                                handleAdditionalContentDeleteRequest
+                              }
                             />
                           </div>
                         ) : null}
@@ -3155,6 +3308,7 @@ function UserDashboard() {
               title={alertModal.title}
               message={alertModal.message}
               variant={alertModal.variant}
+              closeLabel={dashboardAlertCloseLabel}
               onClose={() => setAlertModal(null)}
               secondaryButton={
                 alertModal.retryTracks

@@ -60,6 +60,7 @@ import {
   fetchArtistDisplayNameForUserId,
 } from './lib/resolve-album-key';
 import { mergeTrackPayloads } from './lib/merge-track-payloads';
+import { fetchAdditionalContentForUser } from './lib/album-additional-content-db';
 import { pickMergedAlbumBackCover } from './lib/pick-merged-album-back-cover';
 import type { AlbumCoverPlayerBackground } from '../../src/shared/lib/imageColor/albumCoverPlayerBackground';
 import {
@@ -162,6 +163,13 @@ interface AlbumData {
   lang?: string;
   translations?: Partial<Record<SupportedLang, AlbumLocalePayload>>;
   tracks: TrackData[];
+  additionalContent?: {
+    title: string;
+    fileSizeBytes: number | null;
+    photoCount: number | null;
+    visibility: 'public' | 'hidden';
+    storagePath?: string;
+  } | null;
 }
 
 /** В merge GET: только переводимые поля; текст и синхронизация — на корне трека (канон). */
@@ -1094,6 +1102,8 @@ export const handler: Handler = async (
         ? await viewerHasPremiumAccessToArtist(authUserId, targetUserId)
         : false;
 
+      const additionalByAlbumId = await fetchAdditionalContentForUser(targetUserId);
+
       const albumsWithTracks: AlbumData[] = [];
       for (const albumKey of albumIdsOrdered) {
         const group = byAlbumId.get(albumKey)!;
@@ -1125,6 +1135,37 @@ export const handler: Handler = async (
               stemsVisibility: normalizeStemsVisibility(t.stemsVisibility),
             })),
           };
+        }
+
+        const additionalRaw = additionalByAlbumId.get(albumKey);
+        if (additionalRaw) {
+          if (isPublicCatalogRequest) {
+            if (
+              additionalRaw.visibility === 'public' ||
+              additionalRaw.visibility === 'subscribers_only'
+            ) {
+              merged = {
+                ...merged,
+                additionalContent: {
+                  title: additionalRaw.title,
+                  fileSizeBytes: additionalRaw.fileSizeBytes,
+                  photoCount: additionalRaw.photoCount,
+                  visibility: additionalRaw.visibility,
+                },
+              };
+            }
+          } else {
+            merged = {
+              ...merged,
+              additionalContent: {
+                title: additionalRaw.title,
+                fileSizeBytes: additionalRaw.fileSizeBytes,
+                photoCount: additionalRaw.photoCount,
+                visibility: additionalRaw.visibility,
+                storagePath: additionalRaw.storagePath,
+              },
+            };
+          }
         }
 
         albumsWithTracks.push(merged as unknown as AlbumData);

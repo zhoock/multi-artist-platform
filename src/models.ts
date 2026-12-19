@@ -6,6 +6,7 @@ import type { Track } from '@entities/track/model/types';
 import type { SupportedLang } from '@shared/model/lang';
 import type { TrackLyricsBundle } from '@shared/lib/lyrics/types';
 import type { TrackVisibility } from '@shared/lib/tracks/trackVisibility';
+import type { AlbumAdditionalContentMeta } from '@shared/lib/albums/albumAdditionalContent';
 
 export interface NavigationProps {
   /**  Открывает/закрывает Popup */
@@ -120,6 +121,8 @@ export interface AlbumEditable {
   translations?: IAlbumTranslations;
   /** Треки */
   tracks: TracksProps[];
+  /** Optional ZIP archive (photos, booklet, etc.) — one per album. */
+  additionalContent?: AlbumAdditionalContentMeta | null;
 }
 
 export interface WrapperAlbumCoverProps {
@@ -930,6 +933,18 @@ export interface IInterface {
     cancelTrackUpload?: string;
     /** Подсказка о поддерживаемых форматах и лимите размера файла. */
     trackUploadFormatsHint?: string;
+    additionalContent?: {
+      sectionTitle?: string;
+      emptyTitle?: string;
+      emptyDescription?: string;
+      emptyAction?: string;
+      defaultTitle?: string;
+      editTitleAria?: string;
+      replaceAria?: string;
+      deleteAria?: string;
+      uploading?: string;
+      confirmDelete?: string;
+    };
     /** Заголовок при частичной загрузке: «Загружено {uploaded} из {total}». */
     uploadedTracksPartialTitle?: string;
     /** Вступление к списку файлов, которые не удалось загрузить. */

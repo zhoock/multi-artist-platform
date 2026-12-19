@@ -20,6 +20,8 @@ import { assertArtistVisibleToViewer } from './lib/artist-publication';
 import { PublicArtistResolverError, resolvePublicArtistUserId } from './lib/public-artist-resolver';
 import { viewerHasPremiumAccessToArtist } from './lib/entitlements';
 import { artistHasMonetizationEnabled } from './lib/artist-monetization';
+import { normalizeAlbumAdditionalContentVisibility } from '../../src/shared/lib/albums/albumAdditionalContent';
+import { resolveEffectiveContentVisibility } from '../../src/shared/lib/payment/artistMonetization';
 import {
   isAlbumDetailsVisibleToPublicViewer,
   mapLocalesToAlbumDetails,
@@ -340,6 +342,37 @@ export const handler: Handler = async (
     ]);
     timer.mark('tracksAssetsPipeline.done');
 
+    const { fetchAdditionalContentForAlbum } = await import('./lib/album-additional-content-db');
+    const additionalRow = await fetchAdditionalContentForAlbum(targetUserId, albumId);
+    const { isAdditionalContentDownloadLockedForViewer } = await import(
+      './lib/album-additional-content-access'
+    );
+    const publicAdditionalContent = (() => {
+      if (!additionalRow) return null;
+      if (additionalRow.visibility === 'hidden' && !isOwnerViewer) {
+        return null;
+      }
+      const additionalVisibility = normalizeAlbumAdditionalContentVisibility(
+        additionalRow.visibility
+      );
+      const downloadLocked = isAdditionalContentDownloadLockedForViewer({
+        visibility: additionalVisibility,
+        hasPremiumAccess,
+        monetizationEnabled,
+      });
+      const visibility = resolveEffectiveContentVisibility(
+        additionalVisibility,
+        monetizationEnabled
+      );
+      return {
+        title: additionalRow.title,
+        fileSizeBytes: additionalRow.fileSizeBytes,
+        photoCount: additionalRow.photoCount,
+        visibility,
+        downloadLocked,
+      };
+    })();
+
     const locales: AlbumDetailsLocaleSource[] = albumsResult.rows.map((row) => ({
       lang: row.lang,
       dbAlbumId: row.id,
@@ -369,6 +402,7 @@ export const handler: Handler = async (
       monetizationEnabled,
       assetsByTrackId,
       pipelineAvailable,
+      additionalContent: publicAdditionalContent,
     });
     timer.mark('mapDto.done');
 

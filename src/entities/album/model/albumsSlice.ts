@@ -208,6 +208,9 @@ export const fetchDashboardAlbums = createAsyncThunk<
             : {}),
           translations: album.translations,
           tracks,
+          ...(rawAlbum.additionalContent && typeof rawAlbum.additionalContent === 'object'
+            ? { additionalContent: rawAlbum.additionalContent }
+            : {}),
         } as AlbumEditable;
       });
     };

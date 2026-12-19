@@ -17,6 +17,7 @@ import { isPublicListedTrack } from '../../../src/shared/lib/tracks/publicTrackP
 import { resolveAssetForPlayback, type TrackAssetRecord } from './assetResolver';
 import type { ProcessingStatus } from '../../../src/shared/lib/audio/audioAssetPipelineConfig';
 import type { SupportedLang } from './types';
+import type { AlbumAdditionalContentMeta } from '../../../src/shared/lib/albums/albumAdditionalContent';
 
 export interface AlbumDetailsArtworkDto {
   photographer: string;
@@ -91,6 +92,7 @@ export interface AlbumDetailsDto {
   visibility: AlbumDetailsVisibilityDto;
   tracks: TrackDetailsDto[];
   translations?: Partial<Record<'en' | 'ru', AlbumDetailsLocaleDto>>;
+  additionalContent?: AlbumAdditionalContentMeta | null;
 }
 
 export interface AlbumDetailsLocaleSource {
@@ -386,6 +388,7 @@ export function mapLocalesToAlbumDetails(
     monetizationEnabled: boolean;
     assetsByTrackId?: Map<string, TrackAssetRecord[]>;
     pipelineAvailable?: boolean;
+    additionalContent?: AlbumAdditionalContentMeta | null;
   }
 ): AlbumDetailsDto | null {
   if (locales.length === 0) return null;
@@ -453,6 +456,7 @@ export function mapLocalesToAlbumDetails(
     },
     tracks,
     translations: translations.en || translations.ru ? translations : undefined,
+    ...(ctx.additionalContent ? { additionalContent: ctx.additionalContent } : {}),
   };
 }
 

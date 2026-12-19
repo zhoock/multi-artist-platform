@@ -49,6 +49,14 @@ function createBaseProps(overrides: Partial<React.ComponentProps<typeof AlbumsTa
     onDeleteAlbum: noop,
     onPublishAlbum: noop,
     onLyricsAction: noop,
+    additionalContentAccessMenuAlbumId: null,
+    onAdditionalContentAccessMenuChange: noop,
+    isUploadingAdditionalContent: {},
+    additionalContentUploadProgress: {},
+    onAdditionalContentUpload: noop,
+    onAdditionalContentTitleChange: asyncNoop,
+    onAdditionalContentVisibilityChange: asyncNoop,
+    onAdditionalContentDeleteRequest: noop,
     ...overrides,
   };
 }
@@ -130,6 +138,7 @@ describe('AlbumsTabContent', () => {
 
   it('auto-expands first album and track on first tab open', async () => {
     const onSetExpandedAlbumId = jest.fn();
+    const onSetExpandedTrackId = jest.fn();
 
     const { rerender } = renderWithProviders(
       <AlbumsTabContent
@@ -137,6 +146,7 @@ describe('AlbumsTabContent', () => {
           albumsData: [sampleAlbum],
           tabActive: true,
           onSetExpandedAlbumId,
+          onSetExpandedTrackId,
         })}
       />
     );
@@ -152,11 +162,14 @@ describe('AlbumsTabContent', () => {
           tabActive: true,
           expandedAlbumId: 'album-1',
           onSetExpandedAlbumId,
+          onSetExpandedTrackId,
         })}
       />
     );
 
-    expect(document.querySelector('.user-dashboard__expanded-track-card--expanded')).toBeTruthy();
+    await waitFor(() => {
+      expect(onSetExpandedTrackId).toHaveBeenCalledWith('album-1:track-1');
+    });
   });
 
   it('releases expand-trigger focus when opening the album editor from row actions', () => {

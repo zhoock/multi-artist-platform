@@ -543,6 +543,169 @@ $ms-4: 123.363px; // 6.854rem;
   text-align: left;
 }
 
+// Track / stem / article visibility trigger + access menu (DashboardVisibilityMenuItem).
+@mixin dashboard-visibility-access {
+  &__track-access-button,
+  &__article-access-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    color: var(--dashboard-text-primary);
+    font-size: 1.1rem;
+    line-height: 1;
+    background: transparent;
+    border: none;
+    border-radius: var(--ms-02);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      opacity 150ms ease;
+
+    &-icon {
+      display: inline-flex;
+      pointer-events: none;
+    }
+
+    &:hover {
+      background: var(--dashboard-hover-bg);
+    }
+
+    &:active {
+      opacity: 0.7;
+    }
+
+    &--disabled,
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.85;
+
+      &:hover {
+        background: transparent;
+      }
+    }
+
+    .track-visibility-icon {
+      display: inline-flex;
+      flex-shrink: 0;
+
+      &--public {
+        color: var(--soft-green);
+      }
+
+      &--subscribers_only {
+        color: var(--dark-greenish-yellow);
+      }
+
+      &--hidden {
+        color: var(--error-color);
+      }
+    }
+  }
+
+  &__track-access-menu {
+    box-sizing: border-box;
+    padding: var(--ms-02);
+    color: var(--dashboard-text-primary, #eaeaea);
+    background: var(--dashboard-card-bg, #2a2a28);
+    border: 1px solid var(--dashboard-card-border, rgb(255 255 255 / 12%));
+    border-radius: var(--ms-02);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    box-shadow:
+      0 4px 14px rgb(0 0 0 / 25%),
+      0 0 0 1px rgb(255 255 255 / 4%);
+
+    .track-visibility-icon {
+      color: var(--dashboard-text-primary);
+    }
+  }
+
+  &__track-access-menu-item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ms-01);
+    width: 100%;
+    padding: var(--ms-01) var(--ms-02);
+    margin: 0;
+    font: inherit;
+    text-align: left;
+    color: var(--dashboard-text-primary);
+    background: transparent;
+    border: none;
+    border-radius: var(--ms-02);
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background: var(--dashboard-hover-bg);
+    }
+
+    &--active {
+      background: var(--dashboard-hover-bg);
+
+      .track-visibility-icon--public {
+        color: var(--soft-green);
+      }
+
+      .track-visibility-icon--subscribers_only {
+        color: var(--dark-greenish-yellow);
+      }
+
+      .track-visibility-icon--hidden {
+        color: var(--error-color);
+      }
+    }
+  }
+
+  &__track-access-menu-item-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 1.125rem;
+    height: 1.125rem;
+    font-size: 1.1rem;
+    line-height: 1;
+    color: var(--dashboard-text-primary);
+  }
+
+  &__track-access-menu-item-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__track-access-menu-item-title {
+    font-weight: 600;
+    font-size: var(--dashboard-font-size);
+    line-height: 1.25;
+  }
+
+  &__track-access-menu-item-desc {
+    @include dashboard-helper-text;
+
+    line-height: 1.3;
+  }
+
+  &__track-access-menu-state-dot {
+    flex-shrink: 0;
+    align-self: center;
+    margin-inline: var(--ms-01) var(--ms-02);
+    inline-size: 7px;
+    block-size: 7px;
+    border-radius: 50%;
+    background: var(--dark-greenish-yellow, #c9a227);
+  }
+}
+
 // Modal / popup actions: compact text buttons unless full-width; icon hit targets unchanged.
 @mixin dashboard-modal-button-layout-defaults {
   .dashboard-button:not(.dashboard-button--full-width, .dashboard-button--icon) {

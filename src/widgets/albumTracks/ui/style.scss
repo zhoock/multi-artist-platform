@@ -108,6 +108,58 @@
     }
   }
 
+  .album-additional-content-public {
+    &.tracks__btn {
+      cursor: default;
+      pointer-events: none;
+
+      &:active {
+        scale: 1;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          color: var(--button-color, #dddddd);
+          background: var(--main-background-color, #20201d);
+        }
+      }
+    }
+
+    &__meta {
+      flex: 0 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      color: var(--time-color, #9b9b9a);
+      font-size: calc(var(--ms-0) * 0.85);
+      line-height: 1.35;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      opacity: 0.72;
+    }
+
+    .share-list__link {
+      flex: 0 0 auto;
+      margin: 0;
+      pointer-events: auto;
+      line-height: 0;
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: wait;
+        pointer-events: none;
+      }
+
+      &:focus {
+        outline: none;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--outline-color);
+        outline-offset: 2px;
+      }
+    }
+  }
+
   .tracks {
     // List-row highlight on hover/focus — not public CTA pill radius.
     --album-track-row-hover-radius: var(--ms-01);
@@ -409,6 +461,20 @@
           }
         }
       }
+    }
+  }
+
+  // Photo Archive shares row chrome with TrackList; avoid stacked top+bottom borders between grids.
+  .tracks:not(.album-additional-content-public-list):has(
+      + .tracks.album-additional-content-public-list
+    ) {
+    margin-block-end: 0;
+  }
+
+  .tracks:not(.album-additional-content-public-list)
+    + .tracks.album-additional-content-public-list {
+    .tracks__btn:where(*) {
+      border-block-start: none;
     }
   }
 }

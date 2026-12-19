@@ -194,6 +194,7 @@
     },
     "buttons": {
       "playButton": "Play",
+      "downloadArchive": "Download archive",
       "purchase": "Purchase",
       "stream": "Stream",
       "buyAlbum": "Buy Album",
@@ -1024,6 +1025,18 @@
       "uploadingTracks": "Uploading tracks…",
       "cancelTrackUpload": "Cancel upload",
       "trackUploadFormatsHint": "Supported: MP3, WAV, FLAC, M4A, OGG, Opus. Max 50 MB per file.",
+      "additionalContent": {
+        "sectionTitle": "Additional content",
+        "emptyTitle": "No additional content",
+        "emptyDescription": "Upload a ZIP archive with photos, booklet or other materials for this album.",
+        "emptyAction": "Add archive",
+        "defaultTitle": "Photo Archive",
+        "editTitleAria": "Edit title",
+        "replaceAria": "Replace archive",
+        "deleteAria": "Delete archive",
+        "uploading": "Uploading archive…",
+        "confirmDelete": "Delete additional content \"{name}\"?"
+      },
       "uploadedTracksPartialTitle": "Uploaded {uploaded} of {total}",
       "uploadedTracksPartialFailuresIntro": "The following files could not be uploaded:",
       "uploadCancelled": "Upload cancelled.",

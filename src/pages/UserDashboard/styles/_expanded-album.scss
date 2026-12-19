@@ -7,6 +7,66 @@ $expanded-track-title-control-height: calc(24px + var(--dashboard-input-font-siz
 
 dialog {
   .user-dashboard {
+    &__additional-content {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ms-01);
+      margin-block-start: var(--ms-0);
+    }
+
+    &__additional-content-heading {
+      margin: 0;
+      padding: 0;
+      color: var(--dashboard-text-primary);
+      font-size: var(--dashboard-font-size);
+      font-weight: 600;
+    }
+
+    &__additional-content-empty {
+      margin: 0;
+    }
+
+    &__additional-content-row {
+      cursor: default;
+    }
+
+    &__additional-content-icon {
+      display: inline-flex;
+      flex-shrink: 0;
+      color: var(--dashboard-text-secondary);
+    }
+
+    &__additional-content-text {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    &__additional-content-title {
+      overflow: hidden;
+      color: var(--dashboard-text-primary);
+      font-size: var(--dashboard-font-size);
+      font-weight: 600;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    &__additional-content-title-input {
+      min-width: 0;
+    }
+
+    &__additional-content-meta {
+      @include dashboard-helper-text;
+
+      line-height: 1.3;
+    }
+
+    &__additional-content-upload-progress {
+      padding: 0 var(--ms-01) var(--ms-01);
+    }
+
     &__expanded-tracks {
       display: flex;
       flex-direction: column;

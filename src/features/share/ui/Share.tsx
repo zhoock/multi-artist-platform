@@ -1,5 +1,9 @@
 import { useState } from 'react';
+import { Share2 as Share2Icon } from 'lucide-react';
+import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
 import './style.scss';
+
+const shareToggleIconProps = dashboardActionIconProps({ size: 18, strokeWidth: 1.75 });
 
 type SharePlatform = 'facebook' | 'twitter';
 
@@ -57,12 +61,14 @@ export function Share({ url }: ShareProps) {
       <li className="share-list__item">
         <button
           type="button"
-          className={`share-list__link icon-share ${isOpen ? 'active' : ''}`}
+          className={`share-list__link ${isOpen ? 'active' : ''}`}
           aria-label="Поделиться"
           aria-expanded={isOpen}
           aria-haspopup="menu"
           onClick={handleToggle}
-        ></button>
+        >
+          <Share2Icon {...shareToggleIconProps} />
+        </button>
       </li>
       <li className={`share-list__item ${isOpen ? 'show' : ''}`} role="none">
         <button

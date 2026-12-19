@@ -194,6 +194,7 @@
     },
     "buttons": {
       "playButton": "Воспроизвести",
+      "downloadArchive": "Скачать архив",
       "purchase": "купить",
       "stream": "слушать",
       "buyAlbum": "Купить альбом",
@@ -1024,6 +1025,18 @@
       "uploadingTracks": "Загрузка треков…",
       "cancelTrackUpload": "Отменить загрузку",
       "trackUploadFormatsHint": "Поддерживаются: MP3, WAV, FLAC, M4A, OGG, Opus. Максимум 50 МБ на файл.",
+      "additionalContent": {
+        "sectionTitle": "Дополнительный контент",
+        "emptyTitle": "Нет дополнительного контента",
+        "emptyDescription": "Загрузите ZIP-архив с фото, буклетом или другими материалами для этого альбома.",
+        "emptyAction": "Добавить архив",
+        "defaultTitle": "Фотоархив",
+        "editTitleAria": "Изменить название",
+        "replaceAria": "Заменить архив",
+        "deleteAria": "Удалить архив",
+        "uploading": "Загрузка архива…",
+        "confirmDelete": "Удалить дополнительный контент «{name}»?"
+      },
       "uploadedTracksPartialTitle": "Загружено {uploaded} из {total}",
       "uploadedTracksPartialFailuresIntro": "Не удалось загрузить следующие файлы:",
       "uploadCancelled": "Загрузка отменена.",

@@ -69,6 +69,24 @@
   status = 200
   force = true
 
+[[redirects]]
+  from = "/api/albums/additional-content/upload-url*"
+  to = "/.netlify/functions/get-album-additional-content-upload-url"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/albums/additional-content*"
+  to = "/.netlify/functions/album-additional-content"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/artists/:slug/albums/:albumId/additional-content/download*"
+  to = "/.netlify/functions/download-album-additional-content?slug=:slug&albumId=:albumId"
+  status = 200
+  force = true
+
 # Albums (общее правило)
 [[redirects]]
   from = "/api/albums*"

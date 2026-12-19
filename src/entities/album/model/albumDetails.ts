@@ -12,6 +12,10 @@ import type { detailsProps, AlbumEditable, TracksProps } from '@models';
 import type { TrackVisibility } from '@shared/lib/tracks/trackVisibility';
 import { normalizeTrackVisibility } from '@shared/lib/tracks/trackVisibility';
 import { normalizeStemsVisibility } from '@shared/lib/stems/stemsVisibility';
+import {
+  normalizeAlbumAdditionalContentVisibility,
+  type AlbumAdditionalContentMeta,
+} from '@shared/lib/albums/albumAdditionalContent';
 
 export type AlbumContentVisibility = TrackVisibility;
 
@@ -103,6 +107,7 @@ export interface AlbumDetails {
   visibility: AlbumVisibilityInfo;
   tracks: TrackDetails[];
   translations?: Partial<Record<'en' | 'ru', AlbumDetailsLocale>>;
+  additionalContent?: AlbumAdditionalContentMeta | null;
 }
 
 const EMPTY_ARTWORK: AlbumArtworkCredits = {
@@ -329,6 +334,22 @@ export function normalizeAlbumDetails(raw: unknown): AlbumDetails | null {
   const backCoverFromApi = typeof v.backCover === 'string' ? v.backCover.trim() : '';
   const backCover = backCoverFromApi || parsedCover.backImg;
 
+  let additionalContent: AlbumAdditionalContentMeta | undefined;
+  if (v.additionalContent && typeof v.additionalContent === 'object') {
+    const ac = v.additionalContent as Record<string, unknown>;
+    const title = asString(ac.title).trim();
+    if (title) {
+      additionalContent = {
+        title,
+        fileSizeBytes: asNullablePositiveNumber(ac.fileSizeBytes),
+        photoCount:
+          typeof ac.photoCount === 'number' && ac.photoCount > 0 ? Math.floor(ac.photoCount) : null,
+        visibility: normalizeAlbumAdditionalContentVisibility(ac.visibility),
+        ...(typeof ac.downloadLocked === 'boolean' ? { downloadLocked: ac.downloadLocked } : {}),
+      };
+    }
+  }
+
   return {
     albumId,
     slug: asString(v.slug).trim() || albumId,
@@ -357,6 +378,7 @@ export function normalizeAlbumDetails(raw: unknown): AlbumDetails | null {
     },
     tracks,
     translations,
+    ...(additionalContent ? { additionalContent } : {}),
   };
 }
 

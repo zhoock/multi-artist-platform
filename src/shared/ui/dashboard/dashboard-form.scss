@@ -40,7 +40,6 @@
     transition: transform 0.2s ease;
 
     &--open {
-      color: var(--dark-greenish-yellow);
       transform: rotate(180deg);
     }
   }
@@ -59,10 +58,6 @@
         border-radius: 0;
         box-shadow: none;
         border-color: transparent;
-
-        .dashboard-form-select__arrow {
-          color: var(--dark-greenish-yellow);
-        }
       }
     }
   }
@@ -117,9 +112,8 @@
     }
 
     &--selected {
-      color: var(--dark-greenish-yellow);
-      font-weight: 600;
-      background: rgb(var(--dark-greenish-yellow-rgb) / 8%);
+      color: var(--dashboard-text-primary);
+      background: var(--dashboard-hover-bg);
     }
 
     &--highlighted:not(&--selected) {
@@ -139,7 +133,7 @@
         padding: 0;
         pointer-events: none;
         cursor: pointer;
-        accent-color: var(--dark-greenish-yellow);
+        accent-color: var(--dashboard-text-primary);
       }
 
       > span {

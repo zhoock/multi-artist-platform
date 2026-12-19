@@ -102,6 +102,14 @@ describe('AlbumsTabContent publish processing UX', () => {
         onDeleteAlbum={noop}
         onPublishAlbum={noop}
         onLyricsAction={noop}
+        additionalContentAccessMenuAlbumId={null}
+        onAdditionalContentAccessMenuChange={noop}
+        isUploadingAdditionalContent={{}}
+        additionalContentUploadProgress={{}}
+        onAdditionalContentUpload={noop}
+        onAdditionalContentTitleChange={asyncNoop}
+        onAdditionalContentVisibilityChange={asyncNoop}
+        onAdditionalContentDeleteRequest={noop}
       />
     );
 

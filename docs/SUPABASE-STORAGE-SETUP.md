@@ -17,7 +17,7 @@
    - **Name**: `user-media`
    - **Public bucket**: ✅ Включите (чтобы файлы были доступны публично)
    - **File size limit**: Установите максимальный размер (например, 10 MB)
-   - **Allowed MIME types**: `image/*,audio/*,application/json` (JSON нужен для `stems.json` в микшере)
+   - **Allowed MIME types**: `image/*,audio/*,application/json,application/zip` (JSON — `stems.json`; ZIP — Additional Content; при необходимости добавьте `application/pdf` для вложений copyright)
 5. Нажмите **"Create bucket"**
 
 ## 🔐 Шаг 2: Настройка политик безопасности (RLS)
@@ -261,7 +261,7 @@ user-media/
 2. **Name**: `user-media`
 3. ✅ **Public bucket**
 4. **File size limit**: 50 MB (или как у старого bucket)
-5. **Allowed MIME types**: `image/*,audio/*,application/json`
+5. **Allowed MIME types**: `image/*,audio/*,application/json,application/zip`
 6. **Create bucket**
 
 ### Шаг 2: Скопируйте RLS политики
@@ -401,7 +401,7 @@ migrateLocalFilesToStorage();
 ### Обновить Allowed MIME types у существующего bucket
 
 1. Supabase Dashboard → **Storage** → **user-media** → **Configuration**
-2. В поле **Allowed MIME types** добавьте `application/json` к текущему списку (например: `image/*,audio/*,application/json`)
+2. В поле **Allowed MIME types** добавьте недостающие типы к текущему списку (например: `image/*,audio/*,application/json,application/zip` — JSON для stems, ZIP для Additional Content)
 3. Сохраните. Уже загруженные файлы не затрагиваются; меняются только правила для новых upload
 
 ## 📚 Дополнительные ресурсы
