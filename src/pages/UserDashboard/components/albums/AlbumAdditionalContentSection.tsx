@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import clsx from 'clsx';
 import {
-  Archive as ArchiveIcon,
   FileArchive as FileArchiveIcon,
   Pencil as PencilIcon,
   Plus as PlusIcon,
@@ -195,7 +194,7 @@ export function AlbumAdditionalContentSection({
             )}
           >
             <span className="user-dashboard__additional-content-icon" aria-hidden>
-              <ArchiveIcon {...dashboardActionIconProps({ size: 20 })} />
+              <FileArchiveIcon {...dashboardActionIconProps({ size: 20 })} />
             </span>
 
             <div className="user-dashboard__additional-content-text">
