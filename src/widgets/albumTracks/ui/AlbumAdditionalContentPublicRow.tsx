@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import clsx from 'clsx';
-import { Archive as ArchiveIcon, Download as DownloadIcon, Lock as LockIcon } from 'lucide-react';
+import { Download as DownloadIcon, Lock as LockIcon } from 'lucide-react';
 import type { AlbumAdditionalContentMeta } from '@shared/lib/albums/albumAdditionalContent';
 import {
   formatAlbumAdditionalContentMetaLine,
@@ -11,6 +11,7 @@ import { downloadPublicAlbumAdditionalContent } from '@shared/api/albumAdditiona
 import { useArchiveAccessModal } from '@shared/lib/archiveAccessModal';
 import { useAppSelector } from '@shared/lib/hooks/useAppSelector';
 import { selectUiDictionaryFirst } from '@shared/model/uiDictionary';
+import { AlbumAdditionalContentIcon } from '@shared/ui/icons/AlbumAdditionalContentIcon';
 import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
 import { TRACK_LIST_PLAY_ICON_SIZE } from '@shared/ui/icons/playerActionIcon';
 
@@ -76,11 +77,9 @@ export function AlbumAdditionalContentPublicRow({
   const rowBody = (
     <>
       <span className="tracks__symbol album-additional-content-public__symbol" aria-hidden>
-        <ArchiveIcon
-          {...dashboardActionIconProps({
-            size: 18,
-            ...(downloadLocked ? { className: 'tracks__lock-icon' } : {}),
-          })}
+        <AlbumAdditionalContentIcon
+          size={18}
+          className={downloadLocked ? 'tracks__lock-icon' : undefined}
         />
       </span>
       <span className="tracks__title service-buttons__download-copy">

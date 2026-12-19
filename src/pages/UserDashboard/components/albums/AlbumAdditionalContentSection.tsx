@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import clsx from 'clsx';
 import {
+  Archive as ArchiveIcon,
   FileArchive as FileArchiveIcon,
   Pencil as PencilIcon,
   Plus as PlusIcon,
-  RefreshCw as RefreshCwIcon,
+  Replace as ReplaceIcon,
   Trash2 as Trash2Icon,
 } from 'lucide-react';
 import type { IInterface } from '@models';
@@ -194,7 +195,7 @@ export function AlbumAdditionalContentSection({
             )}
           >
             <span className="user-dashboard__additional-content-icon" aria-hidden>
-              <FileArchiveIcon {...dashboardActionIconProps({ size: 20 })} />
+              <ArchiveIcon {...dashboardActionIconProps({ size: 20 })} />
             </span>
 
             <div className="user-dashboard__additional-content-text">
@@ -262,7 +263,7 @@ export function AlbumAdditionalContentSection({
                   }
                   title={d?.replaceAria ?? (lang === 'en' ? 'Replace archive' : 'Заменить архив')}
                 >
-                  <RefreshCwIcon {...dashboardActionIconProps()} />
+                  <ReplaceIcon {...dashboardActionIconProps()} />
                 </DashboardButton>
                 <DashboardButton
                   variant="icon"
