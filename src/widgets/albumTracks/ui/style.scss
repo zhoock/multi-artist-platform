@@ -160,6 +160,12 @@
         outline-offset: 2px;
       }
     }
+
+    @media (width < 768px) {
+      &.tracks__btn .tracks__symbol {
+        align-self: center;
+      }
+    }
   }
 
   .tracks {

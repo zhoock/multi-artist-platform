@@ -145,18 +145,19 @@
   flex-shrink: 0;
   padding-block: max(calc(var(--ms-1) - var(--ms-02)), env(safe-area-inset-top, 0px))
     calc(var(--ms-1) - var(--ms-02));
-  padding-inline: max(var(--ms-2), env(safe-area-inset-left, 0px))
-    max(var(--ms-2), env(safe-area-inset-right, 0px));
+
+  // Full viewport width — horizontal gutters live in the shared content column / close margin.
+  padding-inline: max(0px, env(safe-area-inset-left, 0px)) max(0px, env(safe-area-inset-right, 0px));
   background: $background;
   border-block-end: 1px solid $border-bottom;
 }
 
-// Fullscreen bar: title layer spans the bar; children use the same centered content column as the body.
+// Fullscreen bar: title layer spans the bar; children use the same content column as the body.
 @mixin map-modal-header-main-fullscreen() {
   grid-column: 1 / -1;
   grid-row: 1;
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
   gap: var(--ms-01);
   min-width: 0;

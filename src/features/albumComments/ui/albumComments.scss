@@ -178,6 +178,8 @@
 // Fullscreen comments — same Popup shell as `.player` (stretch dialog, no centered card).
 .album-comments-fullscreen {
   --album-comments-content-max: 42rem;
+  --album-comments-column-padding-start: var(--ms-1);
+  --album-comments-column-padding-end: var(--ms-1);
 
   display: flex;
   flex-direction: column;
@@ -196,7 +198,8 @@
     max-inline-size: var(--album-comments-content-max);
     min-inline-size: 0;
     margin-inline: auto;
-    padding-inline: var(--ms-1);
+    padding-inline: var(--album-comments-column-padding-start)
+      var(--album-comments-column-padding-end);
     box-sizing: border-box;
   }
 
@@ -211,11 +214,6 @@
   &__header-main > &__column {
     display: flex;
     justify-content: flex-start;
-    inline-size: 100%;
-    max-inline-size: var(--album-comments-content-max);
-    margin-inline: auto;
-    padding-inline: var(--ms-1);
-    box-sizing: border-box;
   }
 
   &__title {
@@ -238,6 +236,8 @@
 
     @include dashboard-modal.map-modal-header-close-fullscreen;
     @include dashboard-modal.map-modal-header-close;
+
+    margin-inline-end: var(--album-comments-column-padding-end);
   }
 
   &__body {
@@ -293,10 +293,8 @@
   }
 
   @media (width < 768px) {
-    &__column {
-      padding-inline: max(var(--ms-2), env(safe-area-inset-left, 0px))
-        max(var(--ms-2), env(safe-area-inset-right, 0px));
-    }
+    --album-comments-column-padding-start: max(var(--ms-2), env(safe-area-inset-left, 0px));
+    --album-comments-column-padding-end: max(var(--ms-2), env(safe-area-inset-right, 0px));
   }
 }
 
@@ -820,10 +818,9 @@ a.album-comments__mention-link {
   box-sizing: border-box;
   inline-size: 100%;
   min-block-size: var(--album-comments-composer-single-line-block);
-  max-block-size: calc(
-    var(--album-comments-composer-line) * 1em * var(--album-comments-composer-lines-max) + 2 *
-      var(--ms-01)
-  );
+
+  /* prettier-ignore */
+  max-block-size: calc(var(--album-comments-composer-line) * 1em * var(--album-comments-composer-lines-max) + var(--ms-01) * 2);
   resize: none;
   overflow: hidden;
 

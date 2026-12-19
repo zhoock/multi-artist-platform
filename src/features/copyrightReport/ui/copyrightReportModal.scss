@@ -69,6 +69,8 @@
 
     @include dashboard-modal.map-modal-header-close-fullscreen;
     @include dashboard-modal.map-modal-header-close;
+
+    margin-inline-end: var(--ms-1);
   }
 
   &__body {
