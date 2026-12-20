@@ -141,6 +141,24 @@ export type AlbumCoverCreditField = 'photographer' | 'photographerURL' | 'design
  * Пустая строка в `translations[lang]` значит «поле очищено», а не «подставь другую локаль».
  * Legacy: только `release` для старых данных, если у текущей локали ключа ещё нет.
  */
+/**
+ * Благодарности — строго по локали (как кредиты обложки).
+ */
+export function resolveAlbumAcknowledgmentsForEdit(
+  album: AlbumEditable,
+  lang: SupportedLang
+): ResolvedAlbumEditField {
+  const raw = album.translations?.[lang]?.acknowledgments;
+  if (typeof raw === 'string') {
+    return { value: raw, isFallback: false, source: lang };
+  }
+  const root = (album as { acknowledgments?: unknown }).acknowledgments;
+  if (typeof root === 'string' && root.trim()) {
+    return { value: root, isFallback: true, source: 'root' };
+  }
+  return { value: '', isFallback: false, source: 'root' };
+}
+
 export function resolveAlbumCoverCreditFieldForEdit(
   album: AlbumEditable,
   field: AlbumCoverCreditField,

@@ -285,6 +285,7 @@
       "albumCover": "album cover",
       "photo": "photo",
       "design": "design",
+      "acknowledgments": "This record would not have been possible without:",
       "support": "support",
       "articles": "articles",
       "tracks": "tracks",
@@ -1468,6 +1469,7 @@
           "photographerUrl": "Photographer URL (optional)",
           "designer": "Designer",
           "designerUrl": "Designer URL (optional)",
+          "acknowledgments": "Acknowledgments",
           "name": "Name",
           "role": "Role",
           "urlOptional": "URL (optional)"

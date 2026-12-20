@@ -103,4 +103,6 @@ export interface AlbumFormData {
   showAddMixedAtInputs?: boolean; // Показывать поля для добавления новой записи
   purchaseLinks: StreamingLink[];
   streamingLinks: StreamingLink[];
+  /** Необязательные благодарности (многострочный текст), per-locale. */
+  acknowledgments: string;
 }

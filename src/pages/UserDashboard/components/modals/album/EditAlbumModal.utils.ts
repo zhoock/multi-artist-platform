@@ -746,6 +746,7 @@ export const makeEmptyForm = (): AlbumFormData => ({
   showAddMixedAtInputs: false,
   purchaseLinks: [],
   streamingLinks: [],
+  acknowledgments: '',
 });
 
 /** Поля шага 1 для привязки подписи ошибки к конкретному инпуту */

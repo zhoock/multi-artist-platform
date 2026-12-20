@@ -47,6 +47,7 @@ interface AlbumLocaleRow {
   photographer_url: string | null;
   designer: string | null;
   designer_url: string | null;
+  acknowledgments: string | null;
   is_public: boolean;
   is_published: boolean;
   copyright_restricted: boolean;
@@ -312,6 +313,7 @@ export const handler: Handler = async (
          a.photographer_url,
          a.designer,
          a.designer_url,
+         a.acknowledgments,
          a.is_public,
          a.is_published,
          COALESCE(a.copyright_restricted, false) AS copyright_restricted,
@@ -389,6 +391,7 @@ export const handler: Handler = async (
       photographerURL: String(row.photographer_url ?? '').trim(),
       designer: String(row.designer ?? '').trim(),
       designerURL: String(row.designer_url ?? '').trim(),
+      acknowledgments: String(row.acknowledgments ?? '').trim(),
       isPublic: row.is_public !== false,
       isPublished: row.is_published === true,
       copyrightRestricted: row.copyright_restricted === true,

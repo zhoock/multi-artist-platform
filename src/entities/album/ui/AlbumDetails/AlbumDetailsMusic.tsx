@@ -1,5 +1,7 @@
 import { Fragment } from 'react';
 import { useLang } from '@app/providers/lang';
+import { useAppSelector } from '@shared/lib/hooks/useAppSelector';
+import { selectUiDictionaryFirst } from '@shared/model/uiDictionary';
 import { formatDateToDisplay } from '@pages/UserDashboard/components/modals/album/EditAlbumModal.utils';
 import type { detailsProps } from '@models';
 import { classifyAlbumDetailSemanticKind } from '../../lib/albumDetailSemanticKind';
@@ -10,6 +12,7 @@ import {
 } from '../../lib/formatPublicAlbumCreditRole';
 import type { AlbumDetails } from '../../model/albumDetails';
 import type { AlbumCopyrightReportLink } from './AlbumDetails';
+import type { String } from '@models';
 
 /**
  * Компонент отображает блок с участниками и местами записи альбома.
@@ -21,6 +24,14 @@ type AlbumDetailsMusicProps = {
 
 export default function AlbumDetailsMusic({ album, copyrightReport }: AlbumDetailsMusicProps) {
   const { lang } = useLang() as { lang: 'en' | 'ru' };
+  const ui = useAppSelector((state) => selectUiDictionaryFirst(state, lang));
+  const titles = (ui?.titles as String | undefined) ?? {};
+  const acknowledgmentsHeading =
+    titles.acknowledgments ??
+    (lang === 'ru'
+      ? 'Эта запись была бы невозможна без:'
+      : 'This record would not have been possible without:');
+  const acknowledgmentsText = album.acknowledgments?.trim() ?? '';
 
   function Block({ title, content }: detailsProps) {
     const items = filterAlbumDetailContentForPublicDisplay(content);
@@ -259,9 +270,7 @@ export default function AlbumDetailsMusic({ album, copyrightReport }: AlbumDetai
     );
   }
 
-  if (!Array.isArray(album?.details)) return null;
-
-  let copyrightPlaced = false;
+  if (!Array.isArray(album?.details) && !acknowledgmentsText && !copyrightReport) return null;
 
   const copyrightLink = copyrightReport ? (
     <div className="album-details__copyright">
@@ -275,25 +284,27 @@ export default function AlbumDetailsMusic({ album, copyrightReport }: AlbumDetai
     </div>
   ) : null;
 
-  const blocks = album.details.map((d, index) => {
-    const isProducing =
-      classifyAlbumDetailSemanticKind(d.title) === 'producing' &&
-      filterAlbumDetailContentForPublicDisplay(d.content).length > 0;
-    const showCopyrightHere = Boolean(copyrightReport && isProducing && !copyrightPlaced);
-    if (showCopyrightHere) copyrightPlaced = true;
+  const detailBlocks = Array.isArray(album.details) ? album.details : [];
 
-    return (
-      <Fragment key={`album-detail-${d.id}-${index}`}>
-        <Block {...d} />
-        {showCopyrightHere ? copyrightLink : null}
-      </Fragment>
-    );
-  });
+  const blocks = detailBlocks.map((d, index) => (
+    <Fragment key={`album-detail-${d.id}-${index}`}>
+      <Block {...d} />
+    </Fragment>
+  ));
+
+  const acknowledgmentsBlock =
+    acknowledgmentsText.length > 0 ? (
+      <div className="album-details__acknowledgments">
+        <h3>{acknowledgmentsHeading}</h3>
+        <p className="album-details__acknowledgments-text">{acknowledgmentsText}</p>
+      </div>
+    ) : null;
 
   return (
     <>
       {blocks}
-      {copyrightReport && !copyrightPlaced ? copyrightLink : null}
+      {acknowledgmentsBlock}
+      {copyrightLink}
     </>
   );
 }

@@ -70,6 +70,8 @@ export interface IAlbumTranslationsLocale {
   photographerURL?: string;
   designer?: string;
   designerURL?: string;
+  /** Благодарности (кредиты альбома) — только для этой локали. */
+  acknowledgments?: string;
 }
 
 export type IAlbumTranslations = Partial<Record<SupportedLang, IAlbumTranslationsLocale>>;
@@ -1556,6 +1558,7 @@ export interface IInterface {
         photographerUrl: string;
         designer: string;
         designerUrl: string;
+        acknowledgments: string;
         name: string;
         role: string;
         urlOptional: string;

@@ -72,6 +72,7 @@ export interface AlbumDetailsLocaleDto {
   details: detailsProps[];
   artwork: AlbumDetailsArtworkDto;
   fullName: string;
+  acknowledgments?: string;
 }
 
 export interface AlbumDetailsDto {
@@ -84,6 +85,7 @@ export interface AlbumDetailsDto {
   userId: string;
   dbAlbumId: string;
   description: string;
+  acknowledgments?: string;
   details: detailsProps[];
   release: Record<string, unknown>;
   artwork: AlbumDetailsArtworkDto;
@@ -111,6 +113,7 @@ export interface AlbumDetailsLocaleSource {
   photographerURL: string;
   designer: string;
   designerURL: string;
+  acknowledgments: string;
   isPublic: boolean;
   isPublished: boolean;
   copyrightRestricted?: boolean;
@@ -416,11 +419,13 @@ export function mapLocalesToAlbumDetails(
   const translations: NonNullable<AlbumDetailsDto['translations']> = {};
   for (const locale of sortedForText) {
     if (!isSupportedLang(locale.lang)) continue;
+    const ack = String(locale.acknowledgments ?? '').trim();
     translations[locale.lang] = {
       description: locale.description,
       details: parseDetails(locale.details),
       artwork: artworkFromLocale(locale),
       fullName: locale.fullName,
+      ...(ack ? { acknowledgments: ack } : {}),
     };
   }
 
@@ -444,6 +449,9 @@ export function mapLocalesToAlbumDetails(
     userId,
     dbAlbumId: shared.dbAlbumId,
     description: textRoot.description,
+    ...(String(textRoot.acknowledgments ?? '').trim()
+      ? { acknowledgments: String(textRoot.acknowledgments).trim() }
+      : {}),
     details: parseDetails(textRoot.details),
     release,
     artwork: artworkFromLocale(textRoot),

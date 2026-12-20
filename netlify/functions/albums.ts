@@ -97,6 +97,7 @@ interface AlbumRow {
   photographer_url?: string | null;
   designer?: string | null;
   designer_url?: string | null;
+  acknowledgments?: string | null;
 }
 
 interface TrackRow {
@@ -130,6 +131,7 @@ interface AlbumLocalePayload {
   photographerURL?: string;
   designer?: string;
   designerURL?: string;
+  acknowledgments?: string;
 }
 
 interface AlbumData {
@@ -153,6 +155,7 @@ interface AlbumData {
   photographerURL?: string;
   designer?: string;
   designerURL?: string;
+  acknowledgments?: string;
   isPublic?: boolean;
   isPublished?: boolean;
   /** When true, publication visibility is controlled by admin (copyright). */
@@ -606,6 +609,7 @@ function mapAlbumToApiFormat(
     photographerURL: coverCredits.photographerURL,
     designer: coverCredits.designer,
     designerURL: coverCredits.designerURL,
+    acknowledgments: String(album.acknowledgments ?? '').trim(),
     buttons,
     details,
     lang: album.lang,
@@ -857,6 +861,7 @@ function mergeAlbumDataPayloads(payloads: AlbumData[]): AlbumData {
         photographerURL: p.photographerURL ?? '',
         designer: p.designer ?? '',
         designerURL: p.designerURL ?? '',
+        acknowledgments: p.acknowledgments ?? '',
       };
     }
   }
@@ -871,6 +876,7 @@ function mergeAlbumDataPayloads(payloads: AlbumData[]): AlbumData {
     album: sharedAlbumTitle,
     fullName: textRoot.fullName,
     description: textRoot.description,
+    acknowledgments: textRoot.acknowledgments ?? '',
     cover: shared.cover,
     ...(backCover ? { backCover } : {}),
     ...(playerBackground ? { playerBackground } : {}),
@@ -1072,7 +1078,8 @@ export const handler: Handler = async (
              a.photographer,
              a.photographer_url,
              a.designer,
-             a.designer_url
+             a.designer_url,
+             a.acknowledgments
          FROM albums a
          ${ALBUMS_USER_JOIN_SQL}
          WHERE a.user_id = $1
@@ -1243,8 +1250,8 @@ export const handler: Handler = async (
         `INSERT INTO albums (
           user_id, album_id, artist, album, full_name, description,
           cover, release, buttons, details, lang, is_public, is_published,
-          photographer, photographer_url, designer, designer_url
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
+          photographer, photographer_url, designer, designer_url, acknowledgments
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
         ON CONFLICT (user_id, album_id, lang)
         DO UPDATE SET
           album = EXCLUDED.album,
@@ -1260,6 +1267,7 @@ export const handler: Handler = async (
           photographer_url = EXCLUDED.photographer_url,
           designer = EXCLUDED.designer,
           designer_url = EXCLUDED.designer_url,
+          acknowledgments = EXCLUDED.acknowledgments,
           updated_at = CURRENT_TIMESTAMP
         RETURNING *`,
         [
@@ -1280,6 +1288,7 @@ export const handler: Handler = async (
           locale?.photographerURL ?? null,
           locale?.designer ?? null,
           locale?.designerURL ?? null,
+          locale?.acknowledgments ?? null,
         ]
       );
 
@@ -1469,13 +1478,17 @@ export const handler: Handler = async (
                 localePatch?.designerURL !== undefined
                   ? localePatch.designerURL
                   : sibling.designer_url;
+              const acknowledgmentsVal =
+                localePatch?.acknowledgments !== undefined
+                  ? localePatch.acknowledgments
+                  : sibling.acknowledgments;
 
               const insertRes = await client.query<AlbumRow>(
                 `INSERT INTO albums (
                   user_id, album_id, artist, album, full_name, description,
                   cover, release, buttons, details, lang, is_public, is_published,
-                  photographer, photographer_url, designer, designer_url
-                ) VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8::jsonb, $9::jsonb, $10::jsonb, $11, $12, $13, $14, $15, $16, $17)
+                  photographer, photographer_url, designer, designer_url, acknowledgments
+                ) VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8::jsonb, $9::jsonb, $10::jsonb, $11, $12, $13, $14, $15, $16, $17, $18)
                 RETURNING *`,
                 [
                   userId,
@@ -1499,6 +1512,7 @@ export const handler: Handler = async (
                   photoUrlVal ?? null,
                   designVal ?? null,
                   designUrlVal ?? null,
+                  acknowledgmentsVal ?? null,
                 ]
               );
               const newAlbumPk = insertRes.rows[0].id;
@@ -1667,6 +1681,10 @@ export const handler: Handler = async (
           if ('designerURL' in lp) {
             updateFields.push(`designer_url = $${paramIndex++}`);
             updateValues.push(lp.designerURL == null ? '' : String(lp.designerURL));
+          }
+          if ('acknowledgments' in lp) {
+            updateFields.push(`acknowledgments = $${paramIndex++}`);
+            updateValues.push(lp.acknowledgments == null ? '' : String(lp.acknowledgments));
           }
         }
         if (data.cover !== undefined && data.cover !== null) {

@@ -101,6 +101,12 @@ export function resolveAlbumDetailsForDisplay(
 
   const artwork = locale?.artwork ?? album.artwork;
 
+  const acknowledgmentsSource =
+    locale && typeof locale.acknowledgments === 'string'
+      ? locale.acknowledgments
+      : (album.acknowledgments ?? '');
+  const acknowledgments = acknowledgmentsSource.trim() || undefined;
+
   const tracks = album.tracks.map((track) => ({
     ...track,
     title: resolveTrackTitle(track, lang),
@@ -112,5 +118,6 @@ export function resolveAlbumDetailsForDisplay(
     details,
     artwork,
     tracks,
+    ...(acknowledgments ? { acknowledgments } : {}),
   };
 }

@@ -77,6 +77,7 @@ export interface AlbumDetailsLocale {
   details: detailsProps[];
   artwork: AlbumArtworkCredits;
   fullName: string;
+  acknowledgments?: string;
 }
 
 /**
@@ -98,6 +99,8 @@ export interface AlbumDetails {
   /** DB primary key — payment APIs. */
   dbAlbumId: string;
   description: string;
+  /** Благодарности для текущей локали (после resolveAlbumDetailsForDisplay). */
+  acknowledgments?: string;
   details: detailsProps[];
   /** Shared release JSON (date, UPC, sale flags, genreCodes, …) without cover credits. */
   release: Record<string, unknown>;
@@ -318,11 +321,13 @@ export function normalizeAlbumDetails(raw: unknown): AlbumDetails | null {
       const locale = t[lang];
       if (!locale || typeof locale !== 'object') continue;
       const loc = locale as Record<string, unknown>;
+      const ack = loc.acknowledgments;
       translations[lang] = {
         description: asString(loc.description),
         details: parseDetails(loc.details),
         artwork: parseArtwork(loc.artwork),
         fullName: asString(loc.fullName),
+        ...(typeof ack === 'string' && ack.trim() ? { acknowledgments: ack } : {}),
       };
     }
     if (!translations.en && !translations.ru) translations = undefined;
@@ -360,6 +365,9 @@ export function normalizeAlbumDetails(raw: unknown): AlbumDetails | null {
     userId: asString(v.userId),
     dbAlbumId: asString(v.dbAlbumId),
     description: asString(v.description),
+    ...(asString(v.acknowledgments).trim()
+      ? { acknowledgments: asString(v.acknowledgments).trim() }
+      : {}),
     details: parseDetails(v.details),
     release,
     artwork: parseArtwork(v.artwork),
@@ -399,6 +407,7 @@ export function mapAlbumEditableToAlbumDetails(album: AlbumEditable): AlbumDetai
   for (const lang of ['en', 'ru'] as const) {
     const locale = album.translations?.[lang];
     if (!locale) continue;
+    const ack = locale.acknowledgments;
     translations[lang] = {
       description: asString(locale.description),
       details: parseDetails(locale.details),
@@ -409,6 +418,7 @@ export function mapAlbumEditableToAlbumDetails(album: AlbumEditable): AlbumDetai
         designerURL: locale.designerURL,
       }),
       fullName: asString(locale.fullName),
+      ...(typeof ack === 'string' && ack.trim() ? { acknowledgments: ack } : {}),
     };
   }
 

@@ -177,6 +177,7 @@ export function EditAlbumModalStep4({
               }
               value={formData.albumCoverDesigner}
               onChange={(e) => onFormDataChange('albumCoverDesigner', e.target.value)}
+              // eslint-disable-next-line jsx-a11y/no-autofocus -- credits step: focus required designer field
               autoFocus
             />
             <input
@@ -505,6 +506,19 @@ export function EditAlbumModalStep4({
             {s4inv?.requiredProducer}
           </p>
         ) : null}
+      </div>
+
+      <div className="edit-album-modal__field" data-step4-field="acknowledgments">
+        <label className="edit-album-modal__label" htmlFor="edit-album-acknowledgments">
+          {ui?.dashboard?.editAlbumModal?.step4?.acknowledgments ?? 'Acknowledgments'}
+        </label>
+        <textarea
+          id="edit-album-acknowledgments"
+          className="edit-album-modal__textarea"
+          value={formData.acknowledgments}
+          onChange={(e) => onFormDataChange('acknowledgments', e.target.value)}
+          rows={5}
+        />
       </div>
     </>
   );

@@ -30,6 +30,7 @@ function locale(
     photographerURL: partial.photographerURL ?? '',
     designer: partial.designer ?? 'Dee',
     designerURL: partial.designerURL ?? '',
+    acknowledgments: partial.acknowledgments ?? '',
     isPublic: partial.isPublic ?? true,
     isPublished: partial.isPublished ?? true,
     updatedAt: partial.updatedAt ?? '2024-01-01T00:00:00.000Z',
@@ -79,6 +80,19 @@ describe('album-details-mapper', () => {
 
     expect(dto?.cover).toBe('album_cover_front');
     expect(dto?.backCover).toBe('album_cover_back');
+  });
+
+  test('maps per-locale acknowledgments', () => {
+    const dto = mapLocalesToAlbumDetails(
+      [
+        locale({ lang: 'ru', acknowledgments: 'Спасибо друзьям' }),
+        locale({ lang: 'en', acknowledgments: '' }),
+      ],
+      { hasPremiumAccess: false, monetizationEnabled: false }
+    );
+    expect(dto?.acknowledgments).toBe('Спасибо друзьям');
+    expect(dto?.translations?.ru?.acknowledgments).toBe('Спасибо друзьям');
+    expect(dto?.translations?.en?.acknowledgments).toBeUndefined();
   });
 
   test('merges locales and maps purchase / artwork / serviceButtons', () => {

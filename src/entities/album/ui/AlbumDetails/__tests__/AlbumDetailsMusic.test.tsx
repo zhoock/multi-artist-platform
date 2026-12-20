@@ -18,6 +18,7 @@ const uiDictionaryState = {
           albumCover: 'Обложка Альбома',
           photo: 'Фото',
           design: 'Дизайн',
+          acknowledgments: 'Эта запись была бы невозможна без:',
         },
       },
     ],
@@ -63,6 +64,43 @@ describe('AlbumDetails optional metadata visibility', () => {
 
     expect(container).toHaveTextContent('Макс Горелов — вокал, ритм-гитара, фронтмен.');
     expect(container).toHaveTextContent('Макс Горелов — фронтмен.');
+  });
+
+  test('shows acknowledgments when filled and hides when empty', () => {
+    const { container, rerender } = renderWithProviders(
+      <AlbumDetails
+        album={createMockAlbumDetails({
+          details: [],
+          release: { date: '2026-11-01' },
+          acknowledgments: 'Спасибо всем участникам.',
+        })}
+      />,
+      {
+        preloadedState: {
+          lang: { current: 'ru' },
+          uiDictionary: uiDictionaryState as never,
+        },
+      }
+    );
+
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'Эта запись была бы невозможна без:' })
+    ).toBeTruthy();
+    expect(container).toHaveTextContent('Спасибо всем участникам.');
+
+    rerender(
+      <AlbumDetails
+        album={createMockAlbumDetails({
+          details: [{ id: 2, title: 'Продюсирование', content: [{ text: ['A', 'B'] }] }],
+          release: { date: '2026-11-01' },
+          acknowledgments: '   ',
+        })}
+      />
+    );
+
+    expect(
+      screen.queryByRole('heading', { level: 3, name: 'Эта запись была бы невозможна без:' })
+    ).toBeNull();
   });
 
   test('hides empty artwork designer header but keeps release block', () => {

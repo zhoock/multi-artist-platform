@@ -35,7 +35,8 @@ export default function AlbumDetails({ album, copyrightReport }: AlbumDetailsPro
   const visibleMusicDetails = Array.isArray(album.details)
     ? album.details.filter(isAlbumDetailBlockPubliclyVisible)
     : [];
-  const hasMusicMetadata = visibleMusicDetails.length > 0;
+  const hasAcknowledgments = Boolean(album.acknowledgments?.trim());
+  const hasMusicMetadata = visibleMusicDetails.length > 0 || hasAcknowledgments;
   const hasArtworkMetadata = hasPublicAlbumArtworkCredits(album.artwork);
   const hasReleaseMetadata = Boolean(release);
   const hasMetadataColumns = hasMusicMetadata || hasReleaseMetadata || hasArtworkMetadata;

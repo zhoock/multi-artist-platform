@@ -43,6 +43,11 @@
     margin-block-end: var(--ms-01);
   }
 
+  &__acknowledgments-text {
+    margin: 0;
+    white-space: pre-wrap;
+  }
+
   &__copyright {
     margin-block-start: var(--ms-01);
     padding-block-end: var(--ms-1);

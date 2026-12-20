@@ -37,6 +37,29 @@ describe('resolveAlbumDetailsForDisplay', () => {
     expect(resolved.tracks[0]?.title).toBe('Один');
   });
 
+  test('uses locale acknowledgments for display', () => {
+    const details = createMockAlbumDetails({
+      acknowledgments: 'EN thanks',
+      translations: {
+        ru: {
+          fullName: 'Артист — Альбом',
+          description: '',
+          details: [],
+          artwork: {
+            photographer: '',
+            photographerURL: '',
+            designer: '',
+            designerURL: '',
+          },
+          acknowledgments: 'RU thanks',
+        },
+      },
+    });
+
+    expect(resolveAlbumDetailsForDisplay(details, 'ru').acknowledgments).toBe('RU thanks');
+    expect(resolveAlbumDetailsForDisplay(details, 'en').acknowledgments).toBe('EN thanks');
+  });
+
   test('orders music detail blocks: genre, semantic blocks, then custom credits', () => {
     const details = createMockAlbumDetails({
       release: { date: '2020-04-16', genreCodes: ['rock'] },

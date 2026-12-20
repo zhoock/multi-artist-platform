@@ -46,6 +46,7 @@ import {
   getAlbumDetailsForEdit,
   resolveAlbumFieldForEdit,
   resolveAlbumCoverCreditFieldForEdit,
+  resolveAlbumAcknowledgmentsForEdit,
 } from '@entities/album/lib/resolveAlbumEditableDisplay';
 import type {
   EditAlbumModalProps,
@@ -387,6 +388,7 @@ export function EditAlbumModal({
     );
     const designerResolved = resolveAlbumCoverCreditFieldForEdit(album, 'designer', lang);
     const designerURLResolved = resolveAlbumCoverCreditFieldForEdit(album, 'designerURL', lang);
+    const acknowledgmentsResolved = resolveAlbumAcknowledgmentsForEdit(album, lang);
     const detailsResolved = getAlbumDetailsForEdit(album, lang);
 
     const fallbackSources = collectAlbumEditFallbackSources([
@@ -695,6 +697,7 @@ export function EditAlbumModal({
         albumCoverPhotographerURL: photographerURLResolved.value,
         albumCoverDesigner: designerResolved.value,
         albumCoverDesignerURL: designerURLResolved.value,
+        acknowledgments: acknowledgmentsResolved.value,
         bandMembers: bandMembers.length > 0 ? bandMembers : prevForm.bandMembers,
         sessionMusicians:
           sessionMusicians.length > 0 ? sessionMusicians : prevForm.sessionMusicians,
@@ -2580,6 +2583,7 @@ export function EditAlbumModal({
           photographerURL: (finalFormData.albumCoverPhotographerURL ?? '').trim(),
           designer: (finalFormData.albumCoverDesigner ?? '').trim(),
           designerURL: (finalFormData.albumCoverDesignerURL ?? '').trim(),
+          acknowledgments: (finalFormData.acknowledgments ?? '').trim(),
         },
       },
       release: release,
