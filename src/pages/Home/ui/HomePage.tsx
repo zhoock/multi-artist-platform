@@ -50,6 +50,7 @@ import { ArtistPageSkeletonArticles, ArtistPageSkeletonMain } from './ArtistPage
 import { ArtistHubHeadline } from './ArtistHubHeadline';
 import { ScrollToExploreHint } from './ScrollToExploreHint';
 import { UNIVERSE_SCENE_OVERLAY_ATTR } from '@shared/lib/universeSceneOverlay';
+import { resolveShowPublishedHeroChrome } from '@shared/lib/artistPageBuilder';
 import { useArtistPageBuilder } from '@shared/lib/hooks/useArtistPageBuilder';
 import { useArtistPageSeo } from '@shared/lib/hooks/useArtistPageSeo';
 import { buildLocalizedPublicPath } from '@shared/lib/i18n/routeLang';
@@ -58,6 +59,7 @@ import { ArtistPageSeoHelmet } from './ArtistPageSeoHelmet';
 import { scheduleAfterPostPaint } from '@shared/lib/scheduleAfterPostPaint';
 import { usePrefersReducedMotion } from '@shared/lib/motion/prefersReducedMotion';
 import './homeSceneChrome.scss';
+import './artistHubContent.scss';
 
 const HOME_USE_MOCKS_STORAGE_KEY = 'homeUseMocks';
 
@@ -138,6 +140,16 @@ export function HomePage() {
   const artistSlug = searchParams.get('artist') || '';
   const hideArtistPageAfterOwnDelete = useRedirectHomeAfterOwnAccountDeleted(hasArtistParam);
   const artistPageAccess = useArtistPageBuilder(artistSlug);
+  const showPublishedArtistHubHeadline = resolveShowPublishedHeroChrome({
+    hasArtistParam,
+    builderVisibility: artistPageAccess.builderVisibility,
+    isOwner: artistPageAccess.isOwner,
+    ownerContentLoaded: artistPageAccess.ownerContentLoaded,
+    hasPublicReleases: artistPageAccess.hasPublicReleases,
+    ownerHasPublicPageContent: artistPageAccess.ownerHasPublicPageContent,
+    heroReleaseGatePending:
+      artistPageAccess.albumDetailsReleaseGatePending || artistPageAccess.catalogReleaseGatePending,
+  });
   const artistPageSeo = useArtistPageSeo({
     lang,
     artistSlug,
@@ -481,7 +493,7 @@ export function HomePage() {
       <>
         {artistSeoHelmet}
         <div className="artist-hub-content">
-          <ArtistHubHeadline />
+          {showPublishedArtistHubHeadline ? <ArtistHubHeadline /> : null}
           {fullPageReady ? <ArtistPageBuilderPaymentBar /> : null}
           <AboutSection
             isAboutModalOpen={isAboutModalOpen}

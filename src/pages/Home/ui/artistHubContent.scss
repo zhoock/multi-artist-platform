@@ -1,0 +1,59 @@
+@use '../../../scss/abstracts/mixins' as *;
+
+/*
+ * Public artist hub content shell (constructor + published photo hub).
+ * Layout tokens apply in all modes; hero overlap / fade stays in _base.scss.
+ */
+.artist-hub-content {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+
+  > * {
+    flex: 0 0 auto;
+    min-block-size: 0;
+  }
+
+  > section.main-background {
+    box-sizing: border-box;
+    padding-block: var(--ms-01) 0;
+
+    .artist-section-heading {
+      margin-block: var(--ms-1) 0;
+    }
+
+    &:has(.artist-page-builder-block) {
+      padding-block-end: var(--ms-02);
+    }
+  }
+
+  > section.main-background + section.main-background {
+    margin-block-start: 0;
+    padding-block-start: var(--ms-1);
+  }
+
+  > section#artist-social-links.main-background {
+    padding-block-end: var(--ms-2);
+  }
+
+  > section#contact-manager.main-background + section#artist-social-links.main-background {
+    padding-block-start: var(--ms-01);
+  }
+}
+
+/* Constructor hero (title + builder slots in .hero__content): gap before first hub block. */
+#root main:not(:has(> .hero.hero--artist-hub)) .artist-hub-content {
+  > .artist-page-builder-payment-bar:first-child {
+    margin-block-start: var(--ms-1);
+  }
+
+  > section.main-background:first-child,
+  > .artist-page-builder-payment-bar + section.main-background {
+    padding-block-start: var(--ms-1);
+  }
+}
+
+/* Published photo hub: #about sits on the fade — no extra top inset. */
+#root main:has(> .hero.hero--artist-hub) .artist-hub-content > section#about.main-background {
+  padding-block-start: 0;
+}

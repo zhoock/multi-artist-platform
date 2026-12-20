@@ -8,3 +8,8 @@ export {
   type ArtistPageBuilderVisibility,
   type ResolveArtistPageBuilderVisibilityInput,
 } from './resolveArtistPageBuilderVisibility';
+export {
+  resolveShowOwnerBuilderHero,
+  resolveShowPublishedHeroChrome,
+  type ResolvePublishedArtistHeroChromeInput,
+} from './resolvePublishedArtistHeroChrome';

@@ -17,7 +17,11 @@ import {
   filterValidHeroHeaderImages,
   heroHeaderImagesSignature,
 } from '@shared/lib/artistHeroHeaderImages';
-import { shouldShowArtistPageBuilderBlock } from '@shared/lib/artistPageBuilder';
+import {
+  resolveShowOwnerBuilderHero,
+  resolveShowPublishedHeroChrome,
+  shouldShowArtistPageBuilderBlock,
+} from '@shared/lib/artistPageBuilder';
 import {
   ArtistPageBuilderBlock,
   artistPageBuilderHeroImageIconProps,
@@ -97,21 +101,22 @@ export function Hero() {
     catalogReleaseGatePending,
   } = artistPageAccess;
   const heroReleaseGatePending = albumDetailsReleaseGatePending || catalogReleaseGatePending;
-  const ownerShowsPublishedHero =
-    artistPageAccess.isOwner &&
-    artistPageAccess.ownerContentLoaded &&
-    (hasPublicReleases || ownerHasPublicPageContent);
+  const heroChromeInput = {
+    hasArtistParam,
+    builderVisibility,
+    isOwner: artistPageAccess.isOwner,
+    ownerContentLoaded: artistPageAccess.ownerContentLoaded,
+    hasPublicReleases,
+    ownerHasPublicPageContent,
+    heroReleaseGatePending,
+  };
   const showHeroImageBuilder =
     hasArtistParam &&
     shouldShowArtistPageBuilderBlock(builderVisibility, headerImages.length === 0);
-  const showOwnerBuilderHero =
-    hasArtistParam &&
-    builderVisibility.canShowBlocks &&
-    !ownerShowsPublishedHero &&
-    !heroReleaseGatePending;
+  const showOwnerBuilderHero = resolveShowOwnerBuilderHero(heroChromeInput);
   const showPageBuilderPreReleaseShell = showOwnerBuilderHero && headerImages.length === 0;
   const showOwnerPreReleaseHeroImage = showOwnerBuilderHero && headerImages.length > 0;
-  const showPublishedHeroChrome = hasArtistParam && !showOwnerBuilderHero;
+  const showPublishedHeroChrome = resolveShowPublishedHeroChrome(heroChromeInput);
   const showArtistHubLayout = showPublishedHeroChrome;
   const { openDashboard } = useArtistPageBuilderNav();
   const hideHeroForArtistOnboarding =

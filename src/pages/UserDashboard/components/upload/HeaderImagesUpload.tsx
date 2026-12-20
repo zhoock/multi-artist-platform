@@ -455,7 +455,11 @@ export function HeaderImagesUpload({
             <div className="header-images-upload__grid-actions header-images-upload__grid-actions--desktop">
               {renderSlotActions('desktop')}
             </div>
-          ) : null}
+          ) : (
+            <div className="header-images-upload__grid-meta header-images-upload__grid-meta--desktop">
+              {renderSizeHints('desktop')}
+            </div>
+          )}
 
           {mobileHasImage ? (
             <div className="header-images-upload__grid-actions header-images-upload__grid-actions--mobile">

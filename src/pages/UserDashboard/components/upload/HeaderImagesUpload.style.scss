@@ -67,6 +67,17 @@
     }
   }
 
+  &__grid-meta--desktop {
+    grid-column: 1;
+    grid-row: 3;
+    min-width: 0;
+
+    @include breakpoint(mobile) {
+      grid-column: 1;
+      grid-row: auto;
+    }
+  }
+
   &__grid-meta--mobile {
     grid-column: 2;
     grid-row: 3;
