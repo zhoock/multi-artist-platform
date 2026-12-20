@@ -3,6 +3,7 @@
 .copyright-report-modal {
   &__intro {
     margin: 0 0 var(--ms-1);
+    font-size: var(--type-meta);
     line-height: 1.5;
     max-inline-size: 36rem;
 
@@ -128,6 +129,9 @@
 
   &__label {
     @include public-form-label;
+
+    font-size: var(--type-compact);
+    line-height: 1.4;
   }
 
   &__required {
@@ -157,6 +161,8 @@
 
   &__field-error {
     @include public-form-field-error;
+
+    font-size: var(--type-meta);
   }
 
   &__radio-group {
@@ -177,7 +183,7 @@
 
   &__radio-label {
     color: var(--white);
-    font-size: var(--ms-0);
+    font-size: var(--type-compact);
     line-height: 1.4;
     cursor: pointer;
   }
@@ -197,7 +203,7 @@
 
   &__agreement-text {
     color: var(--white);
-    font-size: var(--ms-01);
+    font-size: var(--type-compact);
     line-height: 1.5;
   }
 
@@ -302,13 +308,14 @@
 
   &__success-title {
     margin: 0;
-    font-size: 1.25rem;
-    font-weight: 600;
+    font-size: var(--type-heading);
+    font-weight: var(--semibold, 600);
   }
 
   &__success-body {
     margin: 0;
     color: var(--time-color, #9b9b9a);
+    font-size: var(--type-ui);
     line-height: 1.5;
   }
 }
