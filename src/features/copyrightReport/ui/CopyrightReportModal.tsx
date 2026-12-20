@@ -23,6 +23,7 @@ import {
 import { useCopyrightReportContext } from '../lib/useCopyrightReportContext';
 import { CopyrightReportContentCard } from './CopyrightReportContentCard';
 import { CopyrightReportAttachmentsField } from './CopyrightReportAttachmentsField';
+import '@features/albumComments/ui/albumComments.scss';
 import '@pages/UserDashboard/components/shared/EditableCardField.style.scss';
 import './copyrightReportModal.scss';
 
@@ -258,303 +259,300 @@ export function CopyrightReportModal({ isOpen, onClose, request }: CopyrightRepo
       aria-labelledby={titleId}
       initialFocusSelector=".copyright-report-modal__input"
     >
-      <div className="copyright-report-fullscreen">
-        <header className="copyright-report-fullscreen__header">
-          <div className="copyright-report-fullscreen__column">
-            <h2 id={titleId} className="copyright-report-fullscreen__title">
-              {copy?.pageTitle ?? 'Report copyright infringement'}
-            </h2>
-            <p className="copyright-report-fullscreen__lead">
-              {copy?.intro ??
-                'If you believe that content on our platform infringes your copyright or related rights, please submit a report using this form.'}
-            </p>
+      <div className="album-comments-fullscreen">
+        <header className="album-comments-fullscreen__header">
+          <div className="album-comments-fullscreen__header-main">
+            <div className="album-comments-fullscreen__column">
+              <h2 id={titleId} className="album-comments-fullscreen__title">
+                {copy?.pageTitle ?? 'Report copyright infringement'}
+              </h2>
+            </div>
           </div>
           <PopupCloseButton
-            className="copyright-report-fullscreen__close"
+            className="album-comments-fullscreen__close"
             aria-label={copy?.close ?? copy?.cancel ?? 'Close'}
           >
             <ModalCloseIcon />
           </PopupCloseButton>
         </header>
 
-        <div className="copyright-report-fullscreen__body">
-          {loadState === 'loading' ? (
-            <DashboardLoadingState className="copyright-report-fullscreen__loading" />
-          ) : null}
-          {loadState !== 'loading' ? (
-            <div className="copyright-report-fullscreen__column">
-              {loadState === 'error' ? (
-                <p className="copyright-report-modal__field-error" role="alert">
-                  {loadError}
-                </p>
-              ) : null}
+        <div className="album-comments-fullscreen__body">
+          <div className="album-comments-fullscreen__column">
+            {loadState === 'loading' ? (
+              <DashboardLoadingState className="album-comments-fullscreen__loading" />
+            ) : null}
+            {loadState !== 'loading' && phase !== 'submitted' ? (
+              <p className="copyright-report-modal__intro">
+                {copy?.intro ??
+                  'If you believe that content on our platform infringes your copyright or related rights, please submit a report using this form.'}
+              </p>
+            ) : null}
 
-              {phase === 'submitted' ? (
-                <div className="copyright-report-modal__success">
-                  <h3 className="copyright-report-modal__success-title">
-                    {copy?.successTitle ?? 'Report submitted'}
-                  </h3>
-                  <p className="copyright-report-modal__success-body">
-                    {copy?.successBody ?? 'Thank you.'}
-                  </p>
-                  <div className="copyright-report-modal__actions">
-                    <DashboardButton variant="primary" type="button" onClick={handleClose}>
-                      {copy?.successClose ?? copy?.backToAlbum ?? 'Close'}
-                    </DashboardButton>
-                  </div>
+            {loadState === 'error' ? (
+              <p className="copyright-report-modal__field-error" role="alert">
+                {loadError}
+              </p>
+            ) : null}
+
+            {phase === 'submitted' ? (
+              <div className="copyright-report-modal__success">
+                <h3 className="copyright-report-modal__success-title">
+                  {copy?.successTitle ?? 'Report submitted'}
+                </h3>
+                <p className="copyright-report-modal__success-body">
+                  {copy?.successBody ?? 'Thank you.'}
+                </p>
+                <div className="copyright-report-modal__actions">
+                  <DashboardButton variant="primary" type="button" onClick={handleClose}>
+                    {copy?.successClose ?? copy?.backToAlbum ?? 'Close'}
+                  </DashboardButton>
                 </div>
-              ) : null}
+              </div>
+            ) : null}
 
-              {submitStage === 'uploading' ? (
-                <p className="copyright-report-modal__help-text" role="status">
-                  {copy?.attachmentsUploadingLead ?? 'Uploading supporting documents…'}
-                </p>
-              ) : null}
+            {submitStage === 'uploading' ? (
+              <p className="copyright-report-modal__help-text" role="status">
+                {copy?.attachmentsUploadingLead ?? 'Uploading supporting documents…'}
+              </p>
+            ) : null}
 
-              {phase === 'form' && loadState === 'ready' && context ? (
-                <>
-                  <CopyrightReportContentCard
-                    contentLabel={copy?.contentLabel ?? 'Content being reported'}
-                    contentTypeLabel={contentTypeLabel}
-                    contentPath={contentPath}
-                    openContentLabel={copy?.openContent ?? 'Open reported content in a new tab'}
-                    titleLine={titleLine}
-                    artistLine={artistLine}
-                    context={context}
-                    contentType={context.contentType}
-                  />
+            {phase === 'form' && loadState === 'ready' && context ? (
+              <>
+                <CopyrightReportContentCard
+                  contentLabel={copy?.contentLabel ?? 'Content being reported'}
+                  contentTypeLabel={contentTypeLabel}
+                  contentPath={contentPath}
+                  openContentLabel={copy?.openContent ?? 'Open reported content in a new tab'}
+                  titleLine={titleLine}
+                  artistLine={artistLine}
+                  context={context}
+                  contentType={context.contentType}
+                />
 
-                  <form className="copyright-report-modal__form" onSubmit={handleSubmit} noValidate>
-                    <div className="copyright-report-modal__row copyright-report-modal__row--split">
-                      <div className="copyright-report-modal__field">
-                        <label htmlFor={nameInputId} className="copyright-report-modal__label">
-                          {copy?.nameLabel ?? 'Name / Organization'}
-                          <span className="copyright-report-modal__required" aria-hidden>
-                            {' '}
-                            *
-                          </span>
-                        </label>
-                        <input
-                          id={nameInputId}
-                          className="copyright-report-modal__input"
-                          type="text"
-                          value={name}
-                          onChange={(e) => setName(e.target.value)}
-                          autoComplete="name"
-                          required
-                          maxLength={255}
-                        />
-                      </div>
-
-                      <div className="copyright-report-modal__field">
-                        <label htmlFor={emailInputId} className="copyright-report-modal__label">
-                          {copy?.emailLabel ?? 'Email'}
-                          <span className="copyright-report-modal__required" aria-hidden>
-                            {' '}
-                            *
-                          </span>
-                        </label>
-                        <input
-                          id={emailInputId}
-                          className="copyright-report-modal__input"
-                          type="email"
-                          value={email}
-                          onChange={(e) => setEmail(e.target.value)}
-                          autoComplete="email"
-                          required
-                        />
-                      </div>
-                    </div>
-
+                <form className="copyright-report-modal__form" onSubmit={handleSubmit} noValidate>
+                  <div className="copyright-report-modal__row copyright-report-modal__row--split">
                     <div className="copyright-report-modal__field">
-                      <span id={roleLegendId} className="copyright-report-modal__label">
-                        {copy?.roleLegend ?? 'What rights are you claiming?'}
-                        <span className="copyright-report-modal__required" aria-hidden>
-                          {' '}
-                          *
-                        </span>
-                      </span>
-                      <div
-                        className="copyright-report-modal__radio-group"
-                        role="radiogroup"
-                        aria-labelledby={roleLegendId}
-                      >
-                        <div className="copyright-report-modal__radio-wrapper">
-                          <input
-                            type="radio"
-                            id={roleOwnerRadioId}
-                            name="claimantType"
-                            className="copyright-report-modal__radio"
-                            checked={claimantType === 'copyright_owner'}
-                            onChange={() => setClaimantType('copyright_owner')}
-                          />
-                          <label
-                            htmlFor={roleOwnerRadioId}
-                            className="copyright-report-modal__radio-label"
-                          >
-                            {copy?.roleOwner ?? 'Copyright owner'}
-                          </label>
-                        </div>
-                        <div className="copyright-report-modal__radio-wrapper">
-                          <input
-                            type="radio"
-                            id={roleRepRadioId}
-                            name="claimantType"
-                            className="copyright-report-modal__radio"
-                            checked={claimantType === 'authorized_representative'}
-                            onChange={() => setClaimantType('authorized_representative')}
-                          />
-                          <label
-                            htmlFor={roleRepRadioId}
-                            className="copyright-report-modal__radio-label"
-                          >
-                            {copy?.roleRep ?? 'Authorized representative'}
-                          </label>
-                        </div>
-                        <div className="copyright-report-modal__radio-wrapper">
-                          <input
-                            type="radio"
-                            id={roleOtherRadioId}
-                            name="claimantType"
-                            className="copyright-report-modal__radio"
-                            checked={claimantType === 'other'}
-                            onChange={() => setClaimantType('other')}
-                          />
-                          <label
-                            htmlFor={roleOtherRadioId}
-                            className="copyright-report-modal__radio-label"
-                          >
-                            {copy?.roleOther ?? 'Other'}
-                          </label>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="copyright-report-modal__field">
-                      <label
-                        htmlFor={`${descId}-textarea`}
-                        className="copyright-report-modal__label"
-                      >
-                        {copy?.descriptionLabel ?? 'Describe the infringement'}
+                      <label htmlFor={nameInputId} className="copyright-report-modal__label">
+                        {copy?.nameLabel ?? 'Name / Organization'}
                         <span className="copyright-report-modal__required" aria-hidden>
                           {' '}
                           *
                         </span>
                       </label>
-                      <textarea
-                        id={`${descId}-textarea`}
-                        className="copyright-report-modal__textarea"
-                        value={description}
-                        onChange={(e) => setDescription(e.target.value)}
-                        placeholder={
-                          copy?.descriptionPlaceholder ??
-                          'Please describe why you believe this content infringes your rights.'
-                        }
+                      <input
+                        id={nameInputId}
+                        className="copyright-report-modal__input"
+                        type="text"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        autoComplete="name"
                         required
-                        minLength={MIN_COPYRIGHT_CLAIM_DESCRIPTION_CHARS}
-                        maxLength={MAX_COPYRIGHT_CLAIM_DESCRIPTION_CHARS_UI}
-                        rows={8}
+                        maxLength={255}
                       />
-                      <div className="copyright-report-modal__field-footer">
-                        <p className="copyright-report-modal__help-text">
-                          {copy?.descriptionMinHint ?? 'Use at least 20 characters.'}
-                        </p>
-                        <p className="copyright-report-modal__char-count" aria-live="polite">
-                          {descriptionCountLabel}
-                        </p>
-                      </div>
-                      {descriptionTrimmedLen > 0 &&
-                      descriptionTrimmedLen < MIN_COPYRIGHT_CLAIM_DESCRIPTION_CHARS ? (
-                        <p className="copyright-report-modal__field-error" role="status">
-                          {copy?.descriptionTooShortHint?.replace(
-                            '{{count}}',
-                            String(MIN_COPYRIGHT_CLAIM_DESCRIPTION_CHARS - descriptionTrimmedLen)
-                          ) ??
-                            `Add ${MIN_COPYRIGHT_CLAIM_DESCRIPTION_CHARS - descriptionTrimmedLen} more character(s).`}
-                        </p>
-                      ) : null}
-                      {descriptionLen > MAX_COPYRIGHT_CLAIM_DESCRIPTION_CHARS_UI ? (
-                        <p className="copyright-report-modal__field-error" role="status">
-                          {copy?.descriptionTooLongHint ?? 'Description is too long.'}
-                        </p>
-                      ) : null}
                     </div>
 
-                    <CopyrightReportAttachmentsField
-                      items={attachments}
-                      onChange={(next) => {
-                        setAttachments(next);
-                        setAttachmentError(null);
-                      }}
-                      disabled={submitting}
-                      onValidationError={setAttachmentError}
-                      copy={{
-                        sectionLabel: copy?.attachmentsLabel ?? 'Supporting documents (optional)',
-                        dropHint: copy?.attachmentsDropHint ?? 'Upload files or drag and drop here',
-                        typesHint: copy?.attachmentsTypesHint ?? 'PDF, JPG, PNG · up to 25 MB',
-                        removeFile: copy?.attachmentsRemove ?? 'Remove file',
-                        errors: {
-                          type:
-                            copy?.attachmentsErrorType ??
-                            'Only PDF, JPG, and PNG files are supported.',
-                          size: copy?.attachmentsErrorSize ?? 'Each file must be 25 MB or smaller.',
-                          duplicate:
-                            copy?.attachmentsErrorDuplicate ?? 'This file is already attached.',
-                        },
-                      }}
-                    />
-                    {attachmentError ? (
-                      <p className="copyright-report-modal__field-error" role="status">
-                        {attachmentError}
-                      </p>
-                    ) : null}
-
-                    <label
-                      htmlFor={confirmCheckboxId}
-                      className="copyright-report-modal__agreement"
-                    >
+                    <div className="copyright-report-modal__field">
+                      <label htmlFor={emailInputId} className="copyright-report-modal__label">
+                        {copy?.emailLabel ?? 'Email'}
+                        <span className="copyright-report-modal__required" aria-hidden>
+                          {' '}
+                          *
+                        </span>
+                      </label>
                       <input
-                        id={confirmCheckboxId}
-                        type="checkbox"
-                        className="copyright-report-modal__checkbox"
-                        checked={confirmed}
-                        onChange={(e) => setConfirmed(e.target.checked)}
+                        id={emailInputId}
+                        className="copyright-report-modal__input"
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        autoComplete="email"
+                        required
                       />
-                      <span className="copyright-report-modal__agreement-text">
-                        {copy?.confirmLabel ??
-                          'I confirm that the information provided is accurate and that I am the copyright owner or authorized to act on behalf of the copyright owner.'}
+                    </div>
+                  </div>
+
+                  <div className="copyright-report-modal__field">
+                    <span id={roleLegendId} className="copyright-report-modal__label">
+                      {copy?.roleLegend ?? 'What rights are you claiming?'}
+                      <span className="copyright-report-modal__required" aria-hidden>
+                        {' '}
+                        *
+                      </span>
+                    </span>
+                    <div
+                      className="copyright-report-modal__radio-group"
+                      role="radiogroup"
+                      aria-labelledby={roleLegendId}
+                    >
+                      <div className="copyright-report-modal__radio-wrapper">
+                        <input
+                          type="radio"
+                          id={roleOwnerRadioId}
+                          name="claimantType"
+                          className="copyright-report-modal__radio"
+                          checked={claimantType === 'copyright_owner'}
+                          onChange={() => setClaimantType('copyright_owner')}
+                        />
+                        <label
+                          htmlFor={roleOwnerRadioId}
+                          className="copyright-report-modal__radio-label"
+                        >
+                          {copy?.roleOwner ?? 'Copyright owner'}
+                        </label>
+                      </div>
+                      <div className="copyright-report-modal__radio-wrapper">
+                        <input
+                          type="radio"
+                          id={roleRepRadioId}
+                          name="claimantType"
+                          className="copyright-report-modal__radio"
+                          checked={claimantType === 'authorized_representative'}
+                          onChange={() => setClaimantType('authorized_representative')}
+                        />
+                        <label
+                          htmlFor={roleRepRadioId}
+                          className="copyright-report-modal__radio-label"
+                        >
+                          {copy?.roleRep ?? 'Authorized representative'}
+                        </label>
+                      </div>
+                      <div className="copyright-report-modal__radio-wrapper">
+                        <input
+                          type="radio"
+                          id={roleOtherRadioId}
+                          name="claimantType"
+                          className="copyright-report-modal__radio"
+                          checked={claimantType === 'other'}
+                          onChange={() => setClaimantType('other')}
+                        />
+                        <label
+                          htmlFor={roleOtherRadioId}
+                          className="copyright-report-modal__radio-label"
+                        >
+                          {copy?.roleOther ?? 'Other'}
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="copyright-report-modal__field">
+                    <label htmlFor={`${descId}-textarea`} className="copyright-report-modal__label">
+                      {copy?.descriptionLabel ?? 'Describe the infringement'}
+                      <span className="copyright-report-modal__required" aria-hidden>
+                        {' '}
+                        *
                       </span>
                     </label>
-
-                    {submitError ? (
-                      <p className="copyright-report-modal__field-error" role="alert">
-                        {submitError}
+                    <textarea
+                      id={`${descId}-textarea`}
+                      className="copyright-report-modal__textarea"
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      placeholder={
+                        copy?.descriptionPlaceholder ??
+                        'Please describe why you believe this content infringes your rights.'
+                      }
+                      required
+                      minLength={MIN_COPYRIGHT_CLAIM_DESCRIPTION_CHARS}
+                      maxLength={MAX_COPYRIGHT_CLAIM_DESCRIPTION_CHARS_UI}
+                      rows={8}
+                    />
+                    <div className="copyright-report-modal__field-footer">
+                      <p className="copyright-report-modal__help-text">
+                        {copy?.descriptionMinHint ?? 'Use at least 20 characters.'}
+                      </p>
+                      <p className="copyright-report-modal__char-count" aria-live="polite">
+                        {descriptionCountLabel}
+                      </p>
+                    </div>
+                    {descriptionTrimmedLen > 0 &&
+                    descriptionTrimmedLen < MIN_COPYRIGHT_CLAIM_DESCRIPTION_CHARS ? (
+                      <p className="copyright-report-modal__field-error" role="status">
+                        {copy?.descriptionTooShortHint?.replace(
+                          '{{count}}',
+                          String(MIN_COPYRIGHT_CLAIM_DESCRIPTION_CHARS - descriptionTrimmedLen)
+                        ) ??
+                          `Add ${MIN_COPYRIGHT_CLAIM_DESCRIPTION_CHARS - descriptionTrimmedLen} more character(s).`}
                       </p>
                     ) : null}
+                    {descriptionLen > MAX_COPYRIGHT_CLAIM_DESCRIPTION_CHARS_UI ? (
+                      <p className="copyright-report-modal__field-error" role="status">
+                        {copy?.descriptionTooLongHint ?? 'Description is too long.'}
+                      </p>
+                    ) : null}
+                  </div>
 
-                    <div className="copyright-report-modal__actions">
-                      <button
-                        type="button"
-                        className="edit-album-modal__list-item-cancel"
-                        onClick={handleClose}
-                        disabled={submitting}
-                      >
-                        {copy?.cancel ?? 'Cancel'}
-                      </button>
-                      <DashboardButton
-                        variant="primary"
-                        type="submit"
-                        disabled={!canClickSubmit}
-                        loading={submitStage === 'creating_claim'}
-                      >
-                        {submitButtonLabel}
-                      </DashboardButton>
-                    </div>
-                  </form>
-                </>
-              ) : null}
-            </div>
-          ) : null}
+                  <CopyrightReportAttachmentsField
+                    items={attachments}
+                    onChange={(next) => {
+                      setAttachments(next);
+                      setAttachmentError(null);
+                    }}
+                    disabled={submitting}
+                    onValidationError={setAttachmentError}
+                    copy={{
+                      sectionLabel: copy?.attachmentsLabel ?? 'Supporting documents (optional)',
+                      dropHint: copy?.attachmentsDropHint ?? 'Upload files or drag and drop here',
+                      typesHint: copy?.attachmentsTypesHint ?? 'PDF, JPG, PNG · up to 25 MB',
+                      removeFile: copy?.attachmentsRemove ?? 'Remove file',
+                      errors: {
+                        type:
+                          copy?.attachmentsErrorType ??
+                          'Only PDF, JPG, and PNG files are supported.',
+                        size: copy?.attachmentsErrorSize ?? 'Each file must be 25 MB or smaller.',
+                        duplicate:
+                          copy?.attachmentsErrorDuplicate ?? 'This file is already attached.',
+                      },
+                    }}
+                  />
+                  {attachmentError ? (
+                    <p className="copyright-report-modal__field-error" role="status">
+                      {attachmentError}
+                    </p>
+                  ) : null}
+
+                  <label htmlFor={confirmCheckboxId} className="copyright-report-modal__agreement">
+                    <input
+                      id={confirmCheckboxId}
+                      type="checkbox"
+                      className="copyright-report-modal__checkbox"
+                      checked={confirmed}
+                      onChange={(e) => setConfirmed(e.target.checked)}
+                    />
+                    <span className="copyright-report-modal__agreement-text">
+                      {copy?.confirmLabel ??
+                        'I confirm that the information provided is accurate and that I am the copyright owner or authorized to act on behalf of the copyright owner.'}
+                    </span>
+                  </label>
+
+                  {submitError ? (
+                    <p className="copyright-report-modal__field-error" role="alert">
+                      {submitError}
+                    </p>
+                  ) : null}
+
+                  <div className="copyright-report-modal__actions">
+                    <button
+                      type="button"
+                      className="edit-album-modal__list-item-cancel"
+                      onClick={handleClose}
+                      disabled={submitting}
+                    >
+                      {copy?.cancel ?? 'Cancel'}
+                    </button>
+                    <DashboardButton
+                      variant="primary"
+                      type="submit"
+                      disabled={!canClickSubmit}
+                      loading={submitStage === 'creating_claim'}
+                    >
+                      {submitButtonLabel}
+                    </DashboardButton>
+                  </div>
+                </form>
+              </>
+            ) : null}
+          </div>
         </div>
       </div>
     </Popup>

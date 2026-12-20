@@ -72,6 +72,64 @@ select {
   font: inherit; /* Makes these elements inherit fonts */
 }
 
+// Public MAP choice controls — custom indicators (AuthForm / copyright report reference).
+%public-map-choice-control {
+  flex-shrink: 0;
+  margin: 0;
+  appearance: none;
+  inline-size: var(--ms-0);
+  block-size: var(--ms-0);
+  border: 1px solid var(--iron-slate);
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-position: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--dark-greenish-yellow);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+input[type='radio'] {
+  @extend %public-map-choice-control;
+
+  border-radius: 50%;
+
+  &:checked {
+    border-color: var(--dark-greenish-yellow);
+    background-image: radial-gradient(circle, var(--dark-greenish-yellow) 27%, transparent 29%);
+  }
+}
+
+input[type='checkbox'] {
+  @extend %public-map-choice-control;
+
+  border-radius: var(--ms-02);
+
+  &:checked {
+    border-color: var(--dark-greenish-yellow);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Cpath fill='none' stroke='%23998238' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' d='M1.5 5.2 4.4 8 10.5 1.5'/%3E%3C/svg%3E");
+    background-size: 58% auto;
+  }
+
+  &:indeterminate {
+    border-color: var(--dark-greenish-yellow);
+    background-image: linear-gradient(var(--dark-greenish-yellow), var(--dark-greenish-yellow));
+    background-size: 50% 2px;
+  }
+}
+
 body {
   background: var(--black, #000000);
   scroll-behavior: smooth; /* Makes normal scrolling smooth */

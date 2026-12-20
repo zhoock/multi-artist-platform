@@ -267,9 +267,9 @@ dialog {
     }
 
     &__checkbox {
-      @include public-form-choice-control;
-
       margin-block-start: 2px;
+
+      @include public-form-choice-control;
     }
 
     &__agreement-text {

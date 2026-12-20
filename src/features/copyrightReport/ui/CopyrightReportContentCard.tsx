@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ExternalLink as ExternalLinkIcon, Link2 as LinkIcon } from 'lucide-react';
+import { ExternalLink as ExternalLinkIcon } from 'lucide-react';
 
 import type { CopyrightReportContextPayload } from '../lib/useCopyrightReportContext';
 import type { CopyrightReportContentType } from '../lib/copyrightReportParams';
@@ -17,19 +17,12 @@ type CopyrightReportContentCardProps = {
 
 export function CopyrightReportContentCard({
   contentLabel,
-  contentTypeLabel,
   contentPath,
   openContentLabel,
   titleLine,
   artistLine,
   context,
-  contentType,
 }: CopyrightReportContentCardProps) {
-  const subtitle =
-    contentType === 'track' && context.albumTitle
-      ? `${artistLine} · ${context.albumTitle} · ${contentTypeLabel}`
-      : `${artistLine} · ${contentTypeLabel}`;
-
   return (
     <section className="copyright-report-modal__content-card" aria-label={contentLabel}>
       <div className="copyright-report-modal__content-card-inner">
@@ -42,8 +35,8 @@ export function CopyrightReportContentCard({
               className="copyright-report-modal__content-cover"
               src={context.coverImageUrl}
               alt=""
-              width={88}
-              height={88}
+              width={79}
+              height={79}
               loading="lazy"
               decoding="async"
             />
@@ -52,25 +45,18 @@ export function CopyrightReportContentCard({
           )}
         </div>
         <div className="copyright-report-modal__content-meta">
-          <div className="copyright-report-modal__content-kicker">{contentLabel}</div>
           <div className="copyright-report-modal__content-title">{titleLine}</div>
-          <div className="copyright-report-modal__content-subtitle">{subtitle}</div>
-          <Link
-            className="copyright-report-modal__content-link"
-            to={contentPath}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <LinkIcon className="copyright-report-modal__content-link-icon" size={16} aria-hidden />
-            <span className="copyright-report-modal__content-link-text">{contentPath}</span>
-            <ExternalLinkIcon
-              className="copyright-report-modal__content-link-external"
-              size={16}
-              aria-hidden
-            />
-            <span className="visually-hidden">{openContentLabel}</span>
-          </Link>
+          <div className="copyright-report-modal__content-subtitle">{artistLine}</div>
         </div>
+        <Link
+          className="copyright-report-modal__content-open"
+          to={contentPath}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <ExternalLinkIcon size={18} aria-hidden />
+          <span className="visually-hidden">{openContentLabel}</span>
+        </Link>
       </div>
     </section>
   );

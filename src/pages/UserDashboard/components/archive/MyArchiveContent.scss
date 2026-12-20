@@ -9,7 +9,7 @@ dialog {
     color: var(--dashboard-text-primary);
     font-size: var(--dashboard-font-size);
     line-height: 1.45;
-    background: var(--dashboard-input-bg);
+    background: var(--dashboard-card-bg);
     border: 1px solid var(--dashboard-card-border);
     border-radius: var(--ms-01);
     box-shadow: 0 0.35rem 1rem rgb(var(--deep-black-rgb) / 35%);
@@ -383,7 +383,7 @@ dialog {
         gap: var(--ms-01);
         margin-top: var(--ms-0);
         padding: var(--ms-01) 0;
-        background: var(--dashboard-input-bg);
+        background: var(--dashboard-card-bg);
         border-top: 1px solid var(--dashboard-divider);
       }
 

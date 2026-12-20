@@ -1,118 +1,46 @@
 @use '../../../scss/abstracts/mixins' as *;
-@use '../../../scss/components/fullscreen-loading' as fs-loading;
-@use '../../../scss/components/modal' as dashboard-modal;
-
-.copyright-report-fullscreen {
-  --copyright-report-content-max: 42rem;
-
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-  inline-size: 100%;
-  block-size: 100dvb;
-  min-block-size: 100dvb;
-  max-block-size: 100dvb;
-  margin: 0;
-  color: var(--link-color-hover, #ffffff);
-  background: var(--main-background-color, #20201d);
-  border-radius: 0;
-
-  &__column {
-    inline-size: 100%;
-    max-inline-size: var(--copyright-report-content-max);
-    min-inline-size: 0;
-    margin-inline: auto;
-    padding-inline: 0;
-    box-sizing: border-box;
-  }
-
-  &__header > &__column {
-    @include dashboard-modal.map-modal-header-main-fullscreen;
-
-    flex-direction: column;
-    align-items: stretch;
-    max-inline-size: var(--copyright-report-content-max);
-    padding-inline: var(--ms-1);
-    box-sizing: border-box;
-  }
-
-  &__body > &__column {
-    flex: 1 1 auto;
-    min-block-size: 0;
-    overflow: hidden auto;
-
-    @extend %hide-scrollbar;
-  }
-
-  &__header {
-    @include dashboard-modal.map-modal-header-bar-fullscreen;
-  }
-
-  &__title {
-    @include dashboard-modal.map-modal-header-title($color: var(--link-color-hover, #ffffff));
-
-    flex: none;
-    text-align: start;
-    pointer-events: auto;
-  }
-
-  &__lead {
-    margin: var(--ms-01) 0 0;
-    color: var(--time-color, #9b9b9a);
-    font-size: 0.9375rem;
-    line-height: 1.5;
-    max-inline-size: 36rem;
-  }
-
-  &__close {
-    appearance: none;
-
-    @include dashboard-modal.map-modal-header-close-fullscreen;
-    @include dashboard-modal.map-modal-header-close;
-
-    margin-inline-end: var(--ms-1);
-  }
-
-  &__body {
-    display: flex;
-    flex-direction: column;
-    flex: 1 1 0;
-    min-block-size: 0;
-    overflow: hidden;
-    padding-block: var(--ms-1);
-  }
-
-  &__loading {
-    @include fs-loading.dashboard-fullscreen-stretch-loading;
-  }
-}
 
 .copyright-report-modal {
+  &__intro {
+    margin: 0 0 var(--ms-1);
+    line-height: 1.5;
+    max-inline-size: 36rem;
+
+    @include dashboard-helper-text;
+  }
+
   &__content-card {
+    display: flex;
+    align-items: center;
+    gap: var(--ms-01);
     margin-block-end: var(--ms-1);
-    padding: var(--ms-01);
+    padding: var(--ms-02) var(--ms-01);
+    min-inline-size: 0;
     background: rgb(255 255 255 / 2%);
     border: 1px solid var(--hr-color, #3d3c3a);
     border-radius: var(--ms-01);
   }
 
   &__content-card-inner {
-    display: flex;
-    gap: var(--ms-01);
-    align-items: flex-start;
-    min-inline-size: 0;
+    display: contents;
   }
 
   &__content-cover-wrap {
+    display: flex;
     flex-shrink: 0;
+    align-items: center;
+    line-height: 0;
   }
 
   &__content-cover {
     display: block;
+    margin: 0;
     background: rgb(0 0 0 / 35%);
-    border-radius: 2px;
-    inline-size: 5.5rem;
-    block-size: 5.5rem;
+    border-radius: var(--ms-01);
+    inline-size: calc(var(--ms-1) * 2.7);
+    block-size: calc(var(--ms-1) * 2.7);
+    min-block-size: calc(var(--ms-1) * 2.7);
+    max-inline-size: none;
     object-fit: cover;
 
     &--placeholder {
@@ -120,57 +48,51 @@
     }
   }
 
-  &__content-kicker {
-    color: var(--time-color, #9b9b9a);
-    font-size: var(--type-chip);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    margin-block-end: 0.35rem;
+  &__content-meta {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--ms-02);
+    min-inline-size: 0;
   }
 
   &__content-title {
+    margin: 0;
+    overflow: hidden;
     font-size: var(--type-heading);
     font-weight: var(--bold, 700);
     line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   &__content-subtitle {
-    margin-block-start: 0.25rem;
+    margin: 0;
+    overflow: hidden;
     color: var(--time-color, #9b9b9a);
     font-size: var(--type-ui);
-  }
-
-  &__content-meta {
-    flex: 1 1 auto;
-    min-inline-size: 0;
-  }
-
-  &__content-link {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    margin-block-start: var(--ms-01);
-    color: var(--link-color);
-    font-size: var(--type-compact);
-    text-decoration: none;
-    min-inline-size: 0;
-
-    &:hover {
-      text-decoration: underline;
-    }
-  }
-
-  &__content-link-text {
-    overflow: hidden;
+    line-height: 1.35;
     text-overflow: ellipsis;
     white-space: nowrap;
-    min-inline-size: 0;
-    flex: 1 1 auto;
   }
 
-  &__content-link-icon,
-  &__content-link-external {
+  &__content-open {
+    display: flex;
     flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    color: var(--time-color, #9b9b9a);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--link-color-hover, #ffffff);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--dark-greenish-yellow);
+      outline-offset: 2px;
+      border-radius: var(--public-btn-radius);
+    }
   }
 
   &__form {
@@ -255,7 +177,7 @@
 
   &__radio-label {
     color: var(--white);
-    font-size: var(--ms-01);
+    font-size: var(--ms-0);
     line-height: 1.4;
     cursor: pointer;
   }
@@ -268,9 +190,9 @@
   }
 
   &__checkbox {
-    @include public-form-choice-control;
-
     margin-block-start: 2px;
+
+    @include public-form-choice-control;
   }
 
   &__agreement-text {
@@ -283,21 +205,17 @@
     display: block;
     padding: var(--ms-1);
     text-align: center;
-    background: var(--dashboard-card-bg);
+    background: transparent;
     border: 2px dashed var(--dashboard-card-border);
-    border-radius: var(--public-btn-radius);
-    transition:
-      border-color 0.2s ease,
-      background-color 0.2s ease;
+    border-radius: var(--ms-01);
+    transition: border-color 0.2s ease;
     cursor: pointer;
 
     &:hover {
-      background: var(--dashboard-hover-bg);
       border-color: var(--dark-greenish-yellow);
     }
 
     &--active {
-      background: var(--dashboard-hover-bg);
       border-color: var(--dark-greenish-yellow);
     }
   }

@@ -112,7 +112,7 @@ $ms-4: 123.363px; // 6.854rem;
   padding: var(--ms-01) var(--ms-01);
   color: var(--white);
   font-size: var(--ms-0);
-  background: var(--deep-black);
+  background: transparent;
   border: 1px solid var(--iron-slate);
   border-radius: var(--ms-01);
   transition: border-color 0.2s;
@@ -155,7 +155,6 @@ $ms-4: 123.363px; // 6.854rem;
   margin: 0;
   inline-size: var(--ms-0);
   block-size: var(--ms-0);
-  accent-color: var(--dark-greenish-yellow);
   cursor: pointer;
 
   &:focus-visible {
@@ -473,7 +472,7 @@ $ms-4: 123.363px; // 6.854rem;
   font-size: var(--dashboard-input-font-size);
   font-family: inherit;
   line-height: 1.5;
-  background: var(--dashboard-card-bg);
+  background: transparent;
   border: 1px solid var(--dashboard-card-border);
   border-radius: 8px;
   transition:
@@ -493,7 +492,7 @@ $ms-4: 123.363px; // 6.854rem;
   &[aria-disabled='true'] {
     opacity: 0.6;
     cursor: not-allowed;
-    background: var(--dashboard-hover-bg);
+    background: transparent;
   }
 }
 
@@ -1163,7 +1162,7 @@ $desktops: 'width >= 1024px';
   --dashboard-card-border: var(--icy-mist);
   --dashboard-text-primary: var(--graphite-green);
   --dashboard-text-secondary: var(--quiet-gray);
-  --dashboard-input-bg: var(--white);
+  --dashboard-input-bg: transparent;
   --dashboard-input-border: var(--icy-mist);
   --dashboard-divider: var(--icy-mist);
   --dashboard-hover-bg: var(--icy-mist);
