@@ -249,6 +249,73 @@ describe('album-details-mapper', () => {
     expect(dto!.tracks.map((t) => t.id)).toEqual(['mixer-only']);
   });
 
+  test('lists track when ru locale is pending and en locale is ready', () => {
+    const sharedTrack = {
+      trackId: 't1',
+      title: 'One',
+      duration: 120,
+      src: 'path/t1.mp3',
+      orderIndex: 0,
+      visibility: 'public' as const,
+      stemsVisibility: 'hidden' as const,
+      audioContainer: 'mp3',
+      audioCodec: 'mp3',
+      audioBitrate: 320000,
+      audioSampleRate: 44100,
+      audioBitDepth: null,
+      audioChannels: 2,
+      audioDuration: 120,
+      audioFileSize: 1000,
+    };
+    const dto = mapLocalesToAlbumDetails(
+      [
+        locale({
+          lang: 'ru',
+          tracks: [{ ...sharedTrack, title: 'Один', processingStatus: 'pending' }],
+        }),
+        locale({
+          lang: 'en',
+          tracks: [{ ...sharedTrack, processingStatus: 'ready' }],
+        }),
+      ],
+      { hasPremiumAccess: true, monetizationEnabled: true, pipelineAvailable: true }
+    );
+
+    expect(dto!.tracks).toHaveLength(1);
+    expect(dto!.tracks[0]?.id).toBe('t1');
+    expect(dto!.tracks[0]?.processingStatus).toBe('ready');
+  });
+
+  test('excludes track when every locale is still pending', () => {
+    const pendingTrack = {
+      trackId: 't1',
+      title: 'One',
+      duration: 120,
+      src: '',
+      orderIndex: 0,
+      visibility: 'public' as const,
+      stemsVisibility: 'hidden' as const,
+      processingStatus: 'pending' as const,
+      audioContainer: null,
+      audioCodec: null,
+      audioBitrate: null,
+      audioSampleRate: null,
+      audioBitDepth: null,
+      audioChannels: null,
+      audioDuration: null,
+      audioFileSize: null,
+    };
+    const dto = mapLocalesToAlbumDetails(
+      [
+        locale({ lang: 'ru', tracks: [pendingTrack] }),
+        locale({ lang: 'en', tracks: [pendingTrack] }),
+      ],
+      { hasPremiumAccess: true, monetizationEnabled: true, pipelineAvailable: true }
+    );
+
+    expect(dto!.tracks).toEqual([]);
+  });
+
   test('excludes public tracks with failed main audio from public tracklist', () => {
     const dto = mapLocalesToAlbumDetails(
       [

@@ -14,6 +14,7 @@ import { normalizeStemsVisibility } from '../../../src/shared/lib/stems/stemsVis
 import { resolveEffectiveContentVisibility } from '../../../src/shared/lib/payment/artistMonetization';
 import { normalizeTrackIdString } from '../../../src/shared/lib/tracks/normalizeTrackIdString';
 import { isPublicListedTrack } from '../../../src/shared/lib/tracks/publicTrackPresentation';
+import { mergeProcessingStatusAcrossLocales } from './mergeCatalogTrackLocales';
 import { resolveAssetForPlayback, type TrackAssetRecord } from './assetResolver';
 import type { ProcessingStatus } from '../../../src/shared/lib/audio/audioAssetPipelineConfig';
 import type { SupportedLang } from './types';
@@ -274,11 +275,15 @@ function mergeTracks(
 
   const orderById = new Map<string, number>();
   const sourceById = new Map<string, AlbumDetailsTrackSource>();
+  const processingStatusesById = new Map<string, Array<string | null | undefined>>();
   const titlesById = new Map<string, Partial<Record<'en' | 'ru', { title: string }>>>();
 
   for (const locale of sorted) {
     for (const track of locale.tracks) {
       const id = normalizeTrackIdString(track.trackId) || String(track.trackId);
+      const statuses = processingStatusesById.get(id) ?? [];
+      statuses.push(track.processingStatus);
+      processingStatusesById.set(id, statuses);
       if (!orderById.has(id)) {
         orderById.set(id, track.orderIndex);
         sourceById.set(id, track);
@@ -307,7 +312,11 @@ function mergeTracks(
   const mapped: TrackDetailsDto[] = [];
 
   for (const id of ids) {
-    const track = sourceById.get(id)!;
+    const source = sourceById.get(id)!;
+    const mergedStatus = mergeProcessingStatusAcrossLocales(
+      processingStatusesById.get(id) ?? [source.processingStatus]
+    );
+    const track = { ...source, processingStatus: mergedStatus as typeof source.processingStatus };
     const trackVis = normalizeTrackVisibility(track.visibility);
     const stemsVis = normalizeStemsVisibility(track.stemsVisibility);
 

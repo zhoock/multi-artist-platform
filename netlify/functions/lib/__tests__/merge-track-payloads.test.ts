@@ -58,6 +58,17 @@ describe('mergeTrackPayloads playback metadata', () => {
     expect(merged.translations?.en?.title).toBe('en title');
   });
 
+  it('uses EN playback when RU is pending and EN is ready', () => {
+    const [merged] = mergeTrackPayloads([
+      { lang: 'ru', tracks: [track('t1', 'ru', { src: undefined, processingStatus: 'pending' })] },
+      { lang: 'en', tracks: [track('t1', 'en', { src: PLAYBACK_URL, processingStatus: 'ready' })] },
+    ]);
+
+    expect(merged.processingStatus).toBe('ready');
+    expect(merged.src).toBe(PLAYBACK_URL);
+    expect(merged.title).toBe('ru title');
+  });
+
   it('keeps RU playback when RU already has valid src', () => {
     const ruUrl = 'https://cdn.example.test/ru.opus';
     const enUrl = 'https://cdn.example.test/en.opus';

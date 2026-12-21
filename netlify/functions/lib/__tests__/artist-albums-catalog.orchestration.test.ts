@@ -49,6 +49,7 @@ type JoinRow = {
   visibility: string | null;
   stems_visibility: string | null;
   has_stems: boolean | null;
+  processing_status: string | null;
 };
 
 function joinRow(overrides: Partial<JoinRow> = {}): JoinRow {
@@ -68,6 +69,7 @@ function joinRow(overrides: Partial<JoinRow> = {}): JoinRow {
     visibility: null,
     stems_visibility: null,
     has_stems: null,
+    processing_status: 'ready',
     ...overrides,
   };
 }
@@ -545,6 +547,67 @@ describe('artist-albums-catalog flat join reconstruction', () => {
       duration: 90,
       hasStems: true,
     });
+  });
+
+  it('lists album when ru locale is pending but en locale is ready for the same track_id', async () => {
+    recordQueries({
+      rows: [
+        joinRow({
+          id: ALBUM_PK_RU,
+          lang: 'ru',
+          track_id: 'shared',
+          duration: 200,
+          visibility: 'public',
+          stems_visibility: 'public',
+          has_stems: false,
+          processing_status: 'pending',
+        }),
+        joinRow({
+          id: ALBUM_PK,
+          lang: 'en',
+          track_id: 'shared',
+          duration: 200,
+          visibility: 'public',
+          stems_visibility: 'public',
+          has_stems: false,
+          processing_status: 'ready',
+        }),
+      ],
+    });
+
+    const catalog = parseCatalog(await invoke(EVENT));
+
+    expect(catalog).toHaveLength(1);
+    expect(catalog[0]).toMatchObject({ albumId: 'rubber-soul', trackCount: 1, duration: 200 });
+  });
+
+  it('hides album when every locale of the only track is still pending', async () => {
+    recordQueries({
+      rows: [
+        joinRow({
+          id: ALBUM_PK_RU,
+          lang: 'ru',
+          track_id: 'shared',
+          duration: 200,
+          visibility: 'public',
+          stems_visibility: 'public',
+          has_stems: false,
+          processing_status: 'pending',
+        }),
+        joinRow({
+          id: ALBUM_PK,
+          lang: 'en',
+          track_id: 'shared',
+          duration: 200,
+          visibility: 'public',
+          stems_visibility: 'public',
+          has_stems: false,
+          processing_status: 'pending',
+        }),
+      ],
+    });
+
+    expect(parseCatalog(await invoke(EVENT))).toEqual([]);
   });
 
   it('counts stems from a hidden track whose stems stay public', async () => {

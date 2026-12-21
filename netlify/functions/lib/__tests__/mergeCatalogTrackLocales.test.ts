@@ -11,6 +11,9 @@ function row(
     visibility: partial.visibility ?? 'public',
     stems_visibility: partial.stems_visibility ?? 'public',
     has_stems: partial.has_stems ?? false,
+    ...(partial.processing_status !== undefined
+      ? { processing_status: partial.processing_status }
+      : {}),
   };
 }
 
@@ -47,5 +50,46 @@ describe('mergeCatalogTrackLocales', () => {
     ]);
     expect(merged.visibility).toBe('subscribers_only');
     expect(merged.duration).toBe(200);
+  });
+
+  it('uses ready when ru is pending and en is ready', () => {
+    const merged = mergeCatalogTrackLocales([
+      row({ track_id: '1', album_pk: 'ru', processing_status: 'pending' }),
+      row({ track_id: '1', album_pk: 'en', processing_status: 'ready' }),
+    ]);
+    expect(merged.processing_status).toBe('ready');
+    expect(merged.album_pk).toBe('ru');
+  });
+
+  it('uses ready when ru is ready and en is pending', () => {
+    const merged = mergeCatalogTrackLocales([
+      row({ track_id: '1', processing_status: 'ready' }),
+      row({ track_id: '1', processing_status: 'pending' }),
+    ]);
+    expect(merged.processing_status).toBe('ready');
+  });
+
+  it('treats legacy null status as ready', () => {
+    const merged = mergeCatalogTrackLocales([
+      row({ track_id: '1', processing_status: 'pending' }),
+      row({ track_id: '1', processing_status: null }),
+    ]);
+    expect(merged.processing_status).toBe('ready');
+  });
+
+  it('keeps preferred locale status when no locale is ready', () => {
+    const merged = mergeCatalogTrackLocales([
+      row({ track_id: '1', processing_status: 'pending' }),
+      row({ track_id: '1', processing_status: 'processing' }),
+    ]);
+    expect(merged.processing_status).toBe('pending');
+  });
+
+  it('keeps failed when no locale is ready', () => {
+    const merged = mergeCatalogTrackLocales([
+      row({ track_id: '1', processing_status: 'failed' }),
+      row({ track_id: '1', processing_status: 'pending' }),
+    ]);
+    expect(merged.processing_status).toBe('failed');
   });
 });

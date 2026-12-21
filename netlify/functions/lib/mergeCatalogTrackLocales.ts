@@ -25,9 +25,30 @@ export type CatalogTrackLocaleRow = {
   visibility: string | null;
   stems_visibility: string | null;
   has_stems: boolean | null;
-  /** Taken from the preferred locale row, like the album page mapper. */
+  /**
+   * Across locales: `ready` if any row is ready (or legacy null).
+   * Otherwise the preferred locale row’s status.
+   */
   processing_status?: string | null;
 };
+
+/** Mirror of publicPlayableTrackSql / isPublicPlayableTrack — null means legacy ready. */
+export function isReadyProcessingStatus(status: string | null | undefined): boolean {
+  return (status ?? 'ready') === 'ready';
+}
+
+/**
+ * One logical track may have several locale rows that share the same audio.
+ * Ready on any locale means the shared audio is playable.
+ */
+export function mergeProcessingStatusAcrossLocales(
+  statuses: Array<string | null | undefined>
+): string | null | undefined {
+  if (statuses.some((status) => isReadyProcessingStatus(status))) {
+    return 'ready';
+  }
+  return statuses[0];
+}
 
 const VISIBILITY_OPENNESS: Record<TrackVisibility, number> = {
   public: 2,
@@ -90,5 +111,6 @@ export function mergeCatalogTrackLocales(rows: CatalogTrackLocaleRow[]): Catalog
     duration,
     visibility,
     stems_visibility,
+    processing_status: mergeProcessingStatusAcrossLocales(rows.map((row) => row.processing_status)),
   };
 }

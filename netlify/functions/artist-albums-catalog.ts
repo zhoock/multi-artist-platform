@@ -301,7 +301,8 @@ export const handler: Handler = async (
 
       // Unique track_ids across locales:
       // - presentation base: first locale (langRank: ru → en)
-      // - technical: has_stems = OR; visibility / stems_visibility = most open; duration = max
+      // - technical: has_stems = OR; visibility / stems_visibility = most open; duration = max;
+      //   processing_status = ready if any locale is ready
       //   (stems_visibility is track-level access, not a translation — see mergeCatalogTrackLocales)
       const trackRowsById = new Map<string, TrackAggRow[]>();
       const sortedLocales = [...group].sort((a, b) => langRank(a.lang) - langRank(b.lang));
