@@ -10,6 +10,7 @@ import { toast } from '@shared/lib/toast/toastApi';
 import { DashboardCard } from '@shared/ui/dashboard';
 import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
 import { TelegramBrandIcon } from './TelegramBrandIcon';
+import { ArtistContactManagerOwnerBuilderBlock } from './ArtistContactManagerOwnerBuilderBlock';
 import '@features/albumComments/ui/albumComments.scss';
 import '@features/userNotifications/ui/userNotificationList.scss';
 import '@shared/ui/emptyState/style.scss';
@@ -31,6 +32,8 @@ type ArtistContactManagerModalProps = {
   telegramUrl: string | null;
   managerEmail: string | null;
   labels: ArtistContactManagerModalLabels;
+  /** Owner constructor: setup CTA instead of an empty contact list. */
+  showOwnerBuilder?: boolean;
 };
 
 export function ArtistContactManagerModal({
@@ -39,6 +42,7 @@ export function ArtistContactManagerModal({
   telegramUrl,
   managerEmail,
   labels,
+  showOwnerBuilder = false,
 }: ArtistContactManagerModalProps) {
   const titleId = useId();
   const descriptionId = useId();
@@ -84,64 +88,74 @@ export function ArtistContactManagerModal({
 
         <div className="album-comments-fullscreen__body">
           <div className="album-comments-fullscreen__column">
-            <div className="empty-state empty-state--inline">
-              <p id={descriptionId} className="empty-state__description">
-                {labels.description}
-              </p>
-            </div>
+            {showOwnerBuilder ? (
+              <ArtistContactManagerOwnerBuilderBlock />
+            ) : (
+              <>
+                <div className="empty-state empty-state--inline">
+                  <p id={descriptionId} className="empty-state__description">
+                    {labels.description}
+                  </p>
+                </div>
 
-            {showTelegram || showEmail ? (
-              <DashboardCard>
-                <ul className="user-notification-list" aria-describedby={descriptionId}>
-                  {showTelegram ? (
-                    <li>
-                      <a
-                        className="user-notification-list__row"
-                        href={telegramHref ?? undefined}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={labels.openTelegram}
-                      >
-                        <TelegramBrandIcon size={20} aria-hidden />
-                        <span className="user-notification-list__row-main">
-                          <span className="user-notification-list__row-body">
-                            {labels.telegram}
-                          </span>
-                          <span className="user-notification-list__row-title">
-                            {telegramDisplay}
-                          </span>
-                        </span>
-                        <span className="user-notification-list__row-meta" aria-hidden>
-                          <ExternalLinkIcon {...dashboardActionIconProps({ size: 16 })} />
-                        </span>
-                      </a>
-                    </li>
-                  ) : null}
+                {showTelegram || showEmail ? (
+                  <DashboardCard>
+                    <ul className="user-notification-list" aria-describedby={descriptionId}>
+                      {showTelegram ? (
+                        <li>
+                          <a
+                            className="user-notification-list__row"
+                            href={telegramHref ?? undefined}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={labels.openTelegram}
+                          >
+                            <TelegramBrandIcon size={20} aria-hidden />
+                            <span className="user-notification-list__row-main">
+                              <span className="user-notification-list__row-body">
+                                {labels.telegram}
+                              </span>
+                              <span className="user-notification-list__row-title">
+                                {telegramDisplay}
+                              </span>
+                            </span>
+                            <span className="user-notification-list__row-meta" aria-hidden>
+                              <ExternalLinkIcon {...dashboardActionIconProps({ size: 16 })} />
+                            </span>
+                          </a>
+                        </li>
+                      ) : null}
 
-                  {showEmail ? (
-                    <li>
-                      <button
-                        type="button"
-                        className="user-notification-list__row"
-                        aria-label={labels.copyEmail}
-                        onClick={() => {
-                          void handleCopyEmail();
-                        }}
-                      >
-                        <MailIcon {...dashboardActionIconProps({ size: 20 })} aria-hidden />
-                        <span className="user-notification-list__row-main">
-                          <span className="user-notification-list__row-body">{labels.email}</span>
-                          <span className="user-notification-list__row-title">{managerEmail}</span>
-                        </span>
-                        <span className="user-notification-list__row-meta" aria-hidden>
-                          <CopyIcon {...dashboardActionIconProps({ size: 16 })} />
-                        </span>
-                      </button>
-                    </li>
-                  ) : null}
-                </ul>
-              </DashboardCard>
-            ) : null}
+                      {showEmail ? (
+                        <li>
+                          <button
+                            type="button"
+                            className="user-notification-list__row"
+                            aria-label={labels.copyEmail}
+                            onClick={() => {
+                              void handleCopyEmail();
+                            }}
+                          >
+                            <MailIcon {...dashboardActionIconProps({ size: 20 })} aria-hidden />
+                            <span className="user-notification-list__row-main">
+                              <span className="user-notification-list__row-body">
+                                {labels.email}
+                              </span>
+                              <span className="user-notification-list__row-title">
+                                {managerEmail}
+                              </span>
+                            </span>
+                            <span className="user-notification-list__row-meta" aria-hidden>
+                              <CopyIcon {...dashboardActionIconProps({ size: 16 })} />
+                            </span>
+                          </button>
+                        </li>
+                      ) : null}
+                    </ul>
+                  </DashboardCard>
+                ) : null}
+              </>
+            )}
           </div>
         </div>
       </div>

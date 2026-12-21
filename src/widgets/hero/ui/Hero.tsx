@@ -22,16 +22,9 @@ import {
   resolveShowPublishedHeroChrome,
   shouldShowArtistPageBuilderBlock,
 } from '@shared/lib/artistPageBuilder';
-import {
-  ArtistPageBuilderBlock,
-  artistPageBuilderHeroImageIconProps,
-  useArtistPageBuilderNav,
-} from '@shared/ui/artistPageBuilder';
-import { ImagePlus as ImagePlusIcon } from 'lucide-react';
 import { useSiteArtistDisplayName } from '@shared/lib/hooks/useSiteArtistDisplayName';
 import { selectArtistAlbumCatalogArtistMissing } from '@entities/album';
 import { selectPublicArtistSlug } from '@shared/model/currentArtist';
-import { selectUiDictionaryFirst } from '@shared/model/uiDictionary';
 import { isAuthOverlayPathname } from '@shared/lib/publicArtistContext';
 import { UNIVERSE_FOCUS_ARTIST_STORAGE_KEY } from '@/components/view/universe3dConstants';
 import { useDashboardModalShell } from '@shared/lib/dashboardModalShellContext';
@@ -40,6 +33,8 @@ import { ArtistArchiveButton } from '@features/artistArchive';
 import { ensurePublicArtistsLoaded } from '@shared/lib/publicArtistsCache';
 import { readStoredProfileDisplayName } from '@shared/lib/profileDisplayName';
 import { HeroArtistHubCoverPlaceholder } from './HeroArtistHubCoverPlaceholder';
+import { ArtistHeroCoverBuilderFrame } from './ArtistHeroCoverBuilderFrame';
+import { shouldShowPreReleaseCoverBuilder } from '../lib/shouldShowPreReleaseCoverBuilder';
 import { usePrefersReducedMotion } from '@shared/lib/motion/prefersReducedMotion';
 import { HeroCoverImage } from './HeroCoverImage';
 import { useArtistHeroScrollEffects } from '../lib/useArtistHeroScrollEffects';
@@ -96,6 +91,7 @@ export function Hero() {
     hasPublicReleases,
     ownerHasPublicPageContent,
     headerImages,
+    isHeaderImagesReady,
     monetizationEnabled,
     albumDetailsReleaseGatePending,
     catalogReleaseGatePending,
@@ -110,15 +106,22 @@ export function Hero() {
     ownerHasPublicPageContent,
     heroReleaseGatePending,
   };
-  const showHeroImageBuilder =
-    hasArtistParam &&
-    shouldShowArtistPageBuilderBlock(builderVisibility, headerImages.length === 0);
-  const showOwnerBuilderHero = resolveShowOwnerBuilderHero(heroChromeInput);
-  const showPageBuilderPreReleaseShell = showOwnerBuilderHero && headerImages.length === 0;
-  const showOwnerPreReleaseHeroImage = showOwnerBuilderHero && headerImages.length > 0;
+  const heroCoverCandidateCount = useMemo(
+    () => filterValidHeroHeaderImages(headerImages).length,
+    [headerImages]
+  );
+  const hasDisplayableHeroCover = heroCoverCandidateCount > 0;
+  const heroCoverNeedsBuilder = !hasDisplayableHeroCover || !heroCoverVisible;
   const showPublishedHeroChrome = resolveShowPublishedHeroChrome(heroChromeInput);
   const showArtistHubLayout = showPublishedHeroChrome;
-  const { openDashboard } = useArtistPageBuilderNav();
+  const showHeroCoverBuilderInHero =
+    showArtistHubLayout &&
+    hasArtistParam &&
+    shouldShowArtistPageBuilderBlock(builderVisibility, heroCoverNeedsBuilder);
+  const showOwnerBuilderHero = resolveShowOwnerBuilderHero(heroChromeInput);
+  const showPageBuilderPreReleaseShell = showOwnerBuilderHero && heroCoverNeedsBuilder;
+  const showOwnerPreReleaseHeroImage =
+    showOwnerBuilderHero && hasDisplayableHeroCover && !heroCoverNeedsBuilder;
   const hideHeroForArtistOnboarding =
     hasArtistParam && artistPageAccess.suppressPublishedArtistChrome;
   const heroPublicArtistSlug = (artistParamKey || publicArtistSlug || '').trim();
@@ -135,12 +138,8 @@ export function Hero() {
     () => heroHeaderImagesSignature(headerImages),
     [headerImages]
   );
-  const heroCoverCandidateCount = useMemo(
-    () => filterValidHeroHeaderImages(headerImages).length,
-    [headerImages]
-  );
   const showHeroCoverImage =
-    heroCoverCandidateCount > 0 && !showHeroImageBuilder && heroCoverVisible;
+    heroCoverCandidateCount > 0 && !showHeroCoverBuilderInHero && heroCoverVisible;
   const prefersReducedMotion = usePrefersReducedMotion();
 
   const handleHeroCoverUnavailable = useCallback(() => {
@@ -187,9 +186,6 @@ export function Hero() {
         (hasArtistParam ? readStoredProfileDisplayName() : '') ||
         defaultArtistName;
 
-  const ui = useAppSelector((state) => selectUiDictionaryFirst(state, lang));
-  const builderCopy = ui?.artistPageBuilder;
-
   const scrollEffectsEnabled = showArtistHubLayout && showHeroCoverImage && !prefersReducedMotion;
 
   useArtistHeroScrollEffects({
@@ -200,7 +196,15 @@ export function Hero() {
     blurMaxPx: 28,
   });
 
-  if (hideHeroForArtistOnboarding) {
+  const showPreReleaseCoverOnPage = shouldShowPreReleaseCoverBuilder({
+    hasArtistParam,
+    showPublishedArtistHubHeadline: showPublishedHeroChrome,
+    builderVisibility,
+    headerImages,
+    isHeaderImagesReady,
+  });
+
+  if (hideHeroForArtistOnboarding || (showOwnerBuilderHero && showPreReleaseCoverOnPage)) {
     return null;
   }
 
@@ -211,7 +215,8 @@ export function Hero() {
     showPageBuilderPreReleaseShell ? 'hero--page-builder-pre-release' : '',
     showOwnerPreReleaseHeroImage ? 'hero--page-builder-pre-release-with-image' : '',
     showPublishedHeroChrome ? 'hero--navigate-home' : '',
-    showHeroImageBuilder ? 'hero--has-image-builder' : '',
+    showHeroCoverBuilderInHero ? 'hero--has-image-builder' : '',
+    showHeroCoverBuilderInHero ? 'hero--cover-builder-layout' : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -285,6 +290,8 @@ export function Hero() {
               onImageLoad={() => setHeroCoverImageLoaded(true)}
             />
           </>
+        ) : showHeroCoverBuilderInHero ? (
+          <ArtistHeroCoverBuilderFrame />
         ) : (
           <HeroArtistHubCoverPlaceholder />
         )}
@@ -325,18 +332,6 @@ export function Hero() {
             </div>
           ) : null}
         </div>
-        {showHeroImageBuilder ? (
-          <div className="hero__image-slot" aria-hidden={false}>
-            <ArtistPageBuilderBlock
-              layout="section"
-              className="hero__builder-block"
-              icon={<ImagePlusIcon {...artistPageBuilderHeroImageIconProps()} />}
-              title={builderCopy?.hero?.imageTitle ?? 'Band cover'}
-              actionLabel={builderCopy?.hero?.uploadImage ?? 'Upload'}
-              onAction={() => openDashboard('settings', { scrollToHeaderImages: true })}
-            />
-          </div>
-        ) : null}
       </div>
     </div>
   );

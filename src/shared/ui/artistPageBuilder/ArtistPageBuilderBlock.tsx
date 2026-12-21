@@ -1,5 +1,4 @@
 import clsx from 'clsx';
-import { ArrowUpRight as ArrowUpRightIcon } from 'lucide-react';
 import type { MouseEvent, ReactNode, SyntheticEvent } from 'react';
 import './ArtistPageBuilderBlock.scss';
 
@@ -15,7 +14,7 @@ type ArtistPageBuilderBlockProps = {
   onAction: () => void;
   heading?: ReactNode;
   className?: string;
-  /** When false, renders a static placeholder (no click, no arrow). */
+  /** When false, renders a static placeholder (no click). */
   interactive?: boolean;
 };
 
@@ -38,10 +37,7 @@ function ArtistPageBuilderBlockContent({
   title,
   description,
   heading,
-  showArrow,
-}: Pick<ArtistPageBuilderBlockProps, 'icon' | 'title' | 'description' | 'heading'> & {
-  showArrow: boolean;
-}) {
+}: Pick<ArtistPageBuilderBlockProps, 'icon' | 'title' | 'description' | 'heading'>) {
   return (
     <>
       {/*
@@ -60,9 +56,6 @@ function ArtistPageBuilderBlockContent({
           ) : null}
         </span>
       </span>
-      {showArrow ? (
-        <ArrowUpRightIcon className="artist-page-builder-block__arrow" aria-hidden size={18} />
-      ) : null}
     </>
   );
 }
@@ -98,7 +91,6 @@ export function ArtistPageBuilderBlock({
           title={title}
           description={description}
           heading={heading}
-          showArrow={false}
         />
       </div>
     );
@@ -123,7 +115,6 @@ export function ArtistPageBuilderBlock({
         title={title}
         description={description}
         heading={heading}
-        showArrow
       />
     </button>
   );

@@ -41,8 +41,14 @@
   }
 }
 
-/* Constructor hero (title + builder slots in .hero__content): gap before first hub block. */
+/* Constructor: continuous surface + spacing before first hub block. */
 #root main:not(:has(> .hero.hero--artist-hub)) .artist-hub-content {
+  background-color: var(--main-background-color, #20201d);
+
+  > .artist-hero-cover-builder-frame:first-child {
+    margin-block-start: var(--ms-01);
+  }
+
   > .artist-page-builder-payment-bar:first-child {
     margin-block-start: var(--ms-1);
   }

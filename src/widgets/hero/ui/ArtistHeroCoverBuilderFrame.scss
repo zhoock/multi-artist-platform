@@ -1,0 +1,31 @@
+@use '../../../scss/abstracts/mixins' as *;
+
+/* Matches `.hero.hero--cover-builder-layout` inset frame (pre-release lives in page content). */
+.artist-hero-cover-builder-frame {
+  inline-size: 100%;
+  background-color: var(--main-background-color, #20201d);
+
+  &.hero__photo-wrap--cover-builder {
+    margin-block-end: 0;
+  }
+
+  .hero__photo-picture--cover-builder {
+    display: flex;
+    box-sizing: border-box;
+    margin: 0;
+    padding: $ms-1;
+    inline-size: 100%;
+    min-block-size: 12rem;
+    aspect-ratio: 1920 / 1280;
+
+    .hero__builder-block {
+      flex: 1 1 auto;
+      align-self: stretch;
+      inline-size: 100%;
+      max-inline-size: none;
+      min-block-size: 0;
+      block-size: auto;
+      border-radius: var(--ms-01);
+    }
+  }
+}

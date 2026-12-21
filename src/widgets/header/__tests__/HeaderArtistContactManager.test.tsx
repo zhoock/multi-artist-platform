@@ -5,7 +5,13 @@ import userEvent from '@testing-library/user-event';
 import { HeaderArtistContactManager } from '../ui/HeaderArtistContactManager';
 import { renderWithProviders } from '@shared/lib/test-utils';
 import type { IInterface } from '@models';
+import type { ArtistPageBuilderVisibility } from '@shared/lib/artistPageBuilder';
 import type { UiDictionaryState } from '@shared/model/uiDictionary/types';
+
+type ArtistPageBuilderMockReturn = {
+  builderVisibility: ArtistPageBuilderVisibility;
+  isOwner: boolean;
+};
 
 const fetchPublicArtistUserProfile = jest.fn<
   () => Promise<{
@@ -16,6 +22,15 @@ const fetchPublicArtistUserProfile = jest.fn<
 
 jest.mock('@shared/lib/publicArtistUserProfile', () => ({
   fetchPublicArtistUserProfile: () => fetchPublicArtistUserProfile(),
+}));
+
+const useArtistPageBuilderMock = jest.fn<() => ArtistPageBuilderMockReturn>(() => ({
+  builderVisibility: { canShowBlocks: false, mode: 'hidden' },
+  isOwner: false,
+}));
+
+jest.mock('@shared/lib/hooks/useArtistPageBuilder', () => ({
+  useArtistPageBuilder: () => useArtistPageBuilderMock(),
 }));
 
 const ruUiDictionary: IInterface = {
@@ -61,6 +76,11 @@ describe('HeaderArtistContactManager', () => {
       managerTelegramUrl: null,
       managerEmail: null,
     });
+    useArtistPageBuilderMock.mockReset();
+    useArtistPageBuilderMock.mockReturnValue({
+      builderVisibility: { canShowBlocks: false, mode: 'hidden' },
+      isOwner: false,
+    });
   });
 
   test('скрывает кнопку без контактов менеджера', async () => {
@@ -99,6 +119,28 @@ describe('HeaderArtistContactManager', () => {
 
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
     expect(screen.getByText('Связаться с менеджером')).toBeInTheDocument();
+  });
+
+  test('показывает конверт владельцу-конструктору без контактов и блок в модалке', async () => {
+    const user = userEvent.setup();
+    useArtistPageBuilderMock.mockReturnValue({
+      builderVisibility: { canShowBlocks: true, mode: 'active' },
+      isOwner: true,
+    });
+
+    renderWithProviders(<HeaderArtistContactManager />, {
+      initialEntries: ['/?artist=test-artist'],
+      preloadedState: {
+        lang: { current: 'ru' },
+        uiDictionary: uiDictionaryState,
+      },
+    });
+
+    const trigger = await screen.findByRole('button', { name: 'Контакт менеджера' });
+    await user.click(trigger);
+
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /set up manager contacts/i })).toBeInTheDocument();
   });
 
   test('не рендерится вне страницы артиста', () => {

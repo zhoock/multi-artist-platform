@@ -226,38 +226,38 @@
   }
 
   &--page-builder-pre-release {
-    background-color: #03040a;
+    background-color: var(--main-background-color, #20201d);
+    background-attachment: scroll;
+    background-image: none !important;
     cursor: default;
 
+    /* Same surface as hub sections — no black→transparent strip beside cover slot. */
     &::before {
-      @include breakpoint(old-phones) {
-        background: var(--deep-coal, #20201d);
-        opacity: 0.55;
-      }
-
-      @include breakpoint(phones) {
-        background: var(--deep-coal, #20201d);
-        opacity: 0.55;
-      }
-
-      @include breakpoint(tablet) {
-        background: linear-gradient(
-          90deg,
-          rgb(0 0 0 / 100%) 60%,
-          rgb(0 0 0 / 70%) 70%,
-          rgb(0 0 0 / 30%) 85%,
-          rgb(0 0 0 / 0%) 100%
-        );
-        opacity: 1;
-      }
-
-      @include breakpoint(desktops) {
-        background: linear-gradient(90deg, rgb(0 0 0 / 100%) 74%, rgb(0 0 0 / 0%) 100%);
-      }
+      background: var(--main-background-color, #20201d);
+      opacity: 1;
     }
 
     .hero__archive-slot {
       display: none;
+    }
+
+    .hero__content {
+      padding-block-start: $ms-1;
+    }
+  }
+
+  /*
+   * Constructor hero is content-driven (title + cover slot), not the legacy fixed vw strip.
+   * Overrides main > .hero block-size from _base.scss.
+   */
+  #root main > &.hero--page-builder-pre-release {
+    block-size: auto;
+    min-block-size: 0;
+    overflow: visible;
+
+    &.hero--cover-builder-layout {
+      flex-direction: column;
+      align-items: stretch;
     }
   }
 
@@ -278,6 +278,22 @@
     .hero__archive-slot {
       display: none;
     }
+  }
+
+  &__image-slot {
+    grid-area: cover;
+    display: flex;
+    align-items: stretch;
+    justify-content: stretch;
+    align-self: end;
+    inline-size: 100%;
+    min-block-size: 8rem;
+    pointer-events: auto;
+  }
+
+  &--has-image-builder &__image-slot {
+    align-self: stretch;
+    block-size: 100%;
   }
 
   &--has-image-builder {
@@ -363,25 +379,53 @@
     }
   }
 
-  &__image-slot {
-    grid-area: cover;
-    display: flex;
-    align-items: stretch;
-    justify-content: stretch;
+  &--has-image-builder.hero--page-builder-pre-release &__image-slot,
+  &--has-image-builder.hero--page-builder-pre-release-with-image &__image-slot {
     align-self: end;
-    inline-size: 100%;
-    min-block-size: 8rem;
-    pointer-events: auto;
-
-    .hero--has-image-builder & {
-      align-self: stretch;
-      block-size: 100%;
-    }
   }
 
   @media (width <= 768px) {
     &__canvas {
       display: none;
+    }
+  }
+
+  &--cover-builder-layout {
+    .hero__photo-wrap--cover-builder {
+      inline-size: 100%;
+      background-color: var(--main-background-color, #20201d);
+    }
+
+    .hero__photo-picture--cover-builder {
+      display: flex;
+      box-sizing: border-box;
+      margin: 0;
+      padding: $ms-1;
+      inline-size: 100%;
+      min-block-size: 12rem;
+      aspect-ratio: 1920 / 1280;
+
+      .hero__builder-block {
+        flex: 1 1 auto;
+        align-self: stretch;
+        inline-size: 100%;
+        max-inline-size: none;
+        min-block-size: 0;
+        block-size: auto;
+        border-radius: var(--ms-01);
+      }
+    }
+
+    &.hero--page-builder-pre-release {
+      .hero__headline {
+        grid-template-areas: 'title';
+        grid-template-columns: minmax(0, 1fr);
+        align-items: end;
+      }
+
+      .hero__content {
+        inline-size: 100%;
+      }
     }
   }
 }
@@ -491,6 +535,30 @@ main:has(> .email-verification-banner) .hero {
   .hero__photo-picture--cover {
     position: relative;
     z-index: 1;
+  }
+
+  &.hero--artist-hub-cover-builder {
+    .hero__photo-picture--cover-builder {
+      display: flex;
+      box-sizing: border-box;
+      margin: 0;
+      padding: $ms-1;
+      inline-size: 100%;
+      aspect-ratio: 1920 / 1280;
+
+      /*
+       * Inset dashed frame: landscape footprint, rounded like other builder sections.
+       */
+      .hero__builder-block {
+        flex: 1 1 auto;
+        align-self: stretch;
+        inline-size: 100%;
+        max-inline-size: none;
+        min-block-size: 0;
+        block-size: auto;
+        border-radius: var(--ms-01);
+      }
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -53,7 +53,6 @@ export function StemsPlaygroundOwnerEmptyState({
     <div className="stems-page__builder">
       <ArtistPageBuilderBlock
         layout="section"
-        className="artist-page-builder-block--compact"
         icon={<SlidersHorizontalIcon {...artistPageBuilderSectionIconProps()} />}
         title={stemsCopy?.ownerEmptyTitle ?? 'Set up the mixer'}
         description={stemsCopy?.ownerEmptyDescription ?? 'Add and configure stems for your tracks.'}

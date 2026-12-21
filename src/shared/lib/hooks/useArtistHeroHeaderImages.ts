@@ -24,7 +24,7 @@ import {
 function resolveHeaderImagesFromCaches(artistSlug: string): string[] {
   if (!artistSlug) return [];
   const profileCached = getCachedArtistHeroHeaderImages(artistSlug);
-  if (profileCached !== null) return profileCached;
+  if (profileCached !== null) return filterValidHeroHeaderImages(profileCached);
   const publicCached = getCachedPublicArtistHeaderImages(artistSlug);
   if (publicCached) return filterValidHeroHeaderImages(publicCached);
   return [];

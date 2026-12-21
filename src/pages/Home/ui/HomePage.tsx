@@ -38,7 +38,6 @@ import { isAuthenticated } from '@shared/lib/auth';
 import { HeaderNotificationsBell, ProfileAvatarMenu } from '@widgets/header';
 import { UniverseFloatingSearch } from '@features/universeSearch';
 import { AboutSection } from './AboutSection';
-import { ArtistContactManagerSection } from './ArtistContactManagerSection';
 import { ArtistSocialLinksSection } from './ArtistSocialLinksSection';
 import { AlbumsSection } from './AlbumsSection';
 import { ArticlesSection } from './ArticlesSection';
@@ -48,6 +47,8 @@ import { ArtistPageUnderConstruction } from './ArtistPageUnderConstruction';
 import { ArtistPageBuilderPaymentBar } from './ArtistPageBuilderPaymentBar';
 import { ArtistPageSkeletonArticles, ArtistPageSkeletonMain } from './ArtistPageSkeleton';
 import { ArtistHubHeadline } from './ArtistHubHeadline';
+import { ArtistHeroCoverBuilderFrame } from '@widgets/hero/ui/ArtistHeroCoverBuilderFrame';
+import { shouldShowPreReleaseCoverBuilder } from '@widgets/hero/lib/shouldShowPreReleaseCoverBuilder';
 import { ScrollToExploreHint } from './ScrollToExploreHint';
 import { UNIVERSE_SCENE_OVERLAY_ATTR } from '@shared/lib/universeSceneOverlay';
 import { resolveShowPublishedHeroChrome } from '@shared/lib/artistPageBuilder';
@@ -485,6 +486,13 @@ export function HomePage() {
     const fullPageReady = artistPageAccess.pageReady && shouldRevealFullPage;
     /** Albums grid owns the LCP cover — it must not wait for the remaining surfaces. */
     const showAlbums = fullPageReady || artistPageAccess.albumsSurfaceReady;
+    const showPreReleaseCoverBuilder = shouldShowPreReleaseCoverBuilder({
+      hasArtistParam,
+      showPublishedArtistHubHeadline,
+      builderVisibility: artistPageAccess.builderVisibility,
+      headerImages: artistPageAccess.headerImages,
+      isHeaderImagesReady: artistPageAccess.isHeaderImagesReady,
+    });
 
     // Slot order stays fixed so the albums grid is not remounted when the page completes.
     // The skeleton never coexists with the albums grid: mounting the grid ahead of a still
@@ -493,7 +501,10 @@ export function HomePage() {
       <>
         {artistSeoHelmet}
         <div className="artist-hub-content">
-          {showPublishedArtistHubHeadline ? <ArtistHubHeadline /> : null}
+          {showPreReleaseCoverBuilder ? <ArtistHeroCoverBuilderFrame /> : null}
+          {showPublishedArtistHubHeadline || showPreReleaseCoverBuilder ? (
+            <ArtistHubHeadline />
+          ) : null}
           {fullPageReady ? <ArtistPageBuilderPaymentBar /> : null}
           <AboutSection
             isAboutModalOpen={isAboutModalOpen}
@@ -508,7 +519,6 @@ export function HomePage() {
           {fullPageReady ? (
             <>
               <ArticlesSection />
-              <ArtistContactManagerSection />
             </>
           ) : showAlbums ? (
             <ArtistPageSkeletonArticles />

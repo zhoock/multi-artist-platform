@@ -8,6 +8,8 @@ import {
   buildArtistContactManagerModalLabels,
   usePublicArtistManagerContacts,
 } from '@features/artistContactManager';
+import { shouldShowArtistPageBuilderBlock } from '@shared/lib/artistPageBuilder';
+import { useArtistPageBuilder } from '@shared/lib/hooks/useArtistPageBuilder';
 import './headerNotifications.scss';
 
 type HeaderArtistContactManagerProps = {
@@ -22,12 +24,20 @@ function HeaderArtistContactManagerComponent({
   const { lang } = useLang();
   const ui = useAppSelector((state) => selectUiDictionaryFirst(state, lang));
   const {
+    artistSlug,
     isArtistPage,
     managerContactsResolved,
     hasManagerContacts,
     managerEmail,
     managerTelegramUrl,
   } = usePublicArtistManagerContacts();
+  const { builderVisibility, isOwner } = useArtistPageBuilder(artistSlug);
+  const showManagerBuilder =
+    managerContactsResolved &&
+    isOwner &&
+    shouldShowArtistPageBuilderBlock(builderVisibility, !hasManagerContacts);
+  const showPublishedManagerEntry =
+    hasManagerContacts && Boolean(managerEmail?.trim() || managerTelegramUrl?.trim());
   const [modalOpen, setModalOpen] = useState(false);
 
   const updateOpen = useCallback(
@@ -45,8 +55,7 @@ function HeaderArtistContactManagerComponent({
   if (
     !isArtistPage ||
     !managerContactsResolved ||
-    !hasManagerContacts ||
-    (!managerEmail && !managerTelegramUrl)
+    (!showPublishedManagerEntry && !showManagerBuilder)
   ) {
     return null;
   }
@@ -84,6 +93,7 @@ function HeaderArtistContactManagerComponent({
         telegramUrl={managerTelegramUrl}
         managerEmail={managerEmail}
         labels={labels}
+        showOwnerBuilder={showManagerBuilder}
       />
     </>
   );
