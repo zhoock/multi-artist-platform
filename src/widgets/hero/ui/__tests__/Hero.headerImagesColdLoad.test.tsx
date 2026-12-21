@@ -108,12 +108,12 @@ describe('Hero headerImages cold load', () => {
     });
 
     expect(screen.queryByLabelText(/loading artist page hero/i)).toBeNull();
-    expect(document.querySelector('.hero.hero--artist-hub')).toBeTruthy();
+    expect(document.querySelector('.hero')).toBeNull();
     expect(document.querySelector('.hero__headline-mount')).toBeNull();
     expect(screen.queryByRole('heading', { level: 1, name: 'Beatles' })).toBeNull();
 
     await waitFor(() => {
-      expect(document.querySelector('.hero')).toBeTruthy();
+      expect(document.querySelector('.hero')).toBeNull();
     });
   });
 });

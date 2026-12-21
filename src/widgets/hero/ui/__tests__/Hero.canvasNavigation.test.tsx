@@ -14,6 +14,8 @@ jest.mock('react-router-dom', () => {
   };
 });
 
+const HERO_JPG = '/api/proxy-image?path=users/u1/hero/cover-1920.jpg';
+
 jest.mock('@shared/lib/hooks/useArtistPageBuilder', () => ({
   useArtistPageBuilder: jest.fn(() => ({
     builderVisibility: { mode: 'hidden', canShowBlocks: false },
@@ -34,7 +36,7 @@ jest.mock('@shared/lib/hooks/useArtistPageBuilder', () => ({
     showArtistPageSurfacePending: false,
     showArtistPageHeroPending: false,
     showArtistPageLayoutPending: false,
-    headerImages: [],
+    headerImages: [HERO_JPG],
     isHeaderImagesReady: true,
     albumDetailsReleaseGatePending: false,
     catalogReleaseGatePending: false,

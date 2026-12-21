@@ -189,11 +189,8 @@ export function Hero() {
     blurMaxPx: 28,
   });
 
-  /** Keeps photo-hub overlap geometry when cover is missing (placeholder until upload builder). */
-  const showArtistHubCoverPlaceholder =
-    showArtistHubLayout && hasArtistParam && heroCoverNeedsBuilder && !showHeroCoverBuilderInHero;
-  const showArtistHubCoverSlot =
-    showHeroCoverImage || showHeroCoverBuilderInHero || showArtistHubCoverPlaceholder;
+  /** Public visitors: no cover and no constructor — omit hero (headline in `ArtistHubHeadline`). */
+  const showArtistHubCoverSlot = showHeroCoverImage || showHeroCoverBuilderInHero;
 
   if (hideHeroForArtistOnboarding) {
     return null;
@@ -280,9 +277,7 @@ export function Hero() {
           </>
         ) : showHeroCoverBuilderInHero ? (
           <ArtistHeroCoverBuilderFrame />
-        ) : (
-          <HeroArtistHubCoverPlaceholder />
-        )}
+        ) : null}
       </div>
     </div>
   ) : showHeroCoverImage ? (
