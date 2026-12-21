@@ -30,7 +30,7 @@ describe('StemsPlaygroundVisitorEmptyState', () => {
     mockBootstrap.mockClear();
     mockDispatch.mockClear();
 
-    const { container } = render(
+    render(
       <MemoryRouter>
         <StemsPlaygroundVisitorEmptyState
           ui={{
@@ -49,15 +49,15 @@ describe('StemsPlaygroundVisitorEmptyState', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByRole('status')).toHaveClass('empty-state--tab');
+    expect(document.querySelector('.service-page-layout')).toBeTruthy();
     expect(
-      screen.getByRole('heading', { level: 3, name: 'Стемы пока недоступны' })
+      screen.getByRole('heading', { level: 1, name: 'Стемы пока недоступны' })
     ).toBeInTheDocument();
     expect(screen.getByText('Артист ещё не опубликовал стемы.')).toBeInTheDocument();
-    expect(container.querySelector('.artist-page-builder-block')).not.toBeInTheDocument();
+    expect(document.querySelector('.artist-page-builder-block')).not.toBeInTheDocument();
 
     const actionButton = screen.getByRole('button', { name: 'Перейти к артисту' });
-    expect(actionButton).toHaveClass('stems-page__visitor-empty-action');
+    expect(actionButton).toHaveClass('service-content__button');
 
     fireEvent.click(actionButton);
 

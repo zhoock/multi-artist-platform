@@ -237,18 +237,15 @@ body {
     }
   }
 
-  /* Страница артиста без публичного контента: полноэкранный 404 без hero */
+  /* Artist not found — service layout without hero strip */
   &.page--artist-not-found {
-    #root {
-      display: block;
-      block-size: auto;
-      min-block-size: 100dvb;
+    #root main > .email-verification-banner,
+    #root main > .hero {
+      display: none;
     }
 
-    #root main {
-      display: block;
-      min-block-size: calc(100dvb - calc(1.618rem * 2));
-      overflow: visible;
+    #root .footer {
+      display: none;
     }
   }
 

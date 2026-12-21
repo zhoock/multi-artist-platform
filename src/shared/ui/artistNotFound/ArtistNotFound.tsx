@@ -1,8 +1,8 @@
-import { Link } from 'react-router-dom';
+import { useLayoutEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useLang } from '@app/providers/lang';
 import { buildLocalizedPublicPath } from '@shared/lib/i18n/routeLang/buildLocalizedPublicPath';
-import { NoindexHelmet } from '@shared/lib/seo/noindexRobotsMeta';
-import './style.scss';
+import { ServicePageLayout } from '@shared/ui/serviceScreen';
 
 const COPY = {
   en: {
@@ -19,25 +19,27 @@ const COPY = {
 
 export function ArtistNotFound() {
   const { lang } = useLang();
+  const navigate = useNavigate();
   const copy = COPY[lang === 'ru' ? 'ru' : 'en'];
 
+  useLayoutEffect(() => {
+    document.body.classList.add('page--service-screen', 'page--artist-not-found');
+    return () => {
+      document.body.classList.remove('page--service-screen', 'page--artist-not-found');
+    };
+  }, []);
+
   return (
-    <>
-      <NoindexHelmet />
-      <section
-        className="artist-not-found main-background"
-        aria-labelledby="artist-not-found-title"
-      >
-        <div className="artist-not-found__inner wrapper">
-          <h1 id="artist-not-found-title" className="artist-not-found__title">
-            {copy.title}
-          </h1>
-          <p className="artist-not-found__subtitle">{copy.subtitle}</p>
-          <Link to={buildLocalizedPublicPath(lang, '/')} className="artist-not-found__cta" replace>
-            {copy.backToHome}
-          </Link>
-        </div>
-      </section>
-    </>
+    <ServicePageLayout
+      titleId="artist-not-found-title"
+      pageTitle={copy.title}
+      includePageTitle={false}
+      title={copy.title}
+      description={copy.subtitle}
+      action={{
+        label: copy.backToHome,
+        onClick: () => navigate(buildLocalizedPublicPath(lang, '/'), { replace: true }),
+      }}
+    />
   );
 }

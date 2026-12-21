@@ -58,3 +58,9 @@ body.page--artist-under-construction {
     display: none;
   }
 }
+
+body.page--stems-visitor-empty {
+  #root .footer {
+    display: none;
+  }
+}

@@ -20,6 +20,10 @@ export type ServiceContentSecondaryAction = {
 export type ServiceContentProps = {
   titleId: string;
   pageTitle: string;
+  /** When false, document title is left to a parent Helmet (e.g. artist page SEO). */
+  includePageTitle?: boolean;
+  /** When false, leaves robots meta to a parent Helmet (public artist surfaces). */
+  includeNoindex?: boolean;
   title: ReactNode;
   description: ReactNode;
   action?: ServiceContentAction;
@@ -30,18 +34,24 @@ export type ServiceContentProps = {
 export function ServiceContent({
   titleId,
   pageTitle,
+  includePageTitle = true,
+  includeNoindex = true,
   title,
   description,
   action,
   secondaryAction,
   extraContent,
 }: ServiceContentProps) {
+  const hasHelmetMeta = includePageTitle || includeNoindex;
+
   return (
     <div className="service-content">
-      <Helmet>
-        <title>{pageTitle}</title>
-        {noindexRobotsMetaElement}
-      </Helmet>
+      {hasHelmetMeta ? (
+        <Helmet>
+          {includePageTitle ? <title>{pageTitle}</title> : null}
+          {includeNoindex ? noindexRobotsMetaElement : null}
+        </Helmet>
+      ) : null}
 
       <h1 id={titleId} className="service-content__title">
         {title}

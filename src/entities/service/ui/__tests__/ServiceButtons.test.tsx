@@ -93,6 +93,30 @@ describe('ServiceButtons purchase control', () => {
     ownershipState.ownedPurchase = null;
   });
 
+  test('streaming links open off-site in a new tab', () => {
+    renderWithProviders(
+      <ServiceButtons
+        album={{
+          ...testAlbum,
+          serviceButtons: {
+            spotify: 'https://open.spotify.com/album/demo',
+            apple: 'https://music.apple.com/album/demo',
+          },
+        }}
+        section="Слушать"
+      />,
+      { preloadedState: { lang: { current: 'en' } } }
+    );
+
+    const spotify = screen.getByRole('link', { name: 'Spotify' });
+    expect(spotify).toHaveAttribute('target', '_blank');
+    expect(spotify).toHaveAttribute('rel', 'noopener noreferrer');
+
+    const apple = screen.getByRole('link', { name: 'Apple Music' });
+    expect(apple).toHaveAttribute('target', '_blank');
+    expect(apple).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
   test('buy album control is a native button and opens checkout on click and Enter', async () => {
     const user = userEvent.setup();
     renderWithProviders(<ServiceButtons album={testAlbum} section="Купить" />, {

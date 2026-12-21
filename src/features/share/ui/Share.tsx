@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Share2 as Share2Icon } from 'lucide-react';
+import { EXTERNAL_LINK_TARGET_ATTRS } from '@shared/lib/externalLinkTarget';
 import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
 import './style.scss';
 
@@ -7,36 +8,11 @@ const shareToggleIconProps = dashboardActionIconProps({ size: 18, strokeWidth: 1
 
 type SharePlatform = 'facebook' | 'twitter';
 
-const platformConfig: Record<
-  SharePlatform,
-  { baseUrl: string; windowName: string; width: number; height: number }
-> = {
-  facebook: {
-    baseUrl: 'https://www.facebook.com/sharer/sharer.php?u=',
-    windowName: 'Share on Facebook',
-    width: 464,
-    height: 210,
-  },
-  twitter: {
-    baseUrl: 'https://twitter.com/intent/tweet?text=',
-    windowName: 'Share on Twitter',
-    width: 464,
-    height: 210,
-  },
+const platformShareUrls: Record<SharePlatform, (pageUrl: string) => string> = {
+  facebook: (pageUrl) =>
+    `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`,
+  twitter: (pageUrl) => `https://twitter.com/intent/tweet?text=${encodeURIComponent(pageUrl)}`,
 };
-
-function openShareWindow(
-  url: string,
-  { windowName, width, height }: typeof platformConfig.facebook
-) {
-  const left = screen.width ? (screen.width - width) / 2 : 100;
-  const top = screen.height ? (screen.height - height) / 2 : 100;
-  const settings =
-    `width=${width},height=${height},top=${top},left=${left},scrollbars=no,` +
-    'location=no,directories=no,status=no,menubar=no,toolbar=no,resizable=no';
-
-  window.open(url, windowName, settings);
-}
 
 type ShareProps = {
   /** Absolute public URL to share (built by the page via semantic path builders). */
@@ -48,12 +24,6 @@ export function Share({ url }: ShareProps) {
 
   const handleToggle = () => {
     setIsOpen((prev) => !prev);
-  };
-
-  const handleShare = (platform: SharePlatform) => {
-    const config = platformConfig[platform];
-    const encoded = encodeURIComponent(url);
-    openShareWindow(`${config.baseUrl}${encoded}`, config);
   };
 
   return (
@@ -71,24 +41,26 @@ export function Share({ url }: ShareProps) {
         </button>
       </li>
       <li className={`share-list__item ${isOpen ? 'show' : ''}`} role="none">
-        <button
-          type="button"
+        <a
           className="share-list__link icon-facebook1"
+          href={platformShareUrls.facebook(url)}
           aria-label="Поделиться на Facebook"
-          onClick={() => handleShare('facebook')}
+          {...EXTERNAL_LINK_TARGET_ATTRS}
+          onClick={() => setIsOpen(false)}
         >
           <span className="visually-hidden">Facebook</span>
-        </button>
+        </a>
       </li>
       <li className={`share-list__item ${isOpen ? 'show' : ''}`} role="none">
-        <button
-          type="button"
+        <a
           className="share-list__link icon-twitter"
+          href={platformShareUrls.twitter(url)}
           aria-label="Поделиться на Twitter"
-          onClick={() => handleShare('twitter')}
+          {...EXTERNAL_LINK_TARGET_ATTRS}
+          onClick={() => setIsOpen(false)}
         >
           <span className="visually-hidden">Twitter</span>
-        </button>
+        </a>
       </li>
     </ul>
   );

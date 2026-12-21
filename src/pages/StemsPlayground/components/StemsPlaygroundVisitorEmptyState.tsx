@@ -1,19 +1,16 @@
-import { SlidersHorizontal as SlidersHorizontalIcon } from 'lucide-react';
+import { useLayoutEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import type { IInterface } from '@models';
 import { useAppDispatch } from '@shared/lib/hooks/useAppDispatch';
 import { bootstrapPublicArtistPageSurfaces } from '@shared/lib/bootstrapPublicArtistPageSurfaces';
-import { EmptyState } from '@shared/ui/emptyState';
-import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
+import { ServicePageLayout } from '@shared/ui/serviceScreen';
 
 type StemsPlaygroundVisitorEmptyStateProps = {
   ui: IInterface | null | undefined;
   artistSlug: string;
   artistHubPath: string;
 };
-
-const VISITOR_EMPTY_ICON_SIZE = 48;
 
 export function StemsPlaygroundVisitorEmptyState({
   ui,
@@ -27,28 +24,30 @@ export function StemsPlaygroundVisitorEmptyState({
   const description = stemsCopy?.emptyDescription ?? 'The artist has not published stems yet.';
   const goToArtistLabel = stemsCopy?.emptyGoToArtist ?? 'View artist';
 
+  useLayoutEffect(() => {
+    document.body.classList.add('page--service-screen', 'page--stems-visitor-empty');
+    return () => {
+      document.body.classList.remove('page--service-screen', 'page--stems-visitor-empty');
+    };
+  }, []);
+
   const handleGoToArtist = () => {
     bootstrapPublicArtistPageSurfaces(dispatch, artistSlug);
     navigate(artistHubPath, { replace: false });
   };
 
   return (
-    <EmptyState
-      layout="tab"
-      className="stems-page__visitor-empty-state"
-      icon={
-        <SlidersHorizontalIcon
-          {...dashboardActionIconProps({ size: VISITOR_EMPTY_ICON_SIZE, strokeWidth: 1.5 })}
-        />
-      }
+    <ServicePageLayout
+      titleId="stems-visitor-empty-title"
+      pageTitle={title}
+      includePageTitle={false}
+      includeNoindex={false}
       title={title}
       description={description}
-      primaryAction={{
+      action={{
         label: goToArtistLabel,
         onClick: handleGoToArtist,
-        buttonProps: { className: 'stems-page__visitor-empty-action' },
       }}
-      actionsVariant="plain"
     />
   );
 }

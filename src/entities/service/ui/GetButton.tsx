@@ -1,4 +1,5 @@
 import { ArrowUpRight as ArrowUpRightIcon } from 'lucide-react';
+import { EXTERNAL_LINK_TARGET_ATTRS } from '@shared/lib/externalLinkTarget';
 import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
 
 type GetButtonProps = {
@@ -22,8 +23,7 @@ export function GetButton({
       <a
         className={`service-buttons__link ${buttonClass}`}
         href={buttonUrl}
-        target="_blank"
-        rel="noopener noreferrer"
+        {...EXTERNAL_LINK_TARGET_ATTRS}
       >
         <span className="visually-hidden">{buttonText}</span>
         {showExternalLinkIcon ? (

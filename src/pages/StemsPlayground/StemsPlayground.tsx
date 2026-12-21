@@ -789,24 +789,19 @@ export default function StemsPlayground() {
 
   if (showVisitorEmptyCatalog) {
     return (
-      <section
-        className="stems-page stems-page--visitor-empty main-background"
-        aria-label={stems.emptyTitle ?? pageTitle}
-      >
+      <>
         <StemsPlaygroundSeoHelmet
           title={pageTitle}
           description={seoDescription}
           canonical={canonical}
           hreflang={hreflang}
         />
-        <div className="wrapper">
-          <StemsPlaygroundVisitorEmptyState
-            ui={ui}
-            artistSlug={artistSlug}
-            artistHubPath={artistHubPath}
-          />
-        </div>
-      </section>
+        <StemsPlaygroundVisitorEmptyState
+          ui={ui}
+          artistSlug={artistSlug}
+          artistHubPath={artistHubPath}
+        />
+      </>
     );
   }
 

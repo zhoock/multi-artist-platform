@@ -526,11 +526,8 @@ function Layout() {
   }, [isHomeSceneRoute]);
 
   useLayoutEffect(() => {
-    if (isServiceScreenRoute) {
-      document.body.classList.add('page--service-screen');
-    } else {
-      document.body.classList.remove('page--service-screen');
-    }
+    if (!isServiceScreenRoute) return;
+    document.body.classList.add('page--service-screen');
     return () => {
       document.body.classList.remove('page--service-screen');
     };

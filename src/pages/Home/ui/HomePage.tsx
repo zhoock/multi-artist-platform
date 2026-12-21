@@ -245,12 +245,6 @@ export function HomePage() {
     return () => document.body.classList.remove('page--artist-onboarding');
   }, [artistPageAccess.showOnboarding, artistPageAccess.showOnboardingSkeleton]);
 
-  useEffect(() => {
-    const notFoundSurface = hasArtistParam && artistPageAccess.showNotFound;
-    document.body.classList.toggle('page--artist-not-found', notFoundSurface);
-    return () => document.body.classList.remove('page--artist-not-found');
-  }, [artistPageAccess.showNotFound, hasArtistParam]);
-
   const handleSearchMatchesChange = useCallback((matchedSlugs: string[] | null) => {
     universeRef.current?.setSearchHighlight(matchedSlugs);
   }, []);
