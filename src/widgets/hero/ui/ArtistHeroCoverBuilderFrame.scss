@@ -1,6 +1,6 @@
 @use '../../../scss/abstracts/mixins' as *;
 
-/* Sizing lives in `.hero--artist-hub.hero--has-image-builder` (matches cover placeholder). */
+/* Sizing lives in `.hero--artist-hub.hero--has-image-builder` (2560×1522 upload crop). */
 .artist-hero-cover-builder-frame.hero__photo-picture--cover-builder {
   box-sizing: border-box;
   padding: $ms-1;

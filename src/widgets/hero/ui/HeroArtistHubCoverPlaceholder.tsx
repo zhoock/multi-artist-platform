@@ -1,8 +1,9 @@
 import '@shared/ui/skeleton/skeleton.scss';
+import { HERO_ARTIST_HUB_DESKTOP_COVER } from '@shared/lib/heroClientImageIntegrity';
 
-/** Matches `HeroCoverImage` intrinsic dimensions (upload pipeline default). */
-export const HERO_ARTIST_HUB_COVER_WIDTH = 1920;
-export const HERO_ARTIST_HUB_COVER_HEIGHT = 1280;
+/** Matches `HeroCoverImage` intrinsic dimensions (upload crop output). */
+export const HERO_ARTIST_HUB_COVER_WIDTH = HERO_ARTIST_HUB_DESKTOP_COVER.width;
+export const HERO_ARTIST_HUB_COVER_HEIGHT = HERO_ARTIST_HUB_DESKTOP_COVER.height;
 
 type HeroArtistHubCoverPlaceholderProps = {
   className?: string;

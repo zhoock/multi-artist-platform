@@ -6,12 +6,13 @@ import {
   resolveHeroCoverSourcesFromUrl,
   resolveHeroStoragePath,
 } from '@shared/lib/artistHeroHeaderImages';
+import { HERO_ARTIST_HUB_DESKTOP_COVER } from '@shared/lib/heroClientImageIntegrity';
 import { scheduleHeroCoverImagePaintReady } from './scheduleHeroCoverImagePaintReady';
 import { logHeroCoverPhase } from './heroCoverImageDiagnostics';
 
-/** Default hero upload aspect (1920-wide variants from upload pipeline). */
-const HERO_COVER_INTRINSIC_WIDTH = 1920;
-const HERO_COVER_INTRINSIC_HEIGHT = 1280;
+/** Legacy hero strip layout hints (not artist hub full bleed). */
+const LEGACY_HERO_COVER_INTRINSIC_WIDTH = 1920;
+const LEGACY_HERO_COVER_INTRINSIC_HEIGHT = 1280;
 
 type HeroCoverLayout = 'legacyStrip' | 'artistHubFullBleed';
 
@@ -160,8 +161,12 @@ export function HeroCoverImage({
         srcSet={sources.jpgSrcSet}
         sizes={sources.sizes}
         alt=""
-        width={HERO_COVER_INTRINSIC_WIDTH}
-        height={HERO_COVER_INTRINSIC_HEIGHT}
+        width={
+          isFullBleed ? HERO_ARTIST_HUB_DESKTOP_COVER.width : LEGACY_HERO_COVER_INTRINSIC_WIDTH
+        }
+        height={
+          isFullBleed ? HERO_ARTIST_HUB_DESKTOP_COVER.height : LEGACY_HERO_COVER_INTRINSIC_HEIGHT
+        }
         loading="eager"
         fetchpriority="high"
         decoding="async"

@@ -9,6 +9,12 @@ export const HERO_HEADER_MIN_BY_SLOT = {
   mobile: { width: 800, height: 1000 },
 } as const;
 
+/** Desktop artist hub hero slot — matches upload crop output (`DESKTOP_HEADER_CROP_PRESET`). */
+export const HERO_ARTIST_HUB_DESKTOP_COVER = {
+  width: 2560,
+  height: 1522,
+} as const;
+
 export function assertHeroCroppedDimensions(
   width: number,
   height: number,
