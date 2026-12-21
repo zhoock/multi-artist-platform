@@ -18,7 +18,13 @@ export function HeroArtistHubCoverPlaceholder({ className }: HeroArtistHubCoverP
 
   return (
     <picture className="hero__photo-picture">
-      <span className={placeholderClassName} aria-hidden="true" />
+      <span
+        className={placeholderClassName}
+        aria-hidden="true"
+        style={{
+          aspectRatio: `${HERO_ARTIST_HUB_COVER_WIDTH} / ${HERO_ARTIST_HUB_COVER_HEIGHT}`,
+        }}
+      />
     </picture>
   );
 }
