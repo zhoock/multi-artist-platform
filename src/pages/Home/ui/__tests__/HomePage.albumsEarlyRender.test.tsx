@@ -45,10 +45,6 @@ jest.mock('../ArticlesSection', () => ({
 jest.mock('../AboutSection', () => ({
   AboutSection: () => <div data-testid="about-section" />,
 }));
-jest.mock('../ArtistPageBuilderPaymentBar', () => ({
-  ArtistPageBuilderPaymentBar: () => <div data-testid="payment-bar" />,
-}));
-
 jest.mock('@shared/lib/hooks/useRedirectHomeAfterOwnAccountDeleted', () => ({
   useRedirectHomeAfterOwnAccountDeleted: () => false,
 }));
@@ -198,7 +194,7 @@ describe('HomePage — ранний рендер AlbumsSection (LCP обложк
     expect(skeletonWrapper()).not.toBeInTheDocument();
   });
 
-  test('articles / payment gates не блокируют альбомы; about монтируется сразу с hub', () => {
+  test('articles gate не блокирует альбомы; about монтируется сразу с hub', () => {
     artistPageBuilderStub.albumsSurfaceReady = true;
 
     renderArtistHome();
@@ -206,7 +202,6 @@ describe('HomePage — ранний рендер AlbumsSection (LCP обложк
     expect(screen.getByTestId('albums-section')).toBeInTheDocument();
     expect(screen.getByTestId('about-section')).toBeInTheDocument();
     expect(screen.queryByTestId('articles-section')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('payment-bar')).not.toBeInTheDocument();
   });
 
   test('заголовок hub не дублируется скелетоном; about монтируется до готовности каталога', () => {
@@ -280,7 +275,6 @@ describe('HomePage — ранний рендер AlbumsSection (LCP обложк
     expect(await screen.findByTestId('articles-section')).toBeInTheDocument();
     expect(screen.getByTestId('albums-section')).toBeInTheDocument();
     expect(screen.getByTestId('about-section')).toBeInTheDocument();
-    expect(screen.getByTestId('payment-bar')).toBeInTheDocument();
     expect(skeletonWrapper()).not.toBeInTheDocument();
   });
 });

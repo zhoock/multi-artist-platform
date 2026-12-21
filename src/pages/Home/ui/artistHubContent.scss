@@ -45,12 +45,7 @@
 #root main:not(:has(> .hero.hero--artist-hub)) .artist-hub-content {
   background-color: var(--main-background-color, #20201d);
 
-  > .artist-page-builder-payment-bar:first-child {
-    margin-block-start: var(--ms-1);
-  }
-
-  > section.main-background:first-child,
-  > .artist-page-builder-payment-bar + section.main-background {
+  > section.main-background:first-child {
     padding-block-start: var(--ms-1);
   }
 }

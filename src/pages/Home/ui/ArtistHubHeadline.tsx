@@ -8,6 +8,8 @@ import { useSiteArtistDisplayName } from '@shared/lib/hooks/useSiteArtistDisplay
 import { selectArtistAlbumCatalogArtistMissing } from '@entities/album';
 import { selectPublicArtistSlug } from '@shared/model/currentArtist';
 import { ArtistArchiveButton } from '@features/artistArchive';
+import { shouldShowArtistPageBuilderPaymentBlock } from '@shared/lib/artistPageBuilder';
+import { ArtistPageBuilderPaymentCta } from './ArtistPageBuilderPaymentCta';
 import { readStoredProfileDisplayName } from '@shared/lib/profileDisplayName';
 import { useEffectiveSearchParams } from '@shared/lib/hooks/useEffectiveLocation';
 import { UNIVERSE_FOCUS_ARTIST_STORAGE_KEY } from '@/components/view/universe3dConstants';
@@ -24,7 +26,12 @@ export function ArtistHubHeadline() {
   const artistSlug = searchParams.get('artist')?.trim() ?? '';
   const publicArtistSlug = useAppSelector(selectPublicArtistSlug);
   const heroPublicArtistSlug = (artistSlug || publicArtistSlug || '').trim();
-  const { monetizationEnabled } = useArtistPageBuilder(artistSlug);
+  const { monetizationEnabled, builderVisibility, paymentSurfaceReady } =
+    useArtistPageBuilder(artistSlug);
+  const showPaymentCta = shouldShowArtistPageBuilderPaymentBlock(builderVisibility, {
+    resolved: paymentSurfaceReady,
+    monetizationEnabled,
+  });
 
   const [artistPageMeta, setArtistPageMeta] = useState<{
     userId: string;
@@ -121,10 +128,14 @@ export function ArtistHubHeadline() {
             )}
           </h1>
           <div className="artist-hub-headline__archive-slot">
-            <ArtistArchiveButton
-              artistUserId={artistPageMeta?.userId ?? null}
-              monetizationEnabled={monetizationEnabled}
-            />
+            {showPaymentCta ? (
+              <ArtistPageBuilderPaymentCta />
+            ) : (
+              <ArtistArchiveButton
+                artistUserId={artistPageMeta?.userId ?? null}
+                monetizationEnabled={monetizationEnabled}
+              />
+            )}
           </div>
         </div>
       </div>

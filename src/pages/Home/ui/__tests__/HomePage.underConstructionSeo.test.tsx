@@ -74,9 +74,6 @@ jest.mock('../ArticlesSection', () => ({
 jest.mock('../AboutSection', () => ({
   AboutSection: () => <div data-testid="about-section" />,
 }));
-jest.mock('../ArtistPageBuilderPaymentBar', () => ({
-  ArtistPageBuilderPaymentBar: () => <div data-testid="payment-bar" />,
-}));
 
 jest.mock('@shared/lib/hooks/useRedirectHomeAfterOwnAccountDeleted', () => ({
   useRedirectHomeAfterOwnAccountDeleted: () => false,

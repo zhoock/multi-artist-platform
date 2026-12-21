@@ -44,7 +44,6 @@ import { ArticlesSection } from './ArticlesSection';
 import { ArtistOnboarding } from './ArtistOnboarding';
 import { ArtistOnboardingSkeleton } from './ArtistOnboardingSkeleton';
 import { ArtistPageUnderConstruction } from './ArtistPageUnderConstruction';
-import { ArtistPageBuilderPaymentBar } from './ArtistPageBuilderPaymentBar';
 import { ArtistPageSkeletonArticles, ArtistPageSkeletonMain } from './ArtistPageSkeleton';
 import { ArtistHubHeadline } from './ArtistHubHeadline';
 import { ScrollToExploreHint } from './ScrollToExploreHint';
@@ -492,7 +491,6 @@ export function HomePage() {
         {artistSeoHelmet}
         <div className="artist-hub-content">
           {showPublishedArtistHubHeadline ? <ArtistHubHeadline /> : null}
-          {fullPageReady ? <ArtistPageBuilderPaymentBar /> : null}
           <AboutSection
             isAboutModalOpen={isAboutModalOpen}
             onOpen={() => setIsAboutModalOpen(true)}

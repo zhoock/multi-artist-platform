@@ -14,11 +14,52 @@ jest.mock('react-router-dom', () => {
   };
 });
 
+const baseBuilderAccess = {
+  builderVisibility: { mode: 'hidden' as const, canShowBlocks: false },
+  isLoading: false,
+  isOwner: false,
+  ownerResolved: true,
+  ownerContentLoaded: true,
+  ownerStillNeedsOnboarding: false,
+  hasPublicReleases: true,
+  ownerHasPublicPageContent: true,
+  showOnboarding: false,
+  showOnboardingSkeleton: false,
+  showVisitorUnderConstruction: false,
+  showNotFound: false,
+  showPublished: true,
+  pageReady: true,
+  albumsSurfaceReady: true,
+  showArtistPageSkeleton: false,
+  showArtistPageSurfacePending: false,
+  showArtistPageHeroPending: false,
+  showArtistPageLayoutPending: false,
+  headerImages: [] as string[],
+  isHeaderImagesReady: true,
+  albumDetailsReleaseGatePending: false,
+  catalogReleaseGatePending: false,
+  suppressPublishedArtistChrome: false,
+  monetizationEnabled: false,
+  paymentSurfaceReady: true,
+};
+
 jest.mock('@shared/lib/hooks/useArtistPageBuilder', () => ({
-  useArtistPageBuilder: jest.fn(() => ({
-    monetizationEnabled: false,
-  })),
+  useArtistPageBuilder: jest.fn(() => baseBuilderAccess),
 }));
+
+jest.mock('@shared/ui/artistPageBuilder', () => {
+  const actual = jest.requireActual<typeof import('@shared/ui/artistPageBuilder')>(
+    '@shared/ui/artistPageBuilder'
+  );
+  return {
+    ...actual,
+    useArtistPageBuilderNav: () => ({
+      openDashboard: jest.fn(),
+    }),
+  };
+});
+
+import { useArtistPageBuilder } from '@shared/lib/hooks/useArtistPageBuilder';
 
 jest.mock('@shared/lib/hooks/useSiteArtistDisplayName', () => ({
   useSiteArtistDisplayName: jest.fn(() => ({
@@ -53,6 +94,7 @@ describe('ArtistHubHeadline', () => {
   beforeEach(() => {
     navigateMock.mockReset();
     sessionStorage.clear();
+    jest.mocked(useArtistPageBuilder).mockReturnValue(baseBuilderAccess);
   });
 
   test('click title navigates home and stores universe focus', async () => {
@@ -73,5 +115,62 @@ describe('ArtistHubHeadline', () => {
 
     expect(sessionStorage.getItem(UNIVERSE_FOCUS_ARTIST_STORAGE_KEY)).toBe('beatles');
     expect(navigateMock).toHaveBeenCalledWith('/en');
+  });
+
+  test('shows connect payments CTA in headline slot when monetization is disconnected', () => {
+    jest.mocked(useArtistPageBuilder).mockReturnValue({
+      ...baseBuilderAccess,
+      builderVisibility: { mode: 'active' as const, canShowBlocks: true },
+      monetizationEnabled: false,
+      paymentSurfaceReady: true,
+    });
+
+    renderWithProviders(<ArtistHubHeadline />, {
+      initialEntries: ['/?artist=beatles'],
+      preloadedState: {
+        lang: { current: 'ru' },
+        currentArtist: { publicSlug: 'beatles' },
+        artistAlbumCatalog: artistAlbumCatalogState,
+        uiDictionary: {
+          ru: {
+            status: 'succeeded',
+            error: null,
+            data: [
+              {
+                artistPageBuilder: {
+                  payment: { text: 'Подключите приём платежей', cta: 'Настроить платежи' },
+                },
+              },
+            ],
+            lastUpdated: Date.now(),
+          },
+          en: { status: 'idle', error: null, data: [], lastUpdated: null },
+        },
+      } as never,
+    });
+
+    expect(screen.getByText('Подключите приём платежей')).toBeInTheDocument();
+  });
+
+  test('does not show connect payments CTA while payment status is unresolved', () => {
+    jest.mocked(useArtistPageBuilder).mockReturnValue({
+      ...baseBuilderAccess,
+      builderVisibility: { mode: 'active' as const, canShowBlocks: true },
+      monetizationEnabled: false,
+      paymentSurfaceReady: false,
+    });
+
+    renderWithProviders(<ArtistHubHeadline />, {
+      initialEntries: ['/?artist=beatles'],
+      preloadedState: {
+        lang: { current: 'en' },
+        currentArtist: { publicSlug: 'beatles' },
+        artistAlbumCatalog: artistAlbumCatalogState,
+      },
+    });
+
+    expect(
+      screen.queryByText(/Подключите приём платежей|Connect payments/i)
+    ).not.toBeInTheDocument();
   });
 });
