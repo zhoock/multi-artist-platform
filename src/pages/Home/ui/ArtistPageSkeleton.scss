@@ -24,17 +24,6 @@
     border-radius: var(--ms-01);
   }
 
-  &__section-heading {
-    inline-size: 6rem;
-    block-size: 1.75rem;
-    margin-block: $ms-1;
-    border-radius: var(--ms-01);
-
-    &--wide {
-      inline-size: min(100%, 14rem);
-    }
-  }
-
   &__about-preview {
     display: flex;
     flex-direction: column;

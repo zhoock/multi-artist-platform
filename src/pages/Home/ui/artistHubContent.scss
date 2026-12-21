@@ -19,7 +19,7 @@
     padding-block: var(--ms-01) 0;
 
     .artist-section-heading {
-      margin-block: var(--ms-1) 0;
+      margin-block-start: var(--ms-1);
     }
 
     &:has(.artist-page-builder-block) {
@@ -63,14 +63,10 @@
   }
 }
 
-.artist-hub-content > section#about.main-background .artist-page-builder-block--hub-about {
-  inline-size: 100%;
-}
-
 /* No-cover hub (headline in flow): restore about-builder top inset. */
 #root
   main:not(:has(> .hero.hero--artist-hub))
   .artist-hub-content
-  > #about:has(.artist-page-builder-block--hub-about) {
+  > #about:has(.artist-page-builder-block) {
   padding-block-start: var(--ms-1);
 }

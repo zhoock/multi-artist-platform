@@ -288,8 +288,8 @@
     justify-content: space-between;
     gap: var(--ms-01);
 
-    // heading → .mixer: same as global h2 margin-block-end at 22px (all breakpoints).
-    margin-block-end: calc(22 / 18 * 1rem);
+    // heading → .mixer: same as global h2 margin-block-end (all breakpoints).
+    margin-block-end: var(--ms-01);
 
     &__title {
       flex: 1 1 auto;

@@ -2,7 +2,7 @@ import clsx from 'clsx';
 import type { MouseEvent, ReactNode, SyntheticEvent } from 'react';
 import './ArtistPageBuilderBlock.scss';
 
-export type ArtistPageBuilderBlockLayout = 'section' | 'heroImage' | 'bar';
+export type ArtistPageBuilderBlockLayout = 'section' | 'bar';
 
 type ArtistPageBuilderBlockProps = {
   layout: ArtistPageBuilderBlockLayout;
@@ -12,7 +12,6 @@ type ArtistPageBuilderBlockProps = {
   /** Used for aria-label; describes the navigation action on click. */
   actionLabel: ReactNode;
   onAction: () => void;
-  heading?: ReactNode;
   className?: string;
   /** When false, renders a static placeholder (no click). */
   interactive?: boolean;
@@ -36,8 +35,7 @@ function ArtistPageBuilderBlockContent({
   icon,
   title,
   description,
-  heading,
-}: Pick<ArtistPageBuilderBlockProps, 'icon' | 'title' | 'description' | 'heading'>) {
+}: Pick<ArtistPageBuilderBlockProps, 'icon' | 'title' | 'description'>) {
   return (
     <>
       {/*
@@ -48,7 +46,6 @@ function ArtistPageBuilderBlockContent({
         <span className="artist-page-builder-block__icon" aria-hidden="true">
           {icon}
         </span>
-        {heading ? <span className="artist-page-builder-block__heading">{heading}</span> : null}
         <span className="artist-page-builder-block__text">
           <span className="artist-page-builder-block__title">{title}</span>
           {description ? (
@@ -67,14 +64,12 @@ export function ArtistPageBuilderBlock({
   description,
   actionLabel,
   onAction,
-  heading,
   className,
   interactive = true,
 }: ArtistPageBuilderBlockProps) {
   const blockClassName = clsx(
     'artist-page-builder-block',
     `artist-page-builder-block--${layout}`,
-    heading && 'artist-page-builder-block--withHeading',
     !interactive && 'artist-page-builder-block--static',
     className
   );
@@ -86,12 +81,7 @@ export function ArtistPageBuilderBlock({
         role="status"
         aria-label={resolveAriaLabel(actionLabel, title)}
       >
-        <ArtistPageBuilderBlockContent
-          icon={icon}
-          title={title}
-          description={description}
-          heading={heading}
-        />
+        <ArtistPageBuilderBlockContent icon={icon} title={title} description={description} />
       </div>
     );
   }
@@ -110,12 +100,7 @@ export function ArtistPageBuilderBlock({
       onMouseDown={stopBubble}
       aria-label={resolveAriaLabel(actionLabel, title)}
     >
-      <ArtistPageBuilderBlockContent
-        icon={icon}
-        title={title}
-        description={description}
-        heading={heading}
-      />
+      <ArtistPageBuilderBlockContent icon={icon} title={title} description={description} />
     </button>
   );
 }

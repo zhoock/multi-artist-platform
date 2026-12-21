@@ -223,11 +223,7 @@ export function Hero() {
   const handleHeroNavigateClick = (event: MouseEvent<HTMLElement>) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
-    if (
-      target.closest(
-        '.hero__archive-slot, .hero__image-slot, .artist-page-builder-block, .artist-archive-button'
-      )
-    ) {
+    if (target.closest('.hero__archive-slot, .artist-page-builder-block, .artist-archive-button')) {
       return;
     }
     handleNavigateHome();

@@ -66,16 +66,6 @@ $builder-block-glow-hover: rgb(255 255 255 / 7%);
     pointer-events: none;
   }
 
-  &__heading {
-    display: block;
-    inline-size: 100%;
-    margin-block-end: var(--ms-02);
-  }
-
-  &--section &__heading {
-    margin-block-end: var(--ms-01);
-  }
-
   &__main {
     display: flex;
     flex: 1 1 auto;
@@ -121,30 +111,6 @@ $builder-block-glow-hover: rgb(255 255 255 / 7%);
       align-items: flex-start;
       text-align: start;
     }
-  }
-
-  &--withHeading {
-    align-items: center;
-    text-align: center;
-
-    .artist-page-builder-block__main {
-      inline-size: 100%;
-    }
-
-    .artist-page-builder-block__heading,
-    .artist-page-builder-block__text {
-      inline-size: 100%;
-      text-align: start;
-    }
-  }
-
-  &--heroImage {
-    justify-content: center;
-    block-size: 100%;
-    min-block-size: 8rem;
-    padding: var(--ms-1) var(--ms-01);
-    border: 1px dashed $builder-block-border-color;
-    border-radius: var(--ms-01);
   }
 
   &--bar {
@@ -210,16 +176,6 @@ $builder-block-glow-hover: rgb(255 255 255 / 7%);
     font-family: var(--base-font-family);
     font-size: clamp(0.875rem, 1.8vw, 0.9375rem);
     line-height: 1.55;
-  }
-
-  &--section.artist-page-builder-block--hub-about {
-    padding: var(--ms-1);
-    min-block-size: 0;
-    text-align: start;
-
-    .artist-page-builder-block__main {
-      align-items: flex-start;
-    }
   }
 
   &--section.artist-page-builder-block--compact {

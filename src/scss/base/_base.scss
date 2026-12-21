@@ -405,6 +405,11 @@ body {
     @include adjust-font-size-to($ms-1);
 
     font-size: math.div(22px, 18px) + rem;
+    margin-block-end: var(--ms-01);
+  }
+
+  .user-dashboard h2 {
+    margin-block-end: 1em;
   }
 
   h3 {
