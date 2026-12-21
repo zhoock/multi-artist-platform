@@ -1,9 +1,7 @@
 @use '../../../scss/abstracts/mixins' as *;
 
 $builder-block-border-color: rgb(255 255 255 / 22%);
-$builder-block-border-color-hover: rgb(255 255 255 / 38%);
 $builder-block-bg-hover: rgb(255 255 255 / 4%);
-$builder-block-glow-hover: rgb(255 255 255 / 7%);
 
 .artist-page-builder-block {
   position: relative;
@@ -25,10 +23,7 @@ $builder-block-glow-hover: rgb(255 255 255 / 7%);
   pointer-events: auto;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
+  transition: background-color 0.2s ease;
 
   &:focus-visible {
     outline: 2px solid var(--accent-color, rgb(250 171 31 / 80%));
@@ -39,8 +34,6 @@ $builder-block-glow-hover: rgb(255 255 255 / 7%);
   @media (hover: hover) and (pointer: fine) {
     &:hover {
       background-color: $builder-block-bg-hover;
-      border-color: $builder-block-border-color-hover;
-      box-shadow: 0 0 24px $builder-block-glow-hover;
 
       .artist-page-builder-block__icon {
         color: rgb(255 255 255 / 72%);
@@ -51,7 +44,6 @@ $builder-block-glow-hover: rgb(255 255 255 / 7%);
   @media (hover: none) {
     &:active {
       background-color: $builder-block-bg-hover;
-      border-color: $builder-block-border-color-hover;
     }
   }
 

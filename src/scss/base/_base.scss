@@ -359,7 +359,21 @@ body {
       @media (width < 1024px) {
         margin-block-start: 0;
 
+        /* Headline scrim only when a real hub cover photo is shown (not constructor slot). */
         &::before {
+          display: none;
+        }
+
+        &::after {
+          inset-block-start: 0;
+        }
+      }
+    }
+
+    &:has(img.hero__photo) .artist-hub-content {
+      @media (width < 1024px) {
+        &::before {
+          display: block;
           inset-block: auto 100%;
           block-size: var(--artist-hub-headline-fade-h);
           background: linear-gradient(
@@ -375,10 +389,6 @@ body {
             rgb(0 0 0 / 48%) 98%,
             rgb(0 0 0 / 58%) 100%
           );
-        }
-
-        &::after {
-          inset-block-start: 0;
         }
       }
     }
