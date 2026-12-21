@@ -10,8 +10,13 @@ export type ResolvePublishedArtistHeroChromeInput = {
   heroReleaseGatePending?: boolean;
 };
 
-/** Owner pre-release hero: title + inline builder slots in `.hero__content`, not full-bleed photo hub. */
-export function resolveShowOwnerBuilderHero(input: ResolvePublishedArtistHeroChromeInput): boolean {
+/**
+ * Owner is still filling the page (no public releases / no visitor-visible body).
+ * Used for product logic only — layout matches the published photo hub shell.
+ */
+export function resolveShowOwnerConstructorMode(
+  input: ResolvePublishedArtistHeroChromeInput
+): boolean {
   const ownerShowsPublishedHero =
     input.isOwner &&
     input.ownerContentLoaded &&
@@ -25,9 +30,17 @@ export function resolveShowOwnerBuilderHero(input: ResolvePublishedArtistHeroChr
   );
 }
 
-/** Published artist hub: photo-only hero + `ArtistHubHeadline` in `.artist-hub-content`. */
+/** @deprecated Use {@link resolveShowOwnerConstructorMode}. */
+export function resolveShowOwnerBuilderHero(input: ResolvePublishedArtistHeroChromeInput): boolean {
+  return resolveShowOwnerConstructorMode(input);
+}
+
+/**
+ * Photo hub hero + `ArtistHubHeadline` overlap — same for visitors and owner constructor.
+ * Catalog / owner-content gates must not swap the hub layout for a legacy hero strip while data loads.
+ */
 export function resolveShowPublishedHeroChrome(
   input: ResolvePublishedArtistHeroChromeInput
 ): boolean {
-  return input.hasArtistParam && !resolveShowOwnerBuilderHero(input);
+  return input.hasArtistParam;
 }

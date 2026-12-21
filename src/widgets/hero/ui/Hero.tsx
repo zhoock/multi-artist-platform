@@ -18,7 +18,6 @@ import {
   heroHeaderImagesSignature,
 } from '@shared/lib/artistHeroHeaderImages';
 import {
-  resolveShowOwnerBuilderHero,
   resolveShowPublishedHeroChrome,
   shouldShowArtistPageBuilderBlock,
 } from '@shared/lib/artistPageBuilder';
@@ -34,7 +33,6 @@ import { ensurePublicArtistsLoaded } from '@shared/lib/publicArtistsCache';
 import { readStoredProfileDisplayName } from '@shared/lib/profileDisplayName';
 import { HeroArtistHubCoverPlaceholder } from './HeroArtistHubCoverPlaceholder';
 import { ArtistHeroCoverBuilderFrame } from './ArtistHeroCoverBuilderFrame';
-import { shouldShowPreReleaseCoverBuilder } from '../lib/shouldShowPreReleaseCoverBuilder';
 import { usePrefersReducedMotion } from '@shared/lib/motion/prefersReducedMotion';
 import { HeroCoverImage } from './HeroCoverImage';
 import { useArtistHeroScrollEffects } from '../lib/useArtistHeroScrollEffects';
@@ -91,7 +89,6 @@ export function Hero() {
     hasPublicReleases,
     ownerHasPublicPageContent,
     headerImages,
-    isHeaderImagesReady,
     monetizationEnabled,
     albumDetailsReleaseGatePending,
     catalogReleaseGatePending,
@@ -118,10 +115,6 @@ export function Hero() {
     showArtistHubLayout &&
     hasArtistParam &&
     shouldShowArtistPageBuilderBlock(builderVisibility, heroCoverNeedsBuilder);
-  const showOwnerBuilderHero = resolveShowOwnerBuilderHero(heroChromeInput);
-  const showPageBuilderPreReleaseShell = showOwnerBuilderHero && heroCoverNeedsBuilder;
-  const showOwnerPreReleaseHeroImage =
-    showOwnerBuilderHero && hasDisplayableHeroCover && !heroCoverNeedsBuilder;
   const hideHeroForArtistOnboarding =
     hasArtistParam && artistPageAccess.suppressPublishedArtistChrome;
   const heroPublicArtistSlug = (artistParamKey || publicArtistSlug || '').trim();
@@ -196,15 +189,13 @@ export function Hero() {
     blurMaxPx: 28,
   });
 
-  const showPreReleaseCoverOnPage = shouldShowPreReleaseCoverBuilder({
-    hasArtistParam,
-    showPublishedArtistHubHeadline: showPublishedHeroChrome,
-    builderVisibility,
-    headerImages,
-    isHeaderImagesReady,
-  });
+  const showArtistHubCoverSlot = showHeroCoverImage || showHeroCoverBuilderInHero;
 
-  if (hideHeroForArtistOnboarding || (showOwnerBuilderHero && showPreReleaseCoverOnPage)) {
+  if (hideHeroForArtistOnboarding) {
+    return null;
+  }
+
+  if (showArtistHubLayout && !showArtistHubCoverSlot) {
     return null;
   }
 
@@ -212,11 +203,8 @@ export function Hero() {
     'hero',
     showArtistHubLayout ? 'hero--artist-hub' : '',
     showHeroCoverImage && !showArtistHubLayout ? 'hero--has-cover-image' : '',
-    showPageBuilderPreReleaseShell ? 'hero--page-builder-pre-release' : '',
-    showOwnerPreReleaseHeroImage ? 'hero--page-builder-pre-release-with-image' : '',
     showPublishedHeroChrome ? 'hero--navigate-home' : '',
     showHeroCoverBuilderInHero ? 'hero--has-image-builder' : '',
-    showHeroCoverBuilderInHero ? 'hero--cover-builder-layout' : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -290,10 +278,8 @@ export function Hero() {
               onImageLoad={() => setHeroCoverImageLoaded(true)}
             />
           </>
-        ) : showHeroCoverBuilderInHero ? (
-          <ArtistHeroCoverBuilderFrame />
         ) : (
-          <HeroArtistHubCoverPlaceholder />
+          <ArtistHeroCoverBuilderFrame />
         )}
       </div>
     </div>

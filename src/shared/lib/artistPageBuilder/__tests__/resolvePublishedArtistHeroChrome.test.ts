@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 import {
-  resolveShowOwnerBuilderHero,
+  resolveShowOwnerConstructorMode,
   resolveShowPublishedHeroChrome,
 } from '../resolvePublishedArtistHeroChrome';
 
@@ -14,27 +14,48 @@ const baseInput = {
   heroReleaseGatePending: false,
 } as const;
 
-describe('resolveShowOwnerBuilderHero', () => {
+describe('resolveShowPublishedHeroChrome', () => {
+  it('is true for visitor and owner constructor artist pages', () => {
+    expect(resolveShowPublishedHeroChrome({ ...baseInput })).toBe(true);
+    expect(
+      resolveShowPublishedHeroChrome({
+        ...baseInput,
+        builderVisibility: { canShowBlocks: false },
+        isOwner: false,
+      })
+    ).toBe(true);
+  });
+
+  it('is false without artist param', () => {
+    expect(resolveShowPublishedHeroChrome({ ...baseInput, hasArtistParam: false })).toBe(false);
+    expect(resolveShowPublishedHeroChrome({ ...baseInput, heroReleaseGatePending: true })).toBe(
+      true
+    );
+  });
+});
+
+describe('resolveShowOwnerConstructorMode', () => {
   it('is true for owner in pre-release constructor mode', () => {
-    expect(resolveShowOwnerBuilderHero({ ...baseInput })).toBe(true);
-    expect(resolveShowPublishedHeroChrome({ ...baseInput })).toBe(false);
+    expect(resolveShowOwnerConstructorMode({ ...baseInput })).toBe(true);
   });
 
   it('is false when owner has public releases or visitor-visible body content', () => {
-    expect(resolveShowOwnerBuilderHero({ ...baseInput, hasPublicReleases: true })).toBe(false);
-    expect(resolveShowOwnerBuilderHero({ ...baseInput, ownerHasPublicPageContent: true })).toBe(
+    expect(resolveShowOwnerConstructorMode({ ...baseInput, hasPublicReleases: true })).toBe(false);
+    expect(resolveShowOwnerConstructorMode({ ...baseInput, ownerHasPublicPageContent: true })).toBe(
       false
     );
   });
 
   it('is false for visitors and while release gate is pending', () => {
     expect(
-      resolveShowOwnerBuilderHero({
+      resolveShowOwnerConstructorMode({
         ...baseInput,
         builderVisibility: { canShowBlocks: false },
         isOwner: false,
       })
     ).toBe(false);
-    expect(resolveShowOwnerBuilderHero({ ...baseInput, heroReleaseGatePending: true })).toBe(false);
+    expect(resolveShowOwnerConstructorMode({ ...baseInput, heroReleaseGatePending: true })).toBe(
+      false
+    );
   });
 });

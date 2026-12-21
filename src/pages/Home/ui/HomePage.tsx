@@ -47,8 +47,6 @@ import { ArtistPageUnderConstruction } from './ArtistPageUnderConstruction';
 import { ArtistPageBuilderPaymentBar } from './ArtistPageBuilderPaymentBar';
 import { ArtistPageSkeletonArticles, ArtistPageSkeletonMain } from './ArtistPageSkeleton';
 import { ArtistHubHeadline } from './ArtistHubHeadline';
-import { ArtistHeroCoverBuilderFrame } from '@widgets/hero/ui/ArtistHeroCoverBuilderFrame';
-import { shouldShowPreReleaseCoverBuilder } from '@widgets/hero/lib/shouldShowPreReleaseCoverBuilder';
 import { ScrollToExploreHint } from './ScrollToExploreHint';
 import { UNIVERSE_SCENE_OVERLAY_ATTR } from '@shared/lib/universeSceneOverlay';
 import { resolveShowPublishedHeroChrome } from '@shared/lib/artistPageBuilder';
@@ -486,14 +484,6 @@ export function HomePage() {
     const fullPageReady = artistPageAccess.pageReady && shouldRevealFullPage;
     /** Albums grid owns the LCP cover — it must not wait for the remaining surfaces. */
     const showAlbums = fullPageReady || artistPageAccess.albumsSurfaceReady;
-    const showPreReleaseCoverBuilder = shouldShowPreReleaseCoverBuilder({
-      hasArtistParam,
-      showPublishedArtistHubHeadline,
-      builderVisibility: artistPageAccess.builderVisibility,
-      headerImages: artistPageAccess.headerImages,
-      isHeaderImagesReady: artistPageAccess.isHeaderImagesReady,
-    });
-
     // Slot order stays fixed so the albums grid is not remounted when the page completes.
     // The skeleton never coexists with the albums grid: mounting the grid ahead of a still
     // painted skeleton wrapper pushes that wrapper down the page and costs ~0.43 CLS.
@@ -501,10 +491,7 @@ export function HomePage() {
       <>
         {artistSeoHelmet}
         <div className="artist-hub-content">
-          {showPreReleaseCoverBuilder ? <ArtistHeroCoverBuilderFrame /> : null}
-          {showPublishedArtistHubHeadline || showPreReleaseCoverBuilder ? (
-            <ArtistHubHeadline />
-          ) : null}
+          {showPublishedArtistHubHeadline ? <ArtistHubHeadline /> : null}
           {fullPageReady ? <ArtistPageBuilderPaymentBar /> : null}
           <AboutSection
             isAboutModalOpen={isAboutModalOpen}
@@ -516,13 +503,7 @@ export function HomePage() {
           ) : (
             <ArtistPageSkeletonMain withAbout={false} withAlbums withArticles />
           )}
-          {fullPageReady ? (
-            <>
-              <ArticlesSection />
-            </>
-          ) : showAlbums ? (
-            <ArtistPageSkeletonArticles />
-          ) : null}
+          {fullPageReady ? <ArticlesSection /> : showAlbums ? <ArtistPageSkeletonArticles /> : null}
           <ArtistSocialLinksSection />
         </div>
       </>

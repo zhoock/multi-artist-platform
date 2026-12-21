@@ -105,7 +105,7 @@ describe('Hero stale header images', () => {
         },
       },
     });
-    await waitFor(() => expect(document.querySelector('.hero--artist-hub')).toBeTruthy());
+    await waitFor(() => expect(document.querySelector('.hero--artist-hub')).toBeNull());
     expect(document.querySelector('.hero__canvas')).toBeNull();
   });
 

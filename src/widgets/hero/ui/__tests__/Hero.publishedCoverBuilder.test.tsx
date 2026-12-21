@@ -75,6 +75,18 @@ describe('Hero published artist hub cover builder', () => {
   });
 
   test('shows band cover builder in photo hub when owner has page content but no header images', () => {
+    mockUseArtistPageBuilder.mockReturnValue({
+      builderVisibility: { mode: 'active', canShowBlocks: true },
+      isOwner: true,
+      ownerContentLoaded: true,
+      ownerHasPublicPageContent: true,
+      hasPublicReleases: false,
+      headerImages: [],
+      monetizationEnabled: false,
+      albumDetailsReleaseGatePending: false,
+      catalogReleaseGatePending: false,
+      suppressPublishedArtistChrome: false,
+    });
     renderWithProviders(<Hero />, {
       initialEntries: ['/?artist=artist'],
       preloadedState: {
@@ -84,9 +96,38 @@ describe('Hero published artist hub cover builder', () => {
       },
     });
 
-    expect(document.querySelector('.hero--cover-builder-layout')).toBeTruthy();
+    expect(document.querySelector('.hero--has-image-builder')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Upload' })).toBeInTheDocument();
     expect(screen.getByText('Band cover')).toBeInTheDocument();
     expect(document.querySelector('.hero__photo-placeholder')).toBeNull();
+    expect(document.querySelector('.hero--artist-hub')).toBeTruthy();
+  });
+
+  test('uses same photo hub shell for pre-release owner with empty cover', () => {
+    mockUseArtistPageBuilder.mockReturnValue({
+      builderVisibility: { mode: 'active', canShowBlocks: true },
+      isOwner: true,
+      ownerContentLoaded: true,
+      ownerHasPublicPageContent: false,
+      hasPublicReleases: false,
+      headerImages: [],
+      monetizationEnabled: false,
+      albumDetailsReleaseGatePending: false,
+      catalogReleaseGatePending: false,
+      suppressPublishedArtistChrome: false,
+    });
+
+    renderWithProviders(<Hero />, {
+      initialEntries: ['/?artist=artist'],
+      preloadedState: {
+        lang: { current: 'en' },
+        currentArtist: { publicSlug: 'artist' },
+        artistAlbumCatalog: catalogState,
+      },
+    });
+
+    expect(document.querySelector('.hero--artist-hub')).toBeTruthy();
+    expect(document.querySelector('.hero--has-image-builder')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Upload' })).toBeInTheDocument();
   });
 });

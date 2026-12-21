@@ -389,45 +389,6 @@
       display: none;
     }
   }
-
-  &--cover-builder-layout {
-    .hero__photo-wrap--cover-builder {
-      inline-size: 100%;
-      background-color: var(--main-background-color, #20201d);
-    }
-
-    .hero__photo-picture--cover-builder {
-      display: flex;
-      box-sizing: border-box;
-      margin: 0;
-      padding: $ms-1;
-      inline-size: 100%;
-      min-block-size: 12rem;
-      aspect-ratio: 1920 / 1280;
-
-      .hero__builder-block {
-        flex: 1 1 auto;
-        align-self: stretch;
-        inline-size: 100%;
-        max-inline-size: none;
-        min-block-size: 0;
-        block-size: auto;
-        border-radius: var(--ms-01);
-      }
-    }
-
-    &.hero--page-builder-pre-release {
-      .hero__headline {
-        grid-template-areas: 'title';
-        grid-template-columns: minmax(0, 1fr);
-        align-items: end;
-      }
-
-      .hero__content {
-        inline-size: 100%;
-      }
-    }
-  }
 }
 
 main:has(> .email-verification-banner) .hero {
@@ -537,7 +498,10 @@ main:has(> .email-verification-banner) .hero {
     z-index: 1;
   }
 
-  &.hero--artist-hub-cover-builder {
+  /*
+   * Band cover builder: same full-bleed box as hub cover / placeholder, dashed block inset.
+   */
+  &.hero--has-image-builder {
     .hero__photo-picture--cover-builder {
       display: flex;
       box-sizing: border-box;
@@ -545,19 +509,6 @@ main:has(> .email-verification-banner) .hero {
       padding: $ms-1;
       inline-size: 100%;
       aspect-ratio: 1920 / 1280;
-
-      /*
-       * Inset dashed frame: landscape footprint, rounded like other builder sections.
-       */
-      .hero__builder-block {
-        flex: 1 1 auto;
-        align-self: stretch;
-        inline-size: 100%;
-        max-inline-size: none;
-        min-block-size: 0;
-        block-size: auto;
-        border-radius: var(--ms-01);
-      }
     }
   }
 

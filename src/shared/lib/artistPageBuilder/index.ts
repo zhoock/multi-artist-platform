@@ -10,6 +10,7 @@ export {
 } from './resolveArtistPageBuilderVisibility';
 export {
   resolveShowOwnerBuilderHero,
+  resolveShowOwnerConstructorMode,
   resolveShowPublishedHeroChrome,
   type ResolvePublishedArtistHeroChromeInput,
 } from './resolvePublishedArtistHeroChrome';
