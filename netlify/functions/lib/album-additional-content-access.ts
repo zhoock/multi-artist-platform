@@ -35,3 +35,13 @@ export function isAdditionalContentDownloadLockedForViewer(params: {
   );
   return effective === 'subscribers_only' && !params.hasPremiumAccess;
 }
+
+/**
+ * Album purchase / owned-album ZIP includes additional materials unless the
+ * artist hid them. Public and subscribers-only archives are part of the paid album.
+ */
+export function canIncludeAlbumAdditionalContentInOwnedAlbumDownload(
+  visibility: AlbumAdditionalContentVisibility
+): boolean {
+  return visibility !== 'hidden';
+}

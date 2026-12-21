@@ -76,6 +76,12 @@
   force = true
 
 [[redirects]]
+  from = "/api/albums/additional-content/owned-download*"
+  to = "/.netlify/functions/download-owned-album-additional-content"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/api/albums/additional-content*"
   to = "/.netlify/functions/album-additional-content"
   status = 200

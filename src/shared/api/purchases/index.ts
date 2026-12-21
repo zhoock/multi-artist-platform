@@ -88,6 +88,49 @@ function buildZipEntryFileName(
   return `${index}-${safeTitle || trackId}${ext}`;
 }
 
+function getOwnedAlbumAdditionalContentDownloadUrl(albumId: string): string {
+  return `/api/albums/additional-content/owned-download?albumId=${encodeURIComponent(albumId)}`;
+}
+
+async function fetchOwnedAlbumAdditionalContentZip(
+  albumId: string
+): Promise<{ blob: Blob; fileName: string } | null> {
+  const response = await fetchWithAuthSession(getOwnedAlbumAdditionalContentDownloadUrl(albumId), {
+    headers: {
+      ...getAuthHeader(),
+    },
+  });
+
+  if (response.status === 404) {
+    return null;
+  }
+
+  if (!response.ok) {
+    throw new Error('Failed to download additional content');
+  }
+
+  const payload = (await response.json()) as {
+    success?: boolean;
+    data?: { url?: string; fileName?: string };
+    error?: string;
+  };
+  const signedUrl = payload.data?.url?.trim();
+  if (!payload.success || !signedUrl) {
+    throw new Error(payload.error || 'Failed to download additional content');
+  }
+
+  const fileResponse = await fetch(signedUrl);
+  if (!fileResponse.ok) {
+    throw new Error('Failed to download additional content');
+  }
+
+  const fileName = payload.data?.fileName?.trim() || 'additional-content.zip';
+  return {
+    blob: await fileResponse.blob(),
+    fileName: fileName.toLowerCase().endsWith('.zip') ? fileName : `${fileName}.zip`,
+  };
+}
+
 function guessExtensionFromResponse(response: Response, fallback = '.mp3'): string {
   const disposition = response.headers.get('Content-Disposition');
   if (disposition) {
@@ -139,7 +182,7 @@ export async function downloadOwnedAlbumZipByAuth(
   const { default: JSZip } = await import('jszip');
   const zip = new JSZip();
   const totalTracks = tracks.length;
-  const trackProgressCap = 90;
+  const trackProgressCap = 85;
 
   for (let index = 0; index < totalTracks; index += 1) {
     options?.onProgress?.({
@@ -167,6 +210,12 @@ export async function downloadOwnedAlbumZipByAuth(
     options?.onProgress?.({
       percent: Math.round(((index + 1) / totalTracks) * trackProgressCap),
     });
+  }
+
+  options?.onProgress?.({ percent: 88 });
+  const additionalContent = await fetchOwnedAlbumAdditionalContentZip(albumId);
+  if (additionalContent) {
+    zip.file(additionalContent.fileName, additionalContent.blob);
   }
 
   options?.onProgress?.({ percent: 92 });

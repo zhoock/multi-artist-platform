@@ -2,6 +2,7 @@ import { describe, expect, test } from '@jest/globals';
 
 import {
   canDownloadAlbumAdditionalContent,
+  canIncludeAlbumAdditionalContentInOwnedAlbumDownload,
   isAdditionalContentDownloadLockedForViewer,
 } from '../album-additional-content-access';
 
@@ -61,6 +62,15 @@ describe('album-additional-content-access', () => {
         monetizationEnabled: false,
       })
     ).toBe(true);
+  });
+
+  test('owned album download includes public and subscribers_only archives', () => {
+    expect(canIncludeAlbumAdditionalContentInOwnedAlbumDownload('public')).toBe(true);
+    expect(canIncludeAlbumAdditionalContentInOwnedAlbumDownload('subscribers_only')).toBe(true);
+  });
+
+  test('owned album download excludes hidden archives', () => {
+    expect(canIncludeAlbumAdditionalContentInOwnedAlbumDownload('hidden')).toBe(false);
   });
 
   test('downloadLocked flag matches premium gate', () => {
