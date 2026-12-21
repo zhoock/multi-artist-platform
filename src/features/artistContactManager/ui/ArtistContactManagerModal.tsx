@@ -14,6 +14,7 @@ import { ArtistContactManagerOwnerBuilderBlock } from './ArtistContactManagerOwn
 import '@features/albumComments/ui/albumComments.scss';
 import '@features/userNotifications/ui/userNotificationList.scss';
 import '@shared/ui/emptyState/style.scss';
+import './ArtistContactManagerModal.scss';
 
 export type ArtistContactManagerModalLabels = {
   title: string;
@@ -68,7 +69,7 @@ export function ArtistContactManagerModal({
 
   return (
     <Popup isActive={isOpen} onClose={onClose} publicBackdrop aria-labelledby={titleId}>
-      <div className="album-comments-fullscreen">
+      <div className="album-comments-fullscreen artist-contact-manager-modal">
         <header className="album-comments-fullscreen__header">
           <div className="album-comments-fullscreen__header-main">
             <div className="album-comments-fullscreen__column">
@@ -92,25 +93,30 @@ export function ArtistContactManagerModal({
               <ArtistContactManagerOwnerBuilderBlock />
             ) : (
               <>
-                <div className="empty-state empty-state--inline">
+                <div className="empty-state empty-state--search-no-results">
                   <p id={descriptionId} className="empty-state__description">
                     {labels.description}
                   </p>
                 </div>
 
                 {showTelegram || showEmail ? (
-                  <DashboardCard>
-                    <ul className="user-notification-list" aria-describedby={descriptionId}>
-                      {showTelegram ? (
-                        <li>
+                  <ul
+                    className="artist-contact-manager-modal__cards user-notification-list"
+                    aria-describedby={descriptionId}
+                  >
+                    {showTelegram ? (
+                      <li>
+                        <DashboardCard className="artist-contact-manager-modal__card">
                           <a
-                            className="user-notification-list__row"
+                            className="user-notification-list__row artist-contact-manager-modal__row"
                             href={telegramHref ?? undefined}
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={labels.openTelegram}
                           >
-                            <TelegramBrandIcon size={20} aria-hidden />
+                            <span className="user-notification-list__row-icon" aria-hidden>
+                              <TelegramBrandIcon size={18} />
+                            </span>
                             <span className="user-notification-list__row-main">
                               <span className="user-notification-list__row-body">
                                 {labels.telegram}
@@ -123,20 +129,24 @@ export function ArtistContactManagerModal({
                               <ExternalLinkIcon {...dashboardActionIconProps({ size: 16 })} />
                             </span>
                           </a>
-                        </li>
-                      ) : null}
+                        </DashboardCard>
+                      </li>
+                    ) : null}
 
-                      {showEmail ? (
-                        <li>
+                    {showEmail ? (
+                      <li>
+                        <DashboardCard className="artist-contact-manager-modal__card">
                           <button
                             type="button"
-                            className="user-notification-list__row"
+                            className="user-notification-list__row artist-contact-manager-modal__row"
                             aria-label={labels.copyEmail}
                             onClick={() => {
                               void handleCopyEmail();
                             }}
                           >
-                            <MailIcon {...dashboardActionIconProps({ size: 20 })} aria-hidden />
+                            <span className="user-notification-list__row-icon" aria-hidden>
+                              <MailIcon {...dashboardActionIconProps({ size: 18 })} />
+                            </span>
                             <span className="user-notification-list__row-main">
                               <span className="user-notification-list__row-body">
                                 {labels.email}
@@ -149,10 +159,10 @@ export function ArtistContactManagerModal({
                               <CopyIcon {...dashboardActionIconProps({ size: 16 })} />
                             </span>
                           </button>
-                        </li>
-                      ) : null}
-                    </ul>
-                  </DashboardCard>
+                        </DashboardCard>
+                      </li>
+                    ) : null}
+                  </ul>
                 ) : null}
               </>
             )}

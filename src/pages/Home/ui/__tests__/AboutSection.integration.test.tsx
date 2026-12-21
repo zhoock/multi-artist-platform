@@ -43,7 +43,7 @@ const uiDictionaryState = {
     data: [
       {
         menu: {},
-        titles: { theBand: 'о группе' },
+        titles: { theBand: 'О группе' },
         buttons: { show: 'Показать' },
       },
     ],
