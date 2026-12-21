@@ -2,6 +2,9 @@
 
 /* Sizing lives in `.hero--artist-hub.hero--has-image-builder` (matches cover placeholder). */
 .artist-hero-cover-builder-frame.hero__photo-picture--cover-builder {
+  box-sizing: border-box;
+  padding: $ms-1;
+
   .hero__builder-block {
     flex: 1 1 auto;
     align-self: stretch;

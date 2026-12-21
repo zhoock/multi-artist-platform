@@ -6,7 +6,7 @@ import {
 
 const baseInput = {
   hasArtistParam: true,
-  builderVisibility: { canShowBlocks: true },
+  builderVisibility: { mode: 'active' as const, canShowBlocks: true },
   isOwner: true,
   ownerContentLoaded: true,
   hasPublicReleases: false,
@@ -20,7 +20,7 @@ describe('resolveShowPublishedHeroChrome', () => {
     expect(
       resolveShowPublishedHeroChrome({
         ...baseInput,
-        builderVisibility: { canShowBlocks: false },
+        builderVisibility: { mode: 'hidden' as const, canShowBlocks: false },
         isOwner: false,
       })
     ).toBe(true);
@@ -50,7 +50,7 @@ describe('resolveShowOwnerConstructorMode', () => {
     expect(
       resolveShowOwnerConstructorMode({
         ...baseInput,
-        builderVisibility: { canShowBlocks: false },
+        builderVisibility: { mode: 'hidden' as const, canShowBlocks: false },
         isOwner: false,
       })
     ).toBe(false);

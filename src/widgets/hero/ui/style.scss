@@ -428,7 +428,10 @@ main:has(> .email-verification-banner) .hero {
   .hero__photo-wrap {
     position: relative;
     z-index: 0;
+    box-sizing: border-box;
+    display: block;
     inline-size: 100%;
+    aspect-ratio: 1920 / 1280;
     overflow: hidden;
     background-color: var(--main-background-color, #20201d);
   }
@@ -439,7 +442,10 @@ main:has(> .email-verification-banner) .hero {
 
   .hero__photo-plate {
     position: relative;
+    box-sizing: border-box;
     isolation: isolate;
+    block-size: 100%;
+    inline-size: 100%;
     transform: translate3d(0, var(--hero-parallax-y, 0), 0);
     filter: blur(var(--hero-blur, 0));
     transform-origin: 50% 0;
@@ -449,6 +455,7 @@ main:has(> .email-verification-banner) .hero {
   .hero__photo-picture {
     display: block;
     inline-size: 100%;
+    block-size: 100%;
     margin: 0;
     padding: 0;
   }
@@ -456,11 +463,13 @@ main:has(> .email-verification-banner) .hero {
   .hero__photo {
     display: block;
     inline-size: 100%;
-    block-size: auto;
+    block-size: 100%;
     max-inline-size: 100%;
     margin: 0;
     padding: 0;
     border: 0;
+    object-fit: cover;
+    object-position: 50% 50%;
     vertical-align: top;
 
     &--pending,
@@ -471,6 +480,7 @@ main:has(> .email-verification-banner) .hero {
 
   .hero__photo-placeholder {
     display: block;
+    box-sizing: border-box;
     margin: 0;
     background: linear-gradient(
       180deg,
@@ -480,6 +490,7 @@ main:has(> .email-verification-banner) .hero {
     );
     border: 0;
     inline-size: 100%;
+    block-size: 100%;
   }
 
   .hero__photo-placeholder-layer {
@@ -506,9 +517,9 @@ main:has(> .email-verification-banner) .hero {
       display: flex;
       box-sizing: border-box;
       margin: 0;
-      padding: $ms-1;
+      padding: 0;
       inline-size: 100%;
-      aspect-ratio: 1920 / 1280;
+      block-size: 100%;
     }
   }
 

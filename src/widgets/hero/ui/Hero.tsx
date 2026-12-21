@@ -189,7 +189,11 @@ export function Hero() {
     blurMaxPx: 28,
   });
 
-  const showArtistHubCoverSlot = showHeroCoverImage || showHeroCoverBuilderInHero;
+  /** Keeps photo-hub overlap geometry when cover is missing (placeholder until upload builder). */
+  const showArtistHubCoverPlaceholder =
+    showArtistHubLayout && hasArtistParam && heroCoverNeedsBuilder && !showHeroCoverBuilderInHero;
+  const showArtistHubCoverSlot =
+    showHeroCoverImage || showHeroCoverBuilderInHero || showArtistHubCoverPlaceholder;
 
   if (hideHeroForArtistOnboarding) {
     return null;
@@ -278,8 +282,10 @@ export function Hero() {
               onImageLoad={() => setHeroCoverImageLoaded(true)}
             />
           </>
-        ) : (
+        ) : showHeroCoverBuilderInHero ? (
           <ArtistHeroCoverBuilderFrame />
+        ) : (
+          <HeroArtistHubCoverPlaceholder />
         )}
       </div>
     </div>

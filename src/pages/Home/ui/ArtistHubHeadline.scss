@@ -20,98 +20,7 @@
   min-block-size: calc(clamp(1.618rem, 1.1474rem + 2.3529vw, 2.618rem) * 1.15);
 }
 
-/*
- * Same geometry as .hero--artist-hub .hero__content: bottom of hero / top of
- * .artist-hub-content, above the ::before fade (z-index 1).
- */
-#root main:has(> .hero.hero--artist-hub) .artist-hub-content .artist-hub-headline {
-  position: absolute;
-  z-index: 3;
-  inset-block-end: 100%;
-  inset-inline: 0;
-  inline-size: min(100vi, var(--metric-layout-max));
-  margin-inline: auto;
-  padding: 0 $ms-1 $ms-01;
-  pointer-events: none;
-
-  &__headline {
-    display: grid;
-    grid-template-areas:
-      'archive'
-      'title';
-    grid-template-columns: minmax(0, 1fr);
-    align-items: end;
-    gap: $ms-01;
-
-    @include breakpoint(tablet) {
-      grid-template-areas: 'title archive';
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: $ms-0;
-    }
-  }
-
-  &__headline-main {
-    display: contents;
-  }
-
-  &__archive-slot {
-    display: flex;
-    grid-area: archive;
-    align-items: center;
-    justify-self: start;
-    margin-block: 0 $ms-02;
-    pointer-events: auto;
-
-    @include breakpoint(tablet) {
-      margin-block: 0;
-      justify-self: end;
-    }
-
-    .artist-archive-button {
-      margin-block: 0;
-    }
-
-    .artist-page-builder-block--headline-inline {
-      margin-block: 0;
-    }
-  }
-
-  &__title {
-    grid-area: title;
-    align-self: end;
-    margin: 0;
-    padding: 0;
-
-    @include artist-hub-headline-title-min-block-size;
-
-    pointer-events: auto;
-  }
-
-  &__title-skeleton {
-    display: block;
-    inline-size: min(100%, 14rem);
-    block-size: calc(clamp(1.618rem, 1.1474rem + 2.3529vw, 2.618rem) * 1.15);
-    margin: 0;
-    border-radius: var(--ms-01);
-  }
-
-  &__title-button {
-    @include artist-hub-headline-title-button;
-  }
-}
-
-/*
- * Published hub without cover photo: hero omitted — headline in normal flow at top of content.
- */
-#root main:not(:has(> .hero.hero--artist-hub)) .artist-hub-content > .artist-hub-headline {
-  position: static;
-  box-sizing: border-box;
-  inline-size: 100%;
-  max-inline-size: var(--metric-layout-max);
-  margin-inline: auto;
-  padding: $ms-1 $ms-1 $ms-01;
-  pointer-events: auto;
-
+@mixin artist-hub-headline-inner {
   .artist-hub-headline__headline {
     display: grid;
     grid-template-areas:
@@ -161,6 +70,8 @@
     padding: 0;
 
     @include artist-hub-headline-title-min-block-size;
+
+    pointer-events: auto;
   }
 
   .artist-hub-headline__title-skeleton {
@@ -174,4 +85,35 @@
   .artist-hub-headline__title-button {
     @include artist-hub-headline-title-button;
   }
+}
+
+/*
+ * Published photo hub — headline overlaps hero fade from `.artist-hub-content` (production layout).
+ */
+#root main:has(> .hero.hero--artist-hub) .artist-hub-content .artist-hub-headline {
+  position: absolute;
+  z-index: 3;
+  inset-block-end: 100%;
+  inset-inline: 0;
+  inline-size: min(100vi, var(--metric-layout-max));
+  margin-inline: auto;
+  padding: 0 $ms-1 $ms-01;
+  pointer-events: none;
+
+  @include artist-hub-headline-inner;
+}
+
+/*
+ * Published hub without cover photo: hero omitted — headline in normal flow at top of content.
+ */
+#root main:not(:has(> .hero.hero--artist-hub)) .artist-hub-content > .artist-hub-headline {
+  position: static;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: var(--metric-layout-max);
+  margin-inline: auto;
+  padding: $ms-1 $ms-1 $ms-01;
+  pointer-events: auto;
+
+  @include artist-hub-headline-inner;
 }

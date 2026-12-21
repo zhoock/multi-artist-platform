@@ -96,7 +96,7 @@ describe('Hero artist hub cover', () => {
     });
   });
 
-  test('empty header_images — no hero cover slot on published hub', async () => {
+  test('empty header_images — hub placeholder reserves photo overlap geometry', async () => {
     mockUseArtistPageBuilder.mockReturnValue({
       ...baseBuilder,
       headerImages: [],
@@ -109,9 +109,9 @@ describe('Hero artist hub cover', () => {
         artistAlbumCatalog: catalogState,
       },
     });
-    await waitFor(() => expect(document.querySelector('.hero--artist-hub')).toBeNull());
+    await waitFor(() => expect(document.querySelector('.hero--artist-hub')).toBeTruthy());
     expect(document.querySelector('img.hero__photo')).toBeNull();
-    expect(document.querySelector('.hero__photo-placeholder')).toBeNull();
+    expect(document.querySelector('.hero__photo-placeholder')).toBeTruthy();
     expect(document.querySelector('.hero__canvas')).toBeNull();
   });
 

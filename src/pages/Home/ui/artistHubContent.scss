@@ -27,6 +27,14 @@
     }
   }
 
+  /*
+   * Photo hub: headline is out of flow (overlap band); shell zeros generic section
+   * top inset — #about gets a small photo-hub-only padding-block-start below.
+   */
+  > .artist-hub-headline + section.main-background {
+    padding-block-start: 0;
+  }
+
   > section.main-background + section.main-background {
     margin-block-start: 0;
     padding-block-start: var(--ms-1);
@@ -41,16 +49,28 @@
   }
 }
 
-/* Constructor: continuous surface + spacing before first hub block. */
+#root main:has(> .hero.hero--artist-hub) .artist-hub-content > section#about.main-background {
+  padding-block-start: var(--ms-01);
+}
+
+/* Constructor without cover photo: continuous page surface (no hero fade). */
 #root main:not(:has(> .hero.hero--artist-hub)) .artist-hub-content {
   background-color: var(--main-background-color, #20201d);
 
+  /* Fallback when hub sections mount without headline (non-artist hub). */
   > section.main-background:first-child {
     padding-block-start: var(--ms-1);
   }
 }
 
-/* Published photo hub: #about sits on the fade — no extra top inset. */
-#root main:has(> .hero.hero--artist-hub) .artist-hub-content > section#about.main-background {
-  padding-block-start: 0;
+.artist-hub-content > section#about.main-background .artist-page-builder-block--hub-about {
+  inline-size: 100%;
+}
+
+/* No-cover hub (headline in flow): restore about-builder top inset. */
+#root
+  main:not(:has(> .hero.hero--artist-hub))
+  .artist-hub-content
+  > #about:has(.artist-page-builder-block--hub-about) {
+  padding-block-start: var(--ms-1);
 }

@@ -85,7 +85,7 @@ describe('Hero stale header images', () => {
     });
   });
 
-  test('empty header_images — no photo, no canvas', async () => {
+  test('empty header_images — hub placeholder, no canvas', async () => {
     mockUseArtistPageBuilder.mockReturnValue({
       ...baseBuilder,
       headerImages: [],
@@ -105,7 +105,8 @@ describe('Hero stale header images', () => {
         },
       },
     });
-    await waitFor(() => expect(document.querySelector('.hero--artist-hub')).toBeNull());
+    await waitFor(() => expect(document.querySelector('.hero--artist-hub')).toBeTruthy());
+    expect(document.querySelector('.hero__photo-placeholder')).toBeTruthy();
     expect(document.querySelector('.hero__canvas')).toBeNull();
   });
 

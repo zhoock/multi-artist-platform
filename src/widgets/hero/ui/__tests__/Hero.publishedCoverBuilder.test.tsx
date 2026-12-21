@@ -43,6 +43,8 @@ const catalogState = {
   status: 'idle' as const,
   error: null,
   data: [],
+  lastUpdated: null,
+  fetchContextKey: null,
   artistMissing: false,
 };
 

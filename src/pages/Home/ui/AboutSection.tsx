@@ -128,6 +128,7 @@ export function AboutSection({ isAboutModalOpen, onOpen, onClose }: AboutSection
         <div className="wrapper">
           <ArtistPageBuilderBlock
             layout="section"
+            className="artist-page-builder-block--compact artist-page-builder-block--hub-about"
             icon={<UserIcon {...artistPageBuilderSectionIconProps()} />}
             title={ui?.artistPageBuilder?.about?.title ?? 'Tell about your band'}
             description={
