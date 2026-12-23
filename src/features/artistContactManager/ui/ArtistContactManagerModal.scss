@@ -17,7 +17,9 @@
   display: block;
 }
 
-.artist-contact-manager-modal__row {
+// Prod bundles split notification-list vs modal CSS; later chunk restores
+// `.user-notification-list__row { align-items: flex-start }` unless we win on specificity.
+.artist-contact-manager-modal .user-notification-list__row.artist-contact-manager-modal__row {
   align-items: center;
   border-block-start: none;
   padding: var(--ms-0);
