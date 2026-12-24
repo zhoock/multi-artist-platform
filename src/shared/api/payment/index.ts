@@ -25,8 +25,6 @@ export interface CreatePaymentResponse {
   paymentId?: string;
   confirmationUrl?: string;
   orderId?: string;
-  /** Dev-only: payment fulfilled server-side without YooKassa redirect */
-  devPaymentCompleted?: boolean;
   /** Purchase restored from an already-paid order (no new YooKassa payment). */
   fulfillmentRecovered?: boolean;
   /** Signed token for polling order/payment status. */

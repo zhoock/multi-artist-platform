@@ -1,7 +1,12 @@
+/**
+ * Test/script-only helpers that persist a synthetic succeeded payment.
+ * User checkout, renewals, and status polling must not import this module.
+ */
+
 import crypto from 'node:crypto';
 
 import { query } from './db';
-import { devPaymentRawMarker, isDevPaymentModeEnabled } from './dev-payment-mode';
+import { devPaymentRawMarker } from './dev-payment-marker';
 
 export type CompleteDevAlbumPaymentInput = {
   orderId: string;
@@ -12,16 +17,20 @@ export type AttachDevSucceededSubscriptionCheckoutInput = {
   subscriptionPaymentId: string;
 };
 
+function assertTestOrScriptRuntime(): void {
+  if (process.env.NODE_ENV === 'production' && process.env.NETLIFY_DEV !== 'true') {
+    throw new Error('Synthetic payment helpers are not available in production runtime');
+  }
+}
+
 /**
- * Dev-only: persist a succeeded album payment linked to the order (no fulfillment).
- * Fulfillment runs in get-payment-status via applyAlbumPaymentSuccess — same as production.
+ * Persist a succeeded album payment linked to the order (no fulfillment).
+ * Isolated tests call get-payment-status / applyAlbumPaymentSuccess afterwards.
  */
 export async function completeDevAlbumPayment(
   input: CompleteDevAlbumPaymentInput
 ): Promise<{ paymentId: string }> {
-  if (!isDevPaymentModeEnabled()) {
-    throw new Error('completeDevAlbumPayment called while dev payment mode is disabled');
-  }
+  assertTestOrScriptRuntime();
 
   const paymentId = crypto.randomUUID();
   const amountStr = input.amount.toFixed(2);
@@ -50,17 +59,13 @@ export async function completeDevAlbumPayment(
 }
 
 /**
- * Dev-only: mark subscription checkout payment succeeded (no fulfillment).
- * Fulfillment runs in get-subscription-payment-status via fulfillSubscriptionPayment.
+ * Mark a subscription checkout payment succeeded (no fulfillment).
+ * Isolated tests call fulfillment helpers afterwards.
  */
 export async function attachDevSucceededSubscriptionCheckout(
   input: AttachDevSucceededSubscriptionCheckoutInput
 ): Promise<{ paymentId: string }> {
-  if (!isDevPaymentModeEnabled()) {
-    throw new Error(
-      'attachDevSucceededSubscriptionCheckout called while dev payment mode is disabled'
-    );
-  }
+  assertTestOrScriptRuntime();
 
   const paymentId = crypto.randomUUID();
   const rawDevMarker = JSON.stringify(devPaymentRawMarker());

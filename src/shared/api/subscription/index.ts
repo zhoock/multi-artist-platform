@@ -19,8 +19,6 @@ export interface CreateSubscriptionPaymentResponse {
     paymentId: string;
     confirmationUrl?: string;
     subscriptionPaymentId?: string;
-    /** Dev-only: payment persisted without YooKassa redirect */
-    devPaymentCompleted?: boolean;
     /** Existing succeeded payment was applied. No new provider payment was created. */
     subscriptionRecovered?: boolean;
   };
@@ -41,7 +39,6 @@ export interface CreateSubscriptionPaymentMethodRebindResponse {
     paymentId: string;
     confirmationUrl?: string;
     subscriptionPaymentId?: string;
-    devPaymentCompleted?: boolean;
   };
   error?: string;
   code?: string;

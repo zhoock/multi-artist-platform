@@ -86,12 +86,8 @@ export function getLocalRenewalSchedulerIntervalMs(): number {
     }
   }
 
-  // 5-minute dev support periods need faster ticks than production */5 cron.
-  if (process.env.DEV_PAYMENT_MODE === 'true') {
-    return 15_000;
-  }
-
-  return DEFAULT_LOCAL_RENEWAL_SCHEDULER_INTERVAL_MS;
+  // Local support periods are short during site testing — tick faster than production cron.
+  return 15_000;
 }
 
 export function getLocalNetlifyDevPort(): number {
@@ -120,8 +116,8 @@ export function buildNetlifyScheduledInvocationBody(at: Date = new Date()): stri
  */
 export function bootstrapLocalRenewalSchedulerEnv(): void {
   process.env.SUBSCRIPTION_AUTO_RENEW_ENABLED = 'true';
-  if (!process.env.DEV_PAYMENT_MODE?.trim()) {
-    process.env.DEV_PAYMENT_MODE = 'true';
+  if (!process.env.NETLIFY_DEV?.trim()) {
+    process.env.NETLIFY_DEV = 'true';
   }
   if (!process.env.CONTEXT?.trim()) {
     process.env.CONTEXT = 'dev';

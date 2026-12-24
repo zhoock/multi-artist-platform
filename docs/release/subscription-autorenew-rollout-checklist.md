@@ -100,7 +100,7 @@ Document counts in rollout ticket. See [subscription-autorenew-backfill.md](../a
 
 **Related env (already required for payments):**
 
-- `DEV_PAYMENT_MODE` — **must remain false/unset in production**
+- `YOOKASSA_SECRET_KEY` — **`live_` in production**, `test_` only on local/test runtimes
 - `YOOKASSA_TEST_MODE` — **false in production**
 - `YOOKASSA_SHOP_ID` / `YOOKASSA_SECRET_KEY` — platform shop credentials
 
@@ -258,7 +258,7 @@ PR-10 merge gate does **not** depend on shared Supabase or pre-existing data:
 - Ephemeral PostgreSQL 16 service container per workflow run
 - Full `npm run migrate` on empty database
 - `truncateSubscriptionE2eTables()` + `@pr10-e2e.test` user cleanup before each tier1 test
-- `DEV_PAYMENT_MODE=true` + YooKassa test mode — no live payment provider
+- Isolated tests persist synthetic succeeded rows; they do not call the live payment provider
 
 See `.github/workflows/pr10-e2e-quick.yml`.
 

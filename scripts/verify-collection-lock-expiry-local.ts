@@ -1,6 +1,6 @@
 /**
  * Local stand: dev 5-minute support period → add artist → wait for locked_until → remove.
- * Run: cross-env NETLIFY_DEV=true NODE_ENV=development DEV_PAYMENT_MODE=true tsx scripts/verify-collection-lock-expiry-local.ts
+ * Run: cross-env NETLIFY_DEV=true NODE_ENV=development tsx scripts/verify-collection-lock-expiry-local.ts
  */
 import { config } from 'dotenv';
 import { resolve } from 'path';
@@ -14,7 +14,6 @@ config({ path: resolve(process.cwd(), '.env') });
 process.env.NETLIFY_DEV = 'true';
 process.env.NODE_ENV = 'development';
 process.env.CONTEXT = 'dev';
-process.env.DEV_PAYMENT_MODE = 'true';
 process.env.SUBSCRIPTION_AUTO_RENEW_ENABLED = 'false';
 
 const PASSWORD = 'CollectionLockVerify1!';

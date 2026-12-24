@@ -24,10 +24,6 @@ import {
 } from '@shared/lib/seo/__tests__/helmetRobotsTestUtils';
 import { HomePage } from '../HomePage';
 
-jest.mock('@shared/lib/payment/devPaymentMode', () => ({
-  logDevPaymentSubscriptionRedirect: jest.fn(),
-}));
-
 jest.mock('@shared/lib/publicSiteOrigin', () => ({
   buildPublicSiteUrl: (path: string) => `https://example.com${path}`,
   getPublicSiteOrigin: () => 'https://example.com',

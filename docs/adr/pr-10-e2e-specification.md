@@ -213,7 +213,7 @@ Three tiers — **T1** backend lifecycle (real Postgres), **T2** UI billing (moc
 | **Tiers**            | T1 flag-OFF + T1 flag-ON (minimal P0 only) + T2 P0 screens                                                                                                |
 | **Workers**          | T1 serial (1 worker); T2 parallel                                                                                                                         |
 | **Target wall time** | **≤ 8 min**                                                                                                                                               |
-| **Env**              | `DATABASE_URL_TEST`, `DEV_PAYMENT_MODE=true`, per-job flag                                                                                                |
+| **Env**              | `DATABASE_URL_TEST`, `NETLIFY_DEV=true`, `CONTEXT=dev`, per-job flag                                                                                      |
 
 ```yaml
 # Example job split
@@ -339,7 +339,7 @@ Log: `billingScreen`, `overlays[]`, `resolveCurrentPlanSlug(...)` vs `billing.pl
 
 ### 5.7 Checklist order (on-call)
 
-1. Wrong flag env? (`SUBSCRIPTION_AUTO_RENEW_ENABLED`, `DEV_PAYMENT_MODE`)
+1. Wrong flag env? (`SUBSCRIPTION_AUTO_RENEW_ENABLED`, `NETLIFY_DEV`, `CONTEXT`)
 2. Migration 066–069 applied on test DB?
 3. Frozen time drift? (grace / pre-billing / retry offsets)
 4. Open payment blocking checkout?

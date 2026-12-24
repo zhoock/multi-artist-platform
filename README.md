@@ -95,8 +95,7 @@
 - Архитектура и слои FSD: `docs/architecture.md`
 - Локальная разработка и переменные: `docs/LOCAL-DEVELOPMENT.md`, `docs/FILL-ENV-FILE.md`
 - База данных и миграции: `docs/database-setup.md`, `database/`
-- Платежи (ЮKassa): `docs/SETUP-PAYMENTS.md`, `docs/yookassa-setup.md`
-- Dev Payment Mode (локально без YooKassa): `docs/dev-payment-mode.md`
+- Платежи (ЮKassa): `docs/SETUP-PAYMENTS.md`, `docs/yookassa-setup.md`, `docs/local-yookassa-payments.md`
 
 ---
 

@@ -3,7 +3,7 @@
  * production runtime mutates production subscriptions only.
  */
 
-import { isDevPaymentModeEnabled } from './dev-payment-mode';
+import { isLocalBillingRuntime } from './local-billing-runtime';
 import type { Subscription } from './subscriptions';
 
 export const BILLING_ORIGINS = ['production', 'dev'] as const;
@@ -18,21 +18,25 @@ export type BillingOriginGuardResult =
   | { allowed: false; reason: BillingOriginGuardReason };
 
 export function resolveBillingOriginForNewSubscription(): BillingOrigin {
-  return isDevPaymentModeEnabled() ? 'dev' : 'production';
+  return isLocalBillingRuntime() ? 'dev' : 'production';
 }
 
 export function normalizeBillingOrigin(value: string | null | undefined): BillingOrigin {
   return value === 'dev' ? 'dev' : 'production';
 }
 
-/** Production runtime may disable auto-renew on dev-origin rows (shared DB); enable stays guarded. */
+/**
+ * Disable is an offboarding action on a shared DB: either runtime may stop auto-renew.
+ * Enable stays origin-guarded so local cannot resume live charges and production cannot
+ * resume test charges.
+ */
 export function isAutoRenewPatchBillingMutationAllowed(
   subscription: Pick<Subscription, 'billingOrigin'>,
   autoRenewEnabled: boolean
 ): boolean {
   const guard = checkBillingMutationAllowed(subscription);
   if (guard.allowed) return true;
-  return !autoRenewEnabled && !isDevPaymentModeEnabled();
+  return !autoRenewEnabled;
 }
 
 export function resolveAutoRenewPatchOriginErrorCode(
@@ -42,7 +46,7 @@ export function resolveAutoRenewPatchOriginErrorCode(
   if (
     autoRenewEnabled &&
     normalizeBillingOrigin(subscription.billingOrigin) === 'dev' &&
-    !isDevPaymentModeEnabled()
+    !isLocalBillingRuntime()
   ) {
     return 'DEV_SUBSCRIPTION_RESUME_BLOCKED';
   }
@@ -72,7 +76,7 @@ export function allowsProductionResubscribeOfEndedDevSubscription(params: {
   paymentKind: string | null | undefined;
   devMarkedPayment: boolean;
 }): boolean {
-  if (params.devMarkedPayment || isDevPaymentModeEnabled()) return false;
+  if (params.devMarkedPayment || isLocalBillingRuntime()) return false;
   if (!isInitialCheckoutKind(params.paymentKind)) return false;
   if (!params.subscription) return false;
   if (normalizeBillingOrigin(params.subscription.billingOrigin) !== 'dev') return false;
@@ -89,7 +93,7 @@ export function allowsProductionRebindOfDevSubscription(params: {
   subscription: Pick<Subscription, 'billingOrigin'> | null | undefined;
   paymentKind: string | null | undefined;
 }): boolean {
-  if (isDevPaymentModeEnabled()) return false;
+  if (isLocalBillingRuntime()) return false;
   if (!isRebindCheckoutKind(params.paymentKind)) return false;
   if (!params.subscription) return false;
   if (normalizeBillingOrigin(params.subscription.billingOrigin) !== 'dev') return false;
@@ -113,7 +117,7 @@ export function allowsProductionYooKassaTestPaymentFulfillment(params: {
   providerTestPayment: boolean;
   providerPaymentSucceeded: boolean;
 }): boolean {
-  if (params.devMarkedPayment || isDevPaymentModeEnabled()) return false;
+  if (params.devMarkedPayment || isLocalBillingRuntime()) return false;
   if (!params.providerTestPayment || !params.providerPaymentSucceeded) return false;
   if (!isTestFulfillmentPaymentKind(params.paymentKind)) return false;
   return true;
@@ -127,7 +131,7 @@ export function checkBillingMutationAllowed(
   }
 
   const origin = normalizeBillingOrigin(subscription.billingOrigin);
-  const runtimeDev = isDevPaymentModeEnabled();
+  const runtimeDev = isLocalBillingRuntime();
 
   if (runtimeDev && origin === 'production') {
     return { allowed: false, reason: 'production_subscription_dev_runtime' };
@@ -161,7 +165,7 @@ export function allowsProductionBillingFulfillmentDespiteOriginGuard(params: {
 
 /** SQL fragment appended to scheduler eligibility queries for the active runtime. */
 export function sqlBillingOriginFilterForRuntime(): string {
-  if (isDevPaymentModeEnabled()) {
+  if (isLocalBillingRuntime()) {
     return "AND billing_origin = 'dev'";
   }
   return "AND billing_origin = 'production'";

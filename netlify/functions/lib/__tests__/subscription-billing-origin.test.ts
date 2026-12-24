@@ -40,25 +40,24 @@ describe('normalizeBillingOrigin', () => {
 });
 
 describe('resolveBillingOriginForNewSubscription', () => {
-  test('returns dev when dev payment mode is enabled', () => {
-    process.env.DEV_PAYMENT_MODE = 'true';
+  test('returns dev in local billing runtime', () => {
     expect(resolveBillingOriginForNewSubscription()).toBe('dev');
   });
 
-  test('returns production when dev payment mode is disabled', () => {
-    delete process.env.DEV_PAYMENT_MODE;
+  test('returns production in production runtime', () => {
+    delete process.env.NETLIFY_DEV;
+    process.env.NODE_ENV = 'production';
+    process.env.CONTEXT = 'production';
     expect(resolveBillingOriginForNewSubscription()).toBe('production');
   });
 });
 
 describe('checkBillingMutationAllowed', () => {
   test('allows mutation when subscription is missing (initial create)', () => {
-    process.env.DEV_PAYMENT_MODE = 'true';
     expect(checkBillingMutationAllowed(null)).toEqual({ allowed: true });
   });
 
   test('blocks production subscription in dev runtime (production → dev)', () => {
-    process.env.DEV_PAYMENT_MODE = 'true';
     expect(checkBillingMutationAllowed({ billingOrigin: 'production' })).toEqual({
       allowed: false,
       reason: 'production_subscription_dev_runtime',
@@ -66,7 +65,9 @@ describe('checkBillingMutationAllowed', () => {
   });
 
   test('blocks dev subscription in production runtime (dev → production)', () => {
-    delete process.env.DEV_PAYMENT_MODE;
+    delete process.env.NETLIFY_DEV;
+    process.env.NODE_ENV = 'production';
+    process.env.CONTEXT = 'production';
     expect(checkBillingMutationAllowed({ billingOrigin: 'dev' })).toEqual({
       allowed: false,
       reason: 'dev_subscription_production_runtime',
@@ -74,12 +75,13 @@ describe('checkBillingMutationAllowed', () => {
   });
 
   test('allows dev subscription in dev runtime', () => {
-    process.env.DEV_PAYMENT_MODE = 'true';
     expect(checkBillingMutationAllowed({ billingOrigin: 'dev' })).toEqual({ allowed: true });
   });
 
   test('allows production subscription in production runtime', () => {
-    delete process.env.DEV_PAYMENT_MODE;
+    delete process.env.NETLIFY_DEV;
+    process.env.NODE_ENV = 'production';
+    process.env.CONTEXT = 'production';
     expect(checkBillingMutationAllowed({ billingOrigin: 'production' })).toEqual({
       allowed: true,
     });
@@ -88,7 +90,7 @@ describe('checkBillingMutationAllowed', () => {
 
 describe('allowsProductionResubscribeOfEndedDevSubscription', () => {
   test('allows initial production checkout after a dev-origin period has ended', () => {
-    delete process.env.DEV_PAYMENT_MODE;
+    delete process.env.NETLIFY_DEV;
     process.env.NODE_ENV = 'production';
     process.env.CONTEXT = 'production';
 
@@ -102,7 +104,7 @@ describe('allowsProductionResubscribeOfEndedDevSubscription', () => {
   });
 
   test('keeps an active dev-origin period, renewal, and dev-marked payments blocked', () => {
-    delete process.env.DEV_PAYMENT_MODE;
+    delete process.env.NETLIFY_DEV;
     process.env.NODE_ENV = 'production';
     process.env.CONTEXT = 'production';
 
@@ -134,7 +136,7 @@ describe('allowsProductionResubscribeOfEndedDevSubscription', () => {
 
 describe('allowsProductionRebindOfDevSubscription', () => {
   test('allows production poll/webhook rebind for dev-origin subscriptions', () => {
-    delete process.env.DEV_PAYMENT_MODE;
+    delete process.env.NETLIFY_DEV;
     process.env.NODE_ENV = 'production';
     process.env.CONTEXT = 'production';
 
@@ -147,7 +149,7 @@ describe('allowsProductionRebindOfDevSubscription', () => {
   });
 
   test('does not allow rebind for production-origin or non-rebind kinds', () => {
-    delete process.env.DEV_PAYMENT_MODE;
+    delete process.env.NETLIFY_DEV;
     process.env.NODE_ENV = 'production';
     process.env.CONTEXT = 'production';
 
@@ -168,7 +170,7 @@ describe('allowsProductionRebindOfDevSubscription', () => {
 
 describe('allowsProductionYooKassaTestPaymentFulfillment', () => {
   test('allows succeeded YooKassa test payments for initial, renewal, and upgrade', () => {
-    delete process.env.DEV_PAYMENT_MODE;
+    delete process.env.NETLIFY_DEV;
     process.env.NODE_ENV = 'production';
     process.env.CONTEXT = 'production';
 
@@ -190,7 +192,7 @@ describe('allowsProductionYooKassaTestPaymentFulfillment', () => {
   });
 
   test('rejects live payments, dev-marked payments, rebind, and pending status', () => {
-    delete process.env.DEV_PAYMENT_MODE;
+    delete process.env.NETLIFY_DEV;
     process.env.NODE_ENV = 'production';
     process.env.CONTEXT = 'production';
 
@@ -231,7 +233,7 @@ describe('allowsProductionYooKassaTestPaymentFulfillment', () => {
 
 describe('allowsProductionBillingFulfillmentDespiteOriginGuard', () => {
   test('combines ended dev initial resubscribe and dev rebind exceptions', () => {
-    delete process.env.DEV_PAYMENT_MODE;
+    delete process.env.NETLIFY_DEV;
     process.env.NODE_ENV = 'production';
     process.env.CONTEXT = 'production';
 
@@ -261,7 +263,7 @@ describe('allowsProductionBillingFulfillmentDespiteOriginGuard', () => {
   });
 
   test('allows YooKassa test checkout on active dev-origin row blocked by origin guard', () => {
-    delete process.env.DEV_PAYMENT_MODE;
+    delete process.env.NETLIFY_DEV;
     process.env.NODE_ENV = 'production';
     process.env.CONTEXT = 'production';
 
@@ -288,12 +290,13 @@ describe('allowsProductionBillingFulfillmentDespiteOriginGuard', () => {
 
 describe('sqlBillingOriginFilterForRuntime', () => {
   test('filters dev rows in dev runtime', () => {
-    process.env.DEV_PAYMENT_MODE = 'true';
     expect(sqlBillingOriginFilterForRuntime()).toContain("billing_origin = 'dev'");
   });
 
   test('filters production rows in production runtime', () => {
-    delete process.env.DEV_PAYMENT_MODE;
+    delete process.env.NETLIFY_DEV;
+    process.env.NODE_ENV = 'production';
+    process.env.CONTEXT = 'production';
     expect(sqlBillingOriginFilterForRuntime()).toContain("billing_origin = 'production'");
   });
 });

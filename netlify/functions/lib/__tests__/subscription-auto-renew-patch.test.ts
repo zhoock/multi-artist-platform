@@ -102,13 +102,10 @@ function subscriptionRowFrom(sub: Subscription) {
 }
 
 describe('isAutoRenewPatchBillingMutationAllowed', () => {
-  const originalDev = process.env.DEV_PAYMENT_MODE;
   const originalNetlifyDev = process.env.NETLIFY_DEV;
   const originalNodeEnv = process.env.NODE_ENV;
 
   afterEach(() => {
-    if (originalDev === undefined) delete process.env.DEV_PAYMENT_MODE;
-    else process.env.DEV_PAYMENT_MODE = originalDev;
     if (originalNetlifyDev === undefined) delete process.env.NETLIFY_DEV;
     else process.env.NETLIFY_DEV = originalNetlifyDev;
     if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
@@ -116,7 +113,6 @@ describe('isAutoRenewPatchBillingMutationAllowed', () => {
   });
 
   test('production runtime allows disable on dev-origin subscription', () => {
-    delete process.env.DEV_PAYMENT_MODE;
     delete process.env.NETLIFY_DEV;
     process.env.NODE_ENV = 'production';
 
@@ -124,12 +120,14 @@ describe('isAutoRenewPatchBillingMutationAllowed', () => {
     expect(isAutoRenewPatchBillingMutationAllowed({ billingOrigin: 'dev' }, true)).toBe(false);
   });
 
-  test('dev runtime still blocks disable on production-origin subscription', () => {
-    process.env.DEV_PAYMENT_MODE = 'true';
+  test('dev runtime allows disable on production-origin subscription', () => {
     process.env.NETLIFY_DEV = 'true';
     process.env.NODE_ENV = 'development';
 
     expect(isAutoRenewPatchBillingMutationAllowed({ billingOrigin: 'production' }, false)).toBe(
+      true
+    );
+    expect(isAutoRenewPatchBillingMutationAllowed({ billingOrigin: 'production' }, true)).toBe(
       false
     );
   });
@@ -139,7 +137,6 @@ describe('patchSubscriptionAutoRenew', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockedFlag.mockReturnValue(true);
-    delete process.env.DEV_PAYMENT_MODE;
     delete process.env.NETLIFY_DEV;
     process.env.NODE_ENV = 'test';
   });
@@ -256,11 +253,9 @@ describe('patchSubscriptionAutoRenew', () => {
   });
 
   test('enable on dev-origin subscription in production runtime → DEV_SUBSCRIPTION_RESUME_BLOCKED', async () => {
-    const originalDev = process.env.DEV_PAYMENT_MODE;
     const originalNetlifyDev = process.env.NETLIFY_DEV;
     const originalNodeEnv = process.env.NODE_ENV;
 
-    delete process.env.DEV_PAYMENT_MODE;
     delete process.env.NETLIFY_DEV;
     process.env.NODE_ENV = 'production';
 
@@ -275,8 +270,72 @@ describe('patchSubscriptionAutoRenew', () => {
       });
       expect(mockedQuery).not.toHaveBeenCalled();
     } finally {
-      if (originalDev === undefined) delete process.env.DEV_PAYMENT_MODE;
-      else process.env.DEV_PAYMENT_MODE = originalDev;
+      if (originalNetlifyDev === undefined) delete process.env.NETLIFY_DEV;
+      else process.env.NETLIFY_DEV = originalNetlifyDev;
+      if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = originalNodeEnv;
+    }
+  });
+
+  test('disable on production-origin subscription in local runtime', async () => {
+    const originalNetlifyDev = process.env.NETLIFY_DEV;
+    const originalNodeEnv = process.env.NODE_ENV;
+
+    process.env.NETLIFY_DEV = 'true';
+    process.env.NODE_ENV = 'development';
+
+    mockedGetViewerSubscription.mockResolvedValue(
+      activeSubscription({ billingOrigin: 'production' })
+    );
+
+    mockedQuery.mockResolvedValueOnce(
+      fakeQueryResult([
+        subscriptionRowFrom(
+          activeSubscription({
+            billingOrigin: 'production',
+            status: 'cancel_at_period_end',
+            nextChargeAt: null,
+          })
+        ),
+      ])
+    );
+
+    try {
+      const result = await patchSubscriptionAutoRenew(USER_ID, false);
+      expect(result.subscription.status).toBe('cancel_at_period_end');
+      expect(result.billing.autoRenewEnabled).toBe(false);
+      expect(result.billing.autoRenewResumeAllowed).toBe(false);
+      expect(mockedQuery).toHaveBeenCalled();
+    } finally {
+      if (originalNetlifyDev === undefined) delete process.env.NETLIFY_DEV;
+      else process.env.NETLIFY_DEV = originalNetlifyDev;
+      if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = originalNodeEnv;
+    }
+  });
+
+  test('enable on production-origin subscription in local runtime → BILLING_ORIGIN_MISMATCH', async () => {
+    const originalNetlifyDev = process.env.NETLIFY_DEV;
+    const originalNodeEnv = process.env.NODE_ENV;
+
+    process.env.NETLIFY_DEV = 'true';
+    process.env.NODE_ENV = 'development';
+
+    mockedGetViewerSubscription.mockResolvedValue(
+      activeSubscription({
+        billingOrigin: 'production',
+        status: 'cancel_at_period_end',
+        nextChargeAt: null,
+      })
+    );
+
+    try {
+      await expect(patchSubscriptionAutoRenew(USER_ID, true)).rejects.toMatchObject({
+        code: 'BILLING_ORIGIN_MISMATCH',
+        httpStatus: 409,
+      });
+      expect(mockedQuery).not.toHaveBeenCalled();
+    } finally {
       if (originalNetlifyDev === undefined) delete process.env.NETLIFY_DEV;
       else process.env.NETLIFY_DEV = originalNetlifyDev;
       if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
@@ -285,11 +344,9 @@ describe('patchSubscriptionAutoRenew', () => {
   });
 
   test('disable on dev-origin subscription in production runtime', async () => {
-    const originalDev = process.env.DEV_PAYMENT_MODE;
     const originalNetlifyDev = process.env.NETLIFY_DEV;
     const originalNodeEnv = process.env.NODE_ENV;
 
-    delete process.env.DEV_PAYMENT_MODE;
     delete process.env.NETLIFY_DEV;
     process.env.NODE_ENV = 'production';
 
@@ -312,8 +369,6 @@ describe('patchSubscriptionAutoRenew', () => {
       expect(result.subscription.status).toBe('cancel_at_period_end');
       expect(mockedQuery).toHaveBeenCalled();
     } finally {
-      if (originalDev === undefined) delete process.env.DEV_PAYMENT_MODE;
-      else process.env.DEV_PAYMENT_MODE = originalDev;
       if (originalNetlifyDev === undefined) delete process.env.NETLIFY_DEV;
       else process.env.NETLIFY_DEV = originalNetlifyDev;
       if (originalNodeEnv === undefined) delete process.env.NODE_ENV;

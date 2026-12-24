@@ -6,6 +6,7 @@
 import type { HandlerEvent } from '@netlify/functions';
 import { query } from './db';
 import { getYooKassaEnvCredentials } from './yookassa-env';
+import { checkYooKassaSecretMatchesRuntime } from './yookassa-runtime-credentials';
 import {
   amountsEqual,
   expectedStatusForEvent,
@@ -20,7 +21,7 @@ import {
   allowsProductionBillingFulfillmentDespiteOriginGuard,
   checkBillingMutationAllowed,
 } from './subscription-billing-origin';
-import { isDevMarkedPayment } from './dev-payment-mode';
+import { isDevMarkedPayment } from './dev-payment-marker';
 import {
   PREMIUM_SUBSCRIPTION_PRODUCT_TYPE,
   claimSubscriptionPaymentCanceled,
@@ -167,6 +168,16 @@ export async function handlePremiumSubscriptionWebhookIfApplicable(
     return jsonResponse(
       200,
       { success: true, processed: false, message: 'Verification failed: YooKassa env credentials' },
+      headers
+    );
+  }
+
+  const runtimeKeyCheck = checkYooKassaSecretMatchesRuntime(yookassaCreds.secretKey);
+  if (!runtimeKeyCheck.ok) {
+    logWebhookSkipped('yookassa_key_runtime_mismatch');
+    return jsonResponse(
+      200,
+      { success: true, processed: false, message: 'Verification failed: YooKassa key runtime' },
       headers
     );
   }

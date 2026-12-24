@@ -66,7 +66,7 @@ npm run test-db
 | `ENCRYPTION_KEY`   | ✅ Да       | `Vo9TISlSpeukILKP3HgkJBvUvyFAnFP/u56rdqKzKZ0=` | Ключ шифрования (из шага 1)                 |
 | `YOOKASSA_API_URL` | ❌ Нет      | `https://api.yookassa.ru/v3/payments`          | URL API (по умолчанию совпадает с примером) |
 
-ЮKassa **shopId / secret продавца** — в ЛК сайта → БД, **не** в Netlify ENV. Переменные **`YOOKASSA_SHOP_ID` / `YOOKASSA_SECRET_KEY`** приложение **не использует** (можно полностью не задавать).
+ЮKassa **shopId / secret продавца** для альбомов хранятся в БД. Premium использует **`YOOKASSA_SHOP_ID` / `YOOKASSA_SECRET_KEY`**. Локально нужны тестовые ключи; см. `docs/local-yookassa-payments.md`.
 
 **📖 Подробная инструкция:** [NETLIFY-ENV-SETUP.md](./NETLIFY-ENV-SETUP.md)
 

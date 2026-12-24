@@ -31,10 +31,6 @@ jest.mock('../subscription-feature-flag', () => ({
   isSubscriptionAutoRenewEnabled: jest.fn(() => true),
 }));
 
-jest.mock('../dev-payment-mode', () => ({
-  isDevPaymentModeEnabled: jest.fn(() => false),
-}));
-
 jest.mock('../yookassa-env', () => ({
   getYooKassaEnvCredentials: jest.fn(() => ({ shopId: 'shop-test', secretKey: 'secret-test' })),
 }));

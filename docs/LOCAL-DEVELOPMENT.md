@@ -100,7 +100,7 @@
 Опциональные:
 
 - `NETLIFY_SITE_URL` - URL продакшн сайта (для проксирования API вместо локальных функций)
-- `DEV_PAYMENT_MODE=true` — локальный checkout альбомов и подписок без YooKassa (см. `docs/dev-payment-mode.md`)
+- `YOOKASSA_SHOP_ID` + `YOOKASSA_SECRET_KEY` — тестовый магазин платформы для Premium (`test_` ключ). См. `docs/local-yookassa-payments.md`
 - `ASSET_WORKER_URL` + `ASSET_WORKER_WEBHOOK_SECRET` — обработка аудио после загрузки трека. Без них загрузка проходит, но статус «Обработка не запущена».
 
 ## Автопродление локально (PR-10.4)
@@ -109,7 +109,7 @@ Netlify Scheduled Functions **не** запускаются под `netlify dev`
 
 **Как это работает**
 
-1. Sidecar раз в `LOCAL_RENEWAL_SCHEDULER_INTERVAL_MS` (по умолчанию **60 с**) отправляет `POST` на `/.netlify/functions/scheduled-subscription-renewals` с телом `{ "next_run": "<ISO-8601>" }` — тот же формат, что у Netlify cron.
+1. Sidecar раз в `LOCAL_RENEWAL_SCHEDULER_INTERVAL_MS` (по умолчанию **15 с**) вызывает тот же renewal engine, что и production handler.
 2. Выполняется **production handler** → `runRenewalCycle()` → существующий renewal engine. Отдельной dev-логики продления нет.
 3. Период поддержки задаёт одна константа `SUPPORT_PERIOD_MS` в `subscription-billing.ts`. На время тестирования сайта — **5 минут** во всех окружениях (на запуске — 30 дней). После истечения `next_charge_at` продление срабатывает в течение ~1 минуты без ручных команд.
 
@@ -121,7 +121,7 @@ SUBSCRIPTION_AUTO_RENEW_ENABLED=true
 
 Достаточно одной переменной: webpack (dev) и Netlify Functions читают её же. Отдельный `VITE_SUBSCRIPTION_AUTO_RENEW_ENABLED` в production не задаётся; в dev-сборке его можно использовать только как локальный override UI (backend всё равно смотрит на `SUBSCRIPTION_*`).
 
-Рекомендуется также `DEV_PAYMENT_MODE=true` (уже задано в `netlify.toml` для `[context.dev]`).
+Локальное автопродление использует тестовую ЮKassa и сохранённую карту после обычного checkout. Синтетических платежей больше нет.
 
 **Опционально**
 

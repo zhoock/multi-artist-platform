@@ -228,7 +228,7 @@ export function extractSavedPaymentMethodId(payment: YooKassaPaymentWithMethod):
   return paymentMethod.id.trim();
 }
 
-/** Stable dev mock PM id when DEV_PAYMENT_MODE skips YooKassa. */
+/** Stable mock PM id for isolated tests that persist a synthetic succeeded payment. */
 export function devMockPaymentMethodId(providerPaymentId: string): string {
   return `dev-pm-${providerPaymentId}`;
 }

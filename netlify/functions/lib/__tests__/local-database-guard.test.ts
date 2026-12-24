@@ -12,11 +12,7 @@ import {
 
 const PRODUCTION_URL =
   'postgresql://postgres.abc:topsecret@aws-1-ap-south-1.pooler.supabase.com:6543/postgres';
-const ENV_KEYS = [
-  'DATABASE_URL',
-  'DEV_PAYMENT_MODE',
-  'ALLOW_LOCAL_SCHEDULER_ON_PRODUCTION_DB',
-] as const;
+const ENV_KEYS = ['DATABASE_URL', 'ALLOW_LOCAL_SCHEDULER_ON_PRODUCTION_DB'] as const;
 const ORIGINAL_ENV = Object.fromEntries(ENV_KEYS.map((key) => [key, process.env[key]]));
 
 beforeEach(() => {
@@ -99,9 +95,9 @@ describe('assertLocalDatabaseForScript', () => {
     );
   });
 
-  test('DEV_PAYMENT_MODE=true does not bypass', () => {
+  test('unrelated env flags do not bypass', () => {
     process.env.DATABASE_URL = PRODUCTION_URL;
-    process.env.DEV_PAYMENT_MODE = 'true';
+    process.env.NETLIFY_DEV = 'true';
     expect(() => assertLocalDatabaseForScript('seed:autorenew-ui')).toThrow(/refuses to run/);
   });
 

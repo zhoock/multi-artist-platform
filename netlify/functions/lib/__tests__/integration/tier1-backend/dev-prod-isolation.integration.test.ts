@@ -33,7 +33,6 @@ describe('billing_origin dev/production isolation @p0', () => {
       expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
     });
 
-    process.env.DEV_PAYMENT_MODE = 'true';
     process.env.NETLIFY_DEV = 'true';
     process.env.NODE_ENV = 'test';
 
@@ -53,7 +52,6 @@ describe('billing_origin dev/production isolation @p0', () => {
       expiresAt: new Date(Date.now() + SUPPORT_PERIOD_MS),
     });
 
-    delete process.env.DEV_PAYMENT_MODE;
     process.env.NETLIFY_DEV = 'false';
     process.env.NODE_ENV = 'production';
 
@@ -73,7 +71,6 @@ describe('billing_origin dev/production isolation @p0', () => {
       expiresAt: new Date(Date.now() + SUPPORT_PERIOD_MS),
     });
 
-    delete process.env.DEV_PAYMENT_MODE;
     process.env.NETLIFY_DEV = 'false';
     process.env.NODE_ENV = 'production';
     process.env.CONTEXT = 'production';
@@ -92,7 +89,6 @@ describe('billing_origin dev/production isolation @p0', () => {
       expiresAt,
     });
 
-    process.env.DEV_PAYMENT_MODE = 'true';
     process.env.NETLIFY_DEV = 'true';
     process.env.NODE_ENV = 'test';
 
@@ -147,7 +143,6 @@ describe('billing_origin dev/production isolation @p0', () => {
       [TEST_USER_SUBSCRIBER, '00000000-0000-4000-8000-000000000002']
     );
 
-    delete process.env.DEV_PAYMENT_MODE;
     process.env.NETLIFY_DEV = 'false';
     process.env.NODE_ENV = 'production';
 
@@ -192,17 +187,19 @@ describe('billing_origin dev/production isolation @p0', () => {
     expect(after.rows[0]?.expires_at.getTime()).toBe(before.rows[0]?.expires_at.getTime());
   });
 
-  test('patch auto-renew disable rejects production subscription on dev runtime', async () => {
+  test('patch auto-renew disable allows production subscription on dev runtime', async () => {
     if (!isE2eDatabaseConfigured()) return;
 
+    const expiresAt = new Date('2026-09-03T00:00:00.000Z');
     await seedSubscription({
       userId: TEST_USER_SUBSCRIBER,
       billingOrigin: 'production',
       paymentMethodId: 'pm-prod',
       status: 'active',
+      expiresAt,
+      nextChargeAt: expiresAt,
     });
 
-    process.env.DEV_PAYMENT_MODE = 'true';
     process.env.NETLIFY_DEV = 'true';
     process.env.NODE_ENV = 'test';
     process.env.SUBSCRIPTION_AUTO_RENEW_ENABLED = 'true';
@@ -210,9 +207,11 @@ describe('billing_origin dev/production isolation @p0', () => {
     const guard = checkBillingMutationAllowed({ billingOrigin: 'production' });
     expect(guard).toEqual({ allowed: false, reason: 'production_subscription_dev_runtime' });
 
-    await expect(patchSubscriptionAutoRenew(TEST_USER_SUBSCRIBER, false)).rejects.toMatchObject({
-      code: 'BILLING_ORIGIN_MISMATCH',
-    });
+    const { subscription, billing } = await patchSubscriptionAutoRenew(TEST_USER_SUBSCRIBER, false);
+
+    expect(subscription.status).toBe('cancel_at_period_end');
+    expect(billing.autoRenewEnabled).toBe(false);
+    expect(billing.autoRenewResumeAllowed).toBe(false);
   });
 
   test('patch auto-renew disable allows dev subscription on production runtime', async () => {
@@ -228,7 +227,6 @@ describe('billing_origin dev/production isolation @p0', () => {
       nextChargeAt: expiresAt,
     });
 
-    delete process.env.DEV_PAYMENT_MODE;
     delete process.env.NETLIFY_DEV;
     process.env.NODE_ENV = 'production';
     process.env.CONTEXT = 'production';
@@ -257,7 +255,6 @@ describe('billing_origin dev/production isolation @p0', () => {
       nextChargeAt: null,
     });
 
-    delete process.env.DEV_PAYMENT_MODE;
     delete process.env.NETLIFY_DEV;
     process.env.NODE_ENV = 'production';
     process.env.CONTEXT = 'production';

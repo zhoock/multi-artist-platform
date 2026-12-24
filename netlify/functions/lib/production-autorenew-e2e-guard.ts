@@ -138,11 +138,6 @@ export function checkProductionAutorenewE2eEnvironment(params: {
     }
   }
 
-  const devPaymentMode = env.DEV_PAYMENT_MODE;
-  if (devPaymentMode !== undefined && devPaymentMode !== '' && devPaymentMode !== 'false') {
-    reasons.push('DEV_PAYMENT_MODE must be unset or "false" (dev billing_origin filter)');
-  }
-
   const shopId = env.YOOKASSA_SHOP_ID?.trim();
   const secretKey = env.YOOKASSA_SECRET_KEY?.trim();
   if (!shopId || !secretKey) {

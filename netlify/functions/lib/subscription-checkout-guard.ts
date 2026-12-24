@@ -2,7 +2,7 @@
  * Checkout guard helpers (I-P6): block duplicate open checkouts, release abandoned rows.
  */
 
-import { isDevMarkedPayment } from './dev-payment-mode';
+import { isDevMarkedPayment } from './dev-payment-marker';
 import {
   claimSubscriptionPaymentCanceled,
   findOpenCheckoutSubscriptionPayment,
@@ -12,6 +12,7 @@ import {
 import { processSubscriptionProviderPaymentForRow } from './subscription-payment-router';
 import { mapYooKassaPaymentToProviderPayment } from './subscription-provider-payment';
 import { getYooKassaEnvCredentials } from './yookassa-env';
+import { checkYooKassaSecretMatchesRuntime } from './yookassa-runtime-credentials';
 import { fetchPaymentFromYooKassaApi } from './yookassa-webhook-verify';
 
 export type OpenCheckoutResolution =
@@ -57,7 +58,7 @@ export async function resolveOpenSubscriptionCheckout(
     }
 
     const creds = getYooKassaEnvCredentials();
-    if (!creds) {
+    if (!creds || !checkYooKassaSecretMatchesRuntime(creds.secretKey).ok) {
       return {
         type: 'in_progress',
         subscriptionPaymentId: row.id,

@@ -17,6 +17,7 @@ import type { Handler, HandlerEvent } from '@netlify/functions';
 import { query } from './lib/db';
 import { applyAlbumPaymentSucceededFulfillment } from './lib/fulfill-album-purchase';
 import { getDecryptedSecretKey } from './payment-settings';
+import { checkYooKassaSecretMatchesRuntime } from './lib/yookassa-runtime-credentials';
 import {
   amountsEqual,
   expectedStatusForEvent,
@@ -287,6 +288,19 @@ export const handler: Handler = async (event: HandlerEvent) => {
     return jsonResponse(
       200,
       { success: true, processed: false, message: 'Verification failed: seller credentials' },
+      headers
+    );
+  }
+
+  const runtimeKeyCheck = checkYooKassaSecretMatchesRuntime(creds.secretKey);
+  if (!runtimeKeyCheck.ok) {
+    console.error('yookassa_webhook.key_runtime_mismatch', {
+      sellerHint: `…${order.user_id.slice(-6)}`,
+      orderIdSuffix: `…${order.id.slice(-6)}`,
+    });
+    return jsonResponse(
+      200,
+      { success: true, processed: false, message: 'Verification failed: seller key runtime' },
       headers
     );
   }
@@ -567,6 +581,19 @@ async function handleRefundWebhook(
     return jsonResponse(
       200,
       { success: true, processed: false, message: 'Verification failed: seller credentials' },
+      headers
+    );
+  }
+
+  const refundRuntimeKeyCheck = checkYooKassaSecretMatchesRuntime(creds.secretKey);
+  if (!refundRuntimeKeyCheck.ok) {
+    console.error('yookassa_refund_webhook.key_runtime_mismatch', {
+      sellerHint: `…${order.user_id.slice(-6)}`,
+      orderIdSuffix: `…${order.id.slice(-6)}`,
+    });
+    return jsonResponse(
+      200,
+      { success: true, processed: false, message: 'Verification failed: seller key runtime' },
       headers
     );
   }

@@ -1,6 +1,8 @@
 # Настройка ЮKassa для оплаты картой
 
-Платформа **multi-tenant**: `shopId` и секрет API ЮKassa задаются **артистом в настройках оплаты** и хранятся в БД (`user_payment_settings`), а не через глобальные `YOOKASSA_SHOP_ID` / `YOOKASSA_SECRET_KEY` в Netlify.
+Покупка альбомов **multi-tenant**: `shopId` и секрет API ЮKassa задаются **артистом в настройках оплаты** и хранятся в БД (`user_payment_settings`).
+
+Premium-подписки используют платформенный магазин из `YOOKASSA_SHOP_ID` / `YOOKASSA_SECRET_KEY`.
 
 ## Переменные окружения (Netlify / `.env`)
 
@@ -16,9 +18,10 @@
 - `YOOKASSA_TEST_MODE` — для логов/доков (см. `create-payment`)
 - `SKIP_YOOKASSA_VALIDATION` — сохранение кредов в ЛК без строгой проверки (серверная функция)
 
-### Legacy / не используются рантаймом оплаты
+### Premium subscriptions
 
-Переменные **`YOOKASSA_SHOP_ID`** и **`YOOKASSA_SECRET_KEY`** в Netlify **не читаются** функциями создания платежа и health-check. Их можно **не задавать**. Оставшиеся в окружении значения ни на build, ни на deploy не влияют на tenant-only поток.
+- `YOOKASSA_SHOP_ID` / `YOOKASSA_SECRET_KEY` — магазин платформы
+- локально только `test_` ключ; на production только `live_` ключ
 
 ### Пример блока в Netlify (без глобального магазина)
 

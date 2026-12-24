@@ -13,12 +13,11 @@ import {
 import { readReturnPathFromLocation } from '@shared/lib/authReturnUrl';
 import {
   buildAuthPath,
-  buildSubscriptionPaymentDevStatusUrl,
   buildSubscriptionPaymentStatusReturnUrl,
+  buildSubscriptionPaymentStatusUrl,
 } from '@shared/lib/internalAppUrls';
 import { useAuthSessionUser } from '@shared/lib/hooks/useAuthSessionUser';
 import type { SubscriptionPlanSlug } from '@shared/lib/payment/subscriptionPlans';
-import { logDevPaymentSubscriptionRedirect } from '@shared/lib/payment/devPaymentMode';
 import { useAppSelector } from '@shared/lib/hooks/useAppSelector';
 import { selectUiDictionaryFirst } from '@shared/model/uiDictionary';
 import {
@@ -108,7 +107,7 @@ export function useSubscriptionCheckout({ onClose }: UseSubscriptionCheckoutOpti
           clearPremiumCheckoutAuthIntent();
           savePremiumCheckoutArtistSlug();
           onClose?.({ preserveCheckoutIntent: true });
-          window.location.href = buildSubscriptionPaymentDevStatusUrl({
+          window.location.href = buildSubscriptionPaymentStatusUrl({
             subscriptionPaymentId,
             returnTo,
           });
@@ -145,26 +144,6 @@ export function useSubscriptionCheckout({ onClose }: UseSubscriptionCheckoutOpti
             ),
             code: result.code,
           };
-        }
-
-        if (result.data.devPaymentCompleted && result.data.subscriptionPaymentId) {
-          clearPremiumCheckoutAuthIntent();
-          savePremiumCheckoutArtistSlug();
-          onClose?.({ preserveCheckoutIntent: true });
-          const statusUrl = buildSubscriptionPaymentDevStatusUrl({
-            subscriptionPaymentId: result.data.subscriptionPaymentId,
-            returnTo,
-          });
-          logDevPaymentSubscriptionRedirect({
-            subscriptionPaymentId: result.data.subscriptionPaymentId,
-            paymentId: result.data.paymentId,
-            redirectUrl: (() => {
-              const parsed = new URL(statusUrl);
-              return `${parsed.pathname}${parsed.search}`;
-            })(),
-          });
-          window.location.href = statusUrl;
-          return { ok: true, redirected: 'payment' };
         }
 
         if (result.data.confirmationUrl) {

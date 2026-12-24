@@ -2,7 +2,6 @@ import {
   bootstrapLocalRenewalSchedulerEnv,
   buildNetlifyScheduledInvocationBody,
   buildScheduledSubscriptionRenewalsUrl,
-  DEFAULT_LOCAL_RENEWAL_SCHEDULER_INTERVAL_MS,
   getLocalNetlifyDevPort,
   getLocalRenewalSchedulerIntervalMs,
   getLocalSchedulerDatabaseBlockReason,
@@ -34,7 +33,6 @@ describe('local-renewal-scheduler (PR-10.4)', () => {
   const envKeys = [
     'LOCAL_RENEWAL_SCHEDULER',
     'SUBSCRIPTION_AUTO_RENEW_ENABLED',
-    'DEV_PAYMENT_MODE',
     'CONTEXT',
     'NODE_ENV',
     'NETLIFY_DEV',
@@ -128,18 +126,16 @@ describe('local-renewal-scheduler (PR-10.4)', () => {
 
   describe('no env combination unblocks a production DATABASE_URL', () => {
     const combos: Array<Record<string, string | undefined>> = [];
-    for (const DEV_PAYMENT_MODE of [undefined, 'true', 'false'])
-      for (const NETLIFY_DEV of [undefined, 'true'])
-        for (const CONTEXT of [undefined, 'dev', 'production', 'deploy-preview'])
-          for (const NODE_ENV of ['development', 'production', 'test'])
-            for (const LOCAL_RENEWAL_SCHEDULER of [undefined, 'true'])
-              combos.push({
-                DEV_PAYMENT_MODE,
-                NETLIFY_DEV,
-                CONTEXT,
-                NODE_ENV,
-                LOCAL_RENEWAL_SCHEDULER,
-              });
+    for (const NETLIFY_DEV of [undefined, 'true'])
+      for (const CONTEXT of [undefined, 'dev', 'production', 'deploy-preview'])
+        for (const NODE_ENV of ['development', 'production', 'test'])
+          for (const LOCAL_RENEWAL_SCHEDULER of [undefined, 'true'])
+            combos.push({
+              NETLIFY_DEV,
+              CONTEXT,
+              NODE_ENV,
+              LOCAL_RENEWAL_SCHEDULER,
+            });
 
     it(`blocks all ${combos.length} combinations`, () => {
       for (const combo of combos) {
@@ -195,12 +191,7 @@ describe('local-renewal-scheduler (PR-10.4)', () => {
     expect(isLocalRenewalSchedulerEnabled()).toBe(true);
   });
 
-  it('defaults interval to 60 seconds without dev payment mode', () => {
-    expect(getLocalRenewalSchedulerIntervalMs()).toBe(DEFAULT_LOCAL_RENEWAL_SCHEDULER_INTERVAL_MS);
-  });
-
-  it('defaults interval to 15 seconds when DEV_PAYMENT_MODE=true', () => {
-    process.env.DEV_PAYMENT_MODE = 'true';
+  it('defaults interval to 15 seconds in local runtime', () => {
     expect(getLocalRenewalSchedulerIntervalMs()).toBe(15_000);
   });
 
@@ -211,7 +202,7 @@ describe('local-renewal-scheduler (PR-10.4)', () => {
 
   it('falls back when interval is invalid', () => {
     process.env.LOCAL_RENEWAL_SCHEDULER_INTERVAL_MS = '500';
-    expect(getLocalRenewalSchedulerIntervalMs()).toBe(DEFAULT_LOCAL_RENEWAL_SCHEDULER_INTERVAL_MS);
+    expect(getLocalRenewalSchedulerIntervalMs()).toBe(15_000);
   });
 
   it('builds scheduled renewals URL from port', () => {
@@ -229,18 +220,12 @@ describe('local-renewal-scheduler (PR-10.4)', () => {
     });
   });
 
-  it('bootstrapLocalRenewalSchedulerEnv sets dev defaults without overriding explicit DEV_PAYMENT_MODE', () => {
-    process.env.DEV_PAYMENT_MODE = 'false';
+  it('bootstrapLocalRenewalSchedulerEnv sets local runtime defaults', () => {
     bootstrapLocalRenewalSchedulerEnv();
     expect(process.env.SUBSCRIPTION_AUTO_RENEW_ENABLED).toBe('true');
-    expect(process.env.DEV_PAYMENT_MODE).toBe('false');
+    expect(process.env.NETLIFY_DEV).toBe('true');
     expect(process.env.CONTEXT).toBe('dev');
     expect(process.env.NODE_ENV).toBe('development');
-  });
-
-  it('bootstrapLocalRenewalSchedulerEnv defaults DEV_PAYMENT_MODE when unset', () => {
-    bootstrapLocalRenewalSchedulerEnv();
-    expect(process.env.DEV_PAYMENT_MODE).toBe('true');
   });
 
   it('runLocalRenewalCycleTick delegates to runRenewalCycle with scheduler observability', async () => {

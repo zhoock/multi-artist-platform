@@ -75,6 +75,16 @@ describe('yookassa-return-url', () => {
     expect(url).toBe('https://custom.example/after-pay?orderId=ord-4');
   });
 
+  it('rewrites return URL onto the checkout referer origin', () => {
+    const url = resolveAlbumPaymentReturnUrl({
+      requestedUrl: 'http://localhost:8080/pay/status?returnTo=%2Fdashboard',
+      refererOrigin: 'http://localhost:8888',
+      orderId: 'ord-origin',
+    });
+
+    expect(url).toBe('http://localhost:8888/pay/status?returnTo=%2Fdashboard&orderId=ord-origin');
+  });
+
   it('uses YOOKASSA_SUBSCRIPTION_RETURN_URL for subscription checkout', () => {
     process.env.YOOKASSA_SUBSCRIPTION_RETURN_URL =
       'https://platform.example/pay/subscription-success';

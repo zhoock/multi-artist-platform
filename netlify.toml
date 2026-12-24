@@ -13,7 +13,6 @@
 
 [context.dev.environment]
   PUBLIC_APP_URL = "http://localhost:8080"
-  DEV_PAYMENT_MODE = "true"
   SUBSCRIPTION_AUTO_RENEW_ENABLED = "true"
 
 # Overrides All-scoped localhost for published site + QStash callback URL.

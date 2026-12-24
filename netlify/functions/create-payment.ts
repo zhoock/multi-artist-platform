@@ -40,12 +40,7 @@ import { resolveAlbumSellerUserId } from './lib/resolveAlbumSellerUserId';
 import { resolveValidatedAlbumCheckoutPricing } from './lib/resolve-album-purchase';
 import { resolveAlbumSlug } from './lib/resolve-album-key';
 import { resolveAlbumPaymentReturnUrl } from './lib/yookassa-return-url';
-import {
-  isDevPaymentModeEnabled,
-  logDevPaymentAlbumCreate,
-  extractReturnToFromReturnUrl,
-} from './lib/dev-payment-mode';
-import { completeDevAlbumPayment } from './lib/complete-dev-payment';
+import { checkYooKassaSecretMatchesRuntime } from './lib/yookassa-runtime-credentials';
 import {
   CheckoutAlreadyOwnedError,
   isAlbumFulfillmentHardError,
@@ -115,8 +110,6 @@ interface CreatePaymentResponse {
   paymentId?: string;
   confirmationUrl?: string;
   orderId?: string;
-  /** Dev-only: payment fulfilled server-side without YooKassa redirect */
-  devPaymentCompleted?: boolean;
   /** Purchase restored from an already-paid order (no new YooKassa payment). */
   fulfillmentRecovered?: boolean;
   /** Signed token for polling order/payment status (guest + authenticated checkout). */
@@ -598,24 +591,6 @@ export const handler: Handler = async (
       }
     }
 
-    if (isDevPaymentModeEnabled()) {
-      const { paymentId } = await completeDevAlbumPayment({
-        orderId,
-        amount: orderAmount,
-      });
-
-      logDevPaymentAlbumCreate({
-        orderId,
-        paymentId,
-        returnTo: extractReturnToFromReturnUrl(data.returnUrl),
-      });
-
-      return albumCheckoutSuccessResponse(headers, orderId, {
-        paymentId,
-        devPaymentCompleted: true,
-      });
-    }
-
     let shopId: string;
     let secretKey: string;
     try {
@@ -636,6 +611,18 @@ export const handler: Handler = async (
       }
       shopId = userCredentials.shopId.trim();
       secretKey = userCredentials.secretKey.trim();
+      const runtimeKeyCheck = checkYooKassaSecretMatchesRuntime(secretKey);
+      if (!runtimeKeyCheck.ok) {
+        return {
+          statusCode: 503,
+          headers,
+          body: JSON.stringify({
+            success: false,
+            error: runtimeKeyCheck.code,
+            message: runtimeKeyCheck.message,
+          } as CreatePaymentResponse),
+        };
+      }
     } catch (credErr) {
       console.error(`❌ Error loading YooKassa credentials for seller ${sellerUserId}:`, credErr);
       return {

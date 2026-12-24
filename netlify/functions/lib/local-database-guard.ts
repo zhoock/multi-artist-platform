@@ -65,7 +65,7 @@ export function getLocalDatabaseBlockReason(
 
 /**
  * Call first in local scripts that write billing data, before importing db or any write helper.
- * No env flag (DEV_PAYMENT_MODE, NETLIFY_DEV, CONTEXT, …) can override it.
+ * No env flag (NETLIFY_DEV, CONTEXT, …) can override it.
  */
 export function assertLocalDatabaseForScript(scriptName: string): void {
   const reason = getLocalDatabaseBlockReason();

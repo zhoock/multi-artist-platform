@@ -14,9 +14,10 @@
 
 ```bash
 SUBSCRIPTION_AUTO_RENEW_ENABLED=true
-DEV_PAYMENT_MODE=true
-NETLIFY_DEV=true   # период поддержки 1 ч вместо 30 дней
+NETLIFY_DEV=true
 ```
+
+`verify:autorenew` и `seed:autorenew-ui` остаются изолированными скриптами: они пишут синтетический succeeded-платёж в локальную БД и не заменяют пользовательский checkout через ЮKassa.
 
 ## Файлы и команды
 
@@ -80,4 +81,4 @@ DELETE FROM users WHERE id = '<uuid>';
 ## Связанное
 
 - Sidecar scheduler: `docs/LOCAL-DEVELOPMENT.md` → «Автопродление локально»
-- Dev checkout: `docs/dev-payment-mode.md`
+- Локальный checkout через тестовую ЮKassa: `docs/local-yookassa-payments.md`

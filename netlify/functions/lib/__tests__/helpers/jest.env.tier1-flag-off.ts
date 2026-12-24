@@ -4,7 +4,8 @@
 import './jest.env.tier1-database';
 
 process.env.SUBSCRIPTION_AUTO_RENEW_ENABLED = 'false';
-process.env.DEV_PAYMENT_MODE = 'true';
+process.env.NETLIFY_DEV = 'true';
+process.env.CONTEXT = 'dev';
 process.env.NODE_ENV = 'test';
 process.env.YOOKASSA_TEST_MODE = 'true';
 /** Parallel fulfillment tests (webhook + poll) need >2 connections (tx + nested queries). */

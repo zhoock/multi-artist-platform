@@ -230,9 +230,6 @@ module.exports = {
         process.env.VITE_USE_SUPABASE_STORAGE || 'false'
       ),
       'import.meta.env.DEV': JSON.stringify(process.env.NODE_ENV !== 'production'),
-      'import.meta.env.VITE_DEV_PAYMENT_MODE': JSON.stringify(
-        process.env.VITE_DEV_PAYMENT_MODE || ''
-      ),
       'import.meta.env.VITE_SUBSCRIPTION_AUTO_RENEW_ENABLED': JSON.stringify(
         subscriptionAutoRenewClientFlag
       ),
@@ -243,7 +240,6 @@ module.exports = {
       'process.env.VITE_USE_SUPABASE_STORAGE': JSON.stringify(
         process.env.VITE_USE_SUPABASE_STORAGE || 'false'
       ),
-      'process.env.VITE_DEV_PAYMENT_MODE': JSON.stringify(process.env.VITE_DEV_PAYMENT_MODE || ''),
       'process.env.VITE_SUBSCRIPTION_AUTO_RENEW_ENABLED': JSON.stringify(
         subscriptionAutoRenewClientFlag
       ),

@@ -4,11 +4,12 @@ jest.mock('../publicSiteOrigin', () => ({
 }));
 
 import {
-  buildAlbumPaymentDevStatusUrl,
   buildAlbumPaymentStatusReturnUrl,
   buildAuthPath,
   buildInternalAppSiteUrl,
+  buildPaymentReturnSiteUrl,
   buildSubscriptionPaymentStatusReturnUrl,
+  buildSubscriptionPaymentStatusUrl,
 } from '../internalAppUrls';
 
 describe('internalAppUrls', () => {
@@ -16,27 +17,21 @@ describe('internalAppUrls', () => {
     expect(buildInternalAppSiteUrl('/pay/status')).toBe('https://example.com/pay/status');
   });
 
-  test('buildAlbumPaymentStatusReturnUrl keeps internal path without locale prefix', () => {
+  test('payment return URLs stay on the current browser origin', () => {
+    const origin = window.location.origin;
     expect(buildAlbumPaymentStatusReturnUrl('/ru/albums/demo?artist=band')).toBe(
-      'https://example.com/pay/status?returnTo=%2Fru%2Falbums%2Fdemo%3Fartist%3Dband'
+      `${origin}/pay/status?returnTo=%2Fru%2Falbums%2Fdemo%3Fartist%3Dband`
     );
-  });
-
-  test('buildAlbumPaymentDevStatusUrl encodes order and returnTo', () => {
-    expect(
-      buildAlbumPaymentDevStatusUrl({
-        orderId: 'ord-1',
-        returnTo: '/en/albums/demo?artist=band',
-      })
-    ).toBe(
-      'https://example.com/pay/status?orderId=ord-1&returnTo=%2Fen%2Falbums%2Fdemo%3Fartist%3Dband'
-    );
-  });
-
-  test('buildSubscriptionPaymentStatusReturnUrl uses subscription success path', () => {
     expect(buildSubscriptionPaymentStatusReturnUrl('/ru/articles/post?artist=band')).toBe(
-      'https://example.com/pay/subscription-success?returnTo=%2Fru%2Farticles%2Fpost%3Fartist%3Dband'
+      `${origin}/pay/subscription-success?returnTo=%2Fru%2Farticles%2Fpost%3Fartist%3Dband`
     );
+    expect(
+      buildSubscriptionPaymentStatusUrl({
+        subscriptionPaymentId: 'sub-1',
+        returnTo: '/dashboard',
+      })
+    ).toBe(`${origin}/pay/subscription-success?subscriptionPaymentId=sub-1&returnTo=%2Fdashboard`);
+    expect(buildPaymentReturnSiteUrl('/pay/status')).toBe(`${origin}/pay/status`);
   });
 
   test('buildAuthPath never adds locale prefix', () => {

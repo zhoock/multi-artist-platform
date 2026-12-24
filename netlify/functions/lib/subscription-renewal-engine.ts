@@ -2,14 +2,12 @@
  * Premium subscription renewal engine (PR-7): charge creation + period-end expiry.
  */
 
-import { attachDevSucceededSubscriptionCheckout } from './complete-dev-payment';
-import { isDevPaymentModeEnabled } from './dev-payment-mode';
+import { isLocalBillingRuntime } from './local-billing-runtime';
 import { query, withTransaction } from './db';
 import { sqlBillingOriginFilterForRuntime } from './subscription-billing-origin';
 import { sqlExcludePr10E2eIntegrationUsersFilter } from './subscription-renewal-scheduler-eligibility';
 import { isYooKassaPaymentMethodNotSavedError } from './yookassa-renewal-create-errors';
 import {
-  attachProviderPaymentId,
   cancelOrphanPendingRenewalPayments,
   cleanupPendingRenewalPaymentWithClient,
   createRenewalAttemptRow,
@@ -26,7 +24,6 @@ import {
 import { isSubscriptionAutoRenewEnabled } from './subscription-feature-flag';
 import { isSubscriptionRenewalDelegatedToQStash } from './subscription-qstash-flags';
 import {
-  mapDevSubscriptionPaymentToProviderPayment,
   type SubscriptionProviderPayment,
   type SubscriptionProviderPaymentStatus,
 } from './subscription-provider-payment';
@@ -60,7 +57,7 @@ const DEV_RENEWAL_CLAIM_LOCK_MS = 10 * 60 * 1000;
 
 /** Local dev scheduler ticks every minute — a 30 min claim lock blocks retries for most of a QA session. */
 export function resolveRenewalClaimLockMs(now: Date = new Date()): number {
-  if (isDevPaymentModeEnabled()) {
+  if (isLocalBillingRuntime()) {
     return DEV_RENEWAL_CLAIM_LOCK_MS;
   }
   void now;
@@ -460,17 +457,15 @@ export async function attemptRenewalChargeForSubscription(
   };
 
   try {
-    if (!isDevPaymentModeEnabled()) {
-      const customerEmail = await getUserEmail(subscription.userId);
-      if (!customerEmail) {
-        logSubscriptionEvent(
-          SUBSCRIPTION_LOG_EVENTS.SCHEDULER_ERROR,
-          { reason: 'missing_user_email' },
-          'error'
-        );
-        await rollbackPreProvider();
-        return 'error';
-      }
+    const customerEmail = await getUserEmail(subscription.userId);
+    if (!customerEmail) {
+      logSubscriptionEvent(
+        SUBSCRIPTION_LOG_EVENTS.SCHEDULER_ERROR,
+        { reason: 'missing_user_email' },
+        'error'
+      );
+      await rollbackPreProvider();
+      return 'error';
     }
 
     const periodEnd = subscription.expiresAt;
@@ -492,28 +487,16 @@ export async function attemptRenewalChargeForSubscription(
     if (existingAttempt) {
       subscriptionPaymentId = existingAttempt.id;
     } else {
-      let yookassaCreatePayload: RenewalYookassaCreatePayload;
-      if (!isDevPaymentModeEnabled()) {
-        const customerEmail = (await getUserEmail(subscription.userId))!;
-        yookassaCreatePayload = buildRenewalYookassaCreatePayload({
+      const yookassaCreatePayload: RenewalYookassaCreatePayload = buildRenewalYookassaCreatePayload(
+        {
           amountValue: getPlanAmountRub(chargePlanSlug).toFixed(2),
           description: getPlanDefinition(chargePlanSlug).description,
           userId: subscription.userId,
           planSlug: chargePlanSlug,
           customerEmail,
           paymentMethodId,
-        });
-      } else {
-        const devEmail = (await getUserEmail(subscription.userId)) ?? 'dev-renewal@local.test';
-        yookassaCreatePayload = buildRenewalYookassaCreatePayload({
-          amountValue: getPlanAmountRub(chargePlanSlug).toFixed(2),
-          description: getPlanDefinition(chargePlanSlug).description,
-          userId: subscription.userId,
-          planSlug: chargePlanSlug,
-          customerEmail: devEmail,
-          paymentMethodId,
-        });
-      }
+        }
+      );
 
       try {
         subscriptionPaymentId = await createRenewalAttemptRow({
@@ -558,62 +541,6 @@ export async function attemptRenewalChargeForSubscription(
       );
       await rollbackPreProvider();
       return 'error';
-    }
-
-    if (isDevPaymentModeEnabled()) {
-      const { paymentId } = await attachDevSucceededSubscriptionCheckout({ subscriptionPaymentId });
-      await attachProviderPaymentId(subscriptionPaymentId, paymentId);
-      phase = 'POST_PROVIDER';
-
-      const row = await query<{
-        id: string;
-        user_id: string;
-        provider: string;
-        provider_payment_id: string | null;
-        status: string;
-        amount: string;
-        currency: string;
-        plan: string;
-        kind?: string;
-      }>(
-        `SELECT id, user_id, provider, provider_payment_id, status, amount::text AS amount, currency, plan, kind
-         FROM subscription_payments WHERE id = $1`,
-        [subscriptionPaymentId]
-      );
-
-      const paymentRow = row.rows[0];
-      if (!paymentRow?.provider_payment_id) {
-        logPostProviderFulfillmentFailure({
-          subscriptionId: subscription.id,
-          userId: subscription.userId,
-          subscriptionPaymentId,
-          error: new Error('provider_payment_id missing after attach'),
-        });
-        return 'error';
-      }
-
-      const providerPayment = mapDevSubscriptionPaymentToProviderPayment(
-        paymentRow,
-        paymentRow.provider_payment_id,
-        { devMode: true }
-      );
-      if (!providerPayment) {
-        logPostProviderFulfillmentFailure({
-          subscriptionId: subscription.id,
-          userId: subscription.userId,
-          subscriptionPaymentId,
-          error: new Error('Failed to map dev provider payment'),
-        });
-        return 'error';
-      }
-
-      await processRenewalProviderPaymentInline(
-        subscription.userId,
-        providerPayment,
-        subscriptionPaymentId,
-        now
-      );
-      return 'attempted';
     }
 
     const postIdentity = frozenPostIdentity!;

@@ -233,8 +233,7 @@
       "artistArchiveActivating": "Activating…",
       "artistCollectionRenew": "Renew Support",
       "premiumSuccessAdd": "Add",
-      "premiumSuccessGoToArchive": "Open Collection",
-      "premiumSuccessMaybeLater": "Maybe later"
+      "premiumSuccessGoToArchive": "Open Collection"
     },
     "listenerWelcome": {
       "welcomePrefix": "Welcome to",

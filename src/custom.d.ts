@@ -32,8 +32,6 @@ declare global {
     readonly VITE_USE_SUPABASE_STORAGE?: string;
     /** Базовый URL для JSON/ассетов в production (например raw.githubusercontent.com/.../src/assets) */
     readonly VITE_RAW_ASSETS_BASE_URL?: string;
-    /** Local dev: skip YooKassa redirect (requires server DEV_PAYMENT_MODE=true) */
-    readonly VITE_DEV_PAYMENT_MODE?: string;
     /**
      * Build-time injection from SUBSCRIPTION_AUTO_RENEW_ENABLED (see webpack DefinePlugin).
      * Not a separate production config — do not set in Netlify env.

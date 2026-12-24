@@ -58,7 +58,8 @@ jobs:
       # Ephemeral CI database — not Supabase; full schema from npm run migrate.
       DATABASE_URL: postgresql://pr10:pr10@localhost:5432/pr10_e2e
       DATABASE_URL_TEST: postgresql://pr10:pr10@localhost:5432/pr10_e2e
-      DEV_PAYMENT_MODE: 'true'
+      NETLIFY_DEV: 'true'
+      CONTEXT: dev
       SUBSCRIPTION_AUTO_RENEW_ENABLED: 'true'
       NODE_ENV: test
       YOOKASSA_TEST_MODE: 'true'

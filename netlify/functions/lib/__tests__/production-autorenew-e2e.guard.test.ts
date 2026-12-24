@@ -162,7 +162,6 @@ describe('checkProductionAutorenewE2eEnvironment', () => {
       [],
       /does not match/,
     ],
-    ['DEV_PAYMENT_MODE=true', { DEV_PAYMENT_MODE: 'true' }, [], /DEV_PAYMENT_MODE must be unset/],
     ['live YooKassa key', { YOOKASSA_SECRET_KEY: 'live_abcdef' }, [], /not a test key/],
     [
       'YooKassa key missing',
@@ -219,7 +218,7 @@ describe('assertYooKassaPaymentTestMode', () => {
 
 describe('scripts/prod-autorenew-e2e-proof.ts', () => {
   const SCRIPT = join(__dirname, '../../../../scripts/prod-autorenew-e2e-proof.ts');
-  const ENV_KEYS = [...Object.keys(validEnv()), 'DEV_PAYMENT_MODE', 'SUBSCRIPTION_CRON_SECRET'];
+  const ENV_KEYS = [...Object.keys(validEnv()), 'SUBSCRIPTION_CRON_SECRET'];
   const originalEnv = Object.fromEntries(ENV_KEYS.map((key) => [key, process.env[key]]));
   const originalArgv = process.argv;
   const originalFetch = global.fetch;

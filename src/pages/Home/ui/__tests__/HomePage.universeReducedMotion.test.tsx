@@ -6,10 +6,6 @@ import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 
-jest.mock('@shared/lib/payment/devPaymentMode', () => ({
-  logDevPaymentSubscriptionRedirect: jest.fn(),
-}));
-
 jest.mock('@shared/lib/scheduleAfterPostPaint', () => ({
   scheduleAfterPostPaint: (onReady: () => void) => {
     onReady();

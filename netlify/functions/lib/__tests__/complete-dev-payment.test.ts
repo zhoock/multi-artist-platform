@@ -4,7 +4,7 @@ import {
   attachDevSucceededSubscriptionCheckout,
   completeDevAlbumPayment,
 } from '../complete-dev-payment';
-import { devPaymentRawMarker } from '../dev-payment-mode';
+import { devPaymentRawMarker } from '../dev-payment-marker';
 
 jest.mock('../db', () => ({
   query: jest.fn(),
@@ -13,7 +13,7 @@ jest.mock('../db', () => ({
 const { query } = jest.requireMock('../db') as { query: jest.Mock };
 
 describe('complete-dev-payment', () => {
-  const envKeys = ['DEV_PAYMENT_MODE', 'CONTEXT', 'NODE_ENV', 'NETLIFY_DEV'] as const;
+  const envKeys = ['CONTEXT', 'NODE_ENV', 'NETLIFY_DEV'] as const;
   const originalEnv: Partial<Record<(typeof envKeys)[number], string | undefined>> = {};
 
   beforeEach(() => {
@@ -21,7 +21,6 @@ describe('complete-dev-payment', () => {
     for (const key of envKeys) {
       originalEnv[key] = process.env[key];
     }
-    process.env.DEV_PAYMENT_MODE = 'true';
     process.env.NODE_ENV = 'development';
   });
 
@@ -67,12 +66,13 @@ describe('complete-dev-payment', () => {
     ]);
   });
 
-  it('throws when dev payment mode is disabled', async () => {
-    process.env.DEV_PAYMENT_MODE = 'false';
+  it('throws in production runtime', async () => {
+    process.env.NODE_ENV = 'production';
+    process.env.NETLIFY_DEV = 'false';
 
     await expect(
       completeDevAlbumPayment({ orderId: crypto.randomUUID(), amount: 1 })
-    ).rejects.toThrow(/dev payment mode is disabled/);
+    ).rejects.toThrow(/not available in production runtime/);
   });
 });
 

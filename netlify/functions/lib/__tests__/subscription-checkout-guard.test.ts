@@ -10,7 +10,7 @@ jest.mock('../db', () => ({
   isMissingRelationError: jest.fn(() => false),
 }));
 
-jest.mock('../dev-payment-mode', () => ({
+jest.mock('../dev-payment-marker', () => ({
   isDevMarkedPayment: jest.fn(),
 }));
 
@@ -27,7 +27,7 @@ jest.mock('../subscription-payment-router', () => ({
 }));
 
 import { query } from '../db';
-import { isDevMarkedPayment } from '../dev-payment-mode';
+import { isDevMarkedPayment } from '../dev-payment-marker';
 import { getYooKassaEnvCredentials } from '../yookassa-env';
 import { fetchPaymentFromYooKassaApi } from '../yookassa-webhook-verify';
 import { processSubscriptionProviderPaymentForRow } from '../subscription-payment-router';

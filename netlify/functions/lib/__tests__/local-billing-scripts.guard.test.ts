@@ -48,7 +48,6 @@ const LOCAL_URL = 'postgresql://app:pw@localhost:5432/app';
 
 const ENV_KEYS = [
   'DATABASE_URL',
-  'DEV_PAYMENT_MODE',
   'ALLOW_LOCAL_SCHEDULER_ON_PRODUCTION_DB',
   'NETLIFY_DEV',
   'NODE_ENV',
@@ -133,9 +132,8 @@ describe.each(GUARDED_SCRIPTS)('%s (%s)', (scriptName, file) => {
     expect(loggedErrors()).not.toContain('topsecret');
   });
 
-  test('DEV_PAYMENT_MODE=true + removed ALLOW_LOCAL_SCHEDULER_ON_PRODUCTION_DB=true do not bypass', async () => {
+  test('removed ALLOW_LOCAL_SCHEDULER_ON_PRODUCTION_DB=true does not bypass', async () => {
     process.env.DATABASE_URL = PRODUCTION_URL;
-    process.env.DEV_PAYMENT_MODE = 'true';
     process.env.ALLOW_LOCAL_SCHEDULER_ON_PRODUCTION_DB = 'true';
 
     await runScript(file);
@@ -184,7 +182,6 @@ describe('dev:scheduler sidecar (scripts/dev-subscription-scheduler-tick.ts)', (
   ])('production DB with %s → exits before any renewal tick', async (_label, allow) => {
     process.env.NETLIFY_DEV = 'true';
     process.env.DATABASE_URL = PRODUCTION_URL;
-    process.env.DEV_PAYMENT_MODE = 'true';
     if (allow !== undefined) process.env.ALLOW_LOCAL_SCHEDULER_ON_PRODUCTION_DB = allow;
 
     await runScript('dev-subscription-scheduler-tick.ts');

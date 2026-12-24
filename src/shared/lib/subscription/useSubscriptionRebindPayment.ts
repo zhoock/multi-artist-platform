@@ -6,12 +6,8 @@ import { createSubscriptionPaymentMethodRebind } from '@shared/api/subscription'
 import { getToken, isEmailVerified } from '@shared/lib/auth';
 import { useEmailVerificationCopy } from '@shared/lib/emailVerification';
 import { readReturnPathFromLocation } from '@shared/lib/authReturnUrl';
-import {
-  buildSubscriptionPaymentDevStatusUrl,
-  buildSubscriptionPaymentStatusReturnUrl,
-} from '@shared/lib/internalAppUrls';
+import { buildSubscriptionPaymentStatusReturnUrl } from '@shared/lib/internalAppUrls';
 import { useAuthSessionUser } from '@shared/lib/hooks/useAuthSessionUser';
-import { logDevPaymentSubscriptionRedirect } from '@shared/lib/payment/devPaymentMode';
 
 export type StartSubscriptionRebindOptions = {
   resumeAutoRenew?: boolean;
@@ -62,23 +58,6 @@ export function useSubscriptionRebindPayment() {
             ok: false,
             error: result.error || 'Could not start payment method update',
           };
-        }
-
-        if (result.data.devPaymentCompleted && result.data.subscriptionPaymentId) {
-          const statusUrl = buildSubscriptionPaymentDevStatusUrl({
-            subscriptionPaymentId: result.data.subscriptionPaymentId,
-            returnTo,
-          });
-          logDevPaymentSubscriptionRedirect({
-            subscriptionPaymentId: result.data.subscriptionPaymentId,
-            paymentId: result.data.paymentId,
-            redirectUrl: (() => {
-              const parsed = new URL(statusUrl);
-              return `${parsed.pathname}${parsed.search}`;
-            })(),
-          });
-          window.location.href = statusUrl;
-          return { ok: true, redirected: 'payment' };
         }
 
         if (result.data.confirmationUrl) {

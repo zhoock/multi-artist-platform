@@ -19,10 +19,6 @@ jest.mock('../subscription-feature-flag', () => ({
   isSubscriptionAutoRenewEnabled: jest.fn(() => true),
 }));
 
-jest.mock('../dev-payment-mode', () => ({
-  isDevPaymentModeEnabled: jest.fn(() => true),
-}));
-
 jest.mock('../yookassa-env', () => ({
   getYooKassaEnvCredentials: jest.fn(() => ({ shopId: 'shop-test', secretKey: 'secret-test' })),
 }));
@@ -57,10 +53,6 @@ jest.mock('../subscription-renewal-reconcile', () => ({
   })),
 }));
 
-jest.mock('../complete-dev-payment', () => ({
-  attachDevSucceededSubscriptionCheckout: jest.fn(),
-}));
-
 jest.mock('../subscription-billing', () => ({
   attachProviderPaymentId: jest.fn(),
   cancelOrphanPendingRenewalPayments: jest.fn(),
@@ -83,12 +75,6 @@ jest.mock('../subscription-payment-router', () => ({
   processSubscriptionProviderPayment: jest.fn(),
 }));
 
-jest.mock('../subscription-provider-payment', () => ({
-  mapDevSubscriptionPaymentToProviderPayment: jest.fn(),
-}));
-
-import { attachDevSucceededSubscriptionCheckout } from '../complete-dev-payment';
-import { isDevPaymentModeEnabled } from '../dev-payment-mode';
 import { query } from '../db';
 import { attachRenewalProviderPaymentIdWithFence } from '../subscription-renewal-dispatch-lease';
 import {
@@ -105,7 +91,6 @@ import {
 } from '../subscription-billing';
 import { buildRenewalYookassaCreatePayload } from '../subscription-renewal-post-payload';
 import { processSubscriptionProviderPayment } from '../subscription-payment-router';
-import { mapDevSubscriptionPaymentToProviderPayment } from '../subscription-provider-payment';
 import { attemptRenewalChargeForSubscription } from '../subscription-renewal-engine';
 
 const mockedQuery = query as jest.MockedFunction<typeof query>;
@@ -121,9 +106,6 @@ const mockedGetRenewalAttemptForReconciliation =
   >;
 const mockedPostIdentity = getRenewalAttemptPostIdentity as jest.MockedFunction<
   typeof getRenewalAttemptPostIdentity
->;
-const mockedAttachDev = attachDevSucceededSubscriptionCheckout as jest.MockedFunction<
-  typeof attachDevSucceededSubscriptionCheckout
 >;
 const mockedAttachProvider = attachProviderPaymentId as jest.MockedFunction<
   typeof attachProviderPaymentId
@@ -145,12 +127,6 @@ const mockedUnresolvedPost = hasUnresolvedRenewalPostStartedWithClient as jest.M
 >;
 const mockedProcess = processSubscriptionProviderPayment as jest.MockedFunction<
   typeof processSubscriptionProviderPayment
->;
-const mockedMapDev = mapDevSubscriptionPaymentToProviderPayment as jest.MockedFunction<
-  typeof mapDevSubscriptionPaymentToProviderPayment
->;
-const mockedDevMode = isDevPaymentModeEnabled as jest.MockedFunction<
-  typeof isDevPaymentModeEnabled
 >;
 const mockedAttachWithFence = attachRenewalProviderPaymentIdWithFence as jest.MockedFunction<
   typeof attachRenewalProviderPaymentIdWithFence
@@ -203,12 +179,14 @@ function claimRow() {
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockedDevMode.mockReturnValue(true);
 
   mockedQuery.mockImplementation(async (text) => {
     const sql = String(text);
     if (sql.includes('WITH candidate AS')) {
       return fakeQueryResult([claimRow()]);
+    }
+    if (sql.includes('SELECT email FROM users')) {
+      return fakeQueryResult([{ email: 'renewal@test.example' }]);
     }
     if (sql.includes('FROM subscription_payments WHERE id = $1')) {
       return fakeQueryResult([
@@ -251,7 +229,6 @@ beforeEach(() => {
     status: 'pending',
     route: 'initial_post',
   });
-  mockedAttachDev.mockResolvedValue({ paymentId: PROVIDER_PAYMENT_ID });
   mockedAttachProvider.mockResolvedValue(undefined);
   mockedCleanup.mockResolvedValue(undefined);
   mockedCleanupWithClient.mockResolvedValue(undefined);
@@ -259,18 +236,6 @@ beforeEach(() => {
   mockedCancelOrphan.mockResolvedValue(undefined);
   mockedClaimFirstPost.mockResolvedValue('claimed');
   mockedUnresolvedPost.mockResolvedValue(false);
-  mockedMapDev.mockReturnValue({
-    id: PROVIDER_PAYMENT_ID,
-    status: 'succeeded',
-    amount: { value: '1.00', currency: 'RUB' },
-    metadata: {
-      productType: 'premium_subscription',
-      userId: USER_ID,
-      plan: 'explorer',
-      kind: 'renewal',
-    },
-    paymentMethod: null,
-  });
 });
 
 describe('attemptRenewalChargeForSubscription POST_PROVIDER (PR-10.1)', () => {
@@ -284,6 +249,9 @@ describe('attemptRenewalChargeForSubscription POST_PROVIDER (PR-10.1)', () => {
       }
       if (sql.includes('SELECT user_id FROM subscriptions WHERE id = $1')) {
         return fakeQueryResult([{ user_id: USER_ID }]);
+      }
+      if (sql.includes('SELECT email FROM users')) {
+        return fakeQueryResult([{ email: 'renewal@test.example' }]);
       }
       if (sql.includes('FROM subscription_payments WHERE id = $1')) {
         return fakeQueryResult([
@@ -327,7 +295,10 @@ describe('attemptRenewalChargeForSubscription POST_PROVIDER (PR-10.1)', () => {
     );
 
     expect(outcome).toBe('error');
-    expect(mockedAttachProvider).toHaveBeenCalledWith(PAYMENT_ROW_ID, PROVIDER_PAYMENT_ID);
+    expect(mockedAttachWithFence).toHaveBeenCalledWith(
+      expect.objectContaining({ subscriptionPaymentId: PAYMENT_ROW_ID }),
+      PROVIDER_PAYMENT_ID
+    );
     expect(mockedCleanup).not.toHaveBeenCalled();
 
     const restoreCalls = mockedQuery.mock.calls.filter(([sql]) =>
@@ -339,7 +310,6 @@ describe('attemptRenewalChargeForSubscription POST_PROVIDER (PR-10.1)', () => {
 
 describe('attemptRenewalChargeForSubscription production POST inline sync', () => {
   beforeEach(() => {
-    mockedDevMode.mockReturnValue(false);
     mockedProcess.mockResolvedValue({
       subscriptionRenewed: false,
       alreadyFulfilled: false,
@@ -435,7 +405,6 @@ describe('attemptRenewalChargeForSubscription PRE_PROVIDER (PR-10.1)', () => {
   });
 
   test('quarantines stub PM and skips when YooKassa reports payment_method not saved', async () => {
-    mockedDevMode.mockReturnValue(false);
     mockedCreateAttempt.mockResolvedValue(PAYMENT_ROW_ID);
     mockedQuery.mockImplementation(async (text) => {
       const sql = String(text);
@@ -484,7 +453,6 @@ describe('attemptRenewalChargeForSubscription PRE_PROVIDER (PR-10.1)', () => {
   });
 
   test('does not restore next_charge_at after YooKassa 400 once first_post_at was claimed', async () => {
-    mockedDevMode.mockReturnValue(false);
     mockedCreateAttempt.mockResolvedValue(PAYMENT_ROW_ID);
     mockedUnresolvedPost.mockResolvedValue(true);
     mockedQuery.mockImplementation(async (text) => {
@@ -547,7 +515,6 @@ describe('attemptRenewalChargeForSubscription PRE_PROVIDER (PR-10.1)', () => {
   });
 
   test('guarded POST returns needs_review without attach when window expired', async () => {
-    mockedDevMode.mockReturnValue(false);
     mockedQuery.mockImplementation(async (text) => {
       const sql = String(text);
       if (sql.includes('WITH candidate AS')) {
@@ -570,7 +537,6 @@ describe('attemptRenewalChargeForSubscription PRE_PROVIDER (PR-10.1)', () => {
   });
 
   test('skips next_charge_at restore after POST failure when renewal post is unresolved', async () => {
-    mockedDevMode.mockReturnValue(false);
     mockedQuery.mockImplementation(async (text) => {
       const sql = String(text);
       if (sql.includes('WITH candidate AS')) {

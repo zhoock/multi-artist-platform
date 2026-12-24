@@ -36,16 +36,6 @@ jest.mock('../entitlements', () => ({
   getViewerEmailLower: (...args: unknown[]) => getViewerEmailLowerMock(...args),
 }));
 
-jest.mock('../dev-payment-mode', () => ({
-  isDevPaymentModeEnabled: () => false,
-  logDevPaymentAlbumCreate: jest.fn(),
-  extractReturnToFromReturnUrl: jest.fn(),
-}));
-
-jest.mock('../complete-dev-payment', () => ({
-  completeDevAlbumPayment: jest.fn(),
-}));
-
 jest.mock('../album-checkout-resolve', () => ({
   resolveAlbumCheckoutOrder: (...args: unknown[]) => resolveAlbumCheckoutOrderMock(...args),
   CheckoutAlreadyOwnedError: class CheckoutAlreadyOwnedError extends Error {},

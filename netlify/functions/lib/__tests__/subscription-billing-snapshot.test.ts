@@ -62,7 +62,6 @@ describe('buildBillingSnapshot', () => {
   });
 
   test('production runtime: dev-origin subscription cannot resume auto-renew', () => {
-    delete process.env.DEV_PAYMENT_MODE;
     delete process.env.NETLIFY_DEV;
     process.env.NODE_ENV = 'production';
 
@@ -71,7 +70,6 @@ describe('buildBillingSnapshot', () => {
   });
 
   test('production runtime: production-origin subscription can resume auto-renew', () => {
-    delete process.env.DEV_PAYMENT_MODE;
     const snapshot = buildBillingSnapshot(sub({ billingOrigin: 'production' }), { now: NOW });
     expect(snapshot.autoRenewResumeAllowed).toBe(true);
   });

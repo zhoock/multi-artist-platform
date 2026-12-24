@@ -2,7 +2,7 @@
  * Rebind checkout guard: release abandoned pending rows before the open-payment check.
  */
 
-import { beforeEach, describe, expect, jest, test } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, jest, test } from '@jest/globals';
 import type { HandlerEvent } from '@netlify/functions';
 import type { QueryResult } from 'pg';
 
@@ -35,14 +35,8 @@ jest.mock('../subscriptions', () => ({
   getViewerSubscription: jest.fn(),
 }));
 
-jest.mock('../complete-dev-payment', () => ({
-  attachDevSucceededSubscriptionCheckout: jest.fn(),
-}));
-
-jest.mock('../dev-payment-mode', () => ({
-  isDevPaymentModeEnabled: jest.fn(() => true),
-  logDevPaymentSubscriptionCreate: jest.fn(),
-  extractReturnToFromReturnUrl: jest.fn(() => undefined),
+jest.mock('../yookassa-env', () => ({
+  getYooKassaEnvCredentials: jest.fn(() => ({ shopId: 'shop-test', secretKey: 'test_secret' })),
 }));
 
 jest.mock('../subscription-billing', () => {
@@ -62,7 +56,6 @@ jest.mock('../subscription-billing', () => {
 
 import { getUserIdFromEvent } from '../api-helpers';
 import { query } from '../db';
-import { attachDevSucceededSubscriptionCheckout } from '../complete-dev-payment';
 import {
   createPendingSubscriptionPayment,
   findOpenSubscriptionPayment,
@@ -97,14 +90,12 @@ const mockedFindOpen = findOpenSubscriptionPayment as jest.MockedFunction<
 const mockedCreatePending = createPendingSubscriptionPayment as jest.MockedFunction<
   typeof createPendingSubscriptionPayment
 >;
-const mockedAttachDev = attachDevSucceededSubscriptionCheckout as jest.MockedFunction<
-  typeof attachDevSucceededSubscriptionCheckout
->;
 const mockedMarkResumeIntent = markSubscriptionRebindResumeAutoRenewIntent as jest.MockedFunction<
   typeof markSubscriptionRebindResumeAutoRenewIntent
 >;
 
 let payments: FakePayment[] = [];
+const originalFetch = global.fetch;
 
 function fakeQueryResult(rows: Record<string, unknown>[] = []): QueryResult<any> {
   return { rows, rowCount: rows.length, command: '', oid: 0, fields: [] };
@@ -136,8 +127,15 @@ beforeEach(() => {
   mockedGetSubscription.mockResolvedValue({ plan: 'explorer' } as never);
   mockedQuery.mockResolvedValue(fakeQueryResult([{ email: 'zhoock@zhoock.ru' }]));
   mockedCreatePending.mockResolvedValue('new-rebind-id');
-  mockedAttachDev.mockResolvedValue({ paymentId: 'dev-pay-id' });
   (markSubscriptionRebindPaymentMethodEpoch as jest.Mock).mockResolvedValue(undefined);
+  global.fetch = jest.fn(async () => ({
+    ok: true,
+    json: async () => ({
+      id: 'yk-rebind-id',
+      confirmation: { confirmation_url: 'https://yoomoney.ru/checkout/payments/v2/contract' },
+    }),
+    text: async () => '',
+  })) as unknown as typeof fetch;
 
   mockedReleaseAbandoned.mockImplementation(async () => {
     const before = payments.length;
@@ -181,11 +179,12 @@ describe('POST /api/subscription/payment-method/rebind checkout guard', () => {
     expect(JSON.parse(String(response?.body))).toMatchObject({
       success: true,
       data: {
-        paymentId: 'dev-pay-id',
+        paymentId: 'yk-rebind-id',
         subscriptionPaymentId: 'new-rebind-id',
-        devPaymentCompleted: true,
+        confirmationUrl: 'https://yoomoney.ru/checkout/payments/v2/contract',
       },
     });
+    expect(global.fetch).toHaveBeenCalled();
   });
 
   test('still returns 409 for waiting_for_capture with a provider payment', async () => {
@@ -241,4 +240,8 @@ describe('POST /api/subscription/payment-method/rebind resume intent', () => {
     expect(response?.statusCode).toBe(200);
     expect(mockedMarkResumeIntent).not.toHaveBeenCalled();
   });
+});
+
+afterEach(() => {
+  global.fetch = originalFetch;
 });

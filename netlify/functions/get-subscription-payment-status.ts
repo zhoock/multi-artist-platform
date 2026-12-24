@@ -13,18 +13,12 @@ import {
   getUserIdFromEvent,
   unauthorizedFromAuthHeader,
 } from './lib/api-helpers';
-import {
-  isDevMarkedPayment,
-  isDevPaymentModeEnabled,
-  logDevPaymentSubscriptionStatus,
-} from './lib/dev-payment-mode';
+import { isDevMarkedPayment } from './lib/dev-payment-marker';
 import { getYooKassaEnvCredentials } from './lib/yookassa-env';
+import { checkYooKassaSecretMatchesRuntime } from './lib/yookassa-runtime-credentials';
 import { fetchPaymentFromYooKassaApi, metaString } from './lib/yookassa-webhook-verify';
 import { processSubscriptionProviderPaymentForRow } from './lib/subscription-payment-router';
-import {
-  mapDevSubscriptionPaymentToProviderPayment,
-  mapYooKassaPaymentToProviderPayment,
-} from './lib/subscription-provider-payment';
+import { mapYooKassaPaymentToProviderPayment } from './lib/subscription-provider-payment';
 import {
   isRebindSubscriptionPaymentKind,
   processRebindSubscriptionProviderPaymentWithArchive,
@@ -148,73 +142,6 @@ export const handler: Handler = async (event: HandlerEvent) => {
 
   const isRebind = isRebindSubscriptionPaymentKind(owned.kind);
 
-  if (isDevPaymentModeEnabled()) {
-    const devProviderPayment = mapDevSubscriptionPaymentToProviderPayment(owned, paymentId, {
-      devMode: true,
-    });
-    if (devProviderPayment && isDevMarkedPayment(owned.raw_last_event)) {
-      logDevPaymentSubscriptionStatus({
-        subscriptionPaymentId: owned.id,
-        paymentId,
-      });
-
-      try {
-        if (isRebind) {
-          const { paymentMethodUpdated, staleAfterUnlink, archive } =
-            await processRebindSubscriptionProviderPaymentWithArchive(devProviderPayment, userId, {
-              devMode: true,
-            });
-
-          return createSuccessResponse({
-            payment: buildPaymentResponse(devProviderPayment, {
-              productType: PREMIUM_SUBSCRIPTION_PRODUCT_TYPE,
-              userId,
-              plan: owned.plan,
-              kind: owned.kind,
-            }),
-            subscriptionActivated: false,
-            paymentMethodUpdated,
-            staleAfterUnlink,
-            archive,
-          });
-        }
-
-        const { subscriptionActivated, planSlug } = await processSubscriptionProviderPaymentForRow(
-          devProviderPayment,
-          userId,
-          owned.kind,
-          { devMode: true, observabilitySource: 'poll', subscriptionPaymentId: owned.id }
-        );
-
-        logSubscriptionEvent(SUBSCRIPTION_LOG_EVENTS.POLL_PROCESSED, {
-          subscriptionActivated,
-          isRebind: false,
-          planSlug,
-        });
-
-        return createSuccessResponse({
-          payment: buildPaymentResponse(devProviderPayment, {
-            productType: PREMIUM_SUBSCRIPTION_PRODUCT_TYPE,
-            userId,
-            plan: planSlug,
-            kind: owned.kind,
-          }),
-          subscriptionActivated,
-          paymentMethodUpdated: false,
-        });
-      } catch (error) {
-        const statusCode =
-          error && typeof error === 'object' && 'statusCode' in error
-            ? Number((error as { statusCode: number }).statusCode)
-            : 500;
-        return createErrorResponse(
-          statusCode,
-          error instanceof Error ? error.message : 'Failed to process subscription payment'
-        );
-      }
-    }
-  }
-
   const yookassaCreds = getYooKassaEnvCredentials();
   if (!yookassaCreds) {
     return createErrorResponse(
@@ -223,6 +150,13 @@ export const handler: Handler = async (event: HandlerEvent) => {
       undefined,
       { code: 'YOOKASSA_NOT_CONFIGURED' }
     );
+  }
+
+  const runtimeKeyCheck = checkYooKassaSecretMatchesRuntime(yookassaCreds.secretKey);
+  if (!runtimeKeyCheck.ok) {
+    return createErrorResponse(503, runtimeKeyCheck.message, undefined, {
+      code: runtimeKeyCheck.code,
+    });
   }
 
   const apiResult = await fetchPaymentFromYooKassaApi(

@@ -2,12 +2,12 @@
  * Production scheduler eligibility guards (PR-10 integration isolation).
  */
 
-import { isDevPaymentModeEnabled } from './dev-payment-mode';
+import { isLocalBillingRuntime } from './local-billing-runtime';
 import { PR10_E2E_EMAIL_DOMAIN } from './subscription-pr10-e2e-constants';
 
 /** SQL fragment: skip PR-10 integration users on production runtime only. */
 export function sqlExcludePr10E2eIntegrationUsersFilter(): string {
-  if (isDevPaymentModeEnabled()) {
+  if (isLocalBillingRuntime()) {
     return '';
   }
 

@@ -55,6 +55,6 @@
 ## Связанные документы
 
 - [payment-architecture.md](../payment-architecture.md) — альбомные платежи и общая схема ЮKassa
-- [dev-payment-mode.md](../dev-payment-mode.md) — локальный checkout без YooKassa
+- [local-yookassa-payments.md](../local-yookassa-payments.md) — локальный checkout через тестовую ЮKassa
 - [architecture.md](../architecture.md) — FSD и слои проекта
 - [subscription-implementation-status.md](./subscription-implementation-status.md) — статус PR-1…12 и changelog

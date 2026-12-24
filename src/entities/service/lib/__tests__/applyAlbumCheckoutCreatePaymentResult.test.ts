@@ -73,22 +73,6 @@ describe('applyAlbumCheckoutCreatePaymentResult', () => {
     expect(navigateMock).not.toHaveBeenCalled();
   });
 
-  test('redirects dev payment flow to status URL', () => {
-    const outcome = applyAlbumCheckoutCreatePaymentResult(
-      {
-        success: true,
-        devPaymentCompleted: true,
-        orderId: 'order-dev',
-        paymentId: 'pay-dev',
-      },
-      { returnTo: '/ru/albums/rubber-soul', genericError, navigate: navigateMock }
-    );
-
-    expect(outcome).toEqual({ kind: 'redirect' });
-    expect(navigateMock).toHaveBeenCalledWith(expect.stringContaining('/pay/status'));
-    expect(navigateMock).toHaveBeenCalledWith(expect.stringContaining('orderId=order-dev'));
-  });
-
   test('redirects fulfillment recovery to success URL', () => {
     const outcome = applyAlbumCheckoutCreatePaymentResult(
       {

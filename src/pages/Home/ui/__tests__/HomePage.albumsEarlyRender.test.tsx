@@ -1,9 +1,5 @@
 import { describe, test, expect, jest, beforeEach } from '@jest/globals';
 
-jest.mock('@shared/lib/payment/devPaymentMode', () => ({
-  logDevPaymentSubscriptionRedirect: jest.fn(),
-}));
-
 type ArtistPageBuilderStub = {
   isOwner: boolean;
   ownerResolved: boolean;

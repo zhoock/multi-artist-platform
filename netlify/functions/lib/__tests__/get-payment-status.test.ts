@@ -16,12 +16,6 @@ jest.mock('../resolve-album-key', () => ({
   resolveAlbumByKey: (...args: unknown[]) => resolveAlbumByKeyMock(...args),
 }));
 
-jest.mock('../dev-payment-mode', () => ({
-  isDevPaymentModeEnabled: () => false,
-  isDevMarkedPayment: () => false,
-  logDevPaymentAlbumStatus: jest.fn(),
-}));
-
 jest.mock('../../payment-settings', () => ({
   getDecryptedSecretKey: jest.fn().mockResolvedValue({ shopId: 'shop-1', secretKey: 'secret-1' }),
 }));

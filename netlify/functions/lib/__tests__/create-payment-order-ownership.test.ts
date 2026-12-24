@@ -35,16 +35,6 @@ jest.mock('../entitlements', () => ({
   getViewerEmailLower: (...args: unknown[]) => getViewerEmailLowerMock(...args),
 }));
 
-jest.mock('../dev-payment-mode', () => ({
-  isDevPaymentModeEnabled: () => false,
-  logDevPaymentAlbumCreate: jest.fn(),
-  extractReturnToFromReturnUrl: jest.fn(),
-}));
-
-jest.mock('../complete-dev-payment', () => ({
-  completeDevAlbumPayment: jest.fn(),
-}));
-
 jest.mock('../complete-album-payment', () => ({
   applyAlbumPaymentSuccess: jest.fn(),
 }));

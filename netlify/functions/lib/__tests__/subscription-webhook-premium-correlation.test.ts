@@ -53,7 +53,7 @@ jest.mock('../subscription-payment-router', () => ({
   processSubscriptionProviderPaymentForRow: (...args: unknown[]) => mockedProcessForRow(...args),
 }));
 
-jest.mock('../dev-payment-mode', () => ({
+jest.mock('../dev-payment-marker', () => ({
   isDevMarkedPayment: jest.fn(() => false),
 }));
 

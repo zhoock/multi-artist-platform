@@ -90,16 +90,12 @@ describe('support period', () => {
     [
       'production runtime',
       {
-        DEV_PAYMENT_MODE: undefined,
         NODE_ENV: 'production',
         NETLIFY_DEV: 'false',
         CONTEXT: 'production',
       },
     ],
-    [
-      'dev payment mode',
-      { DEV_PAYMENT_MODE: 'true', NODE_ENV: 'development', NETLIFY_DEV: 'true', CONTEXT: 'dev' },
-    ],
+    ['local billing runtime', { NODE_ENV: 'development', NETLIFY_DEV: 'true', CONTEXT: 'dev' }],
   ])('computeSupportExpiresAt adds SUPPORT_PERIOD_MS on %s', (_label, env) => {
     for (const [key, value] of Object.entries(env)) {
       if (value === undefined) delete process.env[key];
@@ -248,7 +244,6 @@ describe('fulfillSubscriptionPayment', () => {
   });
 
   test('creates new subscription with catalog plan and slots', async () => {
-    delete process.env.DEV_PAYMENT_MODE;
     process.env.CONTEXT = 'production';
     process.env.NODE_ENV = 'production';
     const startedAt = new Date('2026-06-20T12:00:00.000Z');
@@ -432,19 +427,18 @@ describe('fulfillSubscriptionPayment', () => {
   });
 
   test.each([
-    ['dev', 'production runtime', undefined],
-    ['production', 'production runtime', undefined],
-    ['dev', 'dev payment mode', 'true'],
-    ['production', 'dev payment mode', 'true'],
+    ['dev', 'production runtime', false],
+    ['production', 'production runtime', false],
+    ['dev', 'local billing runtime', true],
+    ['production', 'local billing runtime', true],
   ])(
     'resubscribe of an expired %s-origin row on %s uses SUPPORT_PERIOD_MS',
-    async (rowOrigin, _runtime, devPaymentMode) => {
-      if (devPaymentMode) {
-        process.env.DEV_PAYMENT_MODE = devPaymentMode;
+    async (rowOrigin, _runtime, localRuntime) => {
+      if (localRuntime) {
         process.env.NETLIFY_DEV = 'true';
         process.env.NODE_ENV = 'development';
+        process.env.CONTEXT = 'dev';
       } else {
-        delete process.env.DEV_PAYMENT_MODE;
         process.env.NODE_ENV = 'production';
         process.env.NETLIFY_DEV = 'false';
         process.env.CONTEXT = 'production';
@@ -469,7 +463,7 @@ describe('fulfillSubscriptionPayment', () => {
               status: 'active',
               plan: 'archivist',
               slots_limit: PLAN_CATALOG.archivist.slotsLimit,
-              billing_origin: devPaymentMode ? 'dev' : 'production',
+              billing_origin: localRuntime ? 'dev' : 'production',
               expires_at: expiresAt,
             }),
           ])
@@ -483,7 +477,7 @@ describe('fulfillSubscriptionPayment', () => {
 
       const params = mockedQuery.mock.calls[1]?.[1];
       expect(params?.[6]).toEqual(expiresAt);
-      expect(params?.[7]).toBe(devPaymentMode ? 'dev' : 'production');
+      expect(params?.[7]).toBe(localRuntime ? 'dev' : 'production');
     }
   );
 

@@ -2,7 +2,6 @@
  * PR-3b — Reconcile unresolved renewal attempts before new charge selection.
  */
 
-import { isDevPaymentModeEnabled } from './dev-payment-mode';
 import {
   attachProviderPaymentId,
   claimRenewalFirstPostAt,
@@ -35,6 +34,7 @@ import {
 import { assessRenewalFrozenPaymentProtocol } from './subscription-renewal-db-integrity';
 import type { RenewalYookassaCreatePayload } from './subscription-renewal-post-payload';
 import { getYooKassaEnvCredentials } from './yookassa-env';
+import { checkYooKassaSecretMatchesRuntime } from './yookassa-runtime-credentials';
 import {
   fetchPaymentFromYooKassaApi,
   type YooKassaPaymentApiShape,
@@ -78,6 +78,10 @@ async function createYooKassaRenewalPayment(params: {
   const yookassaCreds = getYooKassaEnvCredentials();
   if (!yookassaCreds) {
     throw new Error('YooKassa is not configured');
+  }
+  const runtimeKeyCheck = checkYooKassaSecretMatchesRuntime(yookassaCreds.secretKey);
+  if (!runtimeKeyCheck.ok) {
+    throw new Error(runtimeKeyCheck.message);
   }
 
   const apiUrl = process.env.YOOKASSA_API_URL || 'https://api.yookassa.ru/v3/payments';
@@ -333,6 +337,9 @@ async function fetchAndSyncProviderPayment(
   if (!yookassaCreds) {
     return 'skipped_no_credentials';
   }
+  if (!checkYooKassaSecretMatchesRuntime(yookassaCreds.secretKey).ok) {
+    return 'skipped_no_credentials';
+  }
 
   const apiResult = await fetchPaymentFromYooKassaApi(
     providerPaymentId,
@@ -357,12 +364,11 @@ export async function reconcileOneRenewalAttempt(
   attempt: RenewalAttemptReconcileRow,
   now: Date = new Date()
 ): Promise<RenewalReconcileAttemptOutcome> {
-  if (isDevPaymentModeEnabled()) {
-    return 'skipped_dev';
-  }
-
   const yookassaCreds = getYooKassaEnvCredentials();
   if (!yookassaCreds) {
+    return 'skipped_no_credentials';
+  }
+  if (!checkYooKassaSecretMatchesRuntime(yookassaCreds.secretKey).ok) {
     return 'skipped_no_credentials';
   }
 

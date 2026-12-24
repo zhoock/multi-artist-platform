@@ -59,7 +59,7 @@ Optional: `SUBSCRIPTION_RENEWAL_TICK_URL` if callback URL differs from default.
 
 ## §4 Controlled LIVE test (test subscription only)
 
-**Payment:** site has `DEV_PAYMENT_MODE=true` → renewals are synthetic unless you turn it off and use YooKassa test shop (`YOOKASSA_SHOP_ID` prefix documented in audit). Do not enable real YooKassa live shop.
+**Payment:** use the YooKassa test shop (`YOOKASSA_SECRET_KEY` with `test_` prefix). Do not enable a live YooKassa shop on the test site.
 
 1. Set `SUBSCRIPTION_QSTASH_TICK_LIVE=true` → redeploy.
 2. Create autorenew test sub; wait for `next_charge_at`.

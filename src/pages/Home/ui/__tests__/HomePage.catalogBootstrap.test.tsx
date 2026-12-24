@@ -1,9 +1,5 @@
 import { describe, test, expect, jest, beforeEach } from '@jest/globals';
 
-jest.mock('@shared/lib/payment/devPaymentMode', () => ({
-  logDevPaymentSubscriptionRedirect: jest.fn(),
-}));
-
 const mockFetchArtistAlbumCatalog = jest.fn((arg: unknown) => ({
   type: 'artistAlbumCatalog/fetch/pending',
   meta: { arg },

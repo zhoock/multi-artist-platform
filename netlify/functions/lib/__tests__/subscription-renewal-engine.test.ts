@@ -195,7 +195,6 @@ describe('previewRenewalCycle', () => {
 
 describe('listChargeReadySubscriptionIds billing_origin filter', () => {
   test('includes runtime billing_origin SQL fragment', async () => {
-    process.env.DEV_PAYMENT_MODE = 'true';
     process.env.NETLIFY_DEV = 'true';
     process.env.NODE_ENV = 'test';
 
@@ -209,7 +208,6 @@ describe('listChargeReadySubscriptionIds billing_origin filter', () => {
   });
 
   test('excludes PR-10 e2e users on production runtime', async () => {
-    delete process.env.DEV_PAYMENT_MODE;
     process.env.NODE_ENV = 'production';
     process.env.CONTEXT = 'production';
 

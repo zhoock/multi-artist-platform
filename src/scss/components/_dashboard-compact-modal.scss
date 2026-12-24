@@ -59,15 +59,6 @@ dialog {
       @include map-modal-header-close;
     }
 
-    &__body {
-      display: flex;
-      flex-direction: column;
-      gap: var(--ms-0);
-      flex: 1;
-      padding: var(--ms-1) var(--ms-2);
-      overflow-y: auto;
-    }
-
     &__message {
       margin: 0;
       color: var(--dashboard-text-primary);
@@ -80,6 +71,33 @@ dialog {
       color: var(--dashboard-text-secondary);
       font-size: var(--dashboard-font-size);
       line-height: 1.45;
+    }
+
+    &__body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ms-0);
+      flex: 1;
+      padding: var(--ms-1) var(--ms-2);
+      overflow-y: auto;
+
+      img {
+        flex-shrink: 0;
+        inline-size: 2.5rem;
+        block-size: 2.5rem;
+        margin: 0;
+        object-fit: cover;
+        border-radius: var(--ms-01);
+      }
+
+      .dashboard-compact-modal__title-row {
+        flex: 0 0 auto;
+      }
+
+      .dashboard-compact-modal__title-row .dashboard-compact-modal__message {
+        flex: 1;
+        min-width: 0;
+      }
     }
 
     &__hint {

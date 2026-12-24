@@ -1,9 +1,5 @@
 import type { CreatePaymentResponse } from '@shared/api/payment';
-import {
-  buildAlbumPaymentDevStatusUrl,
-  buildAlbumPaymentSuccessUrl,
-} from '@shared/lib/internalAppUrls';
-import { logDevPaymentAlbumRedirect } from '@shared/lib/payment/devPaymentMode';
+import { buildAlbumPaymentSuccessUrl } from '@shared/lib/internalAppUrls';
 import type { CheckoutStatusTokenParams } from '@shared/lib/payment/checkoutStatusTokenParams';
 
 export type AlbumCheckoutRedirectOutcome =
@@ -75,27 +71,9 @@ export function applyAlbumCheckoutCreatePaymentResult(
   const releaseUi = context.releaseUiBeforeNavigate;
   const checkoutToken = readCheckoutStatusToken(result);
 
-  if (result.devPaymentCompleted || result.fulfillmentRecovered) {
+  if (result.fulfillmentRecovered) {
     if (!result.orderId?.trim()) {
       return { kind: 'error', message: context.genericError };
-    }
-
-    if (result.devPaymentCompleted) {
-      const statusUrl = buildAlbumPaymentDevStatusUrl({
-        orderId: result.orderId,
-        returnTo: context.returnTo,
-        statusToken: result.statusToken,
-        statusTokenExpiresAt: result.statusTokenExpiresAt,
-      });
-      logDevPaymentAlbumRedirect({
-        orderId: result.orderId,
-        paymentId: result.paymentId,
-        redirectUrl: (() => {
-          const parsed = new URL(statusUrl);
-          return `${parsed.pathname}${parsed.search}`;
-        })(),
-      });
-      return redirectTo(statusUrl, navigate, releaseUi);
     }
 
     return redirectTo(

@@ -43,13 +43,29 @@ export function resolveYooKassaReturnUrl(options: ResolveYooKassaReturnUrlOption
     for (const [key, value] of Object.entries(queryParams)) {
       urlObject.searchParams.set(key, value);
     }
-    return urlObject.toString();
+    return alignReturnUrlToRefererOrigin(urlObject, refererOrigin).toString();
   } catch {
     const fallbackUrl = new URL(platformFallback);
     for (const [key, value] of Object.entries(queryParams)) {
       fallbackUrl.searchParams.set(key, value);
     }
-    return fallbackUrl.toString();
+    return alignReturnUrlToRefererOrigin(fallbackUrl, refererOrigin).toString();
+  }
+}
+
+/** Keep YooKassa return on the origin that started checkout so auth storage survives. */
+function alignReturnUrlToRefererOrigin(urlObject: URL, refererOrigin?: string | null): URL {
+  const referer = refererOrigin?.trim();
+  if (!referer) {
+    return urlObject;
+  }
+  try {
+    const refererUrl = new URL(referer);
+    urlObject.protocol = refererUrl.protocol;
+    urlObject.host = refererUrl.host;
+    return urlObject;
+  } catch {
+    return urlObject;
   }
 }
 

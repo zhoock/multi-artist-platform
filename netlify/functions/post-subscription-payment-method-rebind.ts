@@ -14,12 +14,6 @@ import {
   unauthorizedFromAuthHeader,
 } from './lib/api-helpers';
 import { query } from './lib/db';
-import { attachDevSucceededSubscriptionCheckout } from './lib/complete-dev-payment';
-import {
-  extractReturnToFromReturnUrl,
-  isDevPaymentModeEnabled,
-  logDevPaymentSubscriptionCreate,
-} from './lib/dev-payment-mode';
 import {
   attachProviderPaymentId,
   createPendingSubscriptionPayment,
@@ -38,6 +32,7 @@ import {
 } from './lib/subscription-yookassa';
 import { getViewerSubscription } from './lib/subscriptions';
 import { getYooKassaEnvCredentials } from './lib/yookassa-env';
+import { checkYooKassaSecretMatchesRuntime } from './lib/yookassa-runtime-credentials';
 import { resolveSubscriptionPaymentReturnUrl } from './lib/yookassa-return-url';
 
 dns.setDefaultResultOrder('ipv4first');
@@ -162,22 +157,6 @@ export const handler: Handler = async (event: HandlerEvent) => {
     }
   }
 
-  if (isDevPaymentModeEnabled()) {
-    const { paymentId } = await attachDevSucceededSubscriptionCheckout({ subscriptionPaymentId });
-
-    logDevPaymentSubscriptionCreate({
-      subscriptionPaymentId,
-      paymentId,
-      returnTo: extractReturnToFromReturnUrl(body.returnUrl),
-    });
-
-    return createSuccessResponse({
-      paymentId,
-      subscriptionPaymentId,
-      devPaymentCompleted: true,
-    });
-  }
-
   const returnUrl = resolveSubscriptionPaymentReturnUrl({
     requestedUrl: body.returnUrl,
     refererOrigin,
@@ -192,6 +171,13 @@ export const handler: Handler = async (event: HandlerEvent) => {
       undefined,
       { code: 'YOOKASSA_NOT_CONFIGURED' }
     );
+  }
+
+  const runtimeKeyCheck = checkYooKassaSecretMatchesRuntime(yookassaCreds.secretKey);
+  if (!runtimeKeyCheck.ok) {
+    return createErrorResponse(503, runtimeKeyCheck.message, undefined, {
+      code: runtimeKeyCheck.code,
+    });
   }
 
   const amountValue = getRebindAmountRub().toFixed(2);

@@ -1,6 +1,6 @@
 /**
  * test-email is dev-only. Fail closed on production deploys and production Node
- * without Netlify Dev (mirrors dev-payment-mode gates, inverted default).
+ * without Netlify Dev.
  */
 
 export function isTestEmailEndpointEnabled(): boolean {

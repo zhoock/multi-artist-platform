@@ -90,7 +90,6 @@ beforeEach(() => {
 
 describe('processSubscriptionProviderPaymentForRow billing_origin guard', () => {
   test('dev runtime skips production subscription renewal (production → dev)', async () => {
-    process.env.DEV_PAYMENT_MODE = 'true';
     mockedGetSubscription.mockResolvedValue({
       id: 'sub-1',
       userId: USER_ID,
@@ -122,7 +121,9 @@ describe('processSubscriptionProviderPaymentForRow billing_origin guard', () => 
   });
 
   test('production runtime skips dev subscription initial (dev → production)', async () => {
-    delete process.env.DEV_PAYMENT_MODE;
+    delete process.env.NETLIFY_DEV;
+    process.env.NODE_ENV = 'production';
+    process.env.CONTEXT = 'production';
     mockedGetSubscription.mockResolvedValue({
       id: 'sub-dev',
       userId: USER_ID,
@@ -158,7 +159,6 @@ describe('processSubscriptionProviderPaymentForRow billing_origin guard', () => 
   });
 
   test('production runtime fulfills initial checkout after a dev-origin period ends', async () => {
-    delete process.env.DEV_PAYMENT_MODE;
     process.env.NODE_ENV = 'production';
     process.env.CONTEXT = 'production';
     mockedGetSubscription.mockResolvedValue({
@@ -202,7 +202,6 @@ describe('processSubscriptionProviderPaymentForRow billing_origin guard', () => 
   });
 
   test('production runtime still skips dev-marked and renewal payments for an ended dev subscription', async () => {
-    delete process.env.DEV_PAYMENT_MODE;
     process.env.NODE_ENV = 'production';
     process.env.CONTEXT = 'production';
     mockedGetSubscription.mockResolvedValue({
@@ -244,7 +243,6 @@ describe('processSubscriptionProviderPaymentForRow billing_origin guard', () => 
   });
 
   test('production runtime fulfills YooKassa test initial on active dev-origin subscription', async () => {
-    delete process.env.DEV_PAYMENT_MODE;
     process.env.NODE_ENV = 'production';
     process.env.CONTEXT = 'production';
     mockedGetSubscription.mockResolvedValue({
@@ -293,7 +291,6 @@ describe('processSubscriptionProviderPaymentForRow billing_origin guard', () => 
   });
 
   test('production runtime fulfills rebind for a dev-origin subscription', async () => {
-    delete process.env.DEV_PAYMENT_MODE;
     process.env.NODE_ENV = 'production';
     process.env.CONTEXT = 'production';
     mockedGetSubscription.mockResolvedValue({

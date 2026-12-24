@@ -14,10 +14,6 @@ jest.mock('../db', () => ({
   withTransaction: jest.fn(),
 }));
 
-jest.mock('../dev-payment-mode', () => ({
-  isDevPaymentModeEnabled: jest.fn(() => false),
-}));
-
 jest.mock('../subscription-feature-flag', () => ({
   isSubscriptionAutoRenewEnabled: jest.fn(() => true),
 }));
@@ -49,7 +45,6 @@ jest.mock('../subscription-payment-router', () => ({
   processSubscriptionProviderPaymentForRow: mockedProcessForRow,
 }));
 
-import { isDevPaymentModeEnabled } from '../dev-payment-mode';
 import {
   acquireRenewalAttemptDispatchLease,
   attachRenewalProviderPaymentIdWithFence,
@@ -114,7 +109,6 @@ beforeEach(() => {
     alreadyFulfilled: false,
     planSlug: 'explorer',
   });
-  (isDevPaymentModeEnabled as jest.Mock).mockReturnValue(false);
   (acquireRenewalAttemptDispatchLease as jest.Mock).mockReset();
   (attachRenewalProviderPaymentIdWithFence as jest.Mock).mockReset();
   (releaseRenewalAttemptDispatchLease as jest.Mock).mockReset();
@@ -631,8 +625,6 @@ describe('runRenewalCycle integrates reconciliation (PR-3b)', () => {
       }
       return fakeQueryResult([]);
     });
-
-    (isDevPaymentModeEnabled as jest.Mock).mockReturnValue(true);
 
     await runRenewalCycle(new Date('2026-08-11T12:00:00.000Z'));
 

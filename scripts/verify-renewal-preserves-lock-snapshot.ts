@@ -13,7 +13,6 @@ config({ path: resolve(process.cwd(), '.env') });
 process.env.NETLIFY_DEV = 'true';
 process.env.NODE_ENV = 'development';
 process.env.CONTEXT = 'dev';
-process.env.DEV_PAYMENT_MODE = 'true';
 process.env.SUBSCRIPTION_AUTO_RENEW_ENABLED = 'true';
 
 async function main(): Promise<void> {

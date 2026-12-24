@@ -18,24 +18,10 @@ import {
 } from '../lib/premiumSuccessModalStorage';
 import { resolveCheckoutArtistCard, type CheckoutArtistCard } from '../lib/resolveCheckoutArtist';
 import { LocalModal } from '@shared/ui/localModal';
-import { ModalCloseIcon } from '@shared/ui/icons/ModalCloseIcon';
+import { DashboardButton } from '@shared/ui/dashboard';
+import { ModalCloseButton } from '@shared/ui/modal';
 
-import './premiumSuccessModal.scss';
-
-function IconPremiumSuccess({ className }: { className?: string }) {
-  return (
-    <svg className={className} width={48} height={48} viewBox="0 0 48 48" fill="none" aria-hidden>
-      <circle cx="24" cy="24" r="22" stroke="currentColor" strokeWidth="2" />
-      <path
-        d="M15 24.5l6 6 12-13"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
+import '@shared/ui/alertModal/style.scss';
 
 type Props = {
   dialogRef: RefObject<HTMLDialogElement | null>;
@@ -82,8 +68,6 @@ export function PremiumSuccessModalView({ dialogRef, open, onClose }: Props) {
   const goArchiveLabel =
     ui?.buttons?.premiumSuccessGoToArchive ??
     (lang === 'en' ? 'Open Collection' : 'Открыть коллекцию');
-  const maybeLaterLabel =
-    ui?.buttons?.premiumSuccessMaybeLater ?? (lang === 'en' ? 'Maybe later' : 'Позже');
   const closeLabel = ui?.buttons?.articleLockedDialogClose ?? (lang === 'en' ? 'Close' : 'Закрыть');
 
   const dismiss = useCallback(() => {
@@ -143,82 +127,81 @@ export function PremiumSuccessModalView({ dialogRef, open, onClose }: Props) {
     <LocalModal
       dialogRef={dialogRef}
       isOpen={open}
-      className="premium-success-modal"
       aria-labelledby="premium-success-modal-title"
       onClose={dismiss}
     >
-      <div className="premium-success-modal__panel">
-        <header className="premium-success-modal__header">
-          <button
-            type="button"
-            className="premium-success-modal__close"
-            aria-label={closeLabel}
-            onClick={dismiss}
-          >
-            <ModalCloseIcon />
-          </button>
-        </header>
+      <div className="dashboard-compact-modal">
+        <div className="dashboard-compact-modal__card">
+          <header className="dashboard-compact-modal__header">
+            <div className="dashboard-compact-modal__title-row">
+              <h2 id="premium-success-modal-title" className="dashboard-compact-modal__title">
+                {title}
+              </h2>
+            </div>
+            <ModalCloseButton
+              className="dashboard-compact-modal__close"
+              aria-label={closeLabel}
+              onClick={dismiss}
+            />
+          </header>
 
-        <div className="premium-success-modal__body">
-          <div className="premium-success-modal__icon-wrap">
-            <IconPremiumSuccess className="premium-success-modal__icon" />
-          </div>
+          <div className="dashboard-compact-modal__body">
+            {planLabel ? (
+              <p className="dashboard-compact-modal__message--secondary">{planLabel}</p>
+            ) : null}
+            <p className="dashboard-compact-modal__message">{subtitle}</p>
 
-          <h2 id="premium-success-modal-title" className="premium-success-modal__title">
-            {title}
-          </h2>
-          {planLabel ? <p className="premium-success-modal__plan">{planLabel}</p> : null}
-          <p className="premium-success-modal__subtitle">{subtitle}</p>
-
-          {artist ? (
-            <div className="premium-success-modal__artist">
-              <div className="premium-success-modal__artist-cover">
+            {artist ? (
+              <div className="dashboard-compact-modal__title-row">
                 {artist.cover ? (
-                  <img src={artist.cover} alt="" loading="lazy" decoding="async" />
+                  <img
+                    src={artist.cover}
+                    alt=""
+                    width={40}
+                    height={40}
+                    loading="lazy"
+                    decoding="async"
+                  />
                 ) : (
-                  <span className="premium-success-modal__artist-cover-fallback" aria-hidden>
-                    {artist.name.charAt(0).toUpperCase()}
-                  </span>
+                  <span aria-hidden>{artist.name.charAt(0).toUpperCase()}</span>
+                )}
+                <p className="dashboard-compact-modal__message">
+                  {artist.name}
+                  {artist.genreLabel ? ` · ${artist.genreLabel}` : ''}
+                </p>
+                {artistInArchive ? (
+                  <span aria-live="polite">✓</span>
+                ) : (
+                  <DashboardButton
+                    type="button"
+                    variant="outline"
+                    disabled={adding || !isPremium}
+                    loading={adding}
+                    onClick={() => void handleAdd()}
+                  >
+                    + {addLabel}
+                  </DashboardButton>
                 )}
               </div>
-              <div className="premium-success-modal__artist-meta">
-                <span className="premium-success-modal__artist-name">{artist.name}</span>
-                <span className="premium-success-modal__artist-genre">{artist.genreLabel}</span>
-              </div>
-              {artistInArchive ? (
-                <span className="premium-success-modal__artist-added" aria-live="polite">
-                  ✓
-                </span>
-              ) : (
-                <button
-                  type="button"
-                  className="premium-success-modal__artist-add"
-                  disabled={adding || !isPremium}
-                  aria-busy={adding}
-                  onClick={() => void handleAdd()}
-                >
-                  + {addLabel}
-                </button>
-              )}
-            </div>
-          ) : null}
+            ) : null}
 
-          {addError ? (
-            <p className="premium-success-modal__error" role="alert">
-              {addError}
-            </p>
-          ) : null}
+            {addError ? (
+              <p className="dashboard-compact-modal__message" role="alert">
+                {addError}
+              </p>
+            ) : null}
 
-          <p className="premium-success-modal__slots-hint">{slotsHint}</p>
-
-          <div className="premium-success-modal__actions">
-            <button type="button" className="premium-success-modal__cta" onClick={handleGoArchive}>
-              {goArchiveLabel}
-            </button>
-            <button type="button" className="premium-success-modal__secondary" onClick={dismiss}>
-              {maybeLaterLabel}
-            </button>
+            <p className="dashboard-compact-modal__message--secondary">{slotsHint}</p>
           </div>
+
+          <footer className="dashboard-modal-footer dashboard-compact-modal__footer">
+            <DashboardButton type="button" variant="outline" onClick={dismiss}>
+              {closeLabel}
+            </DashboardButton>
+            <DashboardButton type="button" variant="primary" onClick={handleGoArchive}>
+              {goArchiveLabel}
+            </DashboardButton>
+          </footer>
         </div>
       </div>
     </LocalModal>

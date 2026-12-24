@@ -33,12 +33,8 @@
 
 import type { Handler, HandlerEvent, HandlerContext } from '@netlify/functions';
 import { applyAlbumPaymentSuccess } from './lib/complete-album-payment';
-import {
-  isDevMarkedPayment,
-  isDevPaymentModeEnabled,
-  logDevPaymentAlbumStatus,
-} from './lib/dev-payment-mode';
 import { query } from './lib/db';
+import { checkYooKassaSecretMatchesRuntime } from './lib/yookassa-runtime-credentials';
 import {
   createOrderStatusAccessDeniedResponse,
   verifyOrderStatusAccess,
@@ -205,59 +201,6 @@ async function getYooKassaCredentialsForOrder(orderId: string): Promise<{
   };
 }
 
-async function buildDevPaymentStatusFromDb(
-  resolvedOrderId: string,
-  paymentId: string
-): Promise<YooKassaPaymentStatus | null> {
-  const paymentRow = await query<{
-    provider_payment_id: string;
-    status: string;
-    amount: string;
-    currency: string;
-    raw_last_event: unknown;
-  }>(
-    `SELECT provider_payment_id, status, amount, currency, raw_last_event
-     FROM payments
-     WHERE order_id = $1 AND provider = 'yookassa' AND provider_payment_id = $2
-     LIMIT 1`,
-    [resolvedOrderId, paymentId]
-  );
-
-  const row = paymentRow.rows[0];
-  if (!row || !isDevMarkedPayment(row.raw_last_event)) {
-    return null;
-  }
-
-  const orderMeta = await query<{ album_id: string; customer_email: string }>(
-    'SELECT album_id, customer_email FROM orders WHERE id = $1',
-    [resolvedOrderId]
-  );
-  const order = orderMeta.rows[0];
-
-  const status =
-    row.status === 'succeeded' ||
-    row.status === 'canceled' ||
-    row.status === 'pending' ||
-    row.status === 'waiting_for_capture'
-      ? row.status
-      : 'succeeded';
-
-  return {
-    id: row.provider_payment_id,
-    status,
-    paid: status === 'succeeded',
-    amount: {
-      value: String(row.amount),
-      currency: row.currency || 'RUB',
-    },
-    metadata: {
-      orderId: resolvedOrderId,
-      albumId: order?.album_id,
-      customerEmail: order?.customer_email,
-    },
-  };
-}
-
 export const handler: Handler = async (
   event: HandlerEvent,
   context: HandlerContext
@@ -398,38 +341,6 @@ export const handler: Handler = async (
       };
     }
 
-    if (isDevPaymentModeEnabled()) {
-      const devPaymentStatus = await buildDevPaymentStatusFromDb(resolvedOrderId, actualPaymentId);
-      if (devPaymentStatus) {
-        logDevPaymentAlbumStatus({
-          orderId: resolvedOrderId,
-          paymentId: actualPaymentId,
-        });
-        const orderUpdated = await applyAlbumPaymentSuccess(devPaymentStatus);
-        const album = await resolvePurchasedAlbumForResponse(
-          resolvedOrderId,
-          devPaymentStatus.metadata
-        );
-
-        return {
-          statusCode: 200,
-          headers,
-          body: JSON.stringify({
-            success: true,
-            payment: {
-              id: devPaymentStatus.id,
-              status: devPaymentStatus.status,
-              paid: devPaymentStatus.paid,
-              amount: devPaymentStatus.amount,
-              metadata: devPaymentStatus.metadata,
-            },
-            orderUpdated,
-            ...(album ? { album } : {}),
-          } as PaymentStatusResponse),
-        };
-      }
-    }
-
     const credentials = await getYooKassaCredentialsForOrder(resolvedOrderId);
     if (!credentials) {
       return {
@@ -440,6 +351,19 @@ export const handler: Handler = async (
           error: 'seller_payment_not_configured',
           message:
             'This artist has not connected YooKassa or payments are disabled. Payment status is unavailable.',
+        } as PaymentStatusResponse),
+      };
+    }
+
+    const runtimeKeyCheck = checkYooKassaSecretMatchesRuntime(credentials.secretKey);
+    if (!runtimeKeyCheck.ok) {
+      return {
+        statusCode: 503,
+        headers,
+        body: JSON.stringify({
+          success: false,
+          error: runtimeKeyCheck.code,
+          message: runtimeKeyCheck.message,
         } as PaymentStatusResponse),
       };
     }

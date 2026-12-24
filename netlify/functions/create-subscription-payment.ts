@@ -15,17 +15,12 @@ import {
 } from './lib/api-helpers';
 import { query } from './lib/db';
 import { getYooKassaEnvCredentials } from './lib/yookassa-env';
+import { checkYooKassaSecretMatchesRuntime } from './lib/yookassa-runtime-credentials';
 import { resolveSubscriptionPaymentReturnUrl } from './lib/yookassa-return-url';
-import { attachDevSucceededSubscriptionCheckout } from './lib/complete-dev-payment';
 import {
   buildInitialSubscriptionPaymentPayload,
   buildUpgradeSubscriptionPaymentPayload,
 } from './lib/subscription-yookassa';
-import {
-  isDevPaymentModeEnabled,
-  logDevPaymentSubscriptionCreate,
-  extractReturnToFromReturnUrl,
-} from './lib/dev-payment-mode';
 import {
   attachProviderPaymentId,
   createPendingSubscriptionPayment,
@@ -191,22 +186,6 @@ export const handler: Handler = async (event: HandlerEvent) => {
     }
   }
 
-  if (isDevPaymentModeEnabled()) {
-    const { paymentId } = await attachDevSucceededSubscriptionCheckout({ subscriptionPaymentId });
-
-    logDevPaymentSubscriptionCreate({
-      subscriptionPaymentId,
-      paymentId,
-      returnTo: extractReturnToFromReturnUrl(body.returnUrl),
-    });
-
-    return createSuccessResponse({
-      paymentId,
-      subscriptionPaymentId,
-      devPaymentCompleted: true,
-    });
-  }
-
   const returnUrl = resolveSubscriptionPaymentReturnUrl({
     requestedUrl: body.returnUrl,
     refererOrigin,
@@ -221,6 +200,13 @@ export const handler: Handler = async (event: HandlerEvent) => {
       undefined,
       { code: 'YOOKASSA_NOT_CONFIGURED' }
     );
+  }
+
+  const runtimeKeyCheck = checkYooKassaSecretMatchesRuntime(yookassaCreds.secretKey);
+  if (!runtimeKeyCheck.ok) {
+    return createErrorResponse(503, runtimeKeyCheck.message, undefined, {
+      code: runtimeKeyCheck.code,
+    });
   }
 
   const amountValue = getPlanAmountRub(planSlug).toFixed(2);

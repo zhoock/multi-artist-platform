@@ -21,7 +21,7 @@ const ENTRY_POINTS: Record<string, { calls: string[]; guards: string }> = {
   'scripts/dev-subscription-scheduler-tick.ts': {
     calls: ['runLocalRenewalCycleTick'],
     guards:
-      'npm run dev:scheduler: exits on remote DATABASE_URL (getLocalSchedulerDatabaseBlockReason) and isLocalRenewalSchedulerEnabled(); bootstraps DEV_PAYMENT_MODE=true only if unset',
+      'npm run dev:scheduler: exits on remote DATABASE_URL (getLocalSchedulerDatabaseBlockReason) and isLocalRenewalSchedulerEnabled(); bootstraps NETLIFY_DEV=true only if unset',
   },
   'netlify/functions/lib/subscription-renewal-engine.ts': {
     calls: ['attemptRenewalChargeForSubscription'],
@@ -40,12 +40,12 @@ const ENTRY_POINTS: Record<string, { calls: string[]; guards: string }> = {
   'scripts/seed-autorenew-ui-proof.ts': {
     calls: ['attemptRenewalChargeForSubscription'],
     guards:
-      'assertLocalDatabaseForScript() first in main() — no override flag; forces DEV_PAYMENT_MODE=true (synthetic, no YooKassa)',
+      'assertLocalDatabaseForScript() first in main() — no override flag; isolated synthetic checkout for script verification only',
   },
   'scripts/verify-autorenew-cycle.ts': {
     calls: ['attemptRenewalChargeForSubscription'],
     guards:
-      'assertLocalDatabaseForScript() first in main() — no override flag; forces DEV_PAYMENT_MODE=true (synthetic, no YooKassa)',
+      'assertLocalDatabaseForScript() first in main() — no override flag; isolated synthetic checkout for script verification only',
   },
 };
 
