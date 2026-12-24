@@ -79,6 +79,17 @@ const createTestStore = () => {
         lastUpdated: null,
       }),
       help: () => createEmptyHelpState(),
+      concerts: () => ({
+        status: 'idle' as const,
+        error: null,
+        data: [],
+        lastPublicArtistSlug: null,
+        dashboard: {
+          status: 'idle' as const,
+          error: null,
+          data: [],
+        },
+      }),
       trackLyrics: trackLyricsReducer,
     },
   });

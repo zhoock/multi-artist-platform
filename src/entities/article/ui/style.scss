@@ -307,9 +307,22 @@
       pointer-events: none;
     }
 
-    h3,
+    h3 {
+      margin: 0;
+      color: var(--text-color);
+      font-family: var(--base-font-family, arial, sans-serif);
+      font-size: clamp(0.82rem, 2vw, 0.94rem);
+      font-weight: 600;
+      line-height: 1.25;
+      text-transform: none;
+    }
+
     p {
       margin: 0;
+      color: rgb(255 255 255 / 82%);
+      font-size: clamp(0.7rem, 1.8vw, 0.8rem);
+      line-height: 1.35;
+      max-width: 17rem;
     }
   }
 

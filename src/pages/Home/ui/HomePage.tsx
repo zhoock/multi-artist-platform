@@ -16,6 +16,7 @@ import { useRedirectHomeAfterOwnAccountDeleted } from '@shared/lib/hooks/useRedi
 import { shouldUsePublicArtistCatalogInRedux } from '@shared/lib/dashboardModalBackground';
 import {
   bootstrapPublicArtistArticlesCatalog,
+  bootstrapPublicArtistConcertsCatalog,
   bootstrapPublicArtistPageSurfaces,
 } from '@shared/lib/bootstrapPublicArtistPageSurfaces';
 import { fetchDashboardAlbums } from '@entities/album';
@@ -41,10 +42,15 @@ import { AboutSection } from './AboutSection';
 import { ArtistSocialLinksSection } from './ArtistSocialLinksSection';
 import { AlbumsSection } from './AlbumsSection';
 import { ArticlesSection } from './ArticlesSection';
+import { ConcertsSection } from './ConcertsSection';
 import { ArtistOnboarding } from './ArtistOnboarding';
 import { ArtistOnboardingSkeleton } from './ArtistOnboardingSkeleton';
 import { ArtistPageUnderConstruction } from './ArtistPageUnderConstruction';
-import { ArtistPageSkeletonArticles, ArtistPageSkeletonMain } from './ArtistPageSkeleton';
+import {
+  ArtistPageSkeletonArticles,
+  ArtistPageSkeletonConcerts,
+  ArtistPageSkeletonMain,
+} from './ArtistPageSkeleton';
 import { ArtistHubHeadline } from './ArtistHubHeadline';
 import { ScrollToExploreHint } from './ScrollToExploreHint';
 import { UNIVERSE_SCENE_OVERLAY_ATTR } from '@shared/lib/universeSceneOverlay';
@@ -200,6 +206,7 @@ export function HomePage() {
     const cancelSchedule = scheduleAfterPostPaint(() => {
       if (cancelled) return;
       bootstrapPublicArtistArticlesCatalog(dispatch, artistSlug);
+      bootstrapPublicArtistConcertsCatalog(dispatch, artistSlug);
     });
 
     return () => {
@@ -490,6 +497,7 @@ export function HomePage() {
             onOpen={() => setIsAboutModalOpen(true)}
             onClose={() => setIsAboutModalOpen(false)}
           />
+          {fullPageReady ? <ConcertsSection /> : showAlbums ? <ArtistPageSkeletonConcerts /> : null}
           {showAlbums ? (
             <AlbumsSection isOwner={artistPageAccess.isOwner} />
           ) : (

@@ -1,0 +1,110 @@
+@use '../../../../../scss/abstracts/mixins' as *;
+@use '../../../../../scss/components/modal' as *;
+@use '../dashboard-fullscreen-surface' as dashboard-fs;
+@include dashboard-fs.dashboard-fullscreen-dialog('edit-concert-modal');
+
+dialog {
+  @include dashboard-modal-dialog-buttons;
+  @include dashboard-fs.dashboard-fullscreen-shell('edit-concert-modal');
+
+  .edit-concert-modal {
+    &__card--saving {
+      pointer-events: none;
+      user-select: none;
+    }
+
+    &__content-column {
+      padding-block: var(--ms-1);
+    }
+
+    &__form {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ms-1);
+      flex: 1 1 auto;
+      width: 100%;
+      min-width: 0;
+    }
+
+    &__field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ms-01);
+    }
+
+    &__label {
+      @include dashboard-form-label($margin-bottom: 0);
+    }
+
+    &__input {
+      @include dashboard-form-input;
+
+      &--datetime {
+        color-scheme: dark;
+      }
+
+      &--invalid {
+        border-color: var(--pink-terracotta);
+
+        &:focus {
+          border-color: var(--pink-terracotta);
+          box-shadow: 0 0 0 2px rgb(207 128 125 / 28%);
+        }
+      }
+    }
+
+    &__field-error {
+      margin: var(--ms-02) 0 0;
+      color: var(--pink-terracotta);
+      font-size: var(--dashboard-helper-font-size);
+      line-height: 1.35;
+    }
+
+    &__datetime-row {
+      display: grid;
+      gap: var(--ms-1);
+      grid-template-columns: 1fr;
+
+      @include breakpoint(tablet) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    &__actions-bar {
+      justify-content: space-between;
+      flex-wrap: wrap;
+      padding-bottom: calc(var(--ms-1) + env(safe-area-inset-bottom, 0));
+    }
+
+    &__actions-trailing {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--ms-0);
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+
+    &__header {
+      width: 100%;
+    }
+
+    &__button {
+      &--cancel {
+        @include dashboard-btn-ghost;
+      }
+
+      &--primary {
+        @include dashboard-btn-primary;
+      }
+
+      &--primary-loading {
+        @include dashboard-modal-inline-loading;
+      }
+
+      &-spinner {
+        @include dashboard-modal-spinner(edit-concert-modal-spin);
+      }
+    }
+  }
+}

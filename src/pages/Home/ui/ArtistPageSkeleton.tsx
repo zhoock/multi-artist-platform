@@ -4,15 +4,18 @@ import { useAppSelector } from '@shared/lib/hooks/useAppSelector';
 import { selectUiDictionaryFirst } from '@shared/model/uiDictionary';
 import { AlbumsSkeleton } from '@shared/ui/skeleton/AlbumsSkeleton';
 import { ArticlesSkeleton } from '@shared/ui/skeleton/ArticlesSkeleton';
+import { ConcertsSkeleton } from '@shared/ui/skeleton/ConcertsSkeleton';
 import { ArtistSectionHeading } from '@shared/ui/artistSectionHeading';
 import { HeroArtistHubCoverPlaceholder } from '@widgets/hero/ui/HeroArtistHubCoverPlaceholder';
 import {
   getArtistHubAlbumsSkeletonCount,
   getArtistHubArticlesSkeletonCount,
+  getArtistHubConcertsSkeletonCount,
 } from '../lib/artistHubSurfaceGridCount';
 import aboutStyles from './AboutSection.module.scss';
 import '@entities/album/ui/album-list.scss';
 import '@entities/article/ui/style.scss';
+import '@entities/concert/ui/concerts.scss';
 import '@shared/ui/skeleton/skeleton.scss';
 import './ArtistPageSkeleton.scss';
 
@@ -56,6 +59,25 @@ export function ArtistPageSkeletonAbout() {
             <span className="skeleton artist-page-skeleton__about-more-bar" aria-hidden="true" />
           </span>
         </div>
+      </div>
+    </section>
+  );
+}
+
+export function ArtistPageSkeletonConcerts() {
+  const { lang } = useLang();
+  const ui = useAppSelector((state) => selectUiDictionaryFirst(state, lang));
+
+  return (
+    <section
+      id="concerts"
+      className="concerts main-background"
+      aria-busy="true"
+      aria-label="Loading concerts"
+    >
+      <div className="wrapper concerts__wrapper">
+        <ArtistSectionHeading id="home-concerts-heading" title={ui?.titles?.concerts ?? '…'} />
+        <ConcertsSkeleton count={getArtistHubConcertsSkeletonCount()} />
       </div>
     </section>
   );
@@ -119,6 +141,7 @@ export type ArtistPageSkeletonMainProps = {
    */
   withHeadline?: boolean;
   withAbout?: boolean;
+  withConcerts?: boolean;
   /** Artist page mounts the real albums grid ahead of the rest of the page (LCP cover). */
   withAlbums?: boolean;
   withArticles?: boolean;
@@ -127,6 +150,7 @@ export type ArtistPageSkeletonMainProps = {
 export function ArtistPageSkeletonMain({
   withHeadline = false,
   withAbout = true,
+  withConcerts = true,
   withAlbums = true,
   withArticles = true,
 }: ArtistPageSkeletonMainProps = {}) {
@@ -138,6 +162,7 @@ export function ArtistPageSkeletonMain({
         </div>
       ) : null}
       {withAbout ? <ArtistPageSkeletonAbout /> : null}
+      {withConcerts ? <ArtistPageSkeletonConcerts /> : null}
       {withAlbums ? <ArtistPageSkeletonAlbums /> : null}
       {withArticles ? <ArtistPageSkeletonArticles /> : null}
     </div>

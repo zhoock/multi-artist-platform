@@ -6,6 +6,7 @@ const ARTIST_HERO_BANNER_HIDDEN_ROUTES = [
   '/albums/:albumId',
   '/articles',
   '/articles/:articleId',
+  '/concerts',
   '/stems/mix/:mixId',
   '/stems',
 ] as const;

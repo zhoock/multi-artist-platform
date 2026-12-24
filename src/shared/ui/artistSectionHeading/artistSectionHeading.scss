@@ -1,6 +1,16 @@
 // src/shared/ui/artistSectionHeading/artistSectionHeading.scss
 
 .artist-section-heading {
+  &__title {
+    margin: 0;
+    color: inherit;
+    font-size: inherit;
+    font-family: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    text-transform: inherit;
+  }
+
   &__link {
     display: inline-flex;
     color: inherit;
@@ -24,6 +34,20 @@
       outline: 2px solid var(--outline-color, #8f8a44);
       outline-offset: 4px;
       border-radius: 2px;
+    }
+  }
+
+  &--split {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--ms-0);
+    margin: 0;
+
+    .artist-section-heading__link {
+      font-size: var(--type-compact);
+      font-weight: var(--regular, 400);
+      text-transform: none;
     }
   }
 

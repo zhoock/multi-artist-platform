@@ -116,6 +116,13 @@ export function classifyDocumentRoute(
     return { type: 'fast200' };
   }
 
+  if (path === '/concerts') {
+    if (artist) {
+      return { type: 'artistRequired', artistSlug: artist };
+    }
+    return { type: 'fast200' };
+  }
+
   const articleMatch = matchSegments(path, '/articles/:articleId');
   if (articleMatch) {
     return {

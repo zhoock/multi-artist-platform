@@ -14,6 +14,7 @@ import type { AppDispatch } from '@shared/model/appStore/types';
 import { currentArtistReducer, setPublicArtistSlug } from '@shared/model/currentArtist';
 import { trackLyricsReducer } from '@entities/lyrics/model/trackLyricsSlice';
 import { createEmptyHelpState } from '@entities/help/model/testHelpers';
+import { emptyConcertsState } from '@entities/concert/model/types';
 import { syncDashboardAlbumsPublicCatalogOverlay } from '@shared/lib/dashboardModalBackground';
 
 const mockFetch = jest.fn() as jest.MockedFunction<typeof fetch>;
@@ -56,6 +57,7 @@ const createTestStore = () => {
           inFlightFetchContextKey: null,
         },
       }),
+      concerts: () => emptyConcertsState(),
       help: () => createEmptyHelpState(),
       uiDictionary: () => ({
         en: { status: 'idle' as const, error: null, data: [], lastUpdated: null },

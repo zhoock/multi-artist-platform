@@ -24,6 +24,10 @@ function artistArticlesCatalogSegment(artistSlug: string): string {
   return withPublicArtistQuery('/articles', artistSlug);
 }
 
+function artistConcertsCatalogSegment(artistSlug: string): string {
+  return withPublicArtistQuery('/concerts', artistSlug);
+}
+
 function publicAlbumPathSegment(albumId: string, artistSlug: string): string {
   return withPublicArtistQuery(`/albums/${encodeURIComponent(albumId.trim())}`, artistSlug.trim());
 }
@@ -49,6 +53,11 @@ export function buildArtistAlbumsCatalogPath(lang: RouteLang, artistSlug: string
 /** Artist-scoped article catalog: `/{lang}/articles?artist=<slug>`. */
 export function buildArtistArticlesCatalogPath(lang: RouteLang, artistSlug: string): string {
   return buildLocalizedPublicPath(lang, artistArticlesCatalogSegment(artistSlug));
+}
+
+/** Artist-scoped concerts catalog: `/{lang}/concerts?artist=<slug>`. */
+export function buildArtistConcertsCatalogPath(lang: RouteLang, artistSlug: string): string {
+  return buildLocalizedPublicPath(lang, artistConcertsCatalogSegment(artistSlug));
 }
 
 /** Public album detail: `/{lang}/albums/:albumId?artist=<slug>`. */

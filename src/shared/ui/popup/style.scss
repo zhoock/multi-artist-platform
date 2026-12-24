@@ -100,6 +100,27 @@ dialog:not(.toast-viewport-layer, .toast-top-layer) {
     }
   }
 
+  &.popup[open]:has(.edit-concert-modal) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: stretch;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+
+    > .edit-concert-modal {
+      flex: 1 1 auto;
+      align-self: stretch;
+      inline-size: 100%;
+      max-inline-size: none;
+      min-inline-size: 0;
+      margin: 0;
+      min-block-size: 100dvb;
+      block-size: 100dvb;
+    }
+  }
+
   // Full Player: dialog is the viewport shell — not a scroll container (desktop + mobile).
   &.popup[open]:has(.player) {
     display: flex;
@@ -148,6 +169,7 @@ dialog:not(.toast-viewport-layer, .toast-top-layer) {
       :has(
         .user-dashboard,
         .edit-album-modal,
+        .edit-concert-modal,
         .audience-analytics-fullscreen,
         .album-comments-fullscreen,
         .player,
@@ -187,6 +209,7 @@ dialog:not(.toast-viewport-layer, .toast-top-layer) {
         .preview-lyrics-modal,
         .sync-lyrics-modal,
         .edit-album-modal,
+        .edit-concert-modal,
         .audience-analytics-fullscreen,
         .album-comments-fullscreen,
         .subscription-plan-modal__card,

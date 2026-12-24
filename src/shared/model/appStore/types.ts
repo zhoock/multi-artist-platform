@@ -5,6 +5,7 @@ import type { playerReducer } from '@features/player';
 import type { LangState } from '@shared/model/lang';
 import type { CurrentArtistState } from '@shared/model/currentArtist';
 import type { ArticlesState } from '@entities/article/model/types';
+import type { ConcertsState } from '@entities/concert/model/types';
 import type { AlbumsState } from '@entities/album/model/types';
 import type { ArtistAlbumCatalogState } from '@entities/album/model/artistAlbumCatalogSlice';
 import type { AlbumDetailsState } from '@entities/album/model/albumDetailsSlice';
@@ -21,6 +22,7 @@ export interface RootState {
   lang: LangState;
   currentArtist: CurrentArtistState;
   articles: ArticlesState;
+  concerts?: ConcertsState;
   albums: AlbumsState;
   artistAlbumCatalog: ArtistAlbumCatalogState;
   albumDetails: AlbumDetailsState;

@@ -48,13 +48,19 @@ import {
 } from '@shared/lib/dashboardOpenIntent';
 import { EmailVerificationOnboarding } from '@shared/lib/emailVerification';
 import { fetchWithAuthSession } from '@shared/lib/authFetch';
-import { getHttpErrorMessage, isConditionError } from '@shared/lib/errors/apiError';
+import {
+  getHttpErrorMessage,
+  isConditionError,
+  readJsonFromApiResponse,
+} from '@shared/lib/errors/apiError';
 import { buildApiUrl } from '@shared/lib/artistQuery';
 import { isAlbumReadyToPublish } from '@entities/album/lib/isAlbumReadyToPublish';
 import { hasPublishedPublicReleases } from '@entities/album/lib/hasPublishedPublicReleases';
 import { albumVisibilityToIsPublic } from './components/albums/albumVisibilityOptions';
 import { AlbumsTabContent } from './components/albums/AlbumsTabContent';
 import { PostsTabContent } from './components/articles/PostsTabContent';
+import { ConcertsTabContent } from './components/concerts/ConcertsTabContent';
+import { EditConcertModal } from './components/modals/concert/EditConcertModal';
 import { AudienceTabContent } from './components/audience/AudienceTabContent';
 import {
   ALBUM_CREATED_TOAST_DURATION_MS,
@@ -96,6 +102,13 @@ import {
   selectDashboardArticlesError,
   selectDashboardArticlesDataResolved,
 } from '@entities/article';
+import {
+  fetchConcerts,
+  selectDashboardConcertsData,
+  selectDashboardConcertsError,
+  selectDashboardConcertsStatus,
+  type Concert,
+} from '@entities/concert';
 import {
   flushPendingPublicSurfaceSync,
   notifyPublicSurfaceChanged,
@@ -362,6 +375,8 @@ function dashboardHeadingForTab(tab: DashboardTab, ui: IInterface | null): strin
       return d?.tabs?.audience ?? 'Analytics';
     case 'posts':
       return d?.tabs?.posts ?? 'Articles';
+    case 'concerts':
+      return d?.tabs?.concerts ?? 'Concerts';
     case 'mixer':
       return d?.tabs?.mixer ?? 'Mixer';
     case 'collection':
@@ -423,6 +438,9 @@ function UserDashboard() {
   const articlesStatus = useAppSelector(selectDashboardArticlesStatus);
   const articlesError = useAppSelector(selectDashboardArticlesError);
   const articlesFromStore = useAppSelector((state) => selectDashboardArticlesDataResolved(state));
+  const concertsStatus = useAppSelector(selectDashboardConcertsStatus);
+  const concertsError = useAppSelector(selectDashboardConcertsError);
+  const concertsFromStore = useAppSelector(selectDashboardConcertsData);
   const { hasPublicPageContent: isArtistPagePublic, isLoading: isArtistPageSummaryLoading } =
     useOwnArtistPageSummary();
   const isArtistPageVisibilityKnown = !isArtistPageSummaryLoading;
@@ -523,6 +541,13 @@ function UserDashboard() {
     [resolvePublicArtistSlugForRefresh]
   );
 
+  const handleConcertPublicSurfaceRefresh = useCallback(() => {
+    notifyPublicSurfaceChanged(
+      { type: 'concertPublicChanged' },
+      { artistSlug: resolvePublicArtistSlugForRefresh() }
+    );
+  }, [resolvePublicArtistSlugForRefresh]);
+
   const closeDashboard = useCallback(() => {
     const closeTarget = resolveDashboardModalCloseTarget({ backgroundLocation });
     if (!closeTarget) {
@@ -564,6 +589,10 @@ function UserDashboard() {
   const [editArticleModal, setEditArticleModal] = useState<{
     isOpen: boolean;
     article: IArticles | null;
+  } | null>(null);
+  const [editConcertModal, setEditConcertModal] = useState<{
+    isOpen: boolean;
+    concert: Concert | null;
   } | null>(null);
   const openNewArticleEditor = useCallback(() => {
     preloadEditArticleModal();
@@ -1064,6 +1093,19 @@ function UserDashboard() {
       console.error('Error fetching articles:', error);
     });
   }, [dispatch, lang, userId, activeTab]);
+
+  useEffect(() => {
+    if (activeTab !== 'concerts') {
+      return;
+    }
+
+    dispatch(fetchConcerts({ force: true, ownerDashboard: true })).catch((error: unknown) => {
+      if (isConditionError(error)) {
+        return;
+      }
+      console.error('Error fetching concerts:', error);
+    });
+  }, [dispatch, userId, activeTab]);
 
   // Преобразование данных из AlbumEditable[] в AlbumData[] и загрузка статусов треков
   useEffect(() => {
@@ -1753,6 +1795,79 @@ function UserDashboard() {
       });
     } finally {
       setPublishingAlbumId(null);
+    }
+  };
+
+  const performDeleteConcert = async (concert: Concert) => {
+    try {
+      const token = getToken();
+      if (!token) {
+        throw new Error(
+          ui?.dashboard?.errorNotAuthorized ?? 'You are not authorized. Please log in.'
+        );
+      }
+
+      const response = await fetchWithAuthSession(
+        `/api/concerts-api?id=${encodeURIComponent(concert.id)}`,
+        {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        let errorData: unknown = {};
+        try {
+          errorData = await readJsonFromApiResponse(response);
+        } catch {
+          /* non-JSON error body */
+        }
+        throw new Error(getHttpErrorMessage(errorData, response.status, 'error'));
+      }
+
+      await dispatch(fetchConcerts({ force: true, ownerDashboard: true })).unwrap();
+      handleConcertPublicSurfaceRefresh();
+    } catch (error) {
+      setAlertModal({
+        isOpen: true,
+        title: ui?.dashboard?.error ?? 'Error',
+        message: `${ui?.dashboard?.errorDeletingConcert ?? 'Error deleting concert'}: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        variant: 'error',
+      });
+    }
+  };
+
+  const handleDeleteConcert = (concert: Concert) => {
+    const label = [concert.city, concert.venue].filter(Boolean).join(' · ');
+    setConfirmationModal({
+      isOpen: true,
+      title: ui?.dashboard?.confirmAction ?? 'Confirm action',
+      message: (ui?.dashboard?.confirmDeleteConcert ?? 'Delete this concert?').replace(
+        '{name}',
+        label || concert.concertId
+      ),
+      variant: 'danger',
+      onConfirm: async () => {
+        setConfirmationModal(null);
+        await performDeleteConcert(concert);
+      },
+    });
+  };
+
+  const handleConcertSaved = async () => {
+    try {
+      await dispatch(fetchConcerts({ force: true, ownerDashboard: true })).unwrap();
+      handleConcertPublicSurfaceRefresh();
+    } catch (error) {
+      setAlertModal({
+        isOpen: true,
+        title: ui?.dashboard?.error ?? 'Error',
+        message: error instanceof Error ? error.message : 'Unknown error',
+        variant: 'error',
+      });
     }
   };
 
@@ -3075,6 +3190,29 @@ function UserDashboard() {
                             <AudienceTabContent active={activeTab === 'audience'} ui={ui} />
                           </div>
                         ) : null}
+                        {isArtist && shouldMount('concerts') ? (
+                          <div
+                            className="user-dashboard__tab-panel"
+                            hidden={activeTab !== 'concerts'}
+                            aria-hidden={activeTab !== 'concerts'}
+                          >
+                            <ConcertsTabContent
+                              emailVerified={emailVerified}
+                              concertsStatus={concertsStatus}
+                              concertsError={concertsError}
+                              concerts={concertsFromStore}
+                              ui={ui}
+                              lang={lang}
+                              onCreateConcert={() =>
+                                setEditConcertModal({ isOpen: true, concert: null })
+                              }
+                              onEditConcert={(concert) =>
+                                setEditConcertModal({ isOpen: true, concert })
+                              }
+                              onDeleteConcert={handleDeleteConcert}
+                            />
+                          </div>
+                        ) : null}
                         {isArtist && shouldMount('posts') ? (
                           <div
                             className="user-dashboard__tab-panel"
@@ -3169,6 +3307,53 @@ function UserDashboard() {
               </div>
             </div>
           </Popup>
+
+          <EditConcertModal
+            isOpen={Boolean(editConcertModal?.isOpen)}
+            concert={editConcertModal?.concert ?? null}
+            copy={{
+              titleCreate:
+                ui?.dashboard?.editConcertModal?.titleCreate ??
+                (lang === 'ru' ? 'Новый концерт' : 'New concert'),
+              titleEdit:
+                ui?.dashboard?.editConcertModal?.titleEdit ??
+                (lang === 'ru' ? 'Редактирование концерта' : 'Edit concert'),
+              city: ui?.dashboard?.editConcertModal?.city ?? (lang === 'ru' ? 'Город' : 'City'),
+              venue:
+                ui?.dashboard?.editConcertModal?.venue ?? (lang === 'ru' ? 'Площадка' : 'Venue'),
+              startsAt:
+                ui?.dashboard?.editConcertModal?.startsAt ??
+                (lang === 'ru' ? 'Начало' : 'Show start'),
+              doorsAt:
+                ui?.dashboard?.editConcertModal?.doorsAt ?? (lang === 'ru' ? 'Двери' : 'Doors'),
+              ticketsUrl:
+                ui?.dashboard?.editConcertModal?.ticketsUrl ??
+                (lang === 'ru' ? 'Ссылка на билеты' : 'Tickets URL'),
+              save: ui?.dashboard?.editConcertModal?.save ?? ui?.dashboard?.save ?? 'Save',
+              cancel: ui?.dashboard?.editConcertModal?.cancel ?? ui?.dashboard?.cancel ?? 'Cancel',
+              close: ui?.dashboard?.editConcertModal?.close ?? ui?.dashboard?.close ?? 'Close',
+              saving:
+                ui?.dashboard?.editConcertModal?.saving ??
+                (lang === 'ru' ? 'Сохранение…' : 'Saving…'),
+              authRequired:
+                ui?.dashboard?.errorNotAuthorized ??
+                (lang === 'ru'
+                  ? 'Вы не авторизованы. Войдите в аккаунт.'
+                  : 'You are not authorized. Please log in.'),
+              fieldRequired:
+                ui?.dashboard?.editConcertModal?.fieldRequired ??
+                (lang === 'ru' ? 'Заполните поле' : 'This field is required'),
+              ticketsUrlInvalid:
+                ui?.dashboard?.editConcertModal?.ticketsUrlInvalid ??
+                (lang === 'ru'
+                  ? 'Укажите корректную ссылку на билеты (https://…)'
+                  : 'Enter a valid tickets link (https://…)'),
+            }}
+            onClose={() => setEditConcertModal(null)}
+            onSaved={() => {
+              void handleConcertSaved();
+            }}
+          />
 
           <DashboardLazyModals
             addLyricsModal={addLyricsModal}

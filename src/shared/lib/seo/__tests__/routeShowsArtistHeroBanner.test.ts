@@ -8,6 +8,7 @@ describe('routeShowsArtistHeroBanner', () => {
   test('hides hero on artist-scoped catalog list routes', () => {
     expect(routeShowsArtistHeroBanner('/albums')).toBe(false);
     expect(routeShowsArtistHeroBanner('/articles')).toBe(false);
+    expect(routeShowsArtistHeroBanner('/concerts')).toBe(false);
   });
 
   test('hides hero on album, article, and stems detail routes', () => {

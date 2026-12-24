@@ -14,6 +14,7 @@ export type PublicSurfaceChange =
   | { type: 'trackVisibilityChanged'; albumId: string }
   | { type: 'trackDeleted'; albumId: string }
   | { type: 'articlePublicChanged' }
+  | { type: 'concertPublicChanged' }
   | { type: 'profileChanged'; aspects: ProfileAspect[] }
   | { type: 'socialLinksChanged' }
   | { type: 'monetizationChanged'; enabled: boolean }
@@ -24,6 +25,7 @@ export type PublicSurfaceScope =
   | 'catalog'
   | 'albumDetails'
   | 'articles'
+  | 'concerts'
   | 'profileChrome'
   | 'displayName'
   | 'heroImages'

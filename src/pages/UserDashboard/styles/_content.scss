@@ -235,6 +235,15 @@ dialog {
         height: auto;
         aspect-ratio: 3 / 2;
       }
+
+      &--concert {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--dashboard-text-secondary);
+        background: var(--dashboard-hover-bg);
+        border: 1px solid var(--dashboard-card-border);
+      }
     }
 
     &__album-info {

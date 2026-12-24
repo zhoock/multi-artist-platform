@@ -1,6 +1,7 @@
 import type { AppDispatch } from '@shared/model/appStore/types';
 import { fetchArtistAlbumCatalog } from '@entities/album';
 import { fetchArticles } from '@entities/article';
+import { fetchConcerts } from '@entities/concert';
 import { shouldUsePublicArtistCatalogInRedux } from '@shared/lib/dashboardModalBackground';
 
 export type BootstrapPublicArtistCatalogOptions = {
@@ -39,6 +40,21 @@ export function bootstrapPublicArtistArticlesCatalog(
   void dispatch(
     fetchArticles({
       forcePublicCatalog: true,
+      publicArtistSlug: slug,
+    })
+  );
+}
+
+/** Public concerts for artist hub — deferred like articles. */
+export function bootstrapPublicArtistConcertsCatalog(
+  dispatch: AppDispatch,
+  artistSlug: string | null | undefined
+): void {
+  const slug = artistSlug?.trim() ?? '';
+  if (!slug || !shouldUsePublicArtistCatalogInRedux()) return;
+
+  void dispatch(
+    fetchConcerts({
       publicArtistSlug: slug,
     })
   );

@@ -35,6 +35,10 @@ describe('resolvePublicSurfacePlan', () => {
     expect(resolvePublicSurfacePlan({ type: 'articlePublicChanged' }).scopes).toEqual(['articles']);
   });
 
+  test('concert public changes revalidate concerts', () => {
+    expect(resolvePublicSurfacePlan({ type: 'concertPublicChanged' }).scopes).toEqual(['concerts']);
+  });
+
   test('profile genre invalidates public artists list', () => {
     const plan = resolvePublicSurfacePlan({
       type: 'profileChanged',

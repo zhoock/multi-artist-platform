@@ -38,6 +38,14 @@ describe('public-document route classification', () => {
     });
   });
 
+  test('concerts catalog with artist → artistRequired', () => {
+    expect(classifyDocumentRoute('/ru/concerts', 'my-band')).toEqual({
+      type: 'artistRequired',
+      artistSlug: 'my-band',
+    });
+    expect(classifyDocumentRoute('/en/concerts', null)).toEqual({ type: 'fast200' });
+  });
+
   test('article detail → articleDetail', () => {
     expect(classifyDocumentRoute('/ru/articles/post-1', 'my-band')).toEqual({
       type: 'articleDetail',

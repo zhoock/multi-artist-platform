@@ -57,6 +57,10 @@ export function resolvePublicSurfacePlan(
       scopes = ['articles'];
       broadcastArtistUpdated = true;
       break;
+    case 'concertPublicChanged':
+      scopes = ['concerts'];
+      broadcastArtistUpdated = true;
+      break;
     case 'profileChanged': {
       scopes = ['profileChrome'];
       broadcastArtistUpdated = true;

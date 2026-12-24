@@ -1,0 +1,131 @@
+@use '../../../scss/abstracts/mixins' as *;
+
+.concerts {
+  &__wrapper {
+    display: grid;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ms-01);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__card {
+    display: block;
+  }
+}
+
+.concert-row {
+  display: grid;
+  grid-template-columns: minmax(3.75rem, auto) minmax(0, 1fr) auto auto;
+  gap: var(--ms-0) var(--ms-1);
+  align-items: center;
+  padding: var(--ms-0) var(--ms-1);
+
+  @media (width < 40rem) {
+    grid-template-columns: minmax(3.5rem, auto) minmax(0, 1fr);
+    grid-template-areas:
+      'date place place'
+      'date time action';
+    gap: var(--ms-01) var(--ms-0);
+  }
+
+  &__date {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-inline-size: 3.5rem;
+
+    @media (width < 40rem) {
+      grid-area: date;
+    }
+  }
+
+  &__date-primary {
+    color: var(--text-color);
+    font-size: var(--type-compact);
+    font-weight: var(--semibold, 600);
+    line-height: 1.2;
+    text-transform: none;
+  }
+
+  &__date-weekday {
+    color: var(--text-secondary, var(--dashboard-text-secondary, #9a9a9a));
+    font-size: var(--type-compact);
+    line-height: 1.2;
+    text-transform: none;
+  }
+
+  &__place {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+
+    @media (width < 40rem) {
+      grid-area: place;
+    }
+  }
+
+  &__city {
+    color: var(--text-color);
+    font-size: var(--type-compact);
+    font-weight: var(--semibold, 600);
+    line-height: 1.25;
+    text-transform: none;
+  }
+
+  &__venue {
+    color: var(--text-secondary, var(--dashboard-text-secondary, #9a9a9a));
+    font-size: var(--type-compact);
+    line-height: 1.25;
+    text-transform: none;
+  }
+
+  &__schedule {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ms-01);
+    align-items: baseline;
+    justify-content: flex-end;
+    color: var(--text-color);
+    font-size: var(--type-compact);
+    line-height: 1.25;
+    white-space: nowrap;
+
+    @media (width < 40rem) {
+      grid-area: time;
+      justify-content: flex-start;
+    }
+  }
+
+  &__start-time {
+    font-weight: var(--semibold, 600);
+  }
+
+  &__doors {
+    color: var(--text-secondary, var(--dashboard-text-secondary, #9a9a9a));
+    font-weight: var(--regular, 400);
+  }
+
+  &__action {
+    justify-self: end;
+
+    @media (width < 40rem) {
+      grid-area: action;
+    }
+
+    .dashboard-button {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--ms-02);
+      min-inline-size: 0;
+      padding-inline: var(--ms-0);
+      white-space: nowrap;
+    }
+  }
+}

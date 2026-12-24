@@ -90,6 +90,7 @@ function isDashboardAppPathname(pathname: string): boolean {
 const Album = lazy(() => import('@pages/Album/Album'));
 const AllAlbums = lazy(() => import('@pages/AllAlbums'));
 const AllArticles = lazy(() => import('@pages/AllArticles'));
+const AllConcerts = lazy(() => import('@pages/AllConcerts'));
 const StemsPlayground = lazy(() => import('@pages/StemsPlayground/StemsPlayground'));
 const Home = lazy(() => import('@pages/Home'));
 const ArticlePage = lazy(() => import('@pages/Article'));
@@ -177,6 +178,12 @@ const albumPageElement = (
 const allArticlesPageElement = (
   <Suspense fallback={<PageLoader />}>
     <AllArticles />
+  </Suspense>
+);
+
+const allConcertsPageElement = (
+  <Suspense fallback={<PageLoader />}>
+    <AllConcerts />
   </Suspense>
 );
 
@@ -381,6 +388,7 @@ function Layout() {
     '/albums/:albumId',
     '/articles',
     '/articles/:articleId',
+    '/concerts',
     '/help',
     '/help/:categorySlug',
     '/help/:categorySlug/:articleSlug',
@@ -613,6 +621,7 @@ function Layout() {
         <Route path="albums/:albumId" element={albumPageElement} />
         <Route path="articles" element={allArticlesPageElement} />
         <Route path="articles/:articleId" element={articlePageElement} />
+        <Route path="concerts" element={allConcertsPageElement} />
         <Route path="offer" element={offerPageElement} />
         <Route path="privacy" element={privacyPageElement} />
         <Route path="user-agreement" element={userAgreementPageElement} />

@@ -14,6 +14,27 @@ export function readApiErrorField(body: unknown, field: keyof ApiErrorBody): str
   return typeof value === 'string' && value.length > 0 ? value : undefined;
 }
 
+/**
+ * Read JSON from /api/* responses. Throws a clear error when HTML (e.g. SPA fallback) is returned.
+ */
+export async function readJsonFromApiResponse(response: Response): Promise<unknown> {
+  const text = await response.text();
+  const trimmed = text.trim();
+  if (!trimmed) {
+    return {};
+  }
+  if (trimmed.startsWith('<')) {
+    throw new Error(
+      'API returned HTML instead of JSON. Check that Netlify Dev (or production functions) is running.'
+    );
+  }
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    throw new Error('API returned invalid JSON');
+  }
+}
+
 export function getHttpErrorMessage(
   body: unknown,
   status: number,

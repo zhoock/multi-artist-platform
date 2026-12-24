@@ -1,6 +1,7 @@
 import {
   buildArtistAlbumsCatalogPath,
   buildArtistArticlesCatalogPath,
+  buildArtistConcertsCatalogPath,
   buildArtistPagePath,
   buildArtistMixerTrackPath,
   buildLocalizedPublicPathWithArtist,
@@ -20,6 +21,7 @@ describe('publicPagePaths — localized semantic builders', () => {
   test('artist-scoped catalog paths', () => {
     expect(buildArtistAlbumsCatalogPath('en', 'my-band')).toBe('/en/albums?artist=my-band');
     expect(buildArtistArticlesCatalogPath('ru', 'my-band')).toBe('/ru/articles?artist=my-band');
+    expect(buildArtistConcertsCatalogPath('en', 'my-band')).toBe('/en/concerts?artist=my-band');
   });
 
   test('detail page paths', () => {

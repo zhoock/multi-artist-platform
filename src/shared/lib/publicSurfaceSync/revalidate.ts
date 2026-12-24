@@ -5,6 +5,7 @@ import {
   selectAlbumDetailsState,
 } from '@entities/album';
 import { fetchArticles } from '@entities/article';
+import { fetchConcerts } from '@entities/concert';
 import { getStore } from '@shared/model/appStore';
 import { invalidateArtistHeroHeaderImagesCache } from '@shared/lib/artistHeroHeaderImages';
 import { invalidatePublicProfileDisplayCache } from '@shared/lib/profileDisplayName';
@@ -126,6 +127,16 @@ export function executePublicSurfaceRevalidate(input: ExecutePublicSurfaceRevali
   if (scopeSet.has('articles')) {
     void dispatch(
       fetchArticles({
+        force: true,
+        forcePublicCatalog: true,
+        publicArtistSlug: slug,
+      })
+    );
+  }
+
+  if (scopeSet.has('concerts')) {
+    void dispatch(
+      fetchConcerts({
         force: true,
         forcePublicCatalog: true,
         publicArtistSlug: slug,

@@ -8,6 +8,7 @@ import { playerReducer } from '@features/player/model/slice/playerSlice';
 import { langReducer } from '@shared/model/lang/langSlice';
 import { popupReducer } from '@features/popupToggle/model/slice/popupSlice';
 import { articlesReducer } from '@entities/article/model/articlesSlice';
+import { concertsReducer } from '@entities/concert/model/concertsSlice';
 import { albumsReducer } from '@entities/album/model/albumsSlice';
 import { artistAlbumCatalogReducer } from '@entities/album/model/artistAlbumCatalogSlice';
 import { albumDetailsReducer } from '@entities/album/model/albumDetailsSlice';
@@ -35,6 +36,7 @@ export function renderWithProviders(
         lang: langReducer,
         popup: popupReducer,
         articles: articlesReducer,
+        concerts: concertsReducer,
         albums: albumsReducer,
         artistAlbumCatalog: artistAlbumCatalogReducer,
         albumDetails: albumDetailsReducer,

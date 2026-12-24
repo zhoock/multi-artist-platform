@@ -9,6 +9,7 @@ import {
 import { langReducer, langListenerMiddleware, applyLangSideEffects } from '@shared/model/lang';
 import { currentArtistReducer } from '@shared/model/currentArtist';
 import { articlesReducer } from '@entities/article';
+import { concertsReducer } from '@entities/concert';
 import { albumsReducer } from '@entities/album';
 import { artistAlbumCatalogReducer } from '@entities/album/model/artistAlbumCatalogSlice';
 import { albumDetailsReducer } from '@entities/album/model/albumDetailsSlice';
@@ -24,6 +25,7 @@ const rootReducer = {
   lang: langReducer,
   currentArtist: currentArtistReducer,
   articles: articlesReducer,
+  concerts: concertsReducer,
   albums: albumsReducer,
   artistAlbumCatalog: artistAlbumCatalogReducer,
   albumDetails: albumDetailsReducer,

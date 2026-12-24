@@ -121,6 +121,12 @@
   status = 200
   force = true
 
+[[redirects]]
+  from = "/api/concerts-api*"
+  to = "/.netlify/functions/concerts-api"
+  status = 200
+  force = true
+
 # Proxy image
 [[redirects]]
   from = "/api/proxy-image*"

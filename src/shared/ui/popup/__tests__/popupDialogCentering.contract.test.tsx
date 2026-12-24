@@ -91,6 +91,7 @@ describe('popup dialog centering contract', () => {
 
     expect(childSizing).not.toBeNull();
     expect(childSizing?.[1]).toContain('.popup__focus-sentinel');
+    expect(childSizing?.[1]).toContain('.edit-concert-modal');
   });
 
   test('public modals use shared mobile fullscreen dialog host', () => {

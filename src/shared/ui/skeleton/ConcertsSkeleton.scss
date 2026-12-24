@@ -1,0 +1,77 @@
+@use './skeleton' as *;
+
+.concerts-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ms-01);
+
+  &__card {
+    padding: var(--ms-0) var(--ms-1);
+    background: rgb(255 255 255 / 2%);
+    border: 1px solid var(--dashboard-card-border, rgb(255 255 255 / 12%));
+    border-radius: var(--ms-01);
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: minmax(3.75rem, auto) minmax(0, 1fr) auto auto;
+    gap: var(--ms-0) var(--ms-1);
+    align-items: center;
+
+    @media (width < 40rem) {
+      grid-template-columns: minmax(3.5rem, auto) minmax(0, 1fr);
+      grid-template-areas:
+        'date place'
+        'time action';
+    }
+  }
+
+  &__date {
+    inline-size: 3.5rem;
+    block-size: 2.25rem;
+
+    @media (width < 40rem) {
+      grid-area: date;
+    }
+  }
+
+  &__place {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ms-02);
+
+    @media (width < 40rem) {
+      grid-area: place;
+    }
+  }
+
+  &__city {
+    inline-size: 55%;
+    block-size: 1rem;
+  }
+
+  &__venue {
+    inline-size: 40%;
+    block-size: 0.875rem;
+  }
+
+  &__time {
+    inline-size: 4.5rem;
+    block-size: 1rem;
+
+    @media (width < 40rem) {
+      grid-area: time;
+    }
+  }
+
+  &__action {
+    inline-size: 5.5rem;
+    block-size: 2.25rem;
+    border-radius: var(--ms-02);
+
+    @media (width < 40rem) {
+      grid-area: action;
+      justify-self: end;
+    }
+  }
+}

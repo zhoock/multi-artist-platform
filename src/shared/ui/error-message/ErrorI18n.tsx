@@ -10,6 +10,7 @@ type ErrorCode =
   | 'albumLoadFailed'
   | 'albumNotFound'
   | 'articlesLoadFailed'
+  | 'concertsLoadFailed'
   | 'articleLoadFailed'
   | 'uiLoadFailed'
   | 'trackLoadFailed'
@@ -21,6 +22,7 @@ const FALLBACK: Record<string, Record<ErrorCode, string>> = {
     albumLoadFailed: 'Не удалось загрузить альбом',
     albumNotFound: 'Альбом не найден',
     articlesLoadFailed: 'Не удалось загрузить статьи',
+    concertsLoadFailed: 'Не удалось загрузить концерты',
     articleLoadFailed: 'Не удалось загрузить статью',
     uiLoadFailed: 'Не удалось загрузить интерфейс',
     trackLoadFailed: 'Не удалось загрузить трек',
@@ -31,6 +33,7 @@ const FALLBACK: Record<string, Record<ErrorCode, string>> = {
     albumLoadFailed: 'Failed to load album',
     albumNotFound: 'Album not found',
     articlesLoadFailed: 'Failed to load articles',
+    concertsLoadFailed: 'Failed to load concerts',
     articleLoadFailed: 'Failed to load article',
     uiLoadFailed: 'Failed to load UI',
     trackLoadFailed: 'Failed to load track',

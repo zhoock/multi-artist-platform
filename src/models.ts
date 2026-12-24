@@ -734,6 +734,7 @@ export interface IInterface {
     tabs: {
       albums: string;
       posts: string;
+      concerts?: string;
       paymentSettings: string;
       myPurchases?: string;
       mixer?: string;
@@ -1009,6 +1010,30 @@ export interface IInterface {
     editArticle: string;
     deleteArticle: string;
     errorLoadingArticles: string;
+    errorLoadingConcerts?: string;
+    concertsEmptyTitle?: string;
+    concertsEmptyDescription?: string;
+    createConcert?: string;
+    editConcert?: string;
+    deleteConcert?: string;
+    concertHiddenFromPublicBadge?: string;
+    confirmDeleteConcert?: string;
+    errorDeletingConcert?: string;
+    editConcertModal?: {
+      titleCreate: string;
+      titleEdit: string;
+      city: string;
+      venue: string;
+      startsAt: string;
+      doorsAt: string;
+      ticketsUrl: string;
+      save: string;
+      cancel: string;
+      close: string;
+      saving: string;
+      fieldRequired: string;
+      ticketsUrlInvalid?: string;
+    };
     pleaseSelectImageFile: string;
     failedToUploadCover: string;
     confirmAction: string;
