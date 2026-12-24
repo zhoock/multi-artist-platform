@@ -507,7 +507,7 @@ function ArticleContent({
           aria-labelledby="article-renew-gate-title"
         >
           <div className="article__archive-gate-rule" aria-hidden="true" />
-          <SubscriberContentLockIcon className="article__archive-gate-icon" size={28} />
+          <SubscriberContentLockIcon className="article__archive-gate-icon" size={22} />
           <h3 id="article-renew-gate-title" className="article__archive-gate-title">
             {renewGateTitle}
           </h3>
@@ -533,7 +533,7 @@ function ArticleContent({
           aria-labelledby="article-activate-gate-title"
         >
           <div className="article__archive-gate-rule" aria-hidden="true" />
-          <ArtistArchiveLockIcon className="article__archive-gate-icon" size={28} />
+          <ArtistArchiveLockIcon className="article__archive-gate-icon" size={22} />
           <h3 id="article-activate-gate-title" className="article__archive-gate-title">
             {activateGateTitle}
           </h3>
@@ -585,7 +585,7 @@ function ArticleContent({
         aria-labelledby={gateTitleId}
       >
         <div className="article__archive-gate-rule" aria-hidden="true" />
-        <GateIcon className="article__archive-gate-icon" size={28} />
+        <GateIcon className="article__archive-gate-icon" size={22} />
         <h3 id={gateTitleId} className="article__archive-gate-title">
           {gateTitle}
         </h3>

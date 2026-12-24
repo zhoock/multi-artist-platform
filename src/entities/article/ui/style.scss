@@ -109,7 +109,7 @@
   &__subscriber-overlay-title {
     margin: 0;
     font-weight: 700;
-    color: var(--dark-greenish-yellow, #c8b06d);
+    color: #ffffff;
     font-size: clamp(0.7rem, 2.2vw, var(--ms-0));
     line-height: 1.25;
   }
@@ -149,8 +149,8 @@
     animation: skeleton-shimmer 1.5s ease-in-out infinite;
 
     &--icon {
-      inline-size: 1.75rem;
-      block-size: 1.75rem;
+      inline-size: 1.375rem;
+      block-size: 1.375rem;
       border-radius: 50%;
     }
 
@@ -388,8 +388,8 @@
     animation: skeleton-shimmer 1.5s ease-in-out infinite;
 
     &--icon {
-      inline-size: 1.75rem;
-      block-size: 1.75rem;
+      inline-size: 1.375rem;
+      block-size: 1.375rem;
       border-radius: 50%;
     }
 
@@ -426,15 +426,16 @@
 
   .article__archive-gate-icon {
     flex-shrink: 0;
-    color: var(--dark-greenish-yellow, #c8b06d);
-    opacity: 0.95;
+    color: #ffffff;
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 45%));
+    opacity: 0.98;
   }
 
   .article__archive-gate-title {
     margin: 0;
     color: var(--text-color);
     font-size: clamp(0.82rem, 2vw, 0.94rem);
-    line-height: 1.2;
+    line-height: 1.25;
     font-weight: 600;
   }
 
@@ -457,32 +458,19 @@
   }
 
   .article__archive-gate-icon + .article__archive-gate-title {
-    margin-block-start: var(--ms-0);
+    margin-block-start: var(--ms-01);
   }
 
   .article__archive-gate-title + .article__archive-gate-hint {
-    margin-block-start: var(--ms-0);
+    margin-block-start: var(--ms-01);
   }
 
   .article__archive-gate-hint + .article__archive-gate-action {
-    margin-block-start: var(--ms-1);
+    margin-block-start: var(--ms-01);
   }
 
   .article__archive-gate-action + .article__archive-gate-rule {
     margin-block-start: var(--ms-0);
-  }
-
-  .article__archive-gate--renew {
-    .article__archive-gate-rule + .article__archive-gate-icon,
-    .article__archive-gate-icon + .article__archive-gate-title,
-    .article__archive-gate-title + .article__archive-gate-hint,
-    .article__archive-gate-action + .article__archive-gate-rule {
-      margin-block-start: var(--ms-01);
-    }
-
-    .article__archive-gate-hint + .article__archive-gate-action {
-      margin-block-start: 0;
-    }
   }
 
   /* Цитата — вставка в стиле музыкальных журналов */

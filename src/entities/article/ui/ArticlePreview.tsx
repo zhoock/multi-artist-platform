@@ -186,7 +186,7 @@ export function ArticlePreview({
               </>
             ) : (
               <>
-                <OverlayIcon className="articles__subscriber-lock-icon" size={28} />
+                <OverlayIcon className="articles__subscriber-lock-icon" size={22} />
                 <p className="articles__subscriber-overlay-title">{overlayTitle}</p>
                 <p className="articles__subscriber-overlay-hint">{overlayHint}</p>
               </>
