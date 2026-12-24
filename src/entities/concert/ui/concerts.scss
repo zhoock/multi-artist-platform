@@ -27,11 +27,13 @@
   padding: var(--ms-0) var(--ms-1);
 
   @media (width < 40rem) {
-    grid-template-columns: minmax(3.5rem, auto) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      'date place place'
-      'date time action';
-    gap: var(--ms-01) var(--ms-0);
+      'date action'
+      'place place'
+      'time time';
+    gap: var(--ms-0) var(--ms-01);
+    align-items: start;
   }
 
   &__date {
@@ -42,6 +44,11 @@
 
     @media (width < 40rem) {
       grid-area: date;
+      flex-direction: row;
+      align-items: baseline;
+      align-self: center;
+      gap: var(--ms-02);
+      min-inline-size: 0;
     }
   }
 
@@ -51,6 +58,17 @@
     font-weight: var(--semibold, 600);
     line-height: 1.2;
     text-transform: none;
+  }
+
+  &__date-sep {
+    display: none;
+    color: var(--text-secondary, var(--dashboard-text-secondary, #9a9a9a));
+    font-size: var(--type-compact);
+    line-height: 1.2;
+
+    @media (width < 40rem) {
+      display: inline;
+    }
   }
 
   &__date-weekday {
@@ -99,6 +117,7 @@
 
     @media (width < 40rem) {
       grid-area: time;
+      gap: var(--ms-01);
       justify-content: flex-start;
     }
   }
@@ -110,6 +129,11 @@
   &__doors {
     color: var(--text-secondary, var(--dashboard-text-secondary, #9a9a9a));
     font-weight: var(--regular, 400);
+
+    @media (width < 40rem) {
+      padding-inline-start: var(--ms-01);
+      border-inline-start: 1px solid var(--dashboard-card-border, rgb(255 255 255 / 12%));
+    }
   }
 
   &__action {
@@ -117,6 +141,7 @@
 
     @media (width < 40rem) {
       grid-area: action;
+      align-self: center;
     }
 
     .dashboard-button {

@@ -40,6 +40,9 @@ export function ConcertRow({ concert }: ConcertRowProps) {
         <span className="concert-row__date-primary">
           {formatConcertShortDate(concert.startsAt, locale)}
         </span>
+        <span className="concert-row__date-sep" aria-hidden>
+          ·
+        </span>
         <span className="concert-row__date-weekday">
           {formatConcertWeekday(concert.startsAt, locale)}
         </span>

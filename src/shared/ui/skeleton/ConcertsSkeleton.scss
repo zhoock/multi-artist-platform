@@ -19,10 +19,13 @@
     align-items: center;
 
     @media (width < 40rem) {
-      grid-template-columns: minmax(3.5rem, auto) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) auto;
       grid-template-areas:
-        'date place'
-        'time action';
+        'date action'
+        'place place'
+        'time time';
+      gap: var(--ms-0) var(--ms-01);
+      align-items: start;
     }
   }
 
@@ -32,6 +35,9 @@
 
     @media (width < 40rem) {
       grid-area: date;
+      inline-size: 6.5rem;
+      block-size: 1rem;
+      align-self: center;
     }
   }
 
@@ -71,7 +77,7 @@
 
     @media (width < 40rem) {
       grid-area: action;
-      justify-self: end;
+      place-self: center end;
     }
   }
 }
