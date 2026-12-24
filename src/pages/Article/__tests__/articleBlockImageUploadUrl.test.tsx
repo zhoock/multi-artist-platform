@@ -95,7 +95,7 @@ function renderPublicArticle(img: string) {
 }
 
 function renderedImageStoragePath(): string {
-  const img = document.querySelector('.article__media-figure img');
+  const img = document.querySelector('.article figure img');
   expect(img).not.toBeNull();
   expect(img).toHaveAttribute('alt', 'Session photo');
   const src = img?.getAttribute('src') ?? '';

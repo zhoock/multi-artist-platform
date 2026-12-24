@@ -94,7 +94,7 @@ describe('ArticlePage content image alt', () => {
       ],
     });
 
-    const figure = document.querySelector('.article__media-figure');
+    const figure = document.querySelector('.article figure');
     expect(figure).not.toBeNull();
     const img = within(figure as HTMLElement).getByRole('img');
     expect(img).toHaveAttribute('alt', 'Studio photo from the session');
@@ -111,7 +111,7 @@ describe('ArticlePage content image alt', () => {
       ],
     });
 
-    const figure = document.querySelector('.article__media-figure');
+    const figure = document.querySelector('.article figure');
     expect(figure).not.toBeNull();
     const img = within(figure as HTMLElement).getByRole('img');
     expect(img).toHaveAttribute('alt', 'Test Article Title');
@@ -130,7 +130,7 @@ describe('ArticlePage content image alt', () => {
       ],
     });
 
-    expect(document.querySelector('.article__media-figure')).toBeNull();
+    expect(document.querySelector('.article figure')).toBeNull();
     const carousel = screen.getByTestId('image-carousel');
     const carouselImages = within(carousel).getAllByRole('img');
     expect(carouselImages[0]).toHaveAttribute('alt', 'Slide one');

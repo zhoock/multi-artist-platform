@@ -142,25 +142,25 @@ export function ArticlePage() {
           </div>
         )}
         {singleImage && (
-          <figure className="article__media-figure">
-            <img
-              src={optionalMediaSrc(
-                getImageUrl(
-                  singleImage,
-                  '.jpg',
-                  userId ? { userId, category: 'articles' } : undefined
-                ),
-                'ArticlePage:singleImage',
-                { hasUserId: !!userId }
-              )}
-              alt={contentImageAlt}
-              loading="lazy"
-              decoding="async"
-            />
-            {mediaCaption ? (
-              <figcaption className="article__media-caption">{mediaCaption}</figcaption>
-            ) : null}
-          </figure>
+          <div className="uncollapse">
+            <figure>
+              <img
+                src={optionalMediaSrc(
+                  getImageUrl(
+                    singleImage,
+                    '.jpg',
+                    userId ? { userId, category: 'articles' } : undefined
+                  ),
+                  'ArticlePage:singleImage',
+                  { hasUserId: !!userId }
+                )}
+                alt={contentImageAlt}
+                loading="lazy"
+                decoding="async"
+              />
+              {mediaCaption ? <figcaption>{mediaCaption}</figcaption> : null}
+            </figure>
+          </div>
         )}
         {subtitle && <h4>{renderMarkdownViaRichText(subtitle)}</h4>}
 
@@ -168,7 +168,7 @@ export function ArticlePage() {
         {typeof content === 'string' && content === '---' ? (
           <hr />
         ) : typeof content === 'string' && blockKind === 'quote' ? (
-          <blockquote className="article__quote">{renderMarkdownViaRichText(content)}</blockquote>
+          <blockquote>{renderMarkdownViaRichText(content)}</blockquote>
         ) : typeof content === 'string' ? (
           <p>{renderMarkdownViaRichText(content)}</p>
         ) : (
@@ -502,16 +502,14 @@ function ArticleContent({
     if (kind === 'renew') {
       return (
         <div
-          className="article__archive-gate article__archive-gate--inline article__archive-gate--subscription article__archive-gate--renew"
+          className="article__archive-gate article__archive-gate--inline"
           role="region"
           aria-labelledby="article-renew-gate-title"
         >
           <div className="article__archive-gate-rule" aria-hidden="true" />
           <SubscriberContentLockIcon className="article__archive-gate-icon" size={22} />
-          <h3 id="article-renew-gate-title" className="article__archive-gate-title">
-            {renewGateTitle}
-          </h3>
-          <p className="article__archive-gate-hint">{renewGateHint}</p>
+          <h3 id="article-renew-gate-title">{renewGateTitle}</h3>
+          <p>{renewGateHint}</p>
           <DashboardButton
             type="button"
             variant="primary"
@@ -534,10 +532,8 @@ function ArticleContent({
         >
           <div className="article__archive-gate-rule" aria-hidden="true" />
           <ArtistArchiveLockIcon className="article__archive-gate-icon" size={22} />
-          <h3 id="article-activate-gate-title" className="article__archive-gate-title">
-            {activateGateTitle}
-          </h3>
-          <p className="article__archive-gate-hint">{activateGateHint}</p>
+          <h3 id="article-activate-gate-title">{activateGateTitle}</h3>
+          <p>{activateGateHint}</p>
           <DashboardButton
             type="button"
             variant="primary"
@@ -578,18 +574,14 @@ function ArticleContent({
 
     return (
       <div
-        className={`article__archive-gate article__archive-gate--inline${
-          isSubscription ? ' article__archive-gate--subscription' : ''
-        }`}
+        className="article__archive-gate article__archive-gate--inline"
         role="region"
         aria-labelledby={gateTitleId}
       >
         <div className="article__archive-gate-rule" aria-hidden="true" />
         <GateIcon className="article__archive-gate-icon" size={22} />
-        <h3 id={gateTitleId} className="article__archive-gate-title">
-          {gateTitle}
-        </h3>
-        <p className="article__archive-gate-hint">{gateHint}</p>
+        <h3 id={gateTitleId}>{gateTitle}</h3>
+        <p>{gateHint}</p>
         <DashboardButton
           type="button"
           variant={gateButtonVariant}

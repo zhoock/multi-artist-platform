@@ -1,47 +1,9 @@
-@use 'sass:color';
 @use '../../../scss/abstracts/mixins' as *;
 
 .articles,
 .article {
   .articles__wrapper {
     display: grid;
-  }
-
-  .uncollapse {
-    position: relative;
-    inline-size: calc(100% + var(--ms-1) * 2);
-    inset-inline-start: calc(var(--ms-1) * -1);
-
-    @include breakpoint(tablet) {
-      inline-size: 100%;
-      inset-inline-start: 0;
-    }
-  }
-
-  &__media-figure {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: fit-content;
-    max-width: 100%;
-    margin-inline: auto;
-    margin-block: var(--ms-2) 0;
-
-    img {
-      display: block;
-      max-width: 100%;
-      height: auto;
-      margin-block-end: 0;
-    }
-  }
-
-  &__media-caption {
-    width: 100%;
-    margin: var(--ms-01) 0 var(--ms-1);
-    color: var(--text-secondary, var(--dashboard-text-secondary, #9a9a9a));
-    font-size: var(--ms-0);
-    line-height: 1.5;
-    text-align: center;
   }
 
   &__list {
@@ -249,23 +211,6 @@
     filter: blur(0.35px);
   }
 
-  .article__paywall-teaser {
-    position: relative;
-    filter: blur(1.1px);
-    opacity: 0.92;
-    user-select: none;
-    pointer-events: none;
-
-    h3,
-    h4 {
-      opacity: 0.94;
-    }
-
-    img {
-      opacity: 0.88;
-    }
-  }
-
   .article__paywall-tail {
     position: relative;
     overflow: hidden;
@@ -341,7 +286,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0;
+    gap: var(--ms-01);
     color: var(--text-color, #e6e6e4);
     text-align: center;
 
@@ -360,6 +305,11 @@
     &--pending {
       min-block-size: 12rem;
       pointer-events: none;
+    }
+
+    h3,
+    p {
+      margin: 0;
     }
   }
 
@@ -410,20 +360,6 @@
     }
   }
 
-  .article__archive-gate-rule + .article__archive-gate-skeleton--icon,
-  .article__archive-gate-skeleton--icon + .article__archive-gate-skeleton--title {
-    margin-block-start: var(--ms-01);
-  }
-
-  .article__archive-gate-skeleton--title + .article__archive-gate-skeleton--hint,
-  .article__archive-gate-skeleton--hint + .article__archive-gate-skeleton--cta {
-    margin-block-start: var(--ms-01);
-  }
-
-  .article__archive-gate-skeleton--cta + .article__archive-gate-rule {
-    margin-block-start: var(--ms-1);
-  }
-
   .article__archive-gate-icon {
     flex-shrink: 0;
     color: #ffffff;
@@ -431,113 +367,48 @@
     opacity: 0.98;
   }
 
-  .article__archive-gate-title {
-    margin: 0;
-    color: var(--text-color);
-    font-size: clamp(0.82rem, 2vw, 0.94rem);
-    line-height: 1.25;
-    font-weight: 600;
-  }
-
-  .article__archive-gate-hint {
-    margin: 0;
-    color: rgb(255 255 255 / 82%);
-    font-size: clamp(0.7rem, 1.8vw, 0.8rem);
-    line-height: 1.35;
-    max-width: 17rem;
-  }
-
   .article__archive-gate-action {
     inline-size: auto;
     min-inline-size: 10.5rem;
-    margin-block-start: 0;
-  }
-
-  .article__archive-gate-rule + .article__archive-gate-icon {
-    margin-block-start: var(--ms-0);
-  }
-
-  .article__archive-gate-icon + .article__archive-gate-title {
-    margin-block-start: var(--ms-01);
-  }
-
-  .article__archive-gate-title + .article__archive-gate-hint {
-    margin-block-start: var(--ms-01);
-  }
-
-  .article__archive-gate-hint + .article__archive-gate-action {
-    margin-block-start: var(--ms-01);
-  }
-
-  .article__archive-gate-action + .article__archive-gate-rule {
-    margin-block-start: var(--ms-0);
-  }
-
-  /* Цитата — вставка в стиле музыкальных журналов */
-  .article__quote {
-    position: relative;
-    margin-block: var(--ms-1);
-    margin-inline: 0;
-    padding-block: var(--ms-1);
-    padding-inline: var(--ms-2);
-    padding-inline-start: calc(var(--ms-2) + 0.35rem);
-    max-inline-size: min(38rem, 92%);
-    color: color-mix(in srgb, var(--text-color, #dddddd) 78%, transparent);
-    font-size: 1.05em;
-    font-style: italic;
-    line-height: 1.72;
-    background: transparent;
-    border: none;
-    border-inline-start: 3px solid var(--dark-greenish-yellow, #c8b06d);
-
-    p {
-      margin: 0;
-    }
-
-    p + p {
-      margin-block-start: var(--ms-01);
-    }
-
-    strong {
-      font-weight: 700;
-    }
-
-    a {
-      color: inherit;
-      text-decoration-thickness: 1px;
-      text-underline-offset: 0.15em;
-    }
-  }
-}
-
-/* stylelint-disable no-descending-specificity -- ArticlePage wrapper rhythm follows shared `.article` rules */
-// Public ArticlePage: tighter vertical rhythm for body copy only; headings use global `body` styles.
-.article > .wrapper {
-  > time {
-    margin-block-end: var(--ms-01);
-  }
-
-  p {
-    margin-block-end: var(--ms-0);
-  }
-
-  ul {
-    margin-block-end: var(--ms-0);
   }
 
   .uncollapse {
-    margin-block-start: var(--ms-0);
+    position: relative;
+    inline-size: calc(100% + var(--ms-1) * 2);
+    inset-inline-start: calc(var(--ms-1) * -1);
 
-    img {
-      margin-block-end: 0;
+    @include breakpoint(tablet) {
+      inline-size: 100%;
+      inset-inline-start: 0;
+    }
+
+    figure:not(.image-carousel__figure) {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 100%;
+      margin-inline: 0;
+      margin-block: var(--ms-2) 0;
+
+      img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        margin-block-end: 0;
+      }
+    }
+
+    figcaption:not(.image-carousel__caption) {
+      width: 100%;
+      margin: var(--ms-01) 0 var(--ms-1);
+      color: var(--text-secondary, var(--dashboard-text-secondary, #9a9a9a));
+      font-size: var(--ms-0);
+      line-height: 1.5;
+      text-align: center;
     }
   }
-
-  .article__media-figure:has(+ h3:not([class])) .article__media-caption {
-    margin-block-end: var(--ms-0);
-  }
 }
-/* stylelint-enable no-descending-specificity */
 
 @keyframes skeleton-shimmer {
   0% {
