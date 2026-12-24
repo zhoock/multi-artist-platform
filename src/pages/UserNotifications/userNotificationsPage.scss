@@ -17,4 +17,10 @@
     line-height: 1.2;
     text-transform: none;
   }
+
+  .user-notification-list__row,
+  .user-notification-list__empty,
+  .user-notifications-inbox__more {
+    padding-inline: 0;
+  }
 }

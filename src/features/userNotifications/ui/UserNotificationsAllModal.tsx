@@ -68,7 +68,7 @@ export function UserNotificationsAllModal({
 
   return (
     <Popup isActive={isOpen} onClose={onClose} publicBackdrop aria-labelledby={titleId}>
-      <div className="album-comments-fullscreen">
+      <div className="album-comments-fullscreen user-notifications-all-modal">
         <header className="album-comments-fullscreen__header">
           <div className="album-comments-fullscreen__header-main">
             <div className="album-comments-fullscreen__column">

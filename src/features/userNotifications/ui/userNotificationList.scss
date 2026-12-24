@@ -17,6 +17,10 @@
   font-size: 0.875rem;
   font-weight: var(--regular, 400);
   line-height: 1.35;
+
+  .user-notifications-all-modal & {
+    padding-inline: 0;
+  }
 }
 
 .user-notification-list__row {
@@ -25,6 +29,10 @@
   &:hover,
   &:focus-visible {
     border-radius: var(--ms-02);
+  }
+
+  .user-notifications-all-modal & {
+    padding-inline: 0;
   }
 
   &--static {
@@ -159,6 +167,10 @@
   cursor: pointer;
   appearance: none;
 
+  .user-notifications-all-modal & {
+    padding-inline: 0;
+  }
+
   &:hover,
   &:focus-visible {
     color: var(--links-header-color-hover, #ffffff);
@@ -195,6 +207,10 @@
   &:disabled {
     opacity: 0.6;
     cursor: default;
+  }
+
+  .user-notifications-all-modal & {
+    padding-inline: 0;
   }
 
   &:hover:not(:disabled),
