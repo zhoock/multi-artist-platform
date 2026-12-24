@@ -231,10 +231,11 @@
   }
 
   &__list--artist-social {
-    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    grid-template-columns: repeat(2, 1fr);
     gap: var(--ms-01);
 
     @include breakpoint(tablet) {
+      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
       gap: var(--ms-1);
     }
 
