@@ -1217,6 +1217,8 @@ export interface IInterface {
       slotAvailable: string;
       slotsAvailablePlural: string;
       emptySlotHint: string;
+      addArtistSlot?: string;
+      addArtistSlotAria?: string;
       discoverArtists: string;
       emptyTitle: string;
       emptyDescription: string;
@@ -1266,6 +1268,12 @@ export interface IInterface {
       selectActivateHint: string;
       inactiveArtistsCount: string;
       clearCollection: string;
+      cardMenuGift?: string;
+      cardMenuExchange?: string;
+      cardMenuRemove?: string;
+      cardMoreActions?: string;
+      removeConfirmTitle?: string;
+      removeConfirmMessage?: string;
       artistRemovedToast: string;
       artistsRemovedToast: string;
       collectionClearedToast: string;

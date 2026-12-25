@@ -180,6 +180,13 @@
   padding-block: var(--ms-0);
   padding-inline: var(--ms-0);
   pointer-events: none;
+
+  &--no-play {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'chips'
+      'title';
+  }
 }
 
 .universe3d-card__title {
@@ -373,5 +380,33 @@
       // the header before decode (avoids layout shift on first paint).
       line-height: 0;
     }
+  }
+}
+
+.universe3d-card.universe3d-card--in-flow {
+  position: relative;
+  width: 100%;
+  min-height: 0;
+  cursor: default;
+
+  *,
+  *::before,
+  *::after {
+    cursor: inherit;
+  }
+
+  .universe3d-card__media:is(a) {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  .universe3d-card__title:is(a) {
+    cursor: pointer;
+  }
+
+  @include breakpoint(tablet) {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    min-block-size: calc(10 * var(--ms-0));
   }
 }

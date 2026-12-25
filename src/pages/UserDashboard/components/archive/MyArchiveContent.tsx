@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
-import { Link } from 'react-router-dom';
 
 import { useLang } from '@app/providers/lang';
 import { useAppDispatch } from '@shared/lib/hooks/useAppDispatch';
@@ -31,22 +30,21 @@ import {
   canRemoveCollectionArtist,
   normalizeCollectionArchive,
 } from '@shared/lib/archive/collectionLock';
-import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
-import { CheckSquare, Plus as PlusIcon, Square } from 'lucide-react';
 import { usePremiumSubscription } from '@features/premiumSubscription';
 import {
   dispatchArchiveArtistRemoved,
   refreshPremiumContentForArchiveChange,
   ARCHIVE_CHANGED_EVENT,
 } from '@features/artistArchive';
-import { DashboardButton, DashboardCard } from '@shared/ui/dashboard';
+import { DashboardButton } from '@shared/ui/dashboard';
 import { AlertModal } from '@shared/ui/alertModal';
 import { collectionArchiveEntitlementFingerprint } from '@shared/lib/subscription/billingSnapshotFingerprint';
 import { toast } from '@shared/lib/toast';
 import { ARCHIVE_ARTIST_REMOVED_TOAST_DURATION_MS } from '@shared/lib/toast/toastDurations';
 
 import { BillingAlertBanner } from './billingOverlays/BillingAlertBanner';
-import { CollectionArtistRemoveAction } from './CollectionArtistRemoveAction';
+import { CollectionArtistCard } from './CollectionArtistCard';
+import { CollectionArtistSlotPlaceholder } from './CollectionArtistSlotPlaceholder';
 import { CollectionEmptyState } from './CollectionEmptyState';
 import { CollectionSlotsIndicator } from './CollectionSlotsIndicator';
 import './CollectionBillingSummary.scss';
@@ -94,6 +92,8 @@ export function MyArchiveContent({
   const [isSelectMode, setIsSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
   const [bulkLoading, setBulkLoading] = useState(false);
+  const [openMenuArtistId, setOpenMenuArtistId] = useState<string | null>(null);
+  const [removeConfirmArtist, setRemoveConfirmArtist] = useState<MyArchiveArtist | null>(null);
   const skipNextArchiveReloadRef = useRef(false);
   const archiveEntitlementFingerprintRef = useRef<string | null>(null);
   const loadErrorTextRef = useRef<string | null>(null);
@@ -620,6 +620,42 @@ export function MyArchiveContent({
   const selectHintTemplate = t?.selectActivateHint ?? 'You can select up to {count} artists';
   const inactiveArtistsLabel = t?.inactiveArtistsCount ?? '{count} inactive artists';
   const clearCollectionLabel = t?.clearCollection ?? 'Clear collection';
+  const removeConfirmTitle = t?.removeConfirmTitle ?? 'Remove from collection?';
+  const removeConfirmMessage =
+    t?.removeConfirmMessage ??
+    'This artist will be removed from your collection. You can add them again later.';
+  const removeConfirmCancel = ui?.buttons?.cancel ?? (lang === 'en' ? 'Cancel' : 'Отмена');
+  const removeConfirmAction = t?.removeSelected ?? 'Remove from collection';
+  const addArtistSlotLabel =
+    t?.addArtistSlot ?? (lang === 'en' ? 'Add artist' : 'Добавить артиста');
+  const addArtistSlotAria =
+    t?.addArtistSlotAria ??
+    (lang === 'en'
+      ? 'Add artist — find artists on the home page'
+      : 'Добавить артиста — найти артистов на главной');
+
+  const cardMenuCopy = useMemo(
+    () => ({
+      gift: t?.cardMenuGift ?? (lang === 'en' ? 'Gift card' : 'Подарить карточку'),
+      exchange: t?.cardMenuExchange ?? (lang === 'en' ? 'Exchange card' : 'Обменять карточку'),
+      remove: t?.cardMenuRemove ?? removeConfirmAction,
+      moreActions:
+        t?.cardMoreActions ?? (lang === 'en' ? 'Artist actions' : 'Действия с карточкой'),
+      activate: activateArtistLabel,
+      activateDisabledSuffix: activateLimitTemplate.replace('{count}', String(slotsRemaining)),
+    }),
+    [
+      activateArtistLabel,
+      activateLimitTemplate,
+      lang,
+      removeConfirmAction,
+      slotsRemaining,
+      t?.cardMenuExchange,
+      t?.cardMenuGift,
+      t?.cardMenuRemove,
+      t?.cardMoreActions,
+    ]
+  );
 
   const selectedCount = selectedIds.size;
   const selectedInactiveCount =
@@ -649,8 +685,34 @@ export function MyArchiveContent({
     />
   ) : null;
 
+  const removeConfirmModal = removeConfirmArtist ? (
+    <AlertModal
+      isOpen
+      title={removeConfirmTitle}
+      message={removeConfirmMessage.replace('{name}', removeConfirmArtist.name)}
+      variant="warning"
+      buttonText={removeConfirmAction}
+      closeLabel={alertModalCloseLabel}
+      secondaryButton={{
+        text: removeConfirmCancel,
+        onClick: () => setRemoveConfirmArtist(null),
+      }}
+      onClose={() => setRemoveConfirmArtist(null)}
+      onAction={() => {
+        const artist = removeConfirmArtist;
+        setRemoveConfirmArtist(null);
+        void handleRemove(artist);
+      }}
+    />
+  ) : null;
+
   if (shouldBlockShell) {
-    return errorAlertModal;
+    return (
+      <>
+        {errorAlertModal}
+        {removeConfirmModal}
+      </>
+    );
   }
 
   if (showFullTabEmptyState) {
@@ -660,6 +722,7 @@ export function MyArchiveContent({
           <CollectionEmptyState ui={ui} embedded />
         </section>
         {errorAlertModal}
+        {removeConfirmModal}
       </>
     );
   }
@@ -679,7 +742,7 @@ export function MyArchiveContent({
             </div>
 
             {data ? (
-              <DashboardCard className="collection__list-card">
+              <div className="collection__list-card">
                 {inactiveCount > 0 ? (
                   <div className="collection__inactive-toolbar">
                     <span className="collection__inactive-toolbar-count">
@@ -701,130 +764,56 @@ export function MyArchiveContent({
                   </div>
                 ) : null}
 
-                <div className="collection__list">
+                <div className="collection__gallery">
                   {(data?.artists ?? []).map((artist) => {
-                    const artistHref = artist.slug
-                      ? `/?artist=${encodeURIComponent(artist.slug)}`
-                      : '/';
                     const actionBusy = Boolean(removingId) || bulkLoading || Boolean(activatingId);
                     const isSelected = selectedIds.has(artist.artistUserId);
-                    const isInactiveSelectable = isSelectMode && !artist.isActive;
                     const activateRowDisabled =
                       Boolean(activatingId) ||
                       bulkLoading ||
                       Boolean(removingId) ||
                       !hasPremiumAccess ||
                       slotsRemaining <= 0;
-                    const activateRowLabel =
-                      slotsRemaining <= 0 || !hasPremiumAccess
-                        ? `${activateArtistLabel}. ${activateLimitTemplate.replace('{count}', String(slotsRemaining))}`
-                        : activateArtistLabel;
 
                     return (
-                      <div
+                      <CollectionArtistCard
                         key={artist.id}
-                        className={clsx(
-                          'collection__artist-row-wrap',
-                          isInactiveSelectable && 'collection__artist-row-wrap--selectable'
-                        )}
-                        onClick={
-                          isInactiveSelectable
-                            ? () => {
-                                toggleSelected(artist.artistUserId);
-                              }
-                            : undefined
+                        artist={artist}
+                        lang={lang}
+                        hasPremiumAccess={hasPremiumAccess}
+                        autorenewCollectionHold={autorenewCollectionHold}
+                        billing={premium.billing}
+                        autoRenewPendingLabel={autoRenewPendingLabel}
+                        removeLabel={removeLabel}
+                        removeSubscriptionTooltip={removeSubscriptionTooltip}
+                        removeLockedPeriodHint={removeLockedPeriodHint}
+                        menuCopy={cardMenuCopy}
+                        actionBusy={actionBusy}
+                        isSelectMode={isSelectMode}
+                        isSelected={isSelected}
+                        onToggleSelect={() => toggleSelected(artist.artistUserId)}
+                        onRemoveRequest={setRemoveConfirmArtist}
+                        onActivate={(entry) => void handleActivateArtist(entry)}
+                        onTimeLockExpired={() =>
+                          void loadArchive({
+                            silent: true,
+                            traceSource: 'time-lock-expired',
+                          })
                         }
-                        onKeyDown={
-                          isInactiveSelectable
-                            ? (event) => {
-                                if (event.key === 'Enter' || event.key === ' ') {
-                                  event.preventDefault();
-                                  toggleSelected(artist.artistUserId);
-                                }
-                              }
-                            : undefined
+                        activateDisabled={activateRowDisabled}
+                        menuOpen={openMenuArtistId === artist.artistUserId}
+                        onMenuOpenChange={(open) =>
+                          setOpenMenuArtistId(open ? artist.artistUserId : null)
                         }
-                        role={isInactiveSelectable ? 'button' : undefined}
-                        tabIndex={isInactiveSelectable ? 0 : undefined}
-                      >
-                        <article
-                          className={clsx(
-                            'collection__artist-row',
-                            isSelected && 'collection__artist-row--selected',
-                            (isInactiveSelectable || !isSelectMode) &&
-                              'collection__artist-row--with-trailing-action'
-                          )}
-                        >
-                          <div className="collection__cover">
-                            {artist.cover ? (
-                              <img src={artist.cover} alt="" loading="lazy" decoding="async" />
-                            ) : (
-                              <span className="collection__cover-fallback" aria-hidden>
-                                {artist.name.charAt(0).toUpperCase()}
-                              </span>
-                            )}
-                          </div>
-
-                          <h3
-                            className={clsx(
-                              'collection__name',
-                              !artist.isActive && 'collection__name--inactive'
-                            )}
-                          >
-                            {artist.isActive ? (
-                              <Link to={artistHref} onClick={(event) => event.stopPropagation()}>
-                                {artist.name}
-                              </Link>
-                            ) : (
-                              artist.name
-                            )}
-                          </h3>
-
-                          {isInactiveSelectable ? (
-                            <span className="collection__select-checkbox" aria-hidden>
-                              {isSelected ? <CheckSquare size={18} /> : <Square size={18} />}
-                            </span>
-                          ) : !isSelectMode ? (
-                            <div className="collection__row-actions">
-                              {!artist.isActive ? (
-                                <DashboardButton
-                                  variant="icon"
-                                  className="collection__activate-action"
-                                  disabled={activateRowDisabled}
-                                  aria-label={activateRowLabel}
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    void handleActivateArtist(artist);
-                                  }}
-                                >
-                                  <PlusIcon {...dashboardActionIconProps()} />
-                                </DashboardButton>
-                              ) : null}
-                              <CollectionArtistRemoveAction
-                                artist={artist}
-                                hasPremiumAccess={hasPremiumAccess}
-                                lang={lang}
-                                removeLabel={removeLabel}
-                                removeSubscriptionTooltip={removeSubscriptionTooltip}
-                                removeLockedPeriodHint={removeLockedPeriodHint}
-                                actionBusy={actionBusy}
-                                onRemove={handleRemove}
-                                onTimeLockExpired={() =>
-                                  void loadArchive({
-                                    silent: true,
-                                    traceSource: 'time-lock-expired',
-                                  })
-                                }
-                                autorenewCollectionHold={autorenewCollectionHold}
-                                billing={premium.billing}
-                                autoRenewPendingLabel={autoRenewPendingLabel}
-                              />
-                            </div>
-                          ) : null}
-                        </article>
-                      </div>
+                      />
                     );
                   })}
+                  {slotsRemaining > 0 ? (
+                    <CollectionArtistSlotPlaceholder
+                      label={addArtistSlotLabel}
+                      ariaLabel={addArtistSlotAria}
+                    />
+                  ) : null}
                 </div>
 
                 {isSelectMode ? (
@@ -858,12 +847,13 @@ export function MyArchiveContent({
                     </div>
                   </footer>
                 ) : null}
-              </DashboardCard>
+              </div>
             ) : null}
           </div>
         </div>
       </section>
       {errorAlertModal}
+      {removeConfirmModal}
     </>
   );
 }

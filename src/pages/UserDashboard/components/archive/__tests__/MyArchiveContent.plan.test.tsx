@@ -48,6 +48,18 @@ jest.mock('@shared/lib/auth', () => ({
   AUTH_SESSION_CHANGED_EVENT: 'auth:session-changed',
 }));
 
+function openFirstArtistActionsMenu() {
+  fireEvent.click(screen.getAllByRole('button', { name: 'Artist actions' })[0]!);
+}
+
+function requestRemoveFromOpenMenu() {
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Remove' }));
+}
+
+function confirmRemoveFromCollection() {
+  fireEvent.click(screen.getByRole('button', { name: 'Remove from collection' }));
+}
+
 function renderMyArchive(ui: React.ReactElement) {
   return renderWithProviders(
     <PremiumSubscriptionProvider>
@@ -247,7 +259,7 @@ describe('MyArchiveContent collection', () => {
     expect(screen.queryByRole('button', { name: /Change$|Сменить$/ })).toBeNull();
   });
 
-  test('shows icon-only remove button for active unlocked artist', async () => {
+  test('shows remove action in artist card menu for active unlocked artist', async () => {
     getMyArchiveMock.mockResolvedValue(
       archivePayload({
         artists: [activeArtist('a1', 'Active Artist')],
@@ -263,11 +275,12 @@ describe('MyArchiveContent collection', () => {
     expect(screen.queryByText('Can be removed')).toBeNull();
     expect(screen.queryByText('You can remove this artist at any time.')).toBeNull();
     expect(screen.queryByText(/In Collection since/i)).toBeNull();
-    expect(screen.getByRole('button', { name: 'Remove' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Remove' })).not.toBeDisabled();
+    openFirstArtistActionsMenu();
+    expect(screen.getByRole('menuitem', { name: 'Remove' })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: 'Remove' })).not.toBeDisabled();
   });
 
-  test('shows lock action with tooltip for locked active artist without status badges', async () => {
+  test('shows lock state for locked active artist without status badges', async () => {
     const lockedUntil = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
     getMyArchiveMock.mockResolvedValue(
       archivePayload({
@@ -289,16 +302,9 @@ describe('MyArchiveContent collection', () => {
     });
 
     expect(screen.queryByText(/Locked until/i)).toBeNull();
-    expect(screen.getByRole('button', { name: 'Remove' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Remove' })).not.toBeDisabled();
-    expect(screen.queryByRole('tooltip')).toBeNull();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
-
-    const tooltip = screen.getByRole('tooltip');
-    expect(tooltip.textContent).toMatch(/Can be replaced in/i);
-    expect(tooltip.textContent).toMatch(/current paid subscription period/i);
-    expect(tooltip.textContent).not.toMatch(/30 days after being added/i);
+    expect(document.querySelector('.collection__artist-card-lock')).toBeTruthy();
+    openFirstArtistActionsMenu();
+    expect(screen.getByRole('menuitem', { name: 'Remove' })).toBeDisabled();
   });
 
   test('shows activate and remove buttons for inactive artist', async () => {
@@ -319,7 +325,8 @@ describe('MyArchiveContent collection', () => {
     });
 
     expect(screen.getByRole('button', { name: 'Activate' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Remove' })).toBeTruthy();
+    openFirstArtistActionsMenu();
+    expect(screen.getByRole('menuitem', { name: 'Remove' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Done' })).toBeNull();
   });
 
@@ -404,8 +411,9 @@ describe('MyArchiveContent collection', () => {
 
     expect(screen.queryByText('Support inactive')).toBeNull();
     expect(screen.queryByText('This artist no longer uses an active slot.')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Remove' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Remove' })).not.toBeDisabled();
+    openFirstArtistActionsMenu();
+    expect(screen.getByRole('menuitem', { name: 'Remove' })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: 'Remove' })).not.toBeDisabled();
   });
 
   test('shows collection empty state without subscription and no artists', async () => {
@@ -477,10 +485,11 @@ describe('MyArchiveContent collection', () => {
     });
 
     expect(screen.queryByText(/Locked until/i)).toBeNull();
-    expect(screen.getByRole('button', { name: 'Remove' })).not.toBeDisabled();
+    openFirstArtistActionsMenu();
+    expect(screen.getByRole('menuitem', { name: 'Remove' })).not.toBeDisabled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Select' }));
-    fireEvent.click(document.querySelector('.collection__artist-row-wrap--selectable')!);
+    fireEvent.click(document.querySelector('.collection__artist-card-wrap--selectable')!);
 
     expect(screen.getByRole('button', { name: 'Remove from collection' })).not.toBeDisabled();
   });
@@ -557,7 +566,7 @@ describe('MyArchiveContent collection', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Select' }));
 
-    const selectableRows = document.querySelectorAll('.collection__artist-row-wrap--selectable');
+    const selectableRows = document.querySelectorAll('.collection__artist-card-wrap--selectable');
     expect(selectableRows.length).toBe(1);
     expect(selectableRows[0]?.textContent).toContain('Inactive Artist');
   });
@@ -612,10 +621,12 @@ describe('MyArchiveContent collection', () => {
     renderMyArchive(<MyArchiveContent active />);
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Remove' })).toBeTruthy();
+      expect(screen.getAllByRole('button', { name: 'Artist actions' }).length).toBeGreaterThan(0);
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    openFirstArtistActionsMenu();
+    requestRemoveFromOpenMenu();
+    confirmRemoveFromCollection();
 
     await waitFor(() => {
       expect(screen.getByText('Artist removed from collection')).toBeTruthy();
@@ -659,7 +670,50 @@ describe('MyArchiveContent collection', () => {
     });
   });
 
-  test('renders minimalist artist cards with delete action', async () => {
+  test('renders a single add-artist slot card when collection has free capacity', async () => {
+    getMyArchiveMock.mockResolvedValue(
+      archivePayload({
+        slotsUsed: 1,
+        billing: billingActive({ plan: 'archivist', slotsLimit: 3 }),
+        slotsLimit: 3,
+        artists: [activeArtist('a1', 'Active Artist')],
+      })
+    );
+
+    renderMyArchive(<MyArchiveContent active />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Active Artist')).toBeTruthy();
+    });
+
+    expect(document.querySelectorAll('.collection__artist-slot').length).toBe(1);
+    expect(screen.getByRole('button', { name: /Add artist/i })).toBeTruthy();
+  });
+
+  test('hides add-artist slot card when collection is at capacity', async () => {
+    getMyArchiveMock.mockResolvedValue(
+      archivePayload({
+        slotsUsed: 3,
+        billing: billingActive({ plan: 'archivist', slotsLimit: 3 }),
+        slotsLimit: 3,
+        artists: [
+          activeArtist('a1', 'Artist One'),
+          activeArtist('a2', 'Artist Two'),
+          activeArtist('a3', 'Artist Three'),
+        ],
+      })
+    );
+
+    renderMyArchive(<MyArchiveContent active />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Artist Three')).toBeTruthy();
+    });
+
+    expect(document.querySelector('.collection__artist-slot')).toBeNull();
+  });
+
+  test('renders collection artist gallery cards', async () => {
     getMyArchiveMock.mockResolvedValue(
       archivePayload({
         artists: [activeArtist('a1', 'Active Artist')],
@@ -676,12 +730,12 @@ describe('MyArchiveContent collection', () => {
     expect(container.querySelector('.user-dashboard__albums-list')).toBeTruthy();
     expect(container.querySelector('.collection-billing__usage-card')).toBeTruthy();
     expect(container.querySelector('.collection-billing__plan-cards')).toBeNull();
-    expect(container.querySelector('.collection__list-card.dashboard-card')).toBeTruthy();
-    expect(container.querySelector('.collection__artist-row')).toBeTruthy();
-    expect(container.querySelector('.collection__artist-row .status-badge')).toBeNull();
-    expect(
-      container.querySelector('.collection__remove-action.dashboard-button--destructive')
-    ).toBeTruthy();
+    expect(container.querySelector('.collection__list-card')).toBeTruthy();
+    expect(container.querySelector('.collection__list-card.dashboard-card')).toBeNull();
+    expect(container.querySelector('.collection__gallery')).toBeTruthy();
+    expect(container.querySelector('.universe3d-card')).toBeTruthy();
+    expect(container.querySelector('.universe3d-card .status-badge')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Artist actions' })).toBeTruthy();
   });
 
   test('select mode shows bottom action bar', async () => {

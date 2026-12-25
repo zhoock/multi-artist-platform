@@ -239,115 +239,239 @@ dialog {
         gap: var(--ms-01);
       }
 
-      &__artist-row-wrap {
+      &__gallery {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--ms-0);
+
+        @include breakpoint(tablet) {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        @media (width < 768px) {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      &__artist-card-wrap {
+        min-width: 0;
+
         &--selectable {
           cursor: pointer;
         }
-      }
 
-      &__artist-row {
-        display: grid;
-        grid-template-columns: 2.25rem minmax(0, 1fr);
-        align-items: center;
-        gap: var(--ms-0);
-        min-height: 3rem;
-        padding-block: var(--ms-01);
-        border-bottom: 1px solid var(--dashboard-divider);
-
-        &--with-trailing-action {
-          grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+        &--selected .universe3d-card {
+          box-shadow: 0 0 0 1px rgb(var(--dark-greenish-yellow-rgb) / 55%);
         }
 
-        &--selected {
-          background: rgb(var(--dark-greenish-yellow-rgb) / 6%);
-        }
-
-        @include breakpoint(old-phones) {
-          grid-template-columns: 2rem minmax(0, 1fr);
-          gap: var(--ms-01);
-
-          &--with-trailing-action {
-            grid-template-columns: 2rem minmax(0, 1fr) auto;
+        @media (hover: hover) and (pointer: fine) {
+          &:not(&--selectable):hover .universe3d-card--in-flow {
+            transform: scale(1.02);
           }
         }
+
+        .universe3d-card.universe3d-card--in-flow {
+          width: 100%;
+          transition: transform 0.2s ease;
+        }
+
+        .universe3d-card--support-paused {
+          .universe3d-card__media::before {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            background: rgb(0 0 0 / 42%);
+            pointer-events: none;
+            content: '';
+          }
+        }
+
+        .collection__artist-card--selected {
+          border-color: rgb(var(--dark-greenish-yellow-rgb) / 45%);
+        }
+
+        .universe3d-card:hover .universe3d-card__media-image {
+          transform: none;
+        }
       }
 
-      &__select-checkbox {
+      &__artist-card-toolbar {
+        position: absolute;
+        z-index: 4;
+        inset-block-start: var(--ms-01);
+        inset-inline-end: var(--ms-01);
+        display: flex;
+        flex-direction: row-reverse;
+        gap: var(--ms-02);
+        align-items: center;
+        pointer-events: none;
+      }
+
+      &__artist-card-lock {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        color: var(--white, #ffffff);
+        font-size: var(--ms-0);
+        line-height: 1;
+        pointer-events: none;
+      }
+
+      &__artist-card-more {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        justify-self: end;
-        color: var(--dashboard-text-secondary);
-      }
+        padding: 0;
+        color: var(--time-color, rgb(255 255 255 / 72%));
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        pointer-events: auto;
+        transition:
+          opacity 0.2s ease,
+          color 0.2s ease;
 
-      &__row-actions {
-        display: flex;
-        align-items: center;
-        gap: var(--ms-02);
-        justify-self: end;
-      }
+        @media (hover: hover) and (pointer: fine) {
+          opacity: 0;
+          pointer-events: none;
 
-      &__activate-action {
-        color: var(--dark-greenish-yellow);
-      }
-
-      &__cover {
-        width: 2.25rem;
-        height: 2.25rem;
-        background: var(--dashboard-hover-bg);
-        border-radius: var(--ms-02);
-        overflow: hidden;
-
-        img {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-        }
-      }
-
-      &__cover-fallback {
-        display: grid;
-        place-items: center;
-        width: 100%;
-        height: 100%;
-        color: var(--dashboard-text-secondary);
-        font-size: 0.95rem;
-        font-weight: 500;
-        background: rgb(255 255 255 / 4%);
-      }
-
-      &__name {
-        margin: 0;
-        min-width: 0;
-        font-size: var(--dashboard-font-size);
-        font-weight: 500;
-        line-height: 1.3;
-        text-align: left;
-
-        @include dashboard-ui-font-family;
-
-        &--inactive {
-          color: var(--dashboard-text-primary);
-        }
-
-        a {
-          color: var(--dashboard-text-primary);
-          text-decoration: none;
-
-          &:hover {
-            text-decoration: underline;
-            text-underline-offset: 0.12em;
+          .collection__artist-card-wrap:hover &,
+          .collection__artist-card-wrap:focus-within & {
+            opacity: 1;
+            pointer-events: auto;
           }
         }
+
+        @media (hover: none) and (pointer: coarse) {
+          opacity: 1;
+          pointer-events: auto;
+        }
+
+        &:focus-visible {
+          opacity: 1;
+          pointer-events: auto;
+        }
       }
 
-      &__remove-action {
-        justify-self: end;
+      &__artist-card-activate {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        color: var(--dark-greenish-yellow);
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        pointer-events: auto;
+        transition:
+          opacity 0.2s ease,
+          color 0.2s ease;
+
+        @media (hover: hover) and (pointer: fine) {
+          opacity: 0;
+          pointer-events: none;
+
+          .collection__artist-card-wrap:hover &,
+          .collection__artist-card-wrap:focus-within & {
+            opacity: 1;
+            pointer-events: auto;
+          }
+        }
+
+        @media (hover: none) and (pointer: coarse) {
+          opacity: 1;
+          pointer-events: auto;
+        }
+
+        &:disabled {
+          opacity: var(--dashboard-btn-disabled-opacity, 0.45);
+          cursor: not-allowed;
+        }
+      }
+
+      &__artist-card-select {
+        position: absolute;
+        z-index: 4;
+        inset-block-start: var(--ms-01);
+        inset-inline-end: var(--ms-01);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--white, #ffffff);
+        pointer-events: none;
+      }
+
+      &__artist-card-menu-item--destructive {
         color: var(--error-color);
 
         &:disabled {
-          color: var(--error-color);
+          opacity: var(--dashboard-btn-disabled-opacity, 0.45);
+          cursor: not-allowed;
         }
+      }
+
+      &__artist-slot {
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        gap: var(--ms-01);
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        margin: 0;
+        padding: var(--ms-1);
+        color: var(--dashboard-text-secondary);
+        font: inherit;
+        text-align: center;
+        background: transparent;
+        border: 1px dashed var(--dashboard-card-border);
+        border-radius: var(--ms-0);
+        cursor: pointer;
+        transition:
+          color 0.2s ease,
+          border-color 0.2s ease,
+          background-color 0.2s ease;
+
+        @media (width < 768px) {
+          aspect-ratio: 5 / 6;
+        }
+
+        @include breakpoint(tablet) {
+          aspect-ratio: 16 / 10;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+          &:hover {
+            color: var(--dashboard-text-primary);
+            background: rgb(255 255 255 / 3%);
+            border-color: color-mix(
+              in srgb,
+              var(--dashboard-card-border) 70%,
+              var(--dashboard-text-primary)
+            );
+          }
+        }
+
+        &:focus-visible {
+          outline: 2px solid var(--dark-greenish-yellow);
+          outline-offset: 2px;
+        }
+      }
+
+      &__artist-slot-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 0;
+      }
+
+      &__artist-slot-label {
+        font-size: var(--dashboard-font-size);
+        font-weight: 500;
+        line-height: 1.3;
+
+        @include dashboard-ui-font-family;
       }
 
       &__lock-action {
@@ -411,22 +535,23 @@ dialog {
       }
 
       &__list-card {
+        display: flex;
+        flex-direction: column;
+        gap: var(--ms-0);
+        min-width: 0;
+
         .collection__inactive-toolbar {
-          padding: var(--ms-01) var(--ms-0);
+          padding: 0 0 var(--ms-01);
           border-bottom: 1px solid var(--dashboard-divider);
         }
 
-        .collection__artist-row {
-          padding-inline: var(--ms-0);
-        }
-
-        .collection__artist-row-wrap:last-child .collection__artist-row {
-          border-bottom: none;
+        .collection__gallery {
+          padding: 0;
         }
 
         .collection__action-bar {
           margin-top: 0;
-          padding: var(--ms-01) var(--ms-0);
+          padding: var(--ms-01) 0;
           background: transparent;
         }
       }
