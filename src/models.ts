@@ -1242,6 +1242,7 @@ export interface IInterface {
       canRemoveHint: string;
       inactiveSlotHint: string;
       removeLockedPeriodHint: string;
+      artistLockCardTooltip: string;
       removeSubscriptionTooltip: string;
       loading: string;
       loadError: string;

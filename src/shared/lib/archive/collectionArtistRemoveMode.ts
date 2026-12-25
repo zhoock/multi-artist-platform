@@ -1,51 +1,66 @@
 import type { MyArchiveArtist } from '@shared/api/archive';
-import {
-  buildAutoRenewCollectionHoldBilling,
-  isAutoRenewCollectionRemoveHold,
-  type AutoRenewCollectionHoldBilling,
-} from '@shared/lib/subscription/autoRenewCollectionHold';
 
-import {
-  canRemoveCollectionArtist,
-  isCollectionArtistActive,
-  isCollectionArtistTimeLocked,
-} from './collectionLock';
+import { isCollectionArtistActive, isCollectionArtistTimeLocked } from './collectionLock';
 import type { CollectionRemoveButtonMode } from './collectionArtistRemoveTrace';
 
 export type ResolveCollectionArtistRemoveButtonModeParams = {
   artist: Pick<MyArchiveArtist, 'isActive' | 'lockedUntil'>;
-  hasPremiumAccess: boolean;
-  billing?: Partial<AutoRenewCollectionHoldBilling> | null;
+  /** @deprecated Remove eligibility no longer depends on subscription — kept for call-site compatibility. */
+  hasPremiumAccess?: boolean;
+  /** @deprecated Remove eligibility no longer depends on billing hold — kept for call-site compatibility. */
+  billing?: unknown;
   now: Date;
 };
 
+/**
+ * Remove UI mode for collection artists.
+ * Lock follows API `lockedUntil` only; after it expires, removal is allowed even without active support.
+ */
 export function resolveCollectionArtistRemoveButtonMode(
   params: ResolveCollectionArtistRemoveButtonModeParams
 ): CollectionRemoveButtonMode {
-  const { artist, hasPremiumAccess, now } = params;
-  const billing = buildAutoRenewCollectionHoldBilling({
-    billing: params.billing,
-    hasPremiumAccess,
-  });
+  const { artist, now } = params;
 
   if (!isCollectionArtistActive(artist)) {
     return 'inactive-remove';
   }
 
-  const timeLocked = isCollectionArtistTimeLocked(artist, now);
-  const autorenewHold = isAutoRenewCollectionRemoveHold(billing, now);
-
-  if (timeLocked || autorenewHold) {
-    return timeLocked ? 'time-lock' : 'renewal-hold';
+  if (isCollectionArtistTimeLocked(artist, now)) {
+    return 'time-lock';
   }
 
-  if (!hasPremiumAccess) {
-    return 'subscription-gate';
-  }
+  return 'active-remove';
+}
 
-  if (canRemoveCollectionArtist(artist, hasPremiumAccess, now)) {
-    return 'active-remove';
-  }
+/** Menu / confirm removal is allowed only in trash modes (not time-lock). */
+export function canTriggerCollectionArtistRemove(
+  mode: CollectionRemoveButtonMode,
+  options?: { actionBusy?: boolean }
+): boolean {
+  if (options?.actionBusy) return false;
+  return mode === 'active-remove' || mode === 'inactive-remove';
+}
 
-  return 'subscription-gate';
+/** Gift / exchange require active support (premium perks). */
+export function isCollectionArtistPremiumPerkDisabled(hasPremiumAccess: boolean): boolean {
+  return !hasPremiumAccess;
+}
+
+export type CollectionArtistRemoveMenuDisabledParams = {
+  artist: Pick<MyArchiveArtist, 'isActive' | 'lockedUntil' | 'isLocked'>;
+  mode: CollectionRemoveButtonMode;
+  now: Date;
+  actionBusy?: boolean;
+};
+
+/** Single gate for context-menu «Remove» on collection artist cards. */
+export function isCollectionArtistRemoveMenuDisabled(
+  params: CollectionArtistRemoveMenuDisabledParams
+): boolean {
+  const { artist, mode, now, actionBusy } = params;
+  if (actionBusy) return true;
+  if (isCollectionArtistActive(artist) && isCollectionArtistTimeLocked(artist, now)) {
+    return true;
+  }
+  return !canTriggerCollectionArtistRemove(mode);
 }

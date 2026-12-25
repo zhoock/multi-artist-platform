@@ -33,6 +33,7 @@ import {
   HERO_PREVIEW_IDLE_TIME_STEP,
   HERO_PREVIEW_NAVIGATE_HOVER_LERP,
   UNIVERSE_FOCUS_ARTIST_STORAGE_KEY,
+  UNIVERSE_FOCUS_GENRE_STORAGE_KEY,
 } from './universe3dConstants';
 import type { SceneArtist } from './universe3dTypes';
 import { populateUniverse3dArtistCardMedia } from './universe3dArtistCardMedia';
@@ -334,6 +335,7 @@ export class Universe3D {
   private isAutoMoving = false;
   private deferInitialFocus = false;
   private pendingFocusSlug: string | null = null;
+  private pendingFocusGenreCode: string | null = null;
   private pendingFocusObject: THREE.Object3D | null = null;
 
   private raycaster = new THREE.Raycaster();
@@ -470,6 +472,7 @@ export class Universe3D {
 
     const clusters = this.buildClusters(artists);
     const focusSlug = sessionStorage.getItem(UNIVERSE_FOCUS_ARTIST_STORAGE_KEY);
+    const focusGenre = sessionStorage.getItem(UNIVERSE_FOCUS_GENRE_STORAGE_KEY);
     let biggestCluster: ClusterConfig | null = null;
     for (const cluster of clusters) {
       if (!biggestCluster || cluster.artists.length > biggestCluster.artists.length) {
@@ -497,6 +500,8 @@ export class Universe3D {
 
     if (focusSlug) {
       this.pendingFocusSlug = focusSlug;
+    } else if (focusGenre?.trim()) {
+      this.pendingFocusGenreCode = normalizeUniverseGenreCode(focusGenre);
     } else if (biggestCluster && !this.isHeroPreview) {
       const targetGroup = this.cloudGroups.find(
         (group) => group.position.distanceTo(biggestCluster!.center) < 0.001
@@ -1871,6 +1876,7 @@ export class Universe3D {
   ) {
     container.replaceChildren();
     const chip = createUniverse3dArtistCardGenreChip(genreLabel, genreColor);
+    chip.classList.add('universe3d-card__chip--interactive');
     chip.addEventListener('click', (event) => {
       event.preventDefault();
       event.stopPropagation();
@@ -2452,6 +2458,10 @@ export class Universe3D {
         this.focusOnArtist(this.pendingFocusSlug);
         sessionStorage.removeItem(UNIVERSE_FOCUS_ARTIST_STORAGE_KEY);
         this.pendingFocusSlug = null;
+      } else if (this.pendingFocusGenreCode) {
+        this.navigateToGenreCluster(this.pendingFocusGenreCode);
+        sessionStorage.removeItem(UNIVERSE_FOCUS_GENRE_STORAGE_KEY);
+        this.pendingFocusGenreCode = null;
       } else if (this.pendingFocusObject) {
         this.focusOnObject(this.pendingFocusObject);
         this.pendingFocusObject = null;

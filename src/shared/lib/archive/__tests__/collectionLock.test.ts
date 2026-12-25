@@ -48,10 +48,10 @@ describe('isCollectionArtistLocked', () => {
 });
 
 describe('canRemoveCollectionArtist', () => {
-  test('blocks active artists when time lock expired but subscription inactive', () => {
+  test('allows active artists when time lock expired without subscription', () => {
     expect(
       canRemoveCollectionArtist(artist({ lockedUntil: '2026-01-01T00:00:00.000Z' }), false, NOW)
-    ).toBe(false);
+    ).toBe(true);
   });
 
   test('allows active artists when time lock expired and subscription active', () => {

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
 import { Universe3dCardChip } from './Universe3dCardChip';
+import { requestUniverseGenreFocus } from './stageUniverseGenreFocus';
 import { ARTIST_MEDIA_PLACEHOLDER_ICON_SVG } from './universe3dArtistCardMedia';
 
 import './Universe3D.style.scss';
@@ -10,9 +11,17 @@ import './Universe3D.style.scss';
 export type Universe3dArtistCardViewProps = {
   title: string;
   genreLabel: string;
+  genreCode?: string | null;
   genreDotCssColor: string;
+  /** Localized universe home (`/{lang}`); fallback link when `onGenreNavigate` is not set. */
+  universeHomeHref?: string | null;
+  /** Fly to genre cluster (closes dashboard modal when needed). */
+  onGenreNavigate?: (genreCode: string) => void;
   coverUrl: string | null;
-  /** When set, media and title link to the artist profile. */
+  /** When set with `onArtistNavigate`, focuses artist on universe home (not artist hub). */
+  artistSlug?: string | null;
+  onArtistNavigate?: (publicSlug: string) => void;
+  /** Fallback: media/title link when `onArtistNavigate` is not used. */
   profileHref?: string | null;
   className?: string;
   /** Overlays: toolbar, select marker, etc. */
@@ -22,14 +31,33 @@ export type Universe3dArtistCardViewProps = {
 export function Universe3dArtistCardView({
   title,
   genreLabel,
+  genreCode,
   genreDotCssColor,
+  universeHomeHref,
+  onGenreNavigate,
   coverUrl,
+  artistSlug,
+  onArtistNavigate,
   profileHref,
   className,
   children,
 }: Universe3dArtistCardViewProps) {
   const href = profileHref?.trim() || null;
+  const slugTrimmed = artistSlug?.trim() || '';
+  const artistUniverseNavigate = Boolean(slugTrimmed) && typeof onArtistNavigate === 'function';
   const hasCover = Boolean(coverUrl?.trim());
+  const mediaClass = clsx('universe3d-card__media', !hasCover && 'universe3d-card__media--empty');
+
+  const handleArtistActivate = () => {
+    if (!artistUniverseNavigate) return;
+    onArtistNavigate(slugTrimmed);
+  };
+  const genreHomeHref = universeHomeHref?.trim() || null;
+  const genreCodeTrimmed = genreCode?.trim() || '';
+  const genreChipInteractive =
+    Boolean(genreLabel?.trim()) &&
+    Boolean(genreCodeTrimmed) &&
+    (typeof onGenreNavigate === 'function' || Boolean(genreHomeHref));
 
   const mediaInner = hasCover ? (
     <img
@@ -54,19 +82,24 @@ export function Universe3dArtistCardView({
 
   return (
     <div className={clsx('universe3d-card', 'universe3d-card--in-flow', className)}>
-      {href ? (
-        <Link
-          to={href}
-          className={clsx('universe3d-card__media', !hasCover && 'universe3d-card__media--empty')}
+      {artistUniverseNavigate ? (
+        <button
+          type="button"
+          className={mediaClass}
           aria-label={title}
+          onClick={(event) => {
+            event.stopPropagation();
+            handleArtistActivate();
+          }}
         >
+          {mediaInner}
+        </button>
+      ) : href ? (
+        <Link to={href} className={mediaClass} aria-label={title}>
           {mediaInner}
         </Link>
       ) : (
-        <div
-          className={clsx('universe3d-card__media', !hasCover && 'universe3d-card__media--empty')}
-          aria-hidden={!hasCover}
-        >
+        <div className={mediaClass} aria-hidden={!hasCover}>
           {mediaInner}
         </div>
       )}
@@ -77,10 +110,40 @@ export function Universe3dArtistCardView({
             <Universe3dCardChip
               label={genreLabel}
               dot={{ type: 'inlineColor', cssColor: genreDotCssColor }}
+              linkTo={
+                genreChipInteractive && !onGenreNavigate ? (genreHomeHref ?? undefined) : undefined
+              }
+              onLinkClick={
+                genreChipInteractive && !onGenreNavigate
+                  ? () => {
+                      requestUniverseGenreFocus(genreCodeTrimmed);
+                    }
+                  : undefined
+              }
+              onClick={
+                onGenreNavigate && genreChipInteractive
+                  ? (event) => {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      onGenreNavigate(genreCodeTrimmed);
+                    }
+                  : undefined
+              }
             />
           ) : null}
         </div>
-        {href ? (
+        {artistUniverseNavigate ? (
+          <button
+            type="button"
+            className="universe3d-card__title"
+            onClick={(event) => {
+              event.stopPropagation();
+              handleArtistActivate();
+            }}
+          >
+            {titleContent}
+          </button>
+        ) : href ? (
           <Link to={href} className="universe3d-card__title">
             {titleContent}
           </Link>

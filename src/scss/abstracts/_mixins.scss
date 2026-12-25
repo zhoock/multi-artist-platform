@@ -711,6 +711,18 @@ $ms-4: 123.363px; // 6.854rem;
         color: var(--error-color);
       }
     }
+
+    &:disabled,
+    &[aria-disabled='true'] {
+      color: var(--dashboard-text-secondary);
+      cursor: not-allowed;
+      opacity: var(--dashboard-btn-disabled-opacity, 0.45);
+      pointer-events: none;
+
+      &:hover {
+        background: transparent;
+      }
+    }
   }
 
   &__track-access-menu-item-icon {

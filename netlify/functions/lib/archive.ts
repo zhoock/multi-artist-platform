@@ -428,13 +428,6 @@ export async function removeArtistFromArchive(
   }
 
   if (existing.is_active !== false) {
-    const subscription = await getViewerSubscription(userId);
-    if (!hasPremiumAccess(subscription)) {
-      throw new ArchiveSubscriptionRequiredError(
-        'Active subscription required to remove active artists from collection'
-      );
-    }
-
     if (isArchiveArtistLocked(existing.locked_until ?? null)) {
       const lockedUntil =
         existing.locked_until instanceof Date

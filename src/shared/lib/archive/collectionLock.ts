@@ -171,12 +171,11 @@ export function isCollectionArtistLocked(
 
 export function canRemoveCollectionArtist(
   artist: Pick<MyArchiveArtist, 'isActive' | 'lockedUntil'>,
-  isPremium: boolean,
+  _isPremium?: boolean,
   now: Date = new Date()
 ): boolean {
   if (!isCollectionArtistActive(artist)) return true;
   if (isCollectionArtistTimeLocked(artist, now)) return false;
-  if (!isPremium) return false;
   return true;
 }
 

@@ -2,6 +2,7 @@
 
 import { describe, expect, test } from '@jest/globals';
 import { render } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 
 import { Universe3dCardChip } from '../Universe3dCardChip';
 
@@ -24,5 +25,21 @@ describe('Universe3dCardChip', () => {
     );
 
     expect(container.querySelector('.universe3d-card__chip--interactive')).not.toBeNull();
+  });
+
+  test('renders router link when linkTo is set', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <Universe3dCardChip
+          label="Rock"
+          dot={{ type: 'inlineColor', cssColor: '#4d80ff' }}
+          linkTo="/ru"
+        />
+      </MemoryRouter>
+    );
+
+    const link = container.querySelector('a.universe3d-card__chip--interactive');
+    expect(link).not.toBeNull();
+    expect(link?.getAttribute('href')).toBe('/ru');
   });
 });

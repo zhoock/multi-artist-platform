@@ -5,7 +5,7 @@ import { useLang } from '@app/providers/lang';
 import { useAppDispatch } from '@shared/lib/hooks/useAppDispatch';
 import { useAppSelector } from '@shared/lib/hooks/useAppSelector';
 import { selectUiDictionaryFirst } from '@shared/model/uiDictionary';
-import { EMPTY_BILLING_SNAPSHOT } from '@shared/api/billing';
+import { EMPTY_BILLING_SNAPSHOT, type BillingSnapshot } from '@shared/api/billing';
 import { resolveCollectionBillingScreen } from '@features/premiumSubscription';
 import { useArchiveAccessModal } from '@shared/lib/archiveAccessModal';
 import { traceCollectionExpiredBanner } from '@shared/lib/archive/collectionExpiredBannerTrace';
@@ -26,10 +26,7 @@ import {
   type MyArchiveArtist,
   type MyArchiveData,
 } from '@shared/api/archive';
-import {
-  canRemoveCollectionArtist,
-  normalizeCollectionArchive,
-} from '@shared/lib/archive/collectionLock';
+import { normalizeCollectionArchive } from '@shared/lib/archive/collectionLock';
 import { usePremiumSubscription } from '@features/premiumSubscription';
 import {
   dispatchArchiveArtistRemoved,
@@ -44,6 +41,11 @@ import { ARCHIVE_ARTIST_REMOVED_TOAST_DURATION_MS } from '@shared/lib/toast/toas
 
 import { BillingAlertBanner } from './billingOverlays/BillingAlertBanner';
 import { CollectionArtistCard } from './CollectionArtistCard';
+import {
+  canTriggerCollectionArtistRemove,
+  isCollectionArtistRemoveMenuDisabled,
+  resolveCollectionArtistRemoveButtonMode,
+} from '@shared/lib/archive/collectionArtistRemoveMode';
 import { CollectionArtistSlotPlaceholder } from './CollectionArtistSlotPlaceholder';
 import { CollectionEmptyState } from './CollectionEmptyState';
 import { CollectionSlotsIndicator } from './CollectionSlotsIndicator';
@@ -52,8 +54,18 @@ import './MyArchiveContent.scss';
 
 type RemovalToastKind = 'single' | 'bulk' | 'cleared';
 
-function canRemoveArtist(artist: MyArchiveArtist, hasPremiumAccess: boolean): boolean {
-  return canRemoveCollectionArtist(artist, hasPremiumAccess);
+function canRemoveArtist(
+  artist: MyArchiveArtist,
+  hasPremiumAccess: boolean,
+  billing?: BillingSnapshot
+): boolean {
+  const mode = resolveCollectionArtistRemoveButtonMode({
+    artist,
+    hasPremiumAccess,
+    billing,
+    now: new Date(),
+  });
+  return canTriggerCollectionArtistRemove(mode);
 }
 
 type LoadArchiveOptions = {
@@ -445,7 +457,9 @@ export function MyArchiveContent({
   );
 
   const handleRemove = async (artist: MyArchiveArtist) => {
-    if (removingId || bulkLoading || !canRemoveArtist(artist, hasPremiumAccess)) return;
+    if (removingId || bulkLoading || !canRemoveArtist(artist, hasPremiumAccess, premium.billing)) {
+      return;
+    }
 
     const previous = data;
     if (previous) {
@@ -500,7 +514,9 @@ export function MyArchiveContent({
     if (!data || bulkLoading || selectedIds.size === 0) return;
 
     const toRemove = data.artists.filter(
-      (artist) => selectedIds.has(artist.artistUserId) && canRemoveArtist(artist, hasPremiumAccess)
+      (artist) =>
+        selectedIds.has(artist.artistUserId) &&
+        canRemoveArtist(artist, hasPremiumAccess, premium.billing)
     );
     await removeArtistsList(toRemove, 'bulk');
   };
@@ -509,7 +525,7 @@ export function MyArchiveContent({
     if (!data || bulkLoading || removingId) return;
 
     const toRemove = data.artists.filter(
-      (artist) => !artist.isActive && canRemoveArtist(artist, hasPremiumAccess)
+      (artist) => !artist.isActive && canRemoveArtist(artist, hasPremiumAccess, premium.billing)
     );
     await removeArtistsList(toRemove, 'cleared');
   };
@@ -604,10 +620,30 @@ export function MyArchiveContent({
     }
   };
 
+  const requestArtistRemove = useCallback(
+    (artist: MyArchiveArtist) => {
+      const now = billingEvaluationNow;
+      const mode = resolveCollectionArtistRemoveButtonMode({
+        artist,
+        hasPremiumAccess,
+        billing: premium.billing,
+        now,
+      });
+      if (isCollectionArtistRemoveMenuDisabled({ artist, mode, now })) {
+        return;
+      }
+      setRemoveConfirmArtist(artist);
+    },
+    [autorenewCollectionHold, billingEvaluationNow, hasPremiumAccess, premium.billing]
+  );
+
   const removeLabel = t?.remove ?? 'Remove';
   const removeLockedPeriodHint =
     t?.removeLockedPeriodHint ??
     'This artist is locked until the end of your current paid subscription period. Active support is required to remove active artists.';
+  const artistLockCardTooltip =
+    t?.artistLockCardTooltip ??
+    'You can remove this artist from your collection only after the paid subscription period ends.';
   const removeSubscriptionTooltip =
     t?.removeSubscriptionTooltip ?? 'Active support is required to remove active artists.';
   const selectModeLabel = t?.selectMode ?? 'Select';
@@ -667,7 +703,8 @@ export function MyArchiveContent({
     bulkLoading ||
     selectedCount === 0 ||
     !data?.artists.some(
-      (a) => selectedIds.has(a.artistUserId) && canRemoveArtist(a, hasPremiumAccess)
+      (a) =>
+        selectedIds.has(a.artistUserId) && canRemoveArtist(a, hasPremiumAccess, premium.billing)
     );
 
   const isCollectionEmpty = (data?.artists.length ?? 0) === 0;
@@ -787,12 +824,13 @@ export function MyArchiveContent({
                         removeLabel={removeLabel}
                         removeSubscriptionTooltip={removeSubscriptionTooltip}
                         removeLockedPeriodHint={removeLockedPeriodHint}
+                        artistLockCardTooltip={artistLockCardTooltip}
                         menuCopy={cardMenuCopy}
                         actionBusy={actionBusy}
                         isSelectMode={isSelectMode}
                         isSelected={isSelected}
                         onToggleSelect={() => toggleSelected(artist.artistUserId)}
-                        onRemoveRequest={setRemoveConfirmArtist}
+                        onRemoveRequest={requestArtistRemove}
                         onActivate={(entry) => void handleActivateArtist(entry)}
                         onTimeLockExpired={() =>
                           void loadArchive({

@@ -302,9 +302,68 @@ describe('MyArchiveContent collection', () => {
     });
 
     expect(screen.queryByText(/Locked until/i)).toBeNull();
-    expect(document.querySelector('.collection__artist-card-lock')).toBeTruthy();
+    expect(document.querySelector('.universe3d-card__surface-icon-btn')).toBeTruthy();
+
+    const lockButton = screen.getByRole('button', {
+      name: 'You can remove this artist from your collection only after the paid subscription period ends.',
+    });
+    fireEvent.click(lockButton);
+    const tooltip = screen.getByRole('tooltip');
+    expect(tooltip.textContent).toMatch(/only after the paid subscription period ends/i);
+
     openFirstArtistActionsMenu();
-    expect(screen.getByRole('menuitem', { name: 'Remove' })).toBeDisabled();
+    const removeItem = screen.getByRole('menuitem', { name: 'Remove' });
+    expect(removeItem).toBeDisabled();
+    expect(removeItem).not.toHaveAttribute('title');
+    requestRemoveFromOpenMenu();
+    expect(screen.queryByRole('button', { name: 'Remove from collection' })).toBeNull();
+  });
+
+  test('after lock expiry without support: remove enabled, gift and exchange disabled', async () => {
+    const lockedUntil = new Date(Date.now() - 86_400_000).toISOString();
+    getMyArchiveMock.mockResolvedValue(
+      archivePayload({
+        billing: billingExpired(),
+        artists: [
+          activeArtist('a1', 'Expired Lock Artist', {
+            isLocked: false,
+            lockedUntil,
+          }),
+        ],
+      })
+    );
+
+    renderMyArchive(<MyArchiveContent active />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Expired Lock Artist')).toBeTruthy();
+    });
+
+    expect(document.querySelectorAll('.universe3d-card__surface-icon-btn').length).toBe(1);
+    openFirstArtistActionsMenu();
+    expect(screen.getByRole('menuitem', { name: 'Gift card' })).toBeDisabled();
+    expect(screen.getByRole('menuitem', { name: 'Exchange card' })).toBeDisabled();
+    expect(screen.getByRole('menuitem', { name: 'Remove' })).not.toBeDisabled();
+  });
+
+  test('removable active artist opens confirm modal before removal', async () => {
+    getMyArchiveMock.mockResolvedValue(
+      archivePayload({
+        billing: billingActive(),
+        artists: [activeArtist('a1', 'Active Artist')],
+      })
+    );
+
+    renderMyArchive(<MyArchiveContent active />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Active Artist')).toBeTruthy();
+    });
+
+    openFirstArtistActionsMenu();
+    requestRemoveFromOpenMenu();
+    expect(screen.getByRole('button', { name: 'Remove from collection' })).toBeTruthy();
+    expect(screen.getByText(/Active Artist/)).toBeTruthy();
   });
 
   test('shows activate and remove buttons for inactive artist', async () => {

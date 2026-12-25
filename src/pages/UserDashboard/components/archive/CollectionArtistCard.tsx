@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 import clsx from 'clsx';
 import {
   ArrowLeftRight,
@@ -18,13 +18,17 @@ import {
 } from '@/components/view/universe3dClusterColors';
 import type { MyArchiveArtist } from '@shared/api/archive';
 import {
-  canRemoveCollectionArtist,
-  formatCollectionArtistReplaceInLabel,
   isCollectionArtistActive,
   isCollectionArtistTimeLocked,
 } from '@shared/lib/archive/collectionLock';
-import { resolveCollectionArtistRemoveButtonMode } from '@shared/lib/archive/collectionArtistRemoveMode';
+import {
+  isCollectionArtistPremiumPerkDisabled,
+  isCollectionArtistRemoveMenuDisabled,
+  resolveCollectionArtistRemoveButtonMode,
+} from '@shared/lib/archive/collectionArtistRemoveMode';
 import { traceCollectionRemove } from '@shared/lib/archive/collectionArtistRemoveTrace';
+import { useOpenUniverseArtistFocus } from '@/features/universe/lib/useOpenUniverseArtistFocus';
+import { useOpenUniverseGenreCluster } from '@/features/universe/lib/useOpenUniverseGenreCluster';
 import {
   registerRenewalCountdownTarget,
   syncRenewalCountdownClockNow,
@@ -33,13 +37,13 @@ import {
 import { useRenewalCountdownClock } from '@shared/lib/subscription/useRenewalCountdown';
 import type { AutoRenewCollectionHoldBilling } from '@shared/lib/subscription/autoRenewCollectionHold';
 import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
-import { DashboardButton } from '@shared/ui/dashboard';
 import {
   DASHBOARD_ACCESS_MENU_WIDTH,
   DashboardAccessMenuPortal,
   resolveDashboardAccessMenuPortalFromElement,
   useDashboardAccessMenu,
 } from '../../lib/useDashboardAccessMenu';
+import { useCollectionActionTooltip } from './useCollectionActionTooltip';
 
 function useArtistLockClock(lockedUntil: string | null | undefined, trackExpiry: boolean) {
   const now = useRenewalCountdownClock();
@@ -93,6 +97,8 @@ export type CollectionArtistCardProps = {
   removeLabel: string;
   removeSubscriptionTooltip: string;
   removeLockedPeriodHint: string;
+  /** Tooltip on the lock icon while `lockedUntil` applies (defaults to collection copy). */
+  artistLockCardTooltip?: string;
   menuCopy: MenuCopy;
   actionBusy: boolean;
   isSelectMode: boolean;
@@ -116,6 +122,7 @@ export function CollectionArtistCard({
   removeLabel,
   removeSubscriptionTooltip,
   removeLockedPeriodHint,
+  artistLockCardTooltip = 'You can remove this artist from your collection only after the paid subscription period ends.',
   menuCopy,
   actionBusy,
   isSelectMode,
@@ -134,13 +141,7 @@ export function CollectionArtistCard({
   const lockNow = useArtistLockClock(artist.lockedUntil, shouldSyncLockClock);
 
   const timeLocked = isActive && isCollectionArtistTimeLocked(artist, lockNow);
-  const showRenewalHold = isActive && !timeLocked && autorenewCollectionHold;
-  const showLockUi = timeLocked || showRenewalHold;
-  const showSubscriptionGate =
-    isActive && !timeLocked && !hasPremiumAccess && !autorenewCollectionHold;
-  const premiumBlocked = isActive && !hasPremiumAccess && !timeLocked;
-  const removable =
-    canRemoveCollectionArtist(artist, hasPremiumAccess, lockNow) && !autorenewCollectionHold;
+  const premiumPerksDisabled = isCollectionArtistPremiumPerkDisabled(hasPremiumAccess);
 
   const mode = resolveCollectionArtistRemoveButtonMode({
     artist,
@@ -165,7 +166,6 @@ export function CollectionArtistCard({
       autorenewCollectionHold,
       lockedUntil: artist.lockedUntil,
       timeLocked,
-      showSubscriptionGate,
       mode,
     });
   }, [
@@ -179,7 +179,6 @@ export function CollectionArtistCard({
     billing?.status,
     hasPremiumAccess,
     mode,
-    showSubscriptionGate,
     timeLocked,
   ]);
 
@@ -195,7 +194,9 @@ export function CollectionArtistCard({
     wasTimeLockedRef.current = timeLocked;
   }, [artist.artistUserId, isActive, onTimeLockExpired, timeLocked]);
 
-  const artistHref = artist.slug ? `/?artist=${encodeURIComponent(artist.slug)}` : null;
+  const openArtistOnUniverse = useOpenUniverseArtistFocus(lang);
+  const openGenreCluster = useOpenUniverseGenreCluster(lang);
+  const collectionArtistSlug = artist.slug?.trim() || null;
   const genreLabel = artist.genreLabel[lang] || artist.genreLabel.en;
   const genreDotCssColor = useMemo(
     () =>
@@ -204,7 +205,7 @@ export function CollectionArtistCard({
   );
 
   const isInactiveSelectable = isSelectMode && !artist.isActive;
-  const profileHref = isActive && !isInactiveSelectable ? artistHref : null;
+  const artistNavEnabled = isActive && !isInactiveSelectable && Boolean(collectionArtistSlug);
 
   const getPortalRoot = useCallback(
     (_trigger: HTMLElement | null) => resolveDashboardAccessMenuPortalFromElement(cardRef.current),
@@ -220,37 +221,29 @@ export function CollectionArtistCard({
       menuWidth: DASHBOARD_ACCESS_MENU_WIDTH,
     });
 
-  const removeMenuTitle = useMemo(() => {
-    if (showLockUi) {
-      const replaceInLabel = timeLocked
-        ? formatCollectionArtistReplaceInLabel(artist.lockedUntil, lang, lockNow)
-        : (autoRenewPendingLabel?.trim() ?? null);
-      return replaceInLabel ?? removeLockedPeriodHint;
-    }
-    if (showSubscriptionGate) {
-      return removeSubscriptionTooltip;
-    }
-    return undefined;
-  }, [
-    artist.lockedUntil,
-    autoRenewPendingLabel,
-    lang,
-    lockNow,
-    removeLockedPeriodHint,
-    removeSubscriptionTooltip,
-    showLockUi,
-    showSubscriptionGate,
-    timeLocked,
-  ]);
-
-  const removeDisabled = actionBusy || !removable;
+  const removeDisabled = isCollectionArtistRemoveMenuDisabled({
+    artist,
+    mode,
+    now: lockNow,
+    actionBusy,
+  });
   const showInactiveActivate = !artist.isActive && !isSelectMode;
-  const showCornerLock = (premiumBlocked || showLockUi) && !isInactiveSelectable;
+  const showCornerLock = timeLocked && !isInactiveSelectable;
 
   const activateAria =
     activateDisabled && menuCopy.activateDisabledSuffix
       ? `${menuCopy.activate}. ${menuCopy.activateDisabledSuffix}`
       : menuCopy.activate;
+
+  const lockTooltip = useCollectionActionTooltip();
+
+  const lockTooltipContent = useMemo((): ReactNode => {
+    if (!timeLocked) return null;
+    return <p className="collection__lock-tooltip-primary">{artistLockCardTooltip}</p>;
+  }, [artistLockCardTooltip, timeLocked]);
+
+  const lockHasTooltip = Boolean(lockTooltipContent);
+  const lockAriaLabel = artistLockCardTooltip;
 
   return (
     <div
@@ -277,13 +270,13 @@ export function CollectionArtistCard({
       <Universe3dArtistCardView
         title={artist.name}
         genreLabel={genreLabel}
+        genreCode={artist.genreCode}
+        onGenreNavigate={openGenreCluster}
         genreDotCssColor={genreDotCssColor}
         coverUrl={artist.cover}
-        profileHref={profileHref}
-        className={clsx(
-          premiumBlocked && 'universe3d-card--support-paused',
-          isSelected && 'collection__artist-card--selected'
-        )}
+        artistSlug={artistNavEnabled ? collectionArtistSlug : null}
+        onArtistNavigate={artistNavEnabled ? openArtistOnUniverse : undefined}
+        className={clsx(isSelected && 'collection__artist-card--selected')}
       >
         {isInactiveSelectable ? (
           <span className="collection__artist-card-select" aria-hidden>
@@ -292,14 +285,46 @@ export function CollectionArtistCard({
         ) : (
           <div className="collection__artist-card-toolbar">
             {showCornerLock ? (
-              <span className="collection__artist-card-lock" aria-hidden>
-                <LockIcon {...dashboardActionIconProps()} />
-              </span>
+              lockHasTooltip ? (
+                <span
+                  ref={lockTooltip.triggerRef}
+                  className={clsx(
+                    'collection__lock-action',
+                    lockTooltip.tooltipOpen && 'collection__lock-action--open'
+                  )}
+                  onMouseEnter={lockTooltip.showTooltip}
+                  onMouseLeave={lockTooltip.scheduleHideTooltip}
+                >
+                  <button
+                    type="button"
+                    className="universe3d-card__surface-icon-btn"
+                    aria-label={lockAriaLabel}
+                    aria-describedby={lockTooltip.tooltipId}
+                    onFocus={lockTooltip.showTooltip}
+                    onBlur={lockTooltip.scheduleHideTooltip}
+                    onClick={lockTooltip.togglePinnedTooltip}
+                    onMouseDown={(event) => event.stopPropagation()}
+                  >
+                    <LockIcon {...dashboardActionIconProps()} />
+                  </button>
+                  {lockTooltip.renderTooltipPortal(lockTooltipContent)}
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  className="universe3d-card__surface-icon-btn"
+                  tabIndex={-1}
+                  disabled
+                  aria-hidden
+                >
+                  <LockIcon {...dashboardActionIconProps()} />
+                </button>
+              )
             ) : null}
             {showInactiveActivate ? (
-              <DashboardButton
-                variant="icon"
-                className="collection__artist-card-activate"
+              <button
+                type="button"
+                className="universe3d-card__surface-icon-btn collection__artist-card-toolbar-reveal"
                 disabled={activateDisabled}
                 aria-label={activateAria}
                 onClick={(event) => {
@@ -308,12 +333,12 @@ export function CollectionArtistCard({
                 }}
               >
                 <PlusIcon {...dashboardActionIconProps()} />
-              </DashboardButton>
+              </button>
             ) : null}
             <button
               ref={triggerRef}
               type="button"
-              className="collection__artist-card-more"
+              className="universe3d-card__surface-icon-btn collection__artist-card-toolbar-reveal"
               onClick={toggleMenu}
               onMouseDown={(event) => event.stopPropagation()}
               aria-expanded={menuOpen}
@@ -335,8 +360,18 @@ export function CollectionArtistCard({
         <button
           type="button"
           role="menuitem"
-          className="user-dashboard__track-access-menu-item"
-          onClick={() => closeMenu()}
+          className={clsx(
+            'user-dashboard__track-access-menu-item',
+            premiumPerksDisabled && 'user-dashboard__track-access-menu-item--disabled'
+          )}
+          disabled={premiumPerksDisabled}
+          aria-disabled={premiumPerksDisabled}
+          title={premiumPerksDisabled ? removeSubscriptionTooltip : undefined}
+          tabIndex={premiumPerksDisabled ? -1 : undefined}
+          onClick={() => {
+            if (premiumPerksDisabled) return;
+            closeMenu();
+          }}
         >
           <span className="user-dashboard__track-access-menu-item-icon" aria-hidden>
             <Gift {...dashboardActionIconProps()} />
@@ -346,8 +381,18 @@ export function CollectionArtistCard({
         <button
           type="button"
           role="menuitem"
-          className="user-dashboard__track-access-menu-item"
-          onClick={() => closeMenu()}
+          className={clsx(
+            'user-dashboard__track-access-menu-item',
+            premiumPerksDisabled && 'user-dashboard__track-access-menu-item--disabled'
+          )}
+          disabled={premiumPerksDisabled}
+          aria-disabled={premiumPerksDisabled}
+          title={premiumPerksDisabled ? removeSubscriptionTooltip : undefined}
+          tabIndex={premiumPerksDisabled ? -1 : undefined}
+          onClick={() => {
+            if (premiumPerksDisabled) return;
+            closeMenu();
+          }}
         >
           <span className="user-dashboard__track-access-menu-item-icon" aria-hidden>
             <ArrowLeftRight {...dashboardActionIconProps()} />
@@ -359,11 +404,14 @@ export function CollectionArtistCard({
           role="menuitem"
           className={clsx(
             'user-dashboard__track-access-menu-item',
-            'collection__artist-card-menu-item--destructive'
+            'collection__artist-card-menu-item--destructive',
+            removeDisabled && 'user-dashboard__track-access-menu-item--disabled'
           )}
           disabled={removeDisabled}
-          title={removeMenuTitle}
+          aria-disabled={removeDisabled}
+          title={undefined}
           aria-label={removeLabel}
+          tabIndex={removeDisabled ? -1 : undefined}
           onClick={() => {
             closeMenu();
             if (removeDisabled) return;

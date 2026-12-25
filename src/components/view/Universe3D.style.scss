@@ -74,8 +74,15 @@
   outline: none;
   pointer-events: none;
 
-  &:is(a) {
+  &:is(a, button) {
     cursor: pointer;
+  }
+
+  &:is(button) {
+    padding: 0;
+    font: inherit;
+    text-align: inherit;
+    appearance: none;
   }
 
   &--empty {
@@ -273,21 +280,17 @@
   }
 }
 
-.universe3d-card__play {
-  --universe3d-card-play-size: 48px;
-
-  position: relative;
-  grid-area: play;
-  grid-row: 1 / -1;
+@mixin universe3d-card-scene-glass-icon-control($size) {
   display: inline-flex;
   flex-shrink: 0;
-  align-self: end;
-  pointer-events: auto;
   align-items: center;
   justify-content: center;
-  width: var(--universe3d-card-play-size);
-  height: var(--universe3d-card-play-size);
+  width: $size;
+  height: $size;
+  margin: 0;
+  padding: 0;
   line-height: 0;
+  pointer-events: auto;
 
   @include button-variant(
     $color: var(--white, #ffffff),
@@ -299,6 +302,31 @@
     $border: 1px solid var(--scene-glass-surface-border, rgb(255 255 255 / 12%)),
     $border-radius: 50%
   );
+
+  svg {
+    display: block;
+    flex-shrink: 0;
+  }
+}
+
+// Toolbar / corner actions on in-flow cards (collection) — same chrome as play.
+.universe3d-card__surface-icon-btn {
+  --universe3d-card-surface-icon-size: 36px;
+
+  position: relative;
+
+  @include universe3d-card-scene-glass-icon-control(var(--universe3d-card-surface-icon-size));
+}
+
+.universe3d-card__play {
+  --universe3d-card-play-size: 48px;
+
+  position: relative;
+  grid-area: play;
+  grid-row: 1 / -1;
+  align-self: end;
+
+  @include universe3d-card-scene-glass-icon-control(var(--universe3d-card-play-size));
 
   &.universe3d-card__play--starting {
     cursor: wait;
@@ -395,12 +423,28 @@
     cursor: inherit;
   }
 
-  .universe3d-card__media:is(a) {
+  .universe3d-card__media:is(a, button) {
     pointer-events: auto;
     cursor: pointer;
   }
 
-  .universe3d-card__title:is(a) {
+  .universe3d-card__title:is(a, button) {
+    cursor: pointer;
+  }
+
+  button.universe3d-card__title {
+    width: 100%;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    background: transparent;
+    border: none;
+    appearance: none;
+  }
+
+  .universe3d-card__chip--interactive,
+  a.universe3d-card__chip {
     cursor: pointer;
   }
 

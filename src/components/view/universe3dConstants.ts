@@ -1,6 +1,9 @@
 /** sessionStorage key: set before opening `/?artist=`, read on home cloud init to focus camera. */
 export const UNIVERSE_FOCUS_ARTIST_STORAGE_KEY = 'focusArtist';
 
+/** sessionStorage key: set before opening universe home, read on init to fly to the genre cluster. */
+export const UNIVERSE_FOCUS_GENRE_STORAGE_KEY = 'focusGenre';
+
 /** Hero artist-page embed: rest camera Z (matches Universe3D hero init). */
 export const HERO_PREVIEW_CAMERA_Z = 0.92;
 

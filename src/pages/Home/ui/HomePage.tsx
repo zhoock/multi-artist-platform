@@ -1,5 +1,10 @@
 import type { SceneArtist } from '../../../components/view/universe3dTypes';
-import { UNIVERSE_FOCUS_ARTIST_STORAGE_KEY } from '../../../components/view/universe3dConstants';
+import {
+  UNIVERSE_FOCUS_ARTIST_STORAGE_KEY,
+  UNIVERSE_FOCUS_GENRE_STORAGE_KEY,
+} from '../../../components/view/universe3dConstants';
+import { UNIVERSE_ARTIST_FOCUS_REQUEST_EVENT } from '../../../components/view/stageUniverseArtistFocus';
+import { UNIVERSE_GENRE_FOCUS_REQUEST_EVENT } from '../../../components/view/stageUniverseGenreFocus';
 import { loadUniverse3DModule } from '../../../components/view/loadUniverse3DModule';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -84,6 +89,7 @@ type HomeUniverseHandle = {
   setSearchHighlight: (matchedSlugs: string[] | null) => void;
   navigateToArtistFromSearch: (publicSlug: string) => void;
   focusOnArtist: (publicSlug: string) => void;
+  navigateToGenreCluster: (genreCode: string) => void;
   syncArtistCardPlayButtonState: () => void;
 };
 
@@ -377,6 +383,7 @@ export function HomePage() {
         navigateToArtistFromSearch: (publicSlug) =>
           universe3d?.navigateToArtistFromSearch(publicSlug),
         focusOnArtist: (publicSlug) => universe3d?.focusOnArtist(publicSlug),
+        navigateToGenreCluster: (genreCode) => universe3d?.navigateToGenreCluster(genreCode),
         syncArtistCardPlayButtonState: () => universe3d?.syncArtistCardPlayButtonState(),
       };
 
@@ -386,6 +393,14 @@ export function HomePage() {
           universe3d?.focusOnArtist(focusSlug);
         }, 300);
         sessionStorage.removeItem(UNIVERSE_FOCUS_ARTIST_STORAGE_KEY);
+      }
+
+      const focusGenre = sessionStorage.getItem(UNIVERSE_FOCUS_GENRE_STORAGE_KEY);
+      if (focusGenre?.trim()) {
+        setTimeout(() => {
+          universe3d?.navigateToGenreCluster(focusGenre);
+          sessionStorage.removeItem(UNIVERSE_FOCUS_GENRE_STORAGE_KEY);
+        }, 300);
       }
     };
 
@@ -407,6 +422,48 @@ export function HomePage() {
       universeRef.current?.syncArtistCardPlayButtonState();
     });
     return () => setHomeArtistCardPlayButtonSync(null);
+  }, []);
+
+  useEffect(() => {
+    const onArtistFocusRequest = (event: Event) => {
+      const detail = (event as CustomEvent<{ publicSlug?: string }>).detail;
+      const slug =
+        detail?.publicSlug?.trim() ||
+        sessionStorage.getItem(UNIVERSE_FOCUS_ARTIST_STORAGE_KEY)?.trim();
+      if (!slug) return;
+
+      const focus = universeRef.current?.focusOnArtist;
+      if (!focus) return;
+
+      focus(slug);
+      sessionStorage.removeItem(UNIVERSE_FOCUS_ARTIST_STORAGE_KEY);
+    };
+
+    window.addEventListener(UNIVERSE_ARTIST_FOCUS_REQUEST_EVENT, onArtistFocusRequest);
+    return () => {
+      window.removeEventListener(UNIVERSE_ARTIST_FOCUS_REQUEST_EVENT, onArtistFocusRequest);
+    };
+  }, []);
+
+  useEffect(() => {
+    const onGenreFocusRequest = (event: Event) => {
+      const detail = (event as CustomEvent<{ genreCode?: string }>).detail;
+      const code =
+        detail?.genreCode?.trim() ||
+        sessionStorage.getItem(UNIVERSE_FOCUS_GENRE_STORAGE_KEY)?.trim();
+      if (!code) return;
+
+      const fly = universeRef.current?.navigateToGenreCluster;
+      if (!fly) return;
+
+      fly(code);
+      sessionStorage.removeItem(UNIVERSE_FOCUS_GENRE_STORAGE_KEY);
+    };
+
+    window.addEventListener(UNIVERSE_GENRE_FOCUS_REQUEST_EVENT, onGenreFocusRequest);
+    return () => {
+      window.removeEventListener(UNIVERSE_GENRE_FOCUS_REQUEST_EVENT, onGenreFocusRequest);
+    };
   }, []);
 
   useEffect(() => {

@@ -753,6 +753,7 @@
         "canRemoveHint": "You can remove this artist at any time.",
         "inactiveSlotHint": "This artist no longer uses an active slot.",
         "removeLockedPeriodHint": "This artist is locked until the end of your current paid subscription period. Active support is required to remove active artists.",
+        "artistLockCardTooltip": "You can remove this artist from your collection only after the paid subscription period ends.",
         "removeSubscriptionTooltip": "Active support is required to remove artists.",
         "loading": "Loading collection…",
         "loadError": "Failed to load collection",

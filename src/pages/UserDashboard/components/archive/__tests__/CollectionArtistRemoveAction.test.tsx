@@ -82,7 +82,7 @@ describe('CollectionArtistRemoveAction lock UI', () => {
     expect(tooltip.textContent).toMatch(/Need support/i);
   });
 
-  test('period end: past_due billing in settlement window keeps lock UI (no trash flash)', () => {
+  test('after lock expiry in autorenew settlement window shows remove without subscription gate', () => {
     const nextChargeAt = '2026-06-01T12:00:00.000Z';
     jest.setSystemTime(new Date('2026-06-01T12:00:05.000Z'));
 
@@ -97,7 +97,7 @@ describe('CollectionArtistRemoveAction lock UI', () => {
     expect(isAutoRenewCollectionRemoveHold(billingSnapshot)).toBe(true);
 
     const lockedUntil = new Date(Date.now() - 1000).toISOString();
-    const { rerender } = renderWithProviders(
+    renderWithProviders(
       <CollectionArtistRemoveAction
         artist={lockedArtist(lockedUntil)}
         {...defaultProps}
@@ -108,43 +108,9 @@ describe('CollectionArtistRemoveAction lock UI', () => {
       />
     );
 
-    expect(screen.getByRole('button', { name: 'Remove' }).className).toContain(
-      'collection__lock-action-btn'
-    );
-    expect(screen.queryByRole('button', { name: /Need support/i })).toBeNull();
-
-    rerender(
-      <CollectionArtistRemoveAction
-        artist={lockedArtist(lockedUntil)}
-        {...defaultProps}
-        hasPremiumAccess={false}
-        autorenewCollectionHold={isAutoRenewCollectionRemoveHold(billingSnapshot)}
-        billing={{ ...billingSnapshot, status: 'active' }}
-        autoRenewPendingLabel="Updating support…"
-      />
-    );
-    expect(screen.getByRole('button', { name: 'Remove' }).className).toContain(
-      'collection__lock-action-btn'
-    );
-
-    act(() => {
-      jest.setSystemTime(
-        new Date(new Date(nextChargeAt).getTime() + RENEWAL_OVERDUE_IN_PROGRESS_MS + 1000)
-      );
-    });
-    rerender(
-      <CollectionArtistRemoveAction
-        artist={lockedArtist(lockedUntil)}
-        {...defaultProps}
-        hasPremiumAccess={false}
-        autorenewCollectionHold={isAutoRenewCollectionRemoveHold(billingSnapshot)}
-        billing={billingSnapshot}
-      />
-    );
-
-    expect(screen.getByRole('button', { name: /Remove\. Need support/i }).className).toContain(
-      'collection__subscription-gate-btn'
-    );
+    const removeBtn = screen.getByRole('button', { name: 'Remove' });
+    expect(removeBtn.className).toContain('collection__remove-action');
+    expect(removeBtn.className).not.toContain('collection__lock-action-btn');
   });
 
   test('after successful renewal with expired lock shows active remove', () => {
@@ -168,7 +134,7 @@ describe('CollectionArtistRemoveAction lock UI', () => {
     expect(removeBtn.className).toContain('dashboard-button--destructive');
   });
 
-  test('stale hasPremiumAccess after lock expiry keeps lock UI during autorenew hold', () => {
+  test('after lock expiry during autorenew hold shows remove even with stale premium flag', () => {
     const periodEnd = '2026-06-01T12:00:00.000Z';
     jest.setSystemTime(new Date('2026-06-01T12:00:02.000Z'));
     const lockedUntil = periodEnd;
@@ -194,11 +160,11 @@ describe('CollectionArtistRemoveAction lock UI', () => {
     );
 
     const btn = screen.getByRole('button', { name: 'Remove' });
-    expect(btn.className).toContain('collection__lock-action-btn');
-    expect(btn.className).not.toContain('collection__remove-action');
+    expect(btn.className).toContain('collection__remove-action');
+    expect(btn.className).not.toContain('collection__lock-action-btn');
   });
 
-  test('shows lock with renewal label during auto-renew settlement instead of subscription gate', () => {
+  test('shows remove when lock expired during auto-renew settlement', () => {
     const lockedUntil = new Date(Date.now() - 1000).toISOString();
     renderWithProviders(
       <CollectionArtistRemoveAction
@@ -217,15 +183,11 @@ describe('CollectionArtistRemoveAction lock UI', () => {
     );
 
     expect(screen.getByRole('button', { name: 'Remove' }).className).toContain(
-      'collection__lock-action-btn'
+      'collection__remove-action'
     );
-    expect(screen.queryByRole('button', { name: /Need support/i })).toBeNull();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
-    expect(screen.getByRole('tooltip').textContent).toMatch(/Updating/i);
   });
 
-  test('shows subscription gate instead of disabled destructive remove when lock expired without support', () => {
+  test('shows remove when lock expired without active support', () => {
     const lockedUntil = new Date(Date.now() - 1000).toISOString();
     renderWithProviders(
       <CollectionArtistRemoveAction
@@ -237,12 +199,9 @@ describe('CollectionArtistRemoveAction lock UI', () => {
       />
     );
 
-    const btn = screen.getByRole('button', { name: /Remove\. Need support/i });
-    expect(btn.className).toContain('collection__subscription-gate-btn');
-    expect(btn.className).not.toContain('dashboard-button--destructive');
-
-    fireEvent.click(btn);
-    expect(screen.getByRole('tooltip').textContent).toMatch(/Need support/i);
+    const btn = screen.getByRole('button', { name: 'Remove' });
+    expect(btn.className).toContain('collection__remove-action');
+    expect(btn.className).toContain('dashboard-button--destructive');
   });
 
   test('switches from lock to remove when lockedUntil passes without manual reload', () => {

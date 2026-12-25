@@ -305,14 +305,16 @@ describe('removeArtistFromArchive', () => {
     await expect(removeArtistFromArchive(USER_ID, ARTIST_A)).resolves.toBe(true);
   });
 
-  test('requires subscription to remove active artist', async () => {
+  test('allows removing active artist without subscription when lock expired', async () => {
     mockedGetSubscription.mockResolvedValue(activeSubscription());
     mockedHasPremiumAccess.mockReturnValue(false);
-    mockedQuery.mockResolvedValueOnce(fakeQueryResult([archiveRow(true, PERIOD_END)]));
+    mockedQuery
+      .mockResolvedValueOnce(
+        fakeQueryResult([archiveRow(true, new Date('2026-01-01T00:00:00.000Z'))])
+      )
+      .mockResolvedValueOnce(fakeQueryResult([], 1));
 
-    await expect(removeArtistFromArchive(USER_ID, ARTIST_A)).rejects.toBeInstanceOf(
-      ArchiveSubscriptionRequiredError
-    );
+    await expect(removeArtistFromArchive(USER_ID, ARTIST_A)).resolves.toBe(true);
   });
 
   test('throws when active artist is locked', async () => {
