@@ -248,9 +248,17 @@
   grid-area: chips;
   flex-wrap: wrap;
   gap: var(--ms-01);
+  align-items: flex-end;
   align-self: end;
+  width: fit-content;
+  max-width: 100%;
   min-width: 0;
-  pointer-events: auto;
+  pointer-events: none;
+
+  .universe3d-card__chip--interactive,
+  a.universe3d-card__chip {
+    pointer-events: auto;
+  }
 }
 
 .universe3d-card__play-glyph {
@@ -364,7 +372,8 @@
   }
 
   // One modular substep below --ms-1 (desktop unchanged).
-  .universe3d-card__title {
+  .universe3d-card__title,
+  button.universe3d-card__title {
     font-size: var(--type-heading-sm);
   }
 }
@@ -432,15 +441,23 @@
     cursor: pointer;
   }
 
+  a.universe3d-card__title,
   button.universe3d-card__title {
     width: 100%;
     padding: 0;
     color: inherit;
-    font: inherit;
     text-align: inherit;
+    text-decoration: none;
     background: transparent;
     border: none;
     appearance: none;
+  }
+
+  button.universe3d-card__title {
+    font-family: var(--base-font-family);
+    font-size: var(--ms-1);
+    font-weight: var(--semibold, 600);
+    line-height: 1.08;
   }
 
   .universe3d-card__chip--interactive,

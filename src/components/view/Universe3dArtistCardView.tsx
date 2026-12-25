@@ -20,6 +20,8 @@ export type Universe3dArtistCardViewProps = {
   coverUrl: string | null;
   /** When set with `onArtistNavigate`, focuses artist on universe home (not artist hub). */
   artistSlug?: string | null;
+  /** Fallback href for the title/media links (matches home universe cards). */
+  artistNavigateHref?: string | null;
   onArtistNavigate?: (publicSlug: string) => void;
   /** Fallback: media/title link when `onArtistNavigate` is not used. */
   profileHref?: string | null;
@@ -37,6 +39,7 @@ export function Universe3dArtistCardView({
   onGenreNavigate,
   coverUrl,
   artistSlug,
+  artistNavigateHref,
   onArtistNavigate,
   profileHref,
   className,
@@ -45,6 +48,7 @@ export function Universe3dArtistCardView({
   const href = profileHref?.trim() || null;
   const slugTrimmed = artistSlug?.trim() || '';
   const artistUniverseNavigate = Boolean(slugTrimmed) && typeof onArtistNavigate === 'function';
+  const artistNavHref = artistNavigateHref?.trim() || '#';
   const hasCover = Boolean(coverUrl?.trim());
   const mediaClass = clsx('universe3d-card__media', !hasCover && 'universe3d-card__media--empty');
 
@@ -83,17 +87,18 @@ export function Universe3dArtistCardView({
   return (
     <div className={clsx('universe3d-card', 'universe3d-card--in-flow', className)}>
       {artistUniverseNavigate ? (
-        <button
-          type="button"
+        <a
+          href={artistNavHref}
           className={mediaClass}
           aria-label={title}
           onClick={(event) => {
+            event.preventDefault();
             event.stopPropagation();
             handleArtistActivate();
           }}
         >
           {mediaInner}
-        </button>
+        </a>
       ) : href ? (
         <Link to={href} className={mediaClass} aria-label={title}>
           {mediaInner}
@@ -133,16 +138,17 @@ export function Universe3dArtistCardView({
           ) : null}
         </div>
         {artistUniverseNavigate ? (
-          <button
-            type="button"
+          <a
+            href={artistNavHref}
             className="universe3d-card__title"
             onClick={(event) => {
+              event.preventDefault();
               event.stopPropagation();
               handleArtistActivate();
             }}
           >
             {titleContent}
-          </button>
+          </a>
         ) : href ? (
           <Link to={href} className="universe3d-card__title">
             {titleContent}

@@ -224,6 +224,21 @@ describe('MyArchiveContent gift flow', () => {
     expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
   });
 
+  test('clears recipient search with the Lucide clear control', async () => {
+    renderMyArchive();
+    await openGiftSearch();
+    const searchbox = screen.getByRole('searchbox', {
+      name: 'Search recipient by name or nickname',
+    }) as HTMLInputElement;
+    fireEvent.change(searchbox, { target: { value: 'maria' } });
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Clear search' })).toBeTruthy();
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+    expect(searchbox.value).toBe('');
+    expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull();
+  });
+
   test('shows no-results state and returns to the collection from search', async () => {
     renderMyArchive();
     await openGiftSearch();
@@ -386,6 +401,33 @@ describe('MyArchiveContent gift flow', () => {
     });
     expect(screen.queryByText('Gift sent')).toBeNull();
     expect(screen.getByRole('button', { name: 'Send gift' })).toBeTruthy();
+  });
+
+  test('shows gift badge only on received gift cards', async () => {
+    const { unmount: unmountOwned } = renderMyArchive();
+    await waitFor(() => {
+      expect(screen.getByText('Beatles')).toBeTruthy();
+    });
+    expect(screen.queryByLabelText('Gift')).toBeNull();
+    unmountOwned();
+
+    getMyArchiveMock.mockResolvedValue({
+      ...archivePayload(),
+      artists: [
+        {
+          ...archivePayload().artists[0],
+          isGift: true,
+          lockedUntil: null,
+          isLocked: false,
+        },
+      ],
+    });
+
+    renderMyArchive();
+    await waitFor(() => {
+      expect(screen.getByLabelText('Gift')).toBeTruthy();
+    });
+    expect(screen.queryByRole('tooltip')).toBeNull();
   });
 
   test('disables gift and exchange on a received gift card', async () => {

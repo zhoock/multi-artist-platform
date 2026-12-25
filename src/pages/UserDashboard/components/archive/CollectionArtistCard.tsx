@@ -29,6 +29,7 @@ import {
 } from '@shared/lib/archive/collectionArtistRemoveMode';
 import { traceCollectionRemove } from '@shared/lib/archive/collectionArtistRemoveTrace';
 import { useOpenUniverseArtistFocus } from '@/features/universe/lib/useOpenUniverseArtistFocus';
+import { buildArtistPagePath } from '@shared/lib/seo/publicPagePaths';
 import { useOpenUniverseGenreCluster } from '@/features/universe/lib/useOpenUniverseGenreCluster';
 import {
   registerRenewalCountdownTarget,
@@ -86,6 +87,7 @@ type MenuCopy = {
   moreActions: string;
   activate: string;
   activateDisabledSuffix: string;
+  giftBadge: string;
 };
 
 export type CollectionArtistCardProps = {
@@ -210,6 +212,10 @@ export function CollectionArtistCard({
 
   const isInactiveSelectable = isSelectMode && !artist.isActive;
   const artistNavEnabled = isActive && !isInactiveSelectable && Boolean(collectionArtistSlug);
+  const artistNavigateHref =
+    artistNavEnabled && collectionArtistSlug
+      ? buildArtistPagePath(lang, collectionArtistSlug)
+      : null;
 
   const getPortalRoot = useCallback(
     (_trigger: HTMLElement | null) => resolveDashboardAccessMenuPortalFromElement(cardRef.current),
@@ -279,9 +285,19 @@ export function CollectionArtistCard({
         genreDotCssColor={genreDotCssColor}
         coverUrl={artist.cover}
         artistSlug={artistNavEnabled ? collectionArtistSlug : null}
+        artistNavigateHref={artistNavigateHref}
         onArtistNavigate={artistNavEnabled ? openArtistOnUniverse : undefined}
         className={clsx(isSelected && 'collection__artist-card--selected')}
       >
+        {isGift ? (
+          <span
+            className="collection__artist-card-gift-badge"
+            role="img"
+            aria-label={menuCopy.giftBadge}
+          >
+            <Gift {...dashboardActionIconProps({ size: 18 })} aria-hidden />
+          </span>
+        ) : null}
         {isInactiveSelectable ? (
           <span className="collection__artist-card-select" aria-hidden>
             {isSelected ? <CheckSquare size={20} /> : <Square size={20} />}

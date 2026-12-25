@@ -1,6 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
-import { ArrowLeft, Gift, Info, Search as SearchIcon, Users as UsersIcon } from 'lucide-react';
+import {
+  ArrowLeft,
+  Gift,
+  Info,
+  Search as SearchIcon,
+  Users as UsersIcon,
+  X as XIcon,
+} from 'lucide-react';
 
 import type { MyArchiveArtist } from '@shared/api/archive';
 import { useAuthSessionUser } from '@shared/lib/hooks/useAuthSessionUser';
@@ -32,6 +39,7 @@ export type CollectionGiftFlowCopy = {
   searchSubtitle: string;
   searchPlaceholder: string;
   searchAria: string;
+  searchClearAria?: string;
   searchIdleTitle: string;
   searchIdleDescription: string;
   searchNoResultsTitle: string;
@@ -169,6 +177,9 @@ export function CollectionGiftFlow({ artist, lang, copy, onExit }: Props) {
     [artist.genreCode]
   );
   const searchSubtitle = copy.searchSubtitle.replace('{artist}', artist.name);
+  const searchClearLabel =
+    copy.searchClearAria ?? (lang === 'en' ? 'Clear search' : 'Очистить поиск');
+  const hasSearchQuery = query.trim().length > 0;
   const selectedNickname = selectedRecipient
     ? formatCollectionGiftNickname(selectedRecipient.nickname)
     : '';
@@ -229,6 +240,12 @@ export function CollectionGiftFlow({ artist, lang, copy, onExit }: Props) {
 
   const handleSearchBack = () => {
     onExit();
+  };
+
+  const handleClearSearch = () => {
+    setQuery('');
+    setSelectedRecipient(null);
+    searchInputRef.current?.focus();
   };
 
   const handleConfirmBack = () => {
@@ -428,6 +445,16 @@ export function CollectionGiftFlow({ artist, lang, copy, onExit }: Props) {
           spellCheck={false}
           onChange={(event) => setQuery(event.target.value)}
         />
+        {hasSearchQuery ? (
+          <button
+            type="button"
+            className="collection__gift-search-clear"
+            aria-label={searchClearLabel}
+            onClick={handleClearSearch}
+          >
+            <XIcon {...dashboardActionIconProps({ size: 14 })} />
+          </button>
+        ) : null}
       </div>
 
       <div className="collection__gift-body">

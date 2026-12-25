@@ -307,6 +307,25 @@ dialog {
         }
       }
 
+      &__artist-card-gift-badge {
+        --universe3d-card-surface-icon-size: 36px;
+
+        position: absolute;
+        z-index: 5;
+        inset-block-start: var(--ms-01);
+        inset-inline-start: var(--ms-01);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: var(--universe3d-card-surface-icon-size);
+        height: var(--universe3d-card-surface-icon-size);
+        color: rgb(255 255 255 / 88%);
+        line-height: 0;
+        pointer-events: none;
+        background: color-mix(in srgb, var(--button-background-color, #272a35) 52%, transparent);
+        border-radius: 50%;
+      }
+
       &__artist-card-toolbar {
         position: absolute;
         z-index: 4;
@@ -558,7 +577,40 @@ dialog {
       }
 
       &__gift-search-input {
+        padding-right: 2.5rem;
         padding-left: 2.5rem;
+
+        &::-webkit-search-cancel-button {
+          appearance: none;
+          display: none;
+        }
+      }
+
+      &__gift-search-clear {
+        position: absolute;
+        top: 50%;
+        right: 0.65rem;
+        display: grid;
+        width: 1.5rem;
+        height: 1.5rem;
+        padding: 0;
+        color: var(--dashboard-text-secondary);
+        background: transparent;
+        border: none;
+        border-radius: 50%;
+        transition: color 160ms ease;
+        transform: translateY(-50%);
+        place-items: center;
+        cursor: pointer;
+
+        &:hover {
+          color: var(--dashboard-text-primary);
+        }
+
+        &:focus-visible {
+          outline: 2px solid rgb(var(--dark-greenish-yellow-rgb) / 65%);
+          outline-offset: 2px;
+        }
       }
 
       &__gift-body {

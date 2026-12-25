@@ -681,6 +681,7 @@ export function MyArchiveContent({
         t?.cardMoreActions ?? (lang === 'en' ? 'Artist actions' : 'Действия с карточкой'),
       activate: activateArtistLabel,
       activateDisabledSuffix: activateLimitTemplate.replace('{count}', String(slotsRemaining)),
+      giftBadge: t?.cardGiftBadge ?? (lang === 'en' ? 'Gift' : 'Подарок'),
     }),
     [
       activateArtistLabel,
@@ -690,6 +691,7 @@ export function MyArchiveContent({
       slotsRemaining,
       t?.cardMenuExchange,
       t?.cardMenuGift,
+      t?.cardGiftBadge,
       t?.cardMenuRemove,
       t?.cardMoreActions,
     ]
@@ -711,6 +713,8 @@ export function MyArchiveContent({
         (lang === 'en'
           ? 'Search recipient by name or nickname'
           : 'Поиск получателя по имени или нику'),
+      searchClearAria:
+        t?.giftSearchClearAria ?? (lang === 'en' ? 'Clear search' : 'Очистить поиск'),
       searchIdleTitle:
         t?.giftSearchIdleTitle ?? (lang === 'en' ? 'Find a user' : 'Найдите пользователя'),
       searchIdleDescription:

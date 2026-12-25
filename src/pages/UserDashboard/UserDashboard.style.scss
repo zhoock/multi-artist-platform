@@ -39,7 +39,8 @@ dialog.popup:has(.user-dashboard) {
   }
 
   // Base font size for unstyled legacy buttons; dashboard btn mixins own layout.
-  button {
+  // Universe artist cards keep scene title typography (`<a>` / in-flow controls).
+  button:not(.universe3d-card__title, .universe3d-card__media) {
     font-size: var(--dashboard-font-size);
   }
 

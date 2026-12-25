@@ -1270,10 +1270,12 @@ export interface IInterface {
       inactiveArtistsCount: string;
       clearCollection: string;
       cardMenuGift?: string;
+      cardGiftBadge?: string;
       giftTitle?: string;
       giftSearchSubtitle?: string;
       giftSearchPlaceholder?: string;
       giftSearchAria?: string;
+      giftSearchClearAria?: string;
       giftSearchIdleTitle?: string;
       giftSearchIdleDescription?: string;
       giftSearchNoResultsTitle?: string;
