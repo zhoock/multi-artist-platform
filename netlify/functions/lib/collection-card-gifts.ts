@@ -6,6 +6,7 @@
 import type { PoolClient, QueryResult } from 'pg';
 
 import { isMissingRelationError, query, withTransaction } from './db';
+import { insertCollectionGiftReceivedUserNotification } from './user-notifications-db';
 import {
   acquireRecipientArtistCollectionXactLock,
   RecipientArtistCollectionLockBusyError,
@@ -487,7 +488,7 @@ export async function sendCollectionCardGift(params: {
   }
 
   try {
-    return await withTransaction(async (client: PoolClient) => {
+    const result = await withTransaction(async (client: PoolClient) => {
       const existingByKey = await findGiftBySenderIdempotency(client, senderUserId, idempotencyKey);
       if (existingByKey) {
         if (
@@ -611,6 +612,21 @@ export async function sendCollectionCardGift(params: {
         'This recipient already has a gifted card for this artist'
       );
     });
+
+    if (!result.idempotentReplay) {
+      try {
+        await insertCollectionGiftReceivedUserNotification({
+          giftId: result.giftId,
+          recipientUserId: result.recipientUserId,
+          senderUserId,
+          artistUserId,
+        });
+      } catch (notifyErr) {
+        console.error('sendCollectionCardGift: gift notification insert failed', notifyErr);
+      }
+    }
+
+    return result;
   } catch (error) {
     if (error instanceof RecipientArtistCollectionLockBusyError) throw error;
     if (error instanceof CollectionGiftError) throw error;

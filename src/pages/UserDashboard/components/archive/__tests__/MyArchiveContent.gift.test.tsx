@@ -213,7 +213,7 @@ describe('MyArchiveContent gift flow', () => {
     });
   });
 
-  test('opens recipient search in the collection workspace and keeps continue disabled', async () => {
+  test('opens recipient search in the collection workspace and keeps send disabled', async () => {
     renderMyArchive();
     await openGiftSearch();
 
@@ -221,7 +221,7 @@ describe('MyArchiveContent gift flow', () => {
     expect(screen.getByPlaceholderText('Search by name or nickname')).toBeTruthy();
     expect(screen.getByText('Find a user')).toBeTruthy();
     expect(screen.queryByRole('radio')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Send gift' })).toBeDisabled();
   });
 
   test('clears recipient search with the Lucide clear control', async () => {
@@ -247,7 +247,7 @@ describe('MyArchiveContent gift flow', () => {
     await waitFor(() => {
       expect(screen.getByText('No users found')).toBeTruthy();
     });
-    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Send gift' })).toBeDisabled();
 
     fireEvent.click(screen.getByText('Back'));
     await waitFor(() => {
@@ -256,7 +256,7 @@ describe('MyArchiveContent gift flow', () => {
     expect(screen.queryByRole('heading', { name: 'Gift card' })).toBeNull();
   });
 
-  test('selects one subscribed recipient, preserves search on back, and completes the gift UI flow', async () => {
+  test('selects one subscribed recipient and completes the gift UI flow', async () => {
     searchCollectionGiftRecipientsMock.mockResolvedValue({
       items: [sender, inactive, maria],
       nextCursor: null,
@@ -271,35 +271,11 @@ describe('MyArchiveContent gift flow', () => {
     });
     expect(screen.queryByText('Sender')).toBeNull();
     expect(screen.queryByText('Inactive Maria')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Send gift' })).toBeDisabled();
 
     fireEvent.click(screen.getByRole('radio', { name: /Maria/ }));
-    expect(screen.getByRole('button', { name: 'Continue' })).not.toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Send gift' })).not.toBeDisabled();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
-    expect(screen.getByText('Recipient')).toBeTruthy();
-    expect(screen.getByText('Maria')).toBeTruthy();
-    expect(screen.getByText('@maria')).toBeTruthy();
-    expect(screen.getByText('Artist')).toBeTruthy();
-    expect(screen.getByText('Beatles')).toBeTruthy();
-    expect(
-      screen.getByText(
-        'The card will stay in your collection and will also appear for the recipient.'
-      )
-    ).toBeTruthy();
-
-    fireEvent.click(screen.getByText('Back'));
-    expect(
-      (
-        screen.getByRole('searchbox', {
-          name: 'Search recipient by name or nickname',
-        }) as HTMLInputElement
-      ).value
-    ).toBe('maria');
-    expect(screen.getByRole('radio', { name: /Maria/ })).toBeChecked();
-    expect(screen.getByRole('button', { name: 'Continue' })).not.toBeDisabled();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     fireEvent.click(screen.getByRole('button', { name: 'Send gift' }));
     await waitFor(() => {
       expect(screen.getByText('Gift sent')).toBeTruthy();
@@ -335,10 +311,10 @@ describe('MyArchiveContent gift flow', () => {
     expect(screen.getByText('Maria Owned')).toBeTruthy();
     expect(screen.getByRole('radio', { name: /^Maria @maria$/ })).toBeTruthy();
     expect(screen.queryByRole('radio', { name: /Maria Owned/ })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Send gift' })).toBeDisabled();
 
     fireEvent.click(screen.getByText('Maria Owned'));
-    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Send gift' })).toBeDisabled();
 
     const infoButton = screen.getByRole('button', {
       name: 'This user already has a card for this artist',
@@ -351,7 +327,7 @@ describe('MyArchiveContent gift flow', () => {
     });
 
     fireEvent.click(screen.getByRole('radio', { name: /^Maria @maria$/ }));
-    expect(screen.getByRole('button', { name: 'Continue' })).not.toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Send gift' })).not.toBeDisabled();
   });
 
   test('shows send error when server rejects a duplicate gift', async () => {
@@ -370,7 +346,6 @@ describe('MyArchiveContent gift flow', () => {
       expect(screen.getByRole('radio', { name: /Maria/ })).toBeTruthy();
     });
     fireEvent.click(screen.getByRole('radio', { name: /Maria/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     fireEvent.click(screen.getByRole('button', { name: 'Send gift' }));
 
     await waitFor(() => {
@@ -379,7 +354,7 @@ describe('MyArchiveContent gift flow', () => {
     expect(screen.queryByText('Gift sent')).toBeNull();
   });
 
-  test('shows send error and keeps the confirmation step', async () => {
+  test('shows send error on the search step', async () => {
     searchCollectionGiftRecipientsMock.mockResolvedValue({
       items: [maria],
       nextCursor: null,
@@ -393,7 +368,6 @@ describe('MyArchiveContent gift flow', () => {
       expect(screen.getByRole('radio', { name: /Maria/ })).toBeTruthy();
     });
     fireEvent.click(screen.getByRole('radio', { name: /Maria/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     fireEvent.click(screen.getByRole('button', { name: 'Send gift' }));
 
     await waitFor(() => {
@@ -401,6 +375,9 @@ describe('MyArchiveContent gift flow', () => {
     });
     expect(screen.queryByText('Gift sent')).toBeNull();
     expect(screen.getByRole('button', { name: 'Send gift' })).toBeTruthy();
+    expect(
+      screen.getByRole('searchbox', { name: 'Search recipient by name or nickname' })
+    ).toBeTruthy();
   });
 
   test('shows gift badge only on received gift cards', async () => {

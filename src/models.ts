@@ -577,6 +577,8 @@ export interface IInterface {
       newCollectionAddByArtistBody?: string;
       newAlbumPurchaseTitle?: string;
       newAlbumPurchaseBody?: string;
+      newCollectionGiftReceivedTitle?: string;
+      newCollectionGiftReceivedBody?: string;
       viewAll?: string;
       loadMore?: string;
       loadError?: string;
@@ -1280,12 +1282,7 @@ export interface IInterface {
       giftSearchIdleDescription?: string;
       giftSearchNoResultsTitle?: string;
       giftSearchNoResultsDescription?: string;
-      giftContinue?: string;
       giftBack?: string;
-      giftConfirmSubtitle?: string;
-      giftRecipientLabel?: string;
-      giftArtistLabel?: string;
-      giftConfirmNote?: string;
       giftSend?: string;
       giftSuccessTitle?: string;
       giftSuccessBody?: string;

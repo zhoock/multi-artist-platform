@@ -16,6 +16,8 @@ const copy: UserNotificationRowCopy = {
   collectionAddByArtistBody: '{{name}} added you to their collection',
   albumPurchaseTitle: 'Album purchase',
   albumPurchaseBody: 'Your album “{{title}}” was purchased',
+  collectionGiftReceivedTitle: 'Gift',
+  collectionGiftReceivedBody: '{{name}} gifted you the «{{artist}}» card',
 };
 
 const base: UserNotificationItem = {
@@ -74,6 +76,21 @@ describe('notificationRowCopy', () => {
     };
     expect(notificationRowTitle(enItem, ruCopy)).toBe('Покупка альбома');
     expect(notificationRowBody(enItem, ruCopy)).toBe('Ваш альбом «Rubber Soul» был куплен');
+  });
+
+  test('collection_gift_received formats sender and artist names', () => {
+    const item: UserNotificationItem = {
+      ...base,
+      type: 'collection_gift_received',
+      commentId: null,
+      albumId: null,
+      artistSlug: 'beatles',
+      albumTitle: 'Beatles',
+      actorUserId: null,
+      actorDisplayName: 'Maria',
+    };
+    expect(notificationRowTitle(item, copy)).toBe('Gift');
+    expect(notificationRowBody(item, copy)).toBe('Maria gifted you the «Beatles» card');
   });
 
   test('collection_add from artist uses artist body with name', () => {

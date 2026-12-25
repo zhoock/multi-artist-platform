@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
 import {
   ArrowLeft,
@@ -13,11 +13,6 @@ import type { MyArchiveArtist } from '@shared/api/archive';
 import { useAuthSessionUser } from '@shared/lib/hooks/useAuthSessionUser';
 import { DashboardButton, DashboardEmptyState, DashboardLoadingState } from '@shared/ui/dashboard';
 import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
-import {
-  resolveArtistGenreClusterColor,
-  universeClusterColorToCss,
-} from '@/components/view/universe3dClusterColors';
-
 import { useDashboardHoverTooltip } from '@pages/UserDashboard/lib/useDashboardHoverTooltip';
 
 import {
@@ -47,12 +42,7 @@ export type CollectionGiftFlowCopy = {
   searchErrorTitle: string;
   searchErrorDescription: string;
   searchLoadMore: string;
-  continue: string;
   back: string;
-  confirmSubtitle: string;
-  recipientLabel: string;
-  artistLabel: string;
-  confirmNote: string;
   send: string;
   sending: string;
   sendError: string;
@@ -66,7 +56,7 @@ export type CollectionGiftFlowCopy = {
   recipientHasCardTooltip: string;
 };
 
-type GiftStep = 'search' | 'confirm' | 'success';
+type GiftStep = 'search' | 'success';
 type SearchPhase = 'idle' | 'loading' | 'results' | 'empty' | 'error';
 
 type Props = {
@@ -170,12 +160,6 @@ export function CollectionGiftFlow({ artist, lang, copy, onExit }: Props) {
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
 
-  const genreLabel = artist.genreLabel[lang] || artist.genreLabel.en;
-  const genreDotCssColor = useMemo(
-    () =>
-      universeClusterColorToCss(resolveArtistGenreClusterColor({ genreCode: artist.genreCode })),
-    [artist.genreCode]
-  );
   const searchSubtitle = copy.searchSubtitle.replace('{artist}', artist.name);
   const searchClearLabel =
     copy.searchClearAria ?? (lang === 'en' ? 'Clear search' : 'Очистить поиск');
@@ -246,18 +230,6 @@ export function CollectionGiftFlow({ artist, lang, copy, onExit }: Props) {
     setQuery('');
     setSelectedRecipient(null);
     searchInputRef.current?.focus();
-  };
-
-  const handleConfirmBack = () => {
-    setSendError(null);
-    setStep('search');
-  };
-
-  const handleContinue = () => {
-    if (!selectedRecipient || !canSelectCollectionGiftRecipient(selectedRecipient)) return;
-    setIdempotencyKey(createIdempotencyKey());
-    setSendError(null);
-    setStep('confirm');
   };
 
   const handleLoadMore = () => {
@@ -336,77 +308,6 @@ export function CollectionGiftFlow({ artist, lang, copy, onExit }: Props) {
             variant: 'primary',
           }}
         />
-      </div>
-    );
-  }
-
-  if (step === 'confirm' && selectedRecipient) {
-    return (
-      <div className="collection__gift">
-        <header className="collection__gift-header">
-          <DashboardButton variant="icon" aria-label={copy.back} onClick={handleConfirmBack}>
-            <ArrowLeft {...dashboardActionIconProps()} />
-          </DashboardButton>
-          <div className="collection__gift-heading">
-            <h3 className="collection__gift-title">{copy.title}</h3>
-            <p className="collection__gift-subtitle">{copy.confirmSubtitle}</p>
-          </div>
-        </header>
-
-        <div className="collection__gift-summary">
-          <div className="collection__gift-summary-card">
-            <GiftRecipientAvatar
-              name={selectedRecipient.name}
-              avatarUrl={selectedRecipient.avatarUrl}
-            />
-            <div className="collection__gift-summary-copy">
-              <p className="collection__gift-summary-kicker">{copy.recipientLabel}</p>
-              <p className="collection__gift-summary-name">{selectedRecipient.name}</p>
-              {selectedNickname ? (
-                <p className="collection__gift-summary-meta">{selectedNickname}</p>
-              ) : null}
-            </div>
-          </div>
-
-          <div className="collection__gift-summary-card">
-            <span className="collection__gift-artist-cover" aria-hidden>
-              {artist.cover?.trim() ? (
-                <img src={artist.cover} alt="" />
-              ) : (
-                <span>{recipientInitial(artist.name)}</span>
-              )}
-            </span>
-            <div className="collection__gift-summary-copy">
-              <p className="collection__gift-summary-kicker">{copy.artistLabel}</p>
-              <p className="collection__gift-summary-name">{artist.name}</p>
-              {genreLabel ? (
-                <p className="collection__gift-summary-meta">
-                  <span
-                    className="collection__gift-genre-dot"
-                    style={{ background: genreDotCssColor }}
-                  />
-                  {genreLabel}
-                </p>
-              ) : null}
-            </div>
-          </div>
-        </div>
-
-        <p className="collection__gift-note">
-          <Info {...dashboardActionIconProps({ size: 16 })} />
-          <span>{copy.confirmNote}</span>
-        </p>
-
-        {sendError ? <p className="collection__gift-error">{sendError}</p> : null}
-
-        <footer className="collection__gift-footer">
-          <DashboardButton variant="outline" onClick={handleConfirmBack} disabled={sending}>
-            {copy.back}
-          </DashboardButton>
-          <DashboardButton variant="primary" onClick={handleSend} disabled={sending}>
-            {sending ? copy.sending : copy.send}
-          </DashboardButton>
-        </footer>
       </div>
     );
   }
@@ -573,16 +474,20 @@ export function CollectionGiftFlow({ artist, lang, copy, onExit }: Props) {
         ) : null}
       </div>
 
+      {sendError ? <p className="collection__gift-error">{sendError}</p> : null}
+
       <footer className="collection__gift-footer">
-        <DashboardButton variant="outline" onClick={handleSearchBack}>
+        <DashboardButton variant="outline" onClick={handleSearchBack} disabled={sending}>
           {copy.back}
         </DashboardButton>
         <DashboardButton
           variant="primary"
-          disabled={!selectedRecipient || !canSelectCollectionGiftRecipient(selectedRecipient)}
-          onClick={handleContinue}
+          disabled={
+            sending || !selectedRecipient || !canSelectCollectionGiftRecipient(selectedRecipient)
+          }
+          onClick={handleSend}
         >
-          {copy.continue}
+          {sending ? copy.sending : copy.send}
         </DashboardButton>
       </footer>
     </div>

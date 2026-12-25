@@ -1,5 +1,6 @@
 import type { UserNotificationItem } from '@shared/lib/userNotificationsApi';
 import { formatCollectionAddNotificationBody } from './collectionAddNotification';
+import { formatCollectionGiftReceivedNotificationBody } from './collectionGiftReceivedNotification';
 import { formatAlbumNotificationBody } from './formatAlbumNotificationBody';
 
 export type UserNotificationRowCopy = {
@@ -13,6 +14,8 @@ export type UserNotificationRowCopy = {
   collectionAddByArtistBody: string;
   albumPurchaseTitle: string;
   albumPurchaseBody: string;
+  collectionGiftReceivedTitle: string;
+  collectionGiftReceivedBody: string;
 };
 
 /** Maps `ui.header.notifications` dictionary slice to list row copy. */
@@ -28,6 +31,8 @@ export function headerNotificationsToRowCopy(
     newCollectionAddByArtistBody?: string;
     newAlbumPurchaseTitle?: string;
     newAlbumPurchaseBody?: string;
+    newCollectionGiftReceivedTitle?: string;
+    newCollectionGiftReceivedBody?: string;
   } | null
 ): UserNotificationRowCopy {
   return {
@@ -43,6 +48,9 @@ export function headerNotificationsToRowCopy(
       copy?.newCollectionAddByArtistBody ?? '{{name}} added you to their collection',
     albumPurchaseTitle: copy?.newAlbumPurchaseTitle ?? 'Album purchase',
     albumPurchaseBody: copy?.newAlbumPurchaseBody ?? 'Your album “{{title}}” was purchased',
+    collectionGiftReceivedTitle: copy?.newCollectionGiftReceivedTitle ?? 'Gift',
+    collectionGiftReceivedBody:
+      copy?.newCollectionGiftReceivedBody ?? '{{name}} gifted you the «{{artist}}» card',
   };
 }
 
@@ -51,6 +59,7 @@ export function notificationRowTitle(
   copy: UserNotificationRowCopy
 ): string {
   if (notification.type === 'album_purchase') return copy.albumPurchaseTitle;
+  if (notification.type === 'collection_gift_received') return copy.collectionGiftReceivedTitle;
   if (notification.type === 'collection_add') return copy.collectionAddTitle;
   if (notification.type === 'comment_like') return copy.likeTitle;
   if (notification.type === 'comment_reply') return copy.commentReplyTitle;
@@ -66,6 +75,12 @@ export function notificationRowBody(
       notification,
       copy.collectionAddBody,
       copy.collectionAddByArtistBody
+    );
+  }
+  if (notification.type === 'collection_gift_received') {
+    return formatCollectionGiftReceivedNotificationBody(
+      notification,
+      copy.collectionGiftReceivedBody
     );
   }
   if (notification.type === 'album_purchase') {

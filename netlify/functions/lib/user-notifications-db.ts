@@ -11,7 +11,8 @@ export type UserNotificationType =
   | 'comment_reply'
   | 'comment_like'
   | 'collection_add'
-  | 'album_purchase';
+  | 'album_purchase'
+  | 'collection_gift_received';
 
 export const USER_NOTIFICATIONS_DROPDOWN_LIMIT = 10;
 export const USER_NOTIFICATIONS_PAGE_LIMIT = 25;
@@ -221,6 +222,88 @@ export async function insertCollectionAddUserNotification(input: {
   );
 }
 
+type GiftNotificationUserRow = {
+  site_name: string | null;
+  name: string | null;
+  username: string | null;
+  public_slug: string | null;
+  profile_avatar_path: string | null;
+};
+
+async function loadGiftNotificationUser(userId: string): Promise<GiftNotificationUserRow | null> {
+  const result = await query<GiftNotificationUserRow>(
+    `SELECT site_name,
+            name,
+            username,
+            NULLIF(TRIM(public_slug), '') AS public_slug,
+            profile_avatar_path
+     FROM users
+     WHERE id = $1::uuid
+     LIMIT 1`,
+    [userId],
+    0
+  );
+  return result.rows[0] ?? null;
+}
+
+function displayNameForGiftNotification(user: GiftNotificationUserRow): string {
+  return (
+    user.site_name?.trim() ||
+    user.name?.trim() ||
+    user.username?.trim() ||
+    user.public_slug?.trim() ||
+    'User'
+  );
+}
+
+/** Recipient alert when a listener gifts them an artist collection card. */
+export async function insertCollectionGiftReceivedUserNotification(input: {
+  giftId: string;
+  recipientUserId: string;
+  senderUserId: string;
+  artistUserId: string;
+}): Promise<void> {
+  const giftId = input.giftId?.trim();
+  const recipientUserId = input.recipientUserId?.trim();
+  const senderUserId = input.senderUserId?.trim();
+  const artistUserId = input.artistUserId?.trim();
+  if (!giftId || !recipientUserId || !senderUserId || !artistUserId) return;
+  if (recipientUserId === senderUserId) return;
+
+  const [sender, artist] = await Promise.all([
+    loadGiftNotificationUser(senderUserId),
+    loadGiftNotificationUser(artistUserId),
+  ]);
+  if (!sender || !artist) return;
+
+  const senderDisplayName = displayNameForGiftNotification(sender);
+  const senderAvatarPath = sender.profile_avatar_path?.trim() || '';
+  const artistSlug = artist.public_slug?.trim() || '';
+  const artistDisplayName = displayNameForGiftNotification(artist);
+
+  await query(
+    `INSERT INTO user_notifications (
+       recipient_user_id, type, comment_id, album_id, artist_slug, album_title,
+       actor_user_id, album_cover_path, collection_gift_id
+     )
+     SELECT $1::uuid, 'collection_gift_received', NULL, $2, $3, $4, $5::uuid, $6, $7::uuid
+     WHERE NOT EXISTS (
+       SELECT 1 FROM user_notifications
+       WHERE type = 'collection_gift_received' AND collection_gift_id = $7::uuid
+     )`,
+    [
+      recipientUserId,
+      senderAvatarPath,
+      artistSlug,
+      artistDisplayName,
+      senderUserId,
+      senderDisplayName,
+      giftId,
+    ],
+    0
+  );
+}
+
 export async function insertCommentUserNotification(input: {
   ctx: AlbumCommentContext;
   commentId: string;
@@ -266,6 +349,7 @@ export interface UserNotificationRow {
   actor_user_id: string | null;
   purchase_order_id?: string | null;
   album_cover_path?: string | null;
+  collection_gift_id?: string | null;
   recipient_user_id?: string | null;
   is_read: boolean;
   created_at: Date;
@@ -306,6 +390,22 @@ export function mapUserNotificationRow(r: UserNotificationRow) {
       actorUserId: null,
       actorDisplayName: publicActor ? r.album_title?.trim() || null : null,
       actorAvatarPath: publicActor ? r.album_id?.trim() || null : null,
+      isRead: r.is_read,
+      createdAt: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at),
+    };
+  }
+
+  if (r.type === 'collection_gift_received') {
+    return {
+      id: r.id,
+      type: r.type,
+      commentId: null,
+      albumId: null,
+      artistSlug: r.artist_slug?.trim() || null,
+      albumTitle: r.album_title?.trim() || null,
+      actorUserId: null,
+      actorDisplayName: r.album_cover_path?.trim() || null,
+      actorAvatarPath: r.album_id?.trim() || null,
       isRead: r.is_read,
       createdAt: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at),
     };

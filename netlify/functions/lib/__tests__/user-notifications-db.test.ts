@@ -4,6 +4,7 @@ import {
   USER_NOTIFICATIONS_RETENTION_DAYS,
   clampUserNotificationsLimit,
   insertCollectionAddUserNotification,
+  insertCollectionGiftReceivedUserNotification,
   insertAlbumPurchaseUserNotification,
   insertCommentLikeUserNotification,
   listUserNotificationsPage,
@@ -149,6 +150,58 @@ describe('user-notifications-db', () => {
       expect(dto.albumCoverPath).toBe('cover-key');
       expect(dto.albumCoverOwnerUserId).toBe('artist-1');
       expect(dto.albumTitle).toBe('Rubber Soul');
+    });
+  });
+
+  describe('insertCollectionGiftReceivedUserNotification', () => {
+    beforeEach(() => {
+      mockQuery.mockReset();
+    });
+
+    test('inserts gift notification with sender snapshot and artist title', async () => {
+      mockQuery
+        .mockResolvedValueOnce({
+          rows: [
+            {
+              site_name: null,
+              name: 'Maria',
+              username: 'maria',
+              public_slug: null,
+              profile_avatar_path: 'users/m1/profile.webp',
+            },
+          ],
+        })
+        .mockResolvedValueOnce({
+          rows: [
+            {
+              site_name: 'Beatles',
+              name: null,
+              username: null,
+              public_slug: 'beatles',
+              profile_avatar_path: null,
+            },
+          ],
+        })
+        .mockResolvedValueOnce({ rows: [] });
+
+      await insertCollectionGiftReceivedUserNotification({
+        giftId: 'gift-1',
+        recipientUserId: 'recipient-1',
+        senderUserId: 'sender-1',
+        artistUserId: 'artist-1',
+      });
+
+      expect(mockQuery).toHaveBeenCalledTimes(3);
+      expect(mockQuery.mock.calls[2][0]).toContain("'collection_gift_received'");
+      expect(mockQuery.mock.calls[2][1]).toEqual([
+        'recipient-1',
+        'users/m1/profile.webp',
+        'beatles',
+        'Beatles',
+        'sender-1',
+        'Maria',
+        'gift-1',
+      ]);
     });
   });
 

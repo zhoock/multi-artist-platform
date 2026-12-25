@@ -8,8 +8,17 @@ jest.mock('@shared/lib/userNotificationsApi', () => ({
   patchUserNotificationRead: (...args: unknown[]) => patchMock(...args),
 }));
 
+const locationFixture = {
+  pathname: '/ru',
+  search: '',
+  hash: '',
+  state: null,
+  key: 'default',
+};
+
 jest.mock('react-router-dom', () => ({
   useNavigate: () => navigateMock,
+  useLocation: () => locationFixture,
 }));
 
 jest.mock('@features/albumComments', () => ({
@@ -115,5 +124,29 @@ describe('useNotificationNavigation', () => {
     });
 
     expect(navigateMock).toHaveBeenCalledWith('/ru?artist=artem-k');
+  });
+
+  test('collection_gift_received opens collection dashboard over current page', async () => {
+    const { result } = renderHook(() => useNotificationNavigation('ru'));
+
+    await act(async () => {
+      await result.current.openNotification({
+        id: 'n-gift',
+        type: 'collection_gift_received',
+        commentId: null,
+        albumId: null,
+        artistSlug: 'beatles',
+        albumTitle: 'Beatles',
+        actorDisplayName: 'Maria',
+        actorUserId: null,
+        isRead: false,
+        createdAt: new Date().toISOString(),
+      });
+    });
+
+    expect(patchMock).toHaveBeenCalledWith('n-gift');
+    expect(navigateMock).toHaveBeenCalledWith('/dashboard/collection', {
+      state: { backgroundLocation: locationFixture },
+    });
   });
 });

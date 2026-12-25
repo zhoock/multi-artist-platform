@@ -2,6 +2,7 @@ import clsx from 'clsx';
 import {
   CornerUpLeft as CornerUpLeftIcon,
   Heart as HeartIcon,
+  Gift as GiftIcon,
   HeartHandshake as HeartHandshakeIcon,
   MessageCircle as MessageCircleIcon,
   ShoppingBag as ShoppingBagIcon,
@@ -47,6 +48,8 @@ export function UserNotificationList({
       {items.length > 0 ? (
         <ul className="user-notification-list">
           {items.map((n) => {
+            const collectionGiftActor =
+              n.type === 'collection_gift_received' && Boolean(n.actorDisplayName?.trim());
             const collectionActor = isCollectionAddPublicActor(n);
             const staticListenerCollectionAdd = isListenerCollectionAddNotification(n);
             const albumPurchaseCoverUrl =
@@ -63,7 +66,8 @@ export function UserNotificationList({
                 <span
                   className={clsx(
                     'user-notification-list__row-icon',
-                    collectionActor && 'user-notification-list__row-icon--avatar',
+                    (collectionActor || collectionGiftActor) &&
+                      'user-notification-list__row-icon--avatar',
                     albumPurchaseCover && 'user-notification-list__row-icon--album-cover'
                   )}
                   aria-hidden
@@ -74,12 +78,14 @@ export function UserNotificationList({
                       displayName={n.albumTitle ?? ''}
                       className="user-notification-list__row-actor-avatar"
                     />
-                  ) : collectionActor ? (
+                  ) : collectionActor || collectionGiftActor ? (
                     <AlbumCommentAvatar
                       avatarPath={n.actorAvatarPath}
                       displayName={n.actorDisplayName ?? ''}
                       className="user-notification-list__row-actor-avatar"
                     />
+                  ) : n.type === 'collection_gift_received' ? (
+                    <GiftIcon size={18} strokeWidth={2} />
                   ) : n.type === 'collection_add' ? (
                     <HeartHandshakeIcon size={18} strokeWidth={2} />
                   ) : n.type === 'comment_like' ? (

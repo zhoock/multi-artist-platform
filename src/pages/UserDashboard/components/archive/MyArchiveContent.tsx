@@ -730,20 +730,7 @@ export function MyArchiveContent({
         (lang === 'en'
           ? 'Try another name or nickname. Only users with an active subscription are shown.'
           : 'Попробуйте другое имя или ник. Показываются только пользователи с активной подпиской.'),
-      continue: t?.giftContinue ?? (lang === 'en' ? 'Continue' : 'Продолжить'),
       back: t?.giftBack ?? (lang === 'en' ? 'Back' : 'Назад'),
-      confirmSubtitle:
-        t?.giftConfirmSubtitle ??
-        (lang === 'en'
-          ? 'Review the details and send the gift.'
-          : 'Проверьте данные и отправьте подарок.'),
-      recipientLabel: t?.giftRecipientLabel ?? (lang === 'en' ? 'Recipient' : 'Получатель'),
-      artistLabel: t?.giftArtistLabel ?? (lang === 'en' ? 'Artist' : 'Артист'),
-      confirmNote:
-        t?.giftConfirmNote ??
-        (lang === 'en'
-          ? 'The card will stay in your collection and will also appear for the recipient.'
-          : 'Карточка останется в вашей коллекции и также появится у получателя.'),
       send: t?.giftSend ?? (lang === 'en' ? 'Send gift' : 'Отправить подарок'),
       successTitle: t?.giftSuccessTitle ?? (lang === 'en' ? 'Gift sent' : 'Подарок отправлен'),
       successBody:

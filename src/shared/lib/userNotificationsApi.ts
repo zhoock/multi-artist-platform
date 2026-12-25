@@ -8,7 +8,8 @@ export type UserNotificationType =
   | 'comment_reply'
   | 'comment_like'
   | 'collection_add'
-  | 'album_purchase';
+  | 'album_purchase'
+  | 'collection_gift_received';
 
 export type UserNotificationItem = {
   id: string;

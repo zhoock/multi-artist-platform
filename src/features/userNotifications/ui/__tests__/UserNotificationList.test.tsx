@@ -15,6 +15,8 @@ const rowCopy: UserNotificationRowCopy = {
   collectionAddByArtistBody: '{{name}} added you to their collection',
   albumPurchaseTitle: 'Album purchase',
   albumPurchaseBody: 'Your album “{{title}}” was purchased',
+  collectionGiftReceivedTitle: 'Gift',
+  collectionGiftReceivedBody: '{{name}} gifted you the «{{artist}}» card',
 };
 
 const collectionAddBase: UserNotificationItem = {

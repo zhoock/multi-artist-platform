@@ -700,16 +700,14 @@ dialog {
         }
       }
 
-      &__gift-result-copy,
-      &__gift-summary-copy {
+      &__gift-result-copy {
         display: flex;
         flex-direction: column;
         gap: 0.1rem;
         min-width: 0;
       }
 
-      &__gift-result-name,
-      &__gift-summary-name {
+      &__gift-result-name {
         overflow: hidden;
         color: var(--dashboard-text-primary);
         font-size: var(--dashboard-font-size);
@@ -719,57 +717,32 @@ dialog {
         white-space: nowrap;
       }
 
-      &__gift-result-nick,
-      &__gift-summary-meta,
-      &__gift-summary-kicker {
+      &__gift-result-nick {
         @include dashboard-helper-text;
-      }
-
-      &__gift-summary-kicker,
-      &__gift-summary-name,
-      &__gift-summary-meta {
-        margin: 0;
-      }
-
-      &__gift-summary-meta {
-        display: inline-flex;
-        gap: 0.4rem;
-        align-items: center;
       }
 
       &__gift-result-radio {
         flex-shrink: 0;
       }
 
-      &__gift-avatar,
-      &__gift-artist-cover {
+      &__gift-avatar {
         position: relative;
         display: inline-flex;
         flex-shrink: 0;
         align-items: center;
         justify-content: center;
+        width: 2.25rem;
+        height: 2.25rem;
         overflow: hidden;
         color: rgb(255 255 255 / 72%);
         font-size: 0.875rem;
         font-weight: 500;
         background: rgb(255 255 255 / 6%);
         border: 1px solid rgb(255 255 255 / 8%);
-      }
-
-      &__gift-avatar {
-        width: 2.25rem;
-        height: 2.25rem;
         border-radius: 50%;
       }
 
-      &__gift-artist-cover {
-        width: 2.75rem;
-        height: 2.75rem;
-        border-radius: var(--ms-02);
-      }
-
-      &__gift-avatar img,
-      &__gift-artist-cover img {
+      &__gift-avatar img {
         position: absolute;
         inset: 0;
         display: block;
@@ -777,38 +750,6 @@ dialog {
         height: 100%;
         object-fit: cover;
         object-position: center;
-      }
-
-      &__gift-genre-dot {
-        flex-shrink: 0;
-        width: 0.42rem;
-        height: 0.42rem;
-        border-radius: 50%;
-      }
-
-      &__gift-summary {
-        display: flex;
-        flex-direction: column;
-        gap: var(--ms-01);
-      }
-
-      &__gift-summary-card {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr);
-        gap: var(--ms-0);
-        align-items: center;
-        padding: var(--ms-01);
-        border: 1px solid var(--dashboard-card-border);
-        border-radius: var(--ms-01);
-      }
-
-      &__gift-note {
-        display: flex;
-        gap: var(--ms-01);
-        align-items: flex-start;
-        margin: 0;
-
-        @include dashboard-helper-text;
       }
 
       &__gift-footer {

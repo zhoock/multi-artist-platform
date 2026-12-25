@@ -23,7 +23,12 @@ jest.mock('../subscriptions', () => ({
   getViewerSubscription: jest.fn(),
 }));
 
+jest.mock('../user-notifications-db', () => ({
+  insertCollectionGiftReceivedUserNotification: jest.fn(() => Promise.resolve()),
+}));
+
 import { query, withTransaction } from '../db';
+import { insertCollectionGiftReceivedUserNotification } from '../user-notifications-db';
 import { hasPremiumAccess } from '../subscription-access';
 import { getViewerSubscription } from '../subscriptions';
 import {
@@ -41,6 +46,9 @@ const mockedTx = withTransaction as jest.MockedFunction<typeof withTransaction>;
 const mockedPremium = hasPremiumAccess as jest.MockedFunction<typeof hasPremiumAccess>;
 const mockedGetSubscription = getViewerSubscription as jest.MockedFunction<
   typeof getViewerSubscription
+>;
+const mockInsertGiftNotif = insertCollectionGiftReceivedUserNotification as jest.MockedFunction<
+  typeof insertCollectionGiftReceivedUserNotification
 >;
 
 const SENDER = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
@@ -269,6 +277,12 @@ describe('sendCollectionCardGift', () => {
     expect(sqls.some((sql) => sql.includes('DELETE FROM user_archive'))).toBe(false);
     expect(sqls.some((sql) => sql.includes('UPDATE user_archive'))).toBe(false);
     expect(sqls.some((sql) => sql.includes('locked_until'))).toBe(false);
+    expect(mockInsertGiftNotif).toHaveBeenCalledWith({
+      giftId: GIFT_ID,
+      recipientUserId: RECIPIENT,
+      senderUserId: SENDER,
+      artistUserId: ARTIST,
+    });
   });
 
   test('rejects send when recipient has no active subscription', async () => {
@@ -403,6 +417,7 @@ describe('sendCollectionCardGift', () => {
     expect(
       clientQuery.mock.calls.some((call) => String(call[0]).includes('pg_advisory_xact_lock'))
     ).toBe(false);
+    expect(mockInsertGiftNotif).not.toHaveBeenCalled();
   });
 
   test('rejects second sender after insert unique-constraint race with GIFT_RECIPIENT_ALREADY_HAS_CARD', async () => {

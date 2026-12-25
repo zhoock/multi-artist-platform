@@ -1,11 +1,13 @@
 import { useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { resolveAlbumCommentNotificationPath } from '@features/albumComments';
 import {
   isCollectionAddPublicActor,
   isListenerCollectionAddNotification,
 } from './collectionAddNotification';
 import type { RouteLang } from '@shared/lib/i18n/routeLang';
+import { COLLECTION_DASHBOARD_PATH } from '@shared/lib/accountType';
+import { primeDashboardModalSessionFromLocation } from '@shared/lib/dashboardModalBackground';
 import { buildArtistPagePath, buildPublicAlbumPagePath } from '@shared/lib/seo/publicPagePaths';
 import {
   patchUserNotificationRead,
@@ -14,6 +16,7 @@ import {
 
 export function useNotificationNavigation(lang: RouteLang) {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const openNotification = useCallback(
     async (
@@ -37,6 +40,21 @@ export function useNotificationNavigation(lang: RouteLang) {
         return;
       }
 
+      if (notification.type === 'collection_gift_received') {
+        options?.beforeNavigate?.();
+        const dashboardLocation = {
+          ...location,
+          pathname: COLLECTION_DASHBOARD_PATH,
+          state: { backgroundLocation: location },
+        };
+        primeDashboardModalSessionFromLocation(dashboardLocation);
+        // Dashboard routes are unprefixed (/dashboard/*); /ru/dashboard/* drops location.state on redirect.
+        navigate(COLLECTION_DASHBOARD_PATH, {
+          state: { backgroundLocation: location },
+        });
+        return;
+      }
+
       if (notification.type === 'album_purchase') {
         const albumId = notification.albumId?.trim() ?? '';
         const artistSlug = notification.artistSlug?.trim() ?? '';
@@ -56,7 +74,7 @@ export function useNotificationNavigation(lang: RouteLang) {
       options?.beforeNavigate?.();
       navigate(path);
     },
-    [lang, navigate]
+    [lang, location, navigate]
   );
 
   return { openNotification };
