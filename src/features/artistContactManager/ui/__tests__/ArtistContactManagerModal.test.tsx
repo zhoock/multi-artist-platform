@@ -74,6 +74,10 @@ describe('ArtistContactManagerModal', () => {
     expect(screen.getByText(TEST_MANAGER_EMAIL)).toBeInTheDocument();
     expect(screen.getByText(labels.email)).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: labels.openTelegram })).not.toBeInTheDocument();
+    expect(document.querySelector('.dashboard-card')).toBeNull();
+    expect(screen.getByRole('button', { name: labels.copyEmail })).toHaveClass(
+      'artist-contact-manager-modal__row'
+    );
   });
 
   test('shows Telegram link when URL is provided', () => {
@@ -91,6 +95,8 @@ describe('ArtistContactManagerModal', () => {
     expect(link).toHaveAttribute('href', 'https://t.me/manager');
     expect(screen.getByText('@manager')).toBeInTheDocument();
     expect(screen.getByText(labels.telegram)).toBeInTheDocument();
+    expect(document.querySelector('.dashboard-card')).toBeNull();
+    expect(link).toHaveClass('artist-contact-manager-modal__row');
   });
 
   test('PopupCloseButton closes via dialog (center and edge of hit target)', async () => {

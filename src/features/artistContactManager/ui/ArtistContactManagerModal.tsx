@@ -7,7 +7,6 @@ import {
   normalizeTelegramContactHref,
 } from '@shared/lib/parseTelegramFromSocialLinks';
 import { toast } from '@shared/lib/toast/toastApi';
-import { DashboardCard } from '@shared/ui/dashboard';
 import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
 import { TelegramBrandIcon } from './TelegramBrandIcon';
 import { ArtistContactManagerOwnerBuilderBlock } from './ArtistContactManagerOwnerBuilderBlock';
@@ -106,60 +105,54 @@ export function ArtistContactManagerModal({
                   >
                     {showTelegram ? (
                       <li>
-                        <DashboardCard className="artist-contact-manager-modal__card">
-                          <a
-                            className="user-notification-list__row artist-contact-manager-modal__row"
-                            href={telegramHref ?? undefined}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={labels.openTelegram}
-                          >
-                            <span className="user-notification-list__row-icon" aria-hidden>
-                              <TelegramBrandIcon size={18} />
+                        <a
+                          className="user-notification-list__row artist-contact-manager-modal__row"
+                          href={telegramHref ?? undefined}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={labels.openTelegram}
+                        >
+                          <span className="user-notification-list__row-icon" aria-hidden>
+                            <TelegramBrandIcon size={18} />
+                          </span>
+                          <span className="user-notification-list__row-main">
+                            <span className="user-notification-list__row-body">
+                              {labels.telegram}
                             </span>
-                            <span className="user-notification-list__row-main">
-                              <span className="user-notification-list__row-body">
-                                {labels.telegram}
-                              </span>
-                              <span className="user-notification-list__row-title">
-                                {telegramDisplay}
-                              </span>
+                            <span className="user-notification-list__row-title">
+                              {telegramDisplay}
                             </span>
-                            <span className="user-notification-list__row-meta" aria-hidden>
-                              <ExternalLinkIcon {...dashboardActionIconProps({ size: 16 })} />
-                            </span>
-                          </a>
-                        </DashboardCard>
+                          </span>
+                          <span className="user-notification-list__row-meta" aria-hidden>
+                            <ExternalLinkIcon {...dashboardActionIconProps({ size: 16 })} />
+                          </span>
+                        </a>
                       </li>
                     ) : null}
 
                     {showEmail ? (
                       <li>
-                        <DashboardCard className="artist-contact-manager-modal__card">
-                          <button
-                            type="button"
-                            className="user-notification-list__row artist-contact-manager-modal__row"
-                            aria-label={labels.copyEmail}
-                            onClick={() => {
-                              void handleCopyEmail();
-                            }}
-                          >
-                            <span className="user-notification-list__row-icon" aria-hidden>
-                              <MailIcon {...dashboardActionIconProps({ size: 18 })} />
+                        <button
+                          type="button"
+                          className="user-notification-list__row artist-contact-manager-modal__row"
+                          aria-label={labels.copyEmail}
+                          onClick={() => {
+                            void handleCopyEmail();
+                          }}
+                        >
+                          <span className="user-notification-list__row-icon" aria-hidden>
+                            <MailIcon {...dashboardActionIconProps({ size: 18 })} />
+                          </span>
+                          <span className="user-notification-list__row-main">
+                            <span className="user-notification-list__row-body">{labels.email}</span>
+                            <span className="user-notification-list__row-title">
+                              {managerEmail}
                             </span>
-                            <span className="user-notification-list__row-main">
-                              <span className="user-notification-list__row-body">
-                                {labels.email}
-                              </span>
-                              <span className="user-notification-list__row-title">
-                                {managerEmail}
-                              </span>
-                            </span>
-                            <span className="user-notification-list__row-meta" aria-hidden>
-                              <CopyIcon {...dashboardActionIconProps({ size: 16 })} />
-                            </span>
-                          </button>
-                        </DashboardCard>
+                          </span>
+                          <span className="user-notification-list__row-meta" aria-hidden>
+                            <CopyIcon {...dashboardActionIconProps({ size: 16 })} />
+                          </span>
+                        </button>
                       </li>
                     ) : null}
                   </ul>

@@ -29,10 +29,9 @@
 }
 
 .dashboard-card {
+  @include outlined-surface;
+
   padding: 0;
-  background: rgb(255 255 255 / 2%);
-  border: 1px solid var(--dashboard-card-border);
-  border-radius: var(--ms-01);
   overflow: hidden;
 
   &--interactive {

@@ -1,3 +1,5 @@
+@use '../../../scss/abstracts/mixins' as *;
+
 // `empty-state--search-no-results` adds horizontal padding; cards are flush with the column.
 .artist-contact-manager-modal .empty-state--search-no-results {
   padding-inline: 0;
@@ -13,34 +15,24 @@
   list-style: none;
 }
 
-.artist-contact-manager-modal__card {
-  display: block;
-}
-
 // Prod bundles split notification-list vs modal CSS; later chunk restores
 // `.user-notification-list__row { align-items: flex-start }` unless we win on specificity.
 .artist-contact-manager-modal .user-notification-list__row.artist-contact-manager-modal__row {
   align-items: center;
   border-block-start: none;
   padding: var(--ms-0);
-  color: var(--link-color-hover, #ffffff);
-  text-decoration: none;
+
+  @include filled-action;
 
   &:is(:hover, :focus-visible, :visited, :active) {
-    color: var(--link-color-hover, #ffffff);
     text-decoration: none;
-  }
-
-  &:hover,
-  &:focus-visible {
-    border-radius: var(--ms-01);
   }
 
   .user-notification-list__row-icon {
     inline-size: auto;
     block-size: auto;
     padding: 0;
-    color: var(--links-header-color, #dddddd);
+    color: inherit;
     background: transparent;
     border: none;
     border-radius: 0;
@@ -61,12 +53,19 @@
 
   .user-notification-list__row-meta {
     align-self: center;
-    color: var(--links-header-color, #dddddd);
+    color: inherit;
+    opacity: 0.85;
+  }
+
+  &:hover .user-notification-list__row-title,
+  &:focus-visible .user-notification-list__row-title,
+  &:active .user-notification-list__row-title {
+    color: var(--link-color-hover, #ffffff);
   }
 }
 
 .artist-contact-manager-modal
   .user-notification-list__row:not(.user-notification-list__row--read)
   .user-notification-list__row-icon:not(.user-notification-list__row-icon--avatar) {
-  color: var(--links-header-color, #dddddd);
+  color: inherit;
 }
