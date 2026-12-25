@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo } from 'react';
 import clsx from 'clsx';
 import { Lock as LockIcon, Pause, Play } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { Universe3dCardChip } from '@/components/view/Universe3dCardChip';
+import { TrackListStemsChipTooltip } from './TrackListStemsChipTooltip';
 import { useLang } from '@app/providers/lang';
 import type { TrackDetails } from '@entities/album/model/albumDetails';
 import { isTrackPlaybackBlocked } from '@shared/lib/tracks/trackPlayback';
@@ -91,6 +91,10 @@ export function TrackList({ tracks, album, store, onSelectTrack }: TrackListProp
     (lang === 'en'
       ? 'Active artist support required to play'
       : 'Для воспроизведения нужна активная поддержка артиста');
+
+  const stemsTooltipTitle = 'Stems';
+  const stemsTooltipBody =
+    lang === 'en' ? 'Mix individual stems of the track.' : 'Микшируйте отдельные дорожки трека.';
 
   const initialState = store.getState() as RootState;
   const [activeIndex, setActiveIndex] = React.useState(initialState.player.currentTrackIndex);
@@ -223,14 +227,10 @@ export function TrackList({ tracks, album, store, onSelectTrack }: TrackListProp
             <span className="tracks__title">
               <span className="tracks__title-text">{track.title}</span>
               {showStemsChip ? (
-                <Universe3dCardChip
-                  label="Stems"
-                  dot={{ type: 'siteAccent' }}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    openStemsMixerForTrack(track.id);
-                  }}
+                <TrackListStemsChipTooltip
+                  title={stemsTooltipTitle}
+                  body={stemsTooltipBody}
+                  onOpenMixer={() => openStemsMixerForTrack(track.id)}
                 />
               ) : null}
             </span>

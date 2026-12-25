@@ -340,6 +340,11 @@
         flex-shrink: 0;
       }
 
+      .tracks__stems-tooltip-trigger {
+        display: inline-flex;
+        vertical-align: middle;
+      }
+
       .tracks__lock-icon {
         flex-shrink: 0;
         color: var(--time-color, #9b9b9a);
@@ -487,6 +492,32 @@
       border-block-start: none;
     }
   }
+}
+
+// Stems chip tooltip is portaled to document.body — keep selectors outside `.album`.
+.tracks__stems-tooltip {
+  @include public-floating-menu-shell(var(--ms-01));
+
+  display: block;
+  box-sizing: border-box;
+  inline-size: max-content;
+  max-inline-size: min(17.5rem, calc(100vw - 1rem));
+  color: var(--text-color, #f4f6f1);
+  pointer-events: auto;
+}
+
+.tracks__stems-tooltip-title {
+  margin: 0;
+  font-size: var(--fs-sm, 0.875rem);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.tracks__stems-tooltip-body {
+  margin: 0.35em 0 0;
+  color: var(--time-color, #9b9b9a);
+  font-size: var(--fs-sm, 0.875rem);
+  line-height: 1.45;
 }
 
 @keyframes equalizer-bar {

@@ -1,7 +1,7 @@
 /** @jest-environment jsdom */
 
 import { describe, expect, jest, test } from '@jest/globals';
-import { fireEvent, render } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { TrackDetails } from '@entities/album/model/albumDetails';
 import { initialPlayerState } from '@features/player/model/types/playerSchema';
 import type { AppStore, RootState } from '@shared/model/appStore/types';
@@ -58,9 +58,32 @@ const baseTrack = (overrides: Partial<TrackDetails>): TrackDetails => ({
   ...overrides,
 });
 
+function mockMatchMedia(matches: boolean) {
+  const matchMedia = jest.fn(
+    (query: string) =>
+      ({
+        matches,
+        media: query,
+        onchange: null,
+        addListener: jest.fn(),
+        removeListener: jest.fn(),
+        addEventListener: jest.fn(),
+        removeEventListener: jest.fn(),
+        dispatchEvent: jest.fn(),
+      }) as MediaQueryList
+  ) as typeof window.matchMedia;
+
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    configurable: true,
+    value: matchMedia,
+  });
+}
+
 describe('TrackList stems chip', () => {
   beforeEach(() => {
     navigateMock.mockReset();
+    mockMatchMedia(false);
   });
 
   test('shows Stems chip only when hasStems is true', () => {
@@ -80,6 +103,61 @@ describe('TrackList stems chip', () => {
     expect(rows[0].querySelector('.universe3d-card__chip-label')?.textContent).toBe('Stems');
     expect(rows[0].querySelector('.universe3d-card__chip-dot--site-accent')).not.toBeNull();
     expect(rows[1].querySelector('.universe3d-card__chip')).toBeNull();
+  });
+
+  test('shows stems tooltip on chip hover and keyboard focus', async () => {
+    const { container } = render(
+      <TrackList
+        tracks={[baseTrack({ id: 'track-a', title: 'With stems', hasStems: true })]}
+        album={{ albumId: 'rubber-soul', title: 'Album', publicSlug: 'beatles' }}
+        store={createMockStore()}
+        onSelectTrack={jest.fn()}
+      />
+    );
+
+    const trigger = container.querySelector('.tracks__stems-tooltip-trigger') as HTMLElement;
+    fireEvent.mouseEnter(trigger);
+    await waitFor(() => {
+      expect(screen.getByRole('tooltip')).toHaveTextContent('Stems');
+      expect(screen.getByRole('tooltip')).toHaveTextContent('Микшируйте отдельные дорожки трека.');
+    });
+
+    fireEvent.mouseLeave(trigger);
+    await waitFor(() => {
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    });
+
+    const chip = container.querySelector('.universe3d-card__chip') as HTMLElement;
+    fireEvent.focus(chip);
+    await waitFor(() => {
+      expect(screen.getByRole('tooltip')).toBeInTheDocument();
+    });
+  });
+
+  test('coarse pointer shows tooltip before opening mixer', async () => {
+    mockMatchMedia(true);
+
+    const { container } = render(
+      <TrackList
+        tracks={[baseTrack({ id: 'track-a', title: 'With stems', hasStems: true })]}
+        album={{ albumId: 'rubber-soul', title: 'Album', publicSlug: 'beatles' }}
+        store={createMockStore()}
+        onSelectTrack={jest.fn()}
+      />
+    );
+
+    const chip = container.querySelector('.universe3d-card__chip') as HTMLElement;
+    fireEvent.click(chip);
+
+    await waitFor(() => {
+      expect(screen.getByRole('tooltip')).toBeInTheDocument();
+    });
+    expect(navigateMock).not.toHaveBeenCalled();
+
+    fireEvent.click(chip);
+    expect(navigateMock).toHaveBeenCalledWith(
+      '/ru/stems?artist=beatles&album=rubber-soul&track=track-a'
+    );
   });
 
   test('chip click opens mixer for the row track without selecting track', () => {

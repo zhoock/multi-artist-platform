@@ -39,14 +39,16 @@ type UseDashboardHoverTooltipOptions = {
   tooltipClassName?: string;
 };
 
-export function useDashboardHoverTooltip(options: UseDashboardHoverTooltipOptions = {}) {
+export function useDashboardHoverTooltip<T extends HTMLElement = HTMLButtonElement>(
+  options: UseDashboardHoverTooltipOptions = {}
+) {
   const { computeStyle = computeDashboardHintTooltipStyle, tooltipClassName = '' } = options;
 
   const [tooltipOpen, setTooltipOpen] = useState(false);
   const [tooltipPinned, setTooltipPinned] = useState(false);
   const [tooltipStyle, setTooltipStyle] = useState<CSSProperties>({});
   const [portalRoot, setPortalRoot] = useState<HTMLElement | null>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<T>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
   const hideTimeoutRef = useRef<number | null>(null);
   const tooltipId = useId();
@@ -89,7 +91,7 @@ export function useDashboardHoverTooltip(options: UseDashboardHoverTooltipOption
   }, [clearHideTimeout]);
 
   const togglePinnedTooltip = useCallback(
-    (event: ReactMouseEvent<HTMLButtonElement>) => {
+    (event: ReactMouseEvent) => {
       event.stopPropagation();
       if (tooltipPinned && tooltipOpen) {
         closeTooltip();
@@ -142,7 +144,10 @@ export function useDashboardHoverTooltip(options: UseDashboardHoverTooltipOption
       if (event.key !== 'Escape') return;
       event.preventDefault();
       closeTooltip();
-      triggerRef.current?.focus();
+      const focusable = triggerRef.current?.querySelector<HTMLElement>(
+        'button,[href],[tabindex]:not([tabindex="-1"])'
+      );
+      (focusable ?? triggerRef.current)?.focus();
     };
 
     document.addEventListener('keydown', handleKeyDown);
