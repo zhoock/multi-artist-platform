@@ -27,6 +27,7 @@ export interface MyArchiveArtist {
   isActive: boolean;
   lockedUntil: string | null;
   isLocked: boolean;
+  isGift?: boolean;
 }
 
 export interface MyArchiveData {

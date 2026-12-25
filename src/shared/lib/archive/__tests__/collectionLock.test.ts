@@ -203,4 +203,28 @@ describe('normalizeCollectionArchive', () => {
     expect(normalized.artists[1]?.lockedUntil).toBeNull();
     expect(normalized.artists[1]?.isLocked).toBe(false);
   });
+
+  test('does not count gifted cards toward collection slots', () => {
+    const normalized = normalizeCollectionArchive({
+      isPremium: true,
+      slotsUsed: 2,
+      slotsLimit: 3,
+      inactiveCount: 0,
+      billing: EMPTY_BILLING_SNAPSHOT,
+      artists: [
+        artist(),
+        artist({
+          id: 'gift-1',
+          artistUserId: 'gift-artist',
+          isGift: true,
+          lockedUntil: null,
+          isLocked: false,
+        }),
+      ],
+    });
+
+    expect(normalized.slotsUsed).toBe(1);
+    expect(normalized.artists[1]?.isGift).toBe(true);
+    expect(normalized.artists[1]?.isLocked).toBe(false);
+  });
 });

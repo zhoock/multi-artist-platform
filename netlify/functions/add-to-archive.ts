@@ -6,11 +6,13 @@
 import type { Handler, HandlerEvent } from '@netlify/functions';
 import {
   addArtistToArchive,
+  ArchiveArtistAlreadyOwnedError,
   ArchiveSlotsLimitError,
   ArchiveSubscriptionRequiredError,
   getArchiveStatusForArtist,
   isArtistActiveInUserArchive,
 } from './lib/archive';
+import { RecipientArtistCollectionLockBusyError } from './lib/recipient-artist-collection-lock';
 import { insertCollectionAddUserNotification } from './lib/user-notifications-db';
 import {
   createErrorResponse,
@@ -84,6 +86,12 @@ export const handler: Handler = async (event: HandlerEvent) => {
       status,
     });
   } catch (error) {
+    if (error instanceof RecipientArtistCollectionLockBusyError) {
+      return createErrorResponse(error.statusCode, error.message, undefined, { code: error.code });
+    }
+    if (error instanceof ArchiveArtistAlreadyOwnedError) {
+      return createErrorResponse(409, error.message, undefined, { code: error.code });
+    }
     if (error instanceof ArchiveSlotsLimitError) {
       return createErrorResponse(409, error.message, undefined, {
         code: error.code,

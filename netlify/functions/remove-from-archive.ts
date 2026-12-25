@@ -10,6 +10,7 @@ import {
   getMyArchiveForUser,
   removeArtistFromArchive,
 } from './lib/archive';
+import { deleteCollectionCardGift } from './lib/collection-card-gifts';
 import {
   createErrorResponse,
   createOptionsResponse,
@@ -51,7 +52,8 @@ export const handler: Handler = async (event: HandlerEvent) => {
 
   try {
     const removed = await removeArtistFromArchive(userId, artistUserId);
-    if (!removed) {
+    const removedGift = removed ? false : await deleteCollectionCardGift(userId, artistUserId);
+    if (!removed && !removedGift) {
       return createErrorResponse(404, 'Artist not found in collection', undefined, {
         code: 'ARCHIVE_NOT_FOUND',
       });

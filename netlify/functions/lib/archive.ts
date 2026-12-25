@@ -3,7 +3,15 @@
  * Inactive rows persist as history; premium access requires is_active = true.
  */
 
-import { isMissingRelationError, query } from './db';
+import type { PoolClient } from 'pg';
+
+import { isMissingRelationError, query, withTransaction } from './db';
+import {
+  findGiftByRecipientArtist,
+  listRecipientGiftArchiveArtists,
+  userHasCollectionCardGift,
+} from './collection-card-gifts';
+import { acquireRecipientArtistCollectionXactLock } from './recipient-artist-collection-lock';
 import { hasPremiumAccess } from './subscription-access';
 import { SUBSCRIPTION_SLOTS_LIMIT_FALLBACK } from './subscription-billing';
 import { findOpenRenewalPayment } from './subscription-billing';
@@ -69,6 +77,15 @@ export class ArchiveActivationLimitError extends Error {
   ) {
     super(`Can activate up to ${availableSlots} artist(s)`);
     this.name = 'ArchiveActivationLimitError';
+  }
+}
+
+export class ArchiveArtistAlreadyOwnedError extends Error {
+  readonly code = 'ARCHIVE_ARTIST_ALREADY_OWNED';
+
+  constructor(message = 'This artist is already in your collection') {
+    super(message);
+    this.name = 'ArchiveArtistAlreadyOwnedError';
   }
 }
 
@@ -345,6 +362,34 @@ async function getArchiveRow(userId: string, artistUserId: string): Promise<User
   return r.rows[0] ?? null;
 }
 
+async function getArchiveRowWithClient(
+  client: PoolClient,
+  userId: string,
+  artistUserId: string
+): Promise<UserArchiveRow | null> {
+  const r = await client.query<UserArchiveRow>(
+    `SELECT id, user_id, artist_user_id, created_at, updated_at, is_active, locked_until
+     FROM user_archive
+     WHERE user_id = $1::uuid AND artist_user_id = $2::uuid
+     LIMIT 1`,
+    [userId, artistUserId]
+  );
+  return r.rows[0] ?? null;
+}
+
+async function countUserArchiveSlotsWithClient(
+  client: PoolClient,
+  userId: string
+): Promise<number> {
+  const r = await client.query<{ count: string }>(
+    `SELECT COUNT(*)::text AS count
+     FROM user_archive
+     WHERE user_id = $1::uuid AND is_active = true`,
+    [userId]
+  );
+  return Number.parseInt(r.rows[0]?.count ?? '0', 10) || 0;
+}
+
 export async function addArtistToArchive(
   userId: string,
   artistUserId: string
@@ -353,10 +398,48 @@ export async function addArtistToArchive(
     throw new Error('Cannot add yourself to collection');
   }
 
-  const existing = await getArchiveRow(userId, artistUserId);
-  if (existing) {
-    if (existing.is_active !== false) {
-      return mapUserArchiveRow(existing);
+  return withTransaction(async (client) => {
+    await acquireRecipientArtistCollectionXactLock(client, userId, artistUserId);
+
+    const gifted = await findGiftByRecipientArtist(client, userId, artistUserId);
+    if (gifted) {
+      throw new ArchiveArtistAlreadyOwnedError();
+    }
+
+    const existing = await getArchiveRowWithClient(client, userId, artistUserId);
+    if (existing) {
+      if (existing.is_active !== false) {
+        return mapUserArchiveRow(existing);
+      }
+
+      const subscription = await getViewerSubscription(userId);
+      if (!hasPremiumAccess(subscription)) {
+        throw new ArchiveSubscriptionRequiredError();
+      }
+
+      const slotsLimit = subscription!.slotsLimit;
+      const slotsUsed = await countUserArchiveSlotsWithClient(client, userId);
+      if (slotsUsed >= slotsLimit) {
+        throw new ArchiveSlotsLimitError(slotsUsed, slotsLimit);
+      }
+
+      const lockedUntil = subscription!.expiresAt;
+      if (!lockedUntil) {
+        throw new ArchiveSubscriptionRequiredError();
+      }
+
+      const updated = await client.query<UserArchiveRow>(
+        `UPDATE user_archive
+         SET is_active = true,
+             locked_until = $2::timestamptz,
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = $1
+         RETURNING id, user_id, artist_user_id, created_at, updated_at, is_active, locked_until`,
+        [existing.id, lockedUntil]
+      );
+      const row = updated.rows[0];
+      if (!row) throw new Error('Failed to reactivate artist in collection');
+      return mapUserArchiveRow(row);
     }
 
     const subscription = await getViewerSubscription(userId);
@@ -365,7 +448,7 @@ export async function addArtistToArchive(
     }
 
     const slotsLimit = subscription!.slotsLimit;
-    const slotsUsed = await countUserArchiveSlots(userId);
+    const slotsUsed = await countUserArchiveSlotsWithClient(client, userId);
     if (slotsUsed >= slotsLimit) {
       throw new ArchiveSlotsLimitError(slotsUsed, slotsLimit);
     }
@@ -375,47 +458,18 @@ export async function addArtistToArchive(
       throw new ArchiveSubscriptionRequiredError();
     }
 
-    const updated = await query<UserArchiveRow>(
-      `UPDATE user_archive
-       SET is_active = true,
-           locked_until = $2::timestamptz,
-           updated_at = CURRENT_TIMESTAMP
-       WHERE id = $1
+    const r = await client.query<UserArchiveRow>(
+      `INSERT INTO user_archive (user_id, artist_user_id, is_active, locked_until)
+       VALUES ($1::uuid, $2::uuid, true, $3::timestamptz)
        RETURNING id, user_id, artist_user_id, created_at, updated_at, is_active, locked_until`,
-      [existing.id, lockedUntil]
+      [userId, artistUserId, lockedUntil]
     );
-    const row = updated.rows[0];
-    if (!row) throw new Error('Failed to reactivate artist in collection');
+    const row = r.rows[0];
+    if (!row) {
+      throw new Error('Failed to add artist to collection');
+    }
     return mapUserArchiveRow(row);
-  }
-
-  const subscription = await getViewerSubscription(userId);
-  if (!hasPremiumAccess(subscription)) {
-    throw new ArchiveSubscriptionRequiredError();
-  }
-
-  const slotsLimit = subscription!.slotsLimit;
-  const slotsUsed = await countUserArchiveSlots(userId);
-  if (slotsUsed >= slotsLimit) {
-    throw new ArchiveSlotsLimitError(slotsUsed, slotsLimit);
-  }
-
-  const lockedUntil = subscription!.expiresAt;
-  if (!lockedUntil) {
-    throw new ArchiveSubscriptionRequiredError();
-  }
-
-  const r = await query<UserArchiveRow>(
-    `INSERT INTO user_archive (user_id, artist_user_id, is_active, locked_until)
-     VALUES ($1::uuid, $2::uuid, true, $3::timestamptz)
-     RETURNING id, user_id, artist_user_id, created_at, updated_at, is_active, locked_until`,
-    [userId, artistUserId, lockedUntil]
-  );
-  const row = r.rows[0];
-  if (!row) {
-    throw new Error('Failed to add artist to collection');
-  }
-  return mapUserArchiveRow(row);
+  });
 }
 
 export async function removeArtistFromArchive(
@@ -449,17 +503,19 @@ export async function getArchiveStatusForArtist(
   userId: string,
   artistUserId: string
 ): Promise<ArchiveStatus> {
-  const [artistInArchive, artistActiveInArchive, slotsUsed, subscription] = await Promise.all([
-    userHasArtistInArchive(userId, artistUserId),
-    userHasActiveArtistInArchive(userId, artistUserId),
-    countUserArchiveSlots(userId),
-    getViewerSubscription(userId),
-  ]);
+  const [artistInArchive, artistActiveInArchive, gifted, slotsUsed, subscription] =
+    await Promise.all([
+      userHasArtistInArchive(userId, artistUserId),
+      userHasActiveArtistInArchive(userId, artistUserId),
+      userHasCollectionCardGift(userId, artistUserId),
+      countUserArchiveSlots(userId),
+      getViewerSubscription(userId),
+    ]);
 
   return {
     isPremium: hasPremiumAccess(subscription),
-    artistInArchive,
-    artistActiveInArchive,
+    artistInArchive: artistInArchive || gifted,
+    artistActiveInArchive: artistActiveInArchive || gifted,
     slotsUsed,
     slotsLimit: subscription?.slotsLimit ?? SUBSCRIPTION_SLOTS_LIMIT_FALLBACK,
   };
@@ -477,6 +533,7 @@ export interface MyArchiveArtistDto {
   isActive: boolean;
   lockedUntil: string | null;
   isLocked: boolean;
+  isGift?: boolean;
 }
 
 export interface MyArchiveDto {
@@ -615,6 +672,12 @@ export async function getMyArchiveForUser(userId: string): Promise<MyArchiveDto>
       };
     });
 
+    const giftArtists = await listRecipientGiftArchiveArtists(
+      userId,
+      artists.map((artist) => artist.artistUserId)
+    );
+    const mergedArtists = [...artists, ...giftArtists];
+
     const slotsUsed = artists.filter((a) => a.isActive).length;
     const inactiveCount = artists.filter((a) => !a.isActive).length;
 
@@ -625,7 +688,7 @@ export async function getMyArchiveForUser(userId: string): Promise<MyArchiveDto>
       inactiveCount,
       subscriptionExpiresAt: toSubscriptionExpiresAtIso(subscription?.expiresAt),
       billing,
-      artists,
+      artists: mergedArtists,
     };
   } catch (error) {
     if (isMissingRelationError(error)) {

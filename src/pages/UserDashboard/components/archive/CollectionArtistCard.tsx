@@ -20,6 +20,7 @@ import type { MyArchiveArtist } from '@shared/api/archive';
 import {
   isCollectionArtistActive,
   isCollectionArtistTimeLocked,
+  isCollectionGiftArtist,
 } from '@shared/lib/archive/collectionLock';
 import {
   isCollectionArtistPremiumPerkDisabled,
@@ -105,6 +106,7 @@ export type CollectionArtistCardProps = {
   isSelected: boolean;
   onToggleSelect?: () => void;
   onRemoveRequest: (artist: MyArchiveArtist) => void;
+  onGiftRequest?: (artist: MyArchiveArtist) => void;
   onActivate?: (artist: MyArchiveArtist) => void;
   onTimeLockExpired?: () => void;
   activateDisabled: boolean;
@@ -129,6 +131,7 @@ export function CollectionArtistCard({
   isSelected,
   onToggleSelect,
   onRemoveRequest,
+  onGiftRequest,
   onActivate,
   onTimeLockExpired,
   activateDisabled,
@@ -141,7 +144,8 @@ export function CollectionArtistCard({
   const lockNow = useArtistLockClock(artist.lockedUntil, shouldSyncLockClock);
 
   const timeLocked = isActive && isCollectionArtistTimeLocked(artist, lockNow);
-  const premiumPerksDisabled = isCollectionArtistPremiumPerkDisabled(hasPremiumAccess);
+  const isGift = isCollectionGiftArtist(artist);
+  const premiumPerksDisabled = isCollectionArtistPremiumPerkDisabled(hasPremiumAccess) || isGift;
 
   const mode = resolveCollectionArtistRemoveButtonMode({
     artist,
@@ -371,6 +375,7 @@ export function CollectionArtistCard({
           onClick={() => {
             if (premiumPerksDisabled) return;
             closeMenu();
+            onGiftRequest?.(artist);
           }}
         >
           <span className="user-dashboard__track-access-menu-item-icon" aria-hidden>

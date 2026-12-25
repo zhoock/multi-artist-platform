@@ -7,6 +7,7 @@ import type { QueryResult } from 'pg';
 
 jest.mock('../db', () => ({
   query: jest.fn(),
+  withTransaction: jest.fn(),
   isMissingRelationError: jest.fn(() => false),
 }));
 
@@ -18,12 +19,13 @@ jest.mock('../subscriptions', () => ({
   getViewerSubscription: jest.fn(),
 }));
 
-import { query } from '../db';
+import { query, withTransaction } from '../db';
 import { hasPremiumAccess } from '../subscription-access';
 import { getViewerSubscription } from '../subscriptions';
 import {
   activateArtistsInArchive,
   addArtistToArchive,
+  ArchiveArtistAlreadyOwnedError,
   ArchiveArtistLockedError,
   ArchiveSlotsLimitError,
   ArchiveSubscriptionRequiredError,
@@ -37,6 +39,7 @@ import {
 } from '../archive';
 
 const mockedQuery = query as jest.MockedFunction<typeof query>;
+const mockedTx = withTransaction as jest.MockedFunction<typeof withTransaction>;
 const mockedGetSubscription = getViewerSubscription as jest.MockedFunction<
   typeof getViewerSubscription
 >;
@@ -187,10 +190,20 @@ describe('activateArtistsInArchive', () => {
   });
 });
 
+function isRecipientArtistLockSql(sql: string): boolean {
+  return sql.includes('lock_timeout') || sql.includes('pg_advisory_xact_lock');
+}
+
 describe('addArtistToArchive', () => {
+  beforeEach(() => {
+    mockedTx.mockImplementation(async (fn) => fn({ query: mockedQuery } as never));
+  });
+
   test('sets locked_until to subscription.expires_at on insert', async () => {
     mockedQuery.mockImplementation(async (text: string) => {
       const sql = text.replace(/\s+/g, ' ').trim();
+      if (isRecipientArtistLockSql(sql)) return fakeQueryResult([]);
+      if (sql.includes('FROM collection_card_gifts')) return fakeQueryResult([]);
       if (sql.includes('FROM user_archive') && sql.includes('LIMIT 1')) {
         return fakeQueryResult([]);
       }
@@ -217,6 +230,8 @@ describe('addArtistToArchive', () => {
   test('reactivates inactive row with new locked_until', async () => {
     mockedQuery.mockImplementation(async (text: string) => {
       const sql = text.replace(/\s+/g, ' ').trim();
+      if (isRecipientArtistLockSql(sql)) return fakeQueryResult([]);
+      if (sql.includes('FROM collection_card_gifts')) return fakeQueryResult([]);
       if (sql.includes('FROM user_archive') && sql.includes('LIMIT 1')) {
         return fakeQueryResult([archiveRow(false, null)]);
       }
@@ -239,6 +254,8 @@ describe('addArtistToArchive', () => {
   test('rejects new artist when active slots are at plan limit', async () => {
     mockedQuery.mockImplementation(async (text: string) => {
       const sql = text.replace(/\s+/g, ' ').trim();
+      if (isRecipientArtistLockSql(sql)) return fakeQueryResult([]);
+      if (sql.includes('FROM collection_card_gifts')) return fakeQueryResult([]);
       if (sql.includes('FROM user_archive') && sql.includes('LIMIT 1')) {
         return fakeQueryResult([]);
       }
@@ -258,6 +275,8 @@ describe('addArtistToArchive', () => {
   test('allows add when slotsUsed is one below limit', async () => {
     mockedQuery.mockImplementation(async (text: string) => {
       const sql = text.replace(/\s+/g, ' ').trim();
+      if (isRecipientArtistLockSql(sql)) return fakeQueryResult([]);
+      if (sql.includes('FROM collection_card_gifts')) return fakeQueryResult([]);
       if (sql.includes('FROM user_archive') && sql.includes('LIMIT 1')) {
         return fakeQueryResult([]);
       }
@@ -281,6 +300,8 @@ describe('addArtistToArchive', () => {
     const existing = archiveRow(true, PERIOD_END);
     mockedQuery.mockImplementation(async (text: string) => {
       const sql = text.replace(/\s+/g, ' ').trim();
+      if (isRecipientArtistLockSql(sql)) return fakeQueryResult([]);
+      if (sql.includes('FROM collection_card_gifts')) return fakeQueryResult([]);
       if (sql.includes('FROM user_archive') && sql.includes('LIMIT 1')) {
         return fakeQueryResult([existing]);
       }
@@ -290,6 +311,33 @@ describe('addArtistToArchive', () => {
     const entry = await addArtistToArchive(USER_ID, ARTIST_A);
 
     expect(entry.lockedUntil).toEqual(PERIOD_END);
+    expect(
+      mockedQuery.mock.calls.some(([sql]) => String(sql).includes('INSERT INTO user_archive'))
+    ).toBe(false);
+  });
+
+  test('rejects add when user already has the artist as a gifted card', async () => {
+    mockedQuery.mockImplementation(async (text: string) => {
+      const sql = text.replace(/\s+/g, ' ').trim();
+      if (isRecipientArtistLockSql(sql)) return fakeQueryResult([]);
+      if (sql.includes('FROM collection_card_gifts')) {
+        return fakeQueryResult([
+          {
+            id: 'gift-1',
+            sender_user_id: ARTIST_B,
+            recipient_user_id: USER_ID,
+            artist_user_id: ARTIST_A,
+            idempotency_key: 'dddddddd-eeee-4fff-8000-111111111111',
+            created_at: NOW,
+          },
+        ]);
+      }
+      return fakeQueryResult([]);
+    });
+
+    await expect(addArtistToArchive(USER_ID, ARTIST_A)).rejects.toBeInstanceOf(
+      ArchiveArtistAlreadyOwnedError
+    );
     expect(
       mockedQuery.mock.calls.some(([sql]) => String(sql).includes('INSERT INTO user_archive'))
     ).toBe(false);

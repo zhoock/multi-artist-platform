@@ -179,7 +179,21 @@ export function canRemoveCollectionArtist(
   return true;
 }
 
+export function isCollectionGiftArtist(artist: Pick<MyArchiveArtist, 'isGift'>): boolean {
+  return artist.isGift === true;
+}
+
 export function normalizeCollectionArtist(artist: MyArchiveArtist): MyArchiveArtist {
+  if (isCollectionGiftArtist(artist)) {
+    return {
+      ...artist,
+      isActive: true,
+      lockedUntil: null,
+      isLocked: false,
+      isGift: true,
+    };
+  }
+
   if (!isCollectionArtistActive(artist)) {
     return {
       ...artist,
@@ -203,8 +217,10 @@ export function normalizeCollectionArchive(data: MyArchiveData): MyArchiveData {
   return {
     ...data,
     artists,
-    slotsUsed: artists.filter((artist) => artist.isActive).length,
-    inactiveCount: artists.filter((artist) => !artist.isActive).length,
+    slotsUsed: artists.filter((artist) => artist.isActive && !isCollectionGiftArtist(artist))
+      .length,
+    inactiveCount: artists.filter((artist) => !artist.isActive && !isCollectionGiftArtist(artist))
+      .length,
   };
 }
 

@@ -90,4 +90,49 @@ describe('getMyArchiveForUser billing snapshot', () => {
     expect(dto.isPremium).toBe(true);
     expect(mockedFindOpenRenewal).toHaveBeenCalledWith(USER_ID);
   });
+
+  test('gifted cards appear without consuming collection slots', async () => {
+    mockedQuery.mockImplementation(async (sql: string) => {
+      if (String(sql).includes('FROM user_archive')) {
+        return fakeQueryResult([
+          {
+            id: 'archive-1',
+            artist_user_id: 'bbbbbbbb-cccc-4ddd-8eee-ffffffffffff',
+            created_at: new Date('2026-01-01T00:00:00.000Z'),
+            is_active: true,
+            locked_until: EXPIRES,
+            public_slug: 'owned',
+            site_name: 'Owned',
+            name: 'Owned',
+            genre_code: 'rock',
+            label_en: 'Rock',
+            label_ru: 'Рок',
+            header_images: [],
+          },
+        ]);
+      }
+      if (String(sql).includes('FROM collection_card_gifts')) {
+        return fakeQueryResult([
+          {
+            id: 'gift-1',
+            artist_user_id: 'cccccccc-dddd-4eee-8fff-000000000000',
+            created_at: new Date('2026-12-25T10:00:00.000Z'),
+            public_slug: 'beatles',
+            site_name: 'Beatles',
+            name: 'Beatles',
+            genre_code: 'rock',
+            label_en: 'Rock',
+            label_ru: 'Рок',
+            header_images: [],
+          },
+        ]);
+      }
+      return fakeQueryResult([]);
+    });
+
+    const dto = await getMyArchiveForUser(USER_ID);
+    expect(dto.slotsUsed).toBe(1);
+    expect(dto.artists).toHaveLength(2);
+    expect(dto.artists.some((artist) => artist.isGift)).toBe(true);
+  });
 });

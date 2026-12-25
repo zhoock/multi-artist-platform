@@ -390,6 +390,20 @@
   status = 200
   force = true
 
+# Search collection gift recipients
+[[redirects]]
+  from = "/api/search-gift-recipients*"
+  to = "/.netlify/functions/search-gift-recipients"
+  status = 200
+  force = true
+
+# Send collection card gift
+[[redirects]]
+  from = "/api/send-collection-gift*"
+  to = "/.netlify/functions/send-collection-gift"
+  status = 200
+  force = true
+
 # Saved mixes: list
 [[redirects]]
   from = "/api/my-saved-mixes*"

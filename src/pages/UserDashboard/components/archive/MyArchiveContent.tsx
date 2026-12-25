@@ -48,6 +48,7 @@ import {
 } from '@shared/lib/archive/collectionArtistRemoveMode';
 import { CollectionArtistSlotPlaceholder } from './CollectionArtistSlotPlaceholder';
 import { CollectionEmptyState } from './CollectionEmptyState';
+import { CollectionGiftFlow, type CollectionGiftFlowCopy } from './CollectionGiftFlow';
 import { CollectionSlotsIndicator } from './CollectionSlotsIndicator';
 import './CollectionBillingSummary.scss';
 import './MyArchiveContent.scss';
@@ -106,6 +107,7 @@ export function MyArchiveContent({
   const [bulkLoading, setBulkLoading] = useState(false);
   const [openMenuArtistId, setOpenMenuArtistId] = useState<string | null>(null);
   const [removeConfirmArtist, setRemoveConfirmArtist] = useState<MyArchiveArtist | null>(null);
+  const [giftArtist, setGiftArtist] = useState<MyArchiveArtist | null>(null);
   const skipNextArchiveReloadRef = useRef(false);
   const archiveEntitlementFingerprintRef = useRef<string | null>(null);
   const loadErrorTextRef = useRef<string | null>(null);
@@ -693,6 +695,99 @@ export function MyArchiveContent({
     ]
   );
 
+  const giftCopy = useMemo<CollectionGiftFlowCopy>(
+    () => ({
+      title: t?.giftTitle ?? (lang === 'en' ? 'Gift card' : 'Подарить карточку'),
+      searchSubtitle:
+        t?.giftSearchSubtitle ??
+        (lang === 'en'
+          ? 'Find the user you want to gift the “{artist}” card to.'
+          : 'Найдите пользователя, которому хотите подарить карточку «{artist}».'),
+      searchPlaceholder:
+        t?.giftSearchPlaceholder ??
+        (lang === 'en' ? 'Search by name or nickname' : 'Поиск по имени или нику'),
+      searchAria:
+        t?.giftSearchAria ??
+        (lang === 'en'
+          ? 'Search recipient by name or nickname'
+          : 'Поиск получателя по имени или нику'),
+      searchIdleTitle:
+        t?.giftSearchIdleTitle ?? (lang === 'en' ? 'Find a user' : 'Найдите пользователя'),
+      searchIdleDescription:
+        t?.giftSearchIdleDescription ??
+        (lang === 'en'
+          ? 'Enter a user name or nickname. Only users with an active subscription are shown.'
+          : 'Введите имя или ник пользователя. Показываются только пользователи с активной подпиской.'),
+      searchNoResultsTitle:
+        t?.giftSearchNoResultsTitle ??
+        (lang === 'en' ? 'No users found' : 'Пользователи не найдены'),
+      searchNoResultsDescription:
+        t?.giftSearchNoResultsDescription ??
+        (lang === 'en'
+          ? 'Try another name or nickname. Only users with an active subscription are shown.'
+          : 'Попробуйте другое имя или ник. Показываются только пользователи с активной подпиской.'),
+      continue: t?.giftContinue ?? (lang === 'en' ? 'Continue' : 'Продолжить'),
+      back: t?.giftBack ?? (lang === 'en' ? 'Back' : 'Назад'),
+      confirmSubtitle:
+        t?.giftConfirmSubtitle ??
+        (lang === 'en'
+          ? 'Review the details and send the gift.'
+          : 'Проверьте данные и отправьте подарок.'),
+      recipientLabel: t?.giftRecipientLabel ?? (lang === 'en' ? 'Recipient' : 'Получатель'),
+      artistLabel: t?.giftArtistLabel ?? (lang === 'en' ? 'Artist' : 'Артист'),
+      confirmNote:
+        t?.giftConfirmNote ??
+        (lang === 'en'
+          ? 'The card will stay in your collection and will also appear for the recipient.'
+          : 'Карточка останется в вашей коллекции и также появится у получателя.'),
+      send: t?.giftSend ?? (lang === 'en' ? 'Send gift' : 'Отправить подарок'),
+      successTitle: t?.giftSuccessTitle ?? (lang === 'en' ? 'Gift sent' : 'Подарок отправлен'),
+      successBody:
+        t?.giftSuccessBody ??
+        (lang === 'en'
+          ? 'The “{artist}” card was sent to {name} ({nickname}).'
+          : 'Карточка «{artist}» отправлена пользователю {name} ({nickname}).'),
+      backToCollection:
+        t?.giftBackToCollection ?? (lang === 'en' ? 'Back to collection' : 'Вернуться в коллекцию'),
+      recipientListAria:
+        t?.giftRecipientListAria ??
+        (lang === 'en' ? 'Recipient search results' : 'Результаты поиска получателя'),
+      searchErrorTitle:
+        t?.giftSearchErrorTitle ?? (lang === 'en' ? 'Search failed' : 'Не удалось выполнить поиск'),
+      searchErrorDescription:
+        t?.giftSearchErrorDescription ??
+        (lang === 'en'
+          ? 'Try again. Only users with an active subscription are shown.'
+          : 'Попробуйте ещё раз. Показываются только пользователи с активной подпиской.'),
+      searchLoadMore: t?.giftSearchLoadMore ?? (lang === 'en' ? 'Show more' : 'Показать ещё'),
+      sendError:
+        t?.giftSendError ??
+        (lang === 'en'
+          ? 'Could not send the gift. Try again.'
+          : 'Не удалось отправить подарок. Попробуйте ещё раз.'),
+      sendErrorRecipientSubscription:
+        t?.giftSendErrorRecipientSubscription ??
+        (lang === 'en'
+          ? 'The recipient must have an active subscription.'
+          : 'Получатель должен иметь активную подписку.'),
+      sendErrorArtistOwner:
+        t?.giftSendErrorArtistOwner ??
+        (lang === 'en'
+          ? 'You cannot gift this artist card to the artist owner.'
+          : 'Нельзя подарить карточку владельцу этого артиста.'),
+      sending: t?.giftSending ?? (lang === 'en' ? 'Sending…' : 'Отправка…'),
+      recipientHasCardLabel:
+        t?.giftRecipientHasCardLabel ??
+        (lang === 'en' ? 'Already has the card' : 'Карточка уже есть'),
+      recipientHasCardTooltip:
+        t?.giftRecipientHasCardTooltip ??
+        (lang === 'en'
+          ? 'This user already has a card for this artist'
+          : 'У этого пользователя уже есть карточка данного артиста'),
+    }),
+    [lang, t]
+  );
+
   const selectedCount = selectedIds.size;
   const selectedInactiveCount =
     data?.artists.filter((a) => selectedIds.has(a.artistUserId) && !a.isActive).length ?? 0;
@@ -757,6 +852,27 @@ export function MyArchiveContent({
       <>
         <section className="collection__tab collection__tab--empty">
           <CollectionEmptyState ui={ui} embedded />
+        </section>
+        {errorAlertModal}
+        {removeConfirmModal}
+      </>
+    );
+  }
+
+  if (giftArtist) {
+    return (
+      <>
+        <section className="collection__tab collection__tab--gift">
+          <div className="user-dashboard__section">
+            <div className="user-dashboard__albums-list">
+              <CollectionGiftFlow
+                artist={giftArtist}
+                lang={lang}
+                copy={giftCopy}
+                onExit={() => setGiftArtist(null)}
+              />
+            </div>
+          </div>
         </section>
         {errorAlertModal}
         {removeConfirmModal}
@@ -831,6 +947,11 @@ export function MyArchiveContent({
                         isSelected={isSelected}
                         onToggleSelect={() => toggleSelected(artist.artistUserId)}
                         onRemoveRequest={requestArtistRemove}
+                        onGiftRequest={(entry) => {
+                          if (entry.isGift) return;
+                          setOpenMenuArtistId(null);
+                          setGiftArtist(entry);
+                        }}
                         onActivate={(entry) => void handleActivateArtist(entry)}
                         onTimeLockExpired={() =>
                           void loadArchive({

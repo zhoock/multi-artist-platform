@@ -5,13 +5,17 @@
  * Premium — subscribers_only (треки/статьи), sync lyrics и т.д.
  *
  * Формула доступа:
- *   subscription.active && artist in user_archive && artist.is_active
+ *   subscription.active && (
+ *     artist in user_archive && artist.is_active
+ *     OR gifted card for this artist
+ *   )
  * (владелец артиста и dev mock — override).
  */
 
 import { query } from './db';
 import { activePurchaseFilter } from './purchase-schema';
 import { userHasActiveArtistInArchive } from './archive';
+import { userHasCollectionCardGift } from './collection-card-gifts';
 import { hasPremiumAccess } from './subscription-access';
 import { getViewerSubscription } from './subscriptions';
 
@@ -89,12 +93,13 @@ export async function viewerHasPremiumAccessToArtist(
     return true;
   }
 
-  const [hasSubscription, activeInArchive] = await Promise.all([
+  const [hasSubscription, activeInArchive, gifted] = await Promise.all([
     getViewerSubscription(viewerUserId).then((sub) => hasPremiumAccess(sub)),
     userHasActiveArtistInArchive(viewerUserId, artistId),
+    userHasCollectionCardGift(viewerUserId, artistId),
   ]);
 
-  return hasSubscription && activeInArchive;
+  return hasSubscription && (activeInArchive || gifted);
 }
 
 function mockActiveSubscriptionForArtist(viewerUserId: string, artistOwnerUserId: string): boolean {
