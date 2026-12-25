@@ -45,6 +45,14 @@ dialog {
         &--gift {
           flex: 1;
           min-height: min(480px, 58vh);
+
+          .user-dashboard__section,
+          .user-dashboard__albums-list {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            min-height: 0;
+          }
         }
 
         &--empty,
@@ -753,12 +761,13 @@ dialog {
       }
 
       &__gift-footer {
-        display: flex;
-        flex-wrap: wrap;
+        @include dashboard-modal-footer($padding: var(--ms-01) 0, $margin-top: auto);
+
+        position: sticky;
+        bottom: 0;
+        z-index: 2;
+        flex-wrap: nowrap;
         gap: var(--ms-01);
-        justify-content: flex-end;
-        margin-top: auto;
-        padding-top: var(--ms-01);
       }
 
       &__gift-success {
@@ -785,11 +794,11 @@ dialog {
 
       @media (width < 768px) {
         &__gift-footer {
-          flex-direction: column-reverse;
-          align-items: stretch;
+          flex-wrap: wrap;
 
-          .dashboard-button {
-            width: 100%;
+          .dashboard-button:not(.dashboard-button--icon) {
+            flex: 1 1 calc(50% - var(--ms-01) / 2);
+            min-width: min(10rem, 100%);
           }
         }
       }

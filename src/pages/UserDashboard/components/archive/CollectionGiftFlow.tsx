@@ -476,18 +476,19 @@ export function CollectionGiftFlow({ artist, lang, copy, onExit }: Props) {
 
       {sendError ? <p className="collection__gift-error">{sendError}</p> : null}
 
-      <footer className="collection__gift-footer">
+      <footer className="collection__gift-footer dashboard-modal-footer">
         <DashboardButton variant="outline" onClick={handleSearchBack} disabled={sending}>
           {copy.back}
         </DashboardButton>
         <DashboardButton
           variant="primary"
+          loading={sending}
           disabled={
             sending || !selectedRecipient || !canSelectCollectionGiftRecipient(selectedRecipient)
           }
           onClick={handleSend}
         >
-          {sending ? copy.sending : copy.send}
+          {copy.send}
         </DashboardButton>
       </footer>
     </div>
