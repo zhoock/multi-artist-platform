@@ -26,7 +26,11 @@ import {
   type MyArchiveArtist,
   type MyArchiveData,
 } from '@shared/api/archive';
-import { normalizeCollectionArchive } from '@shared/lib/archive/collectionLock';
+import {
+  isCollectionGiftArtist,
+  normalizeCollectionArchive,
+} from '@shared/lib/archive/collectionLock';
+import { isCollectionOverPlanLimit } from '@shared/lib/payment/subscriptionPlans';
 import { usePremiumSubscription } from '@features/premiumSubscription';
 import {
   dispatchArchiveArtistRemoved,
@@ -40,6 +44,7 @@ import { toast } from '@shared/lib/toast';
 import { ARCHIVE_ARTIST_REMOVED_TOAST_DURATION_MS } from '@shared/lib/toast/toastDurations';
 
 import { BillingAlertBanner } from './billingOverlays/BillingAlertBanner';
+import { CollectionActionBarActivateButton } from './CollectionActionBarActivateButton';
 import { CollectionArtistCard } from './CollectionArtistCard';
 import {
   canTriggerCollectionArtistRemove,
@@ -314,14 +319,29 @@ export function MyArchiveContent({
   );
   const autoRenewPendingLabel = RENEWAL_COUNTDOWN_OVERDUE_IN_PROGRESS[lang];
   const slotsRemaining = Math.max(0, slotsLimit - slotsUsed);
+  const isOverPlanLimit = isCollectionOverPlanLimit(slotsUsed, slotsLimit);
+  const collectionSelectMode = useMemo((): 'inactive' | 'overage' | null => {
+    if (isOverPlanLimit) return 'overage';
+    if (inactiveCount > 0) return 'inactive';
+    return null;
+  }, [inactiveCount, isOverPlanLimit]);
+  const showCollectionManagementToolbar = collectionSelectMode !== null;
 
   const slotsIndicatorCopy = useMemo(
     () => ({
       sectionLabel: t?.billingCollectionUsageSection ?? 'Использование коллекции',
       usageCount: t?.billingCollectionUsageCount ?? '{used} из {limit}',
       activeSlotsLabel: t?.activeSlotsLabel ?? 'артистов в коллекции',
+      overageHint:
+        t?.collectionOverageHint ??
+        'Your collection has more artists than your current plan allows. Remove extra artists or choose a plan with more slots',
     }),
-    [t?.activeSlotsLabel, t?.billingCollectionUsageCount, t?.billingCollectionUsageSection]
+    [
+      t?.activeSlotsLabel,
+      t?.billingCollectionUsageCount,
+      t?.billingCollectionUsageSection,
+      t?.collectionOverageHint,
+    ]
   );
 
   const billingScreen = useMemo(
@@ -418,10 +438,10 @@ export function MyArchiveContent({
   }, []);
 
   useEffect(() => {
-    if (inactiveCount === 0 && isSelectMode) {
+    if (!collectionSelectMode && isSelectMode) {
       exitSelectMode();
     }
-  }, [inactiveCount, isSelectMode, exitSelectMode]);
+  }, [collectionSelectMode, isSelectMode, exitSelectMode]);
 
   const toggleSelectMode = useCallback(() => {
     setIsSelectMode((prev) => {
@@ -435,7 +455,13 @@ export function MyArchiveContent({
   const toggleSelected = useCallback(
     (artistUserId: string) => {
       const artist = data?.artists.find((entry) => entry.artistUserId === artistUserId);
-      if (!artist || artist.isActive) return;
+      if (!artist || isCollectionGiftArtist(artist) || !collectionSelectMode) return;
+
+      if (collectionSelectMode === 'inactive') {
+        if (artist.isActive) return;
+      } else if (!artist.isActive) {
+        return;
+      }
 
       setSelectedIds((prev) => {
         const next = new Set(prev);
@@ -447,7 +473,18 @@ export function MyArchiveContent({
         return next;
       });
     },
-    [data?.artists]
+    [collectionSelectMode, data?.artists]
+  );
+
+  const isArtistBulkSelectable = useCallback(
+    (artist: MyArchiveArtist) => {
+      if (!isSelectMode || !collectionSelectMode || isCollectionGiftArtist(artist)) {
+        return false;
+      }
+      if (collectionSelectMode === 'inactive') return !artist.isActive;
+      return artist.isActive;
+    },
+    [collectionSelectMode, isSelectMode]
   );
 
   const removeArtistsList = useCallback(
@@ -685,7 +722,7 @@ export function MyArchiveContent({
     'You can remove this artist from your collection only after the paid subscription period ends.';
   const removeSubscriptionTooltip =
     t?.removeSubscriptionTooltip ?? 'Active support is required to remove active artists.';
-  const selectModeLabel = t?.selectMode ?? 'Select';
+  const selectModeLabel = t?.selectMode ?? 'Manage collection';
   const cancelSelectLabel = t?.cancelSelect ?? 'Done';
   const selectedCountLabel = t?.selectedCount ?? '{count} selected';
   const removeSelectedLabel = t?.removeSelected ?? 'Remove from collection';
@@ -693,6 +730,8 @@ export function MyArchiveContent({
   const activateArtistLabel = t?.activateArtist ?? 'Activate';
   const activateLimitTemplate = t?.activateLimitError ?? 'You can activate up to {count} artists.';
   const selectHintTemplate = t?.selectActivateHint ?? 'You can select up to {count} artists';
+  const activateRequiresSubscriptionTooltip =
+    t?.activateRequiresSubscriptionTooltip ?? 'Renew your subscription to activate artists';
   const inactiveArtistsLabel = t?.inactiveArtistsCount ?? '{count} inactive artists';
   const clearCollectionLabel = t?.clearCollection ?? 'Clear collection';
   const removeConfirmTitle = t?.removeConfirmTitle ?? 'Remove from collection?';
@@ -1188,6 +1227,7 @@ export function MyArchiveContent({
                 <CollectionSlotsIndicator
                   slotsUsed={slotsUsed}
                   slotsLimit={slotsLimit}
+                  isOverPlanLimit={isOverPlanLimit}
                   copy={slotsIndicatorCopy}
                 />
                 <CollectionExchangesEntry
@@ -1203,20 +1243,30 @@ export function MyArchiveContent({
 
             {data ? (
               <div className="collection__list-card">
-                {inactiveCount > 0 ? (
-                  <div className="collection__inactive-toolbar">
-                    <span className="collection__inactive-toolbar-count">
-                      {inactiveArtistsLabel.replace('{count}', String(inactiveCount))}
-                    </span>
+                {showCollectionManagementToolbar ? (
+                  <div
+                    className={clsx(
+                      'collection__inactive-toolbar',
+                      collectionSelectMode === 'overage' &&
+                        'collection__inactive-toolbar--actions-only'
+                    )}
+                  >
+                    {collectionSelectMode === 'inactive' ? (
+                      <span className="collection__inactive-toolbar-count">
+                        {inactiveArtistsLabel.replace('{count}', String(inactiveCount))}
+                      </span>
+                    ) : null}
                     <div className="collection__inactive-toolbar-actions">
-                      <DashboardButton
-                        variant="outline"
-                        destructive
-                        disabled={Boolean(removingId) || bulkLoading}
-                        onClick={() => void handleClearInactiveCollection()}
-                      >
-                        {clearCollectionLabel}
-                      </DashboardButton>
+                      {collectionSelectMode === 'inactive' ? (
+                        <DashboardButton
+                          variant="outline"
+                          destructive
+                          disabled={Boolean(removingId) || bulkLoading}
+                          onClick={() => void handleClearInactiveCollection()}
+                        >
+                          {clearCollectionLabel}
+                        </DashboardButton>
+                      ) : null}
                       <DashboardButton variant="outline" onClick={toggleSelectMode}>
                         {isSelectMode ? cancelSelectLabel : selectModeLabel}
                       </DashboardButton>
@@ -1251,6 +1301,7 @@ export function MyArchiveContent({
                         menuCopy={cardMenuCopy}
                         actionBusy={actionBusy}
                         isSelectMode={isSelectMode}
+                        isBulkSelectable={isArtistBulkSelectable(artist)}
                         isSelected={isSelected}
                         onToggleSelect={() => toggleSelected(artist.artistUserId)}
                         onRemoveRequest={requestArtistRemove}
@@ -1297,7 +1348,7 @@ export function MyArchiveContent({
                       <p className="collection__action-bar-count">
                         {selectedCountLabel.replace('{count}', String(selectedCount))}
                       </p>
-                      {slotsRemaining > 0 ? (
+                      {collectionSelectMode === 'inactive' && slotsRemaining > 0 ? (
                         <p className="collection__action-bar-hint">
                           {selectHintTemplate.replace('{count}', String(slotsRemaining))}
                         </p>
@@ -1312,13 +1363,13 @@ export function MyArchiveContent({
                       >
                         {removeSelectedLabel}
                       </DashboardButton>
-                      <DashboardButton
-                        variant="primary"
+                      <CollectionActionBarActivateButton
+                        label={activateSelectedTemplate.replace('{count}', String(activateCount))}
                         disabled={activateDisabled}
+                        showSubscriptionTooltip={!hasPremiumAccess}
+                        subscriptionTooltip={activateRequiresSubscriptionTooltip}
                         onClick={() => void handleActivateSelected()}
-                      >
-                        {activateSelectedTemplate.replace('{count}', String(activateCount))}
-                      </DashboardButton>
+                      />
                     </div>
                   </footer>
                 ) : null}

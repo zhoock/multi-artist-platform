@@ -547,7 +547,7 @@ describe('MyArchiveContent collection', () => {
     openFirstArtistActionsMenu();
     expect(screen.getByRole('menuitem', { name: 'Remove' })).not.toBeDisabled();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Select' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Manage collection' }));
     fireEvent.click(document.querySelector('.collection__artist-card-wrap--selectable')!);
 
     expect(screen.getByRole('button', { name: 'Remove from collection' })).not.toBeDisabled();
@@ -568,7 +568,7 @@ describe('MyArchiveContent collection', () => {
       expect(screen.getByText('Active Artist')).toBeTruthy();
     });
 
-    expect(screen.queryByRole('button', { name: 'Select' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Manage collection' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Clear collection' })).toBeNull();
   });
 
@@ -601,7 +601,7 @@ describe('MyArchiveContent collection', () => {
 
     await waitFor(() => {
       expect(removeArtistFromArchiveApiMock).toHaveBeenCalledTimes(2);
-      expect(screen.queryByRole('button', { name: 'Select' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Manage collection' })).toBeNull();
     });
 
     expect(getMyArchiveMock).toHaveBeenCalledTimes(4);
@@ -620,14 +620,168 @@ describe('MyArchiveContent collection', () => {
     renderMyArchive(<MyArchiveContent active />);
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Select' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Manage collection' })).toBeTruthy();
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Select' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Manage collection' }));
 
     const selectableRows = document.querySelectorAll('.collection__artist-card-wrap--selectable');
     expect(selectableRows.length).toBe(1);
     expect(selectableRows[0]?.textContent).toContain('Inactive Artist');
+    expect(selectableRows[0]?.querySelector('.collection__artist-card-select')).toBeTruthy();
+  });
+
+  test('selects multiple inactive artists and activates within remaining slots', async () => {
+    const afterActivate = archivePayload({
+      slotsUsed: 1,
+      inactiveCount: 1,
+      billing: billingActive({ plan: 'explorer', slotsLimit: 1 }),
+      slotsLimit: 1,
+      artists: [activeArtist('a1', 'Artist One'), inactiveArtist('a2', 'Artist Two')],
+    });
+
+    getMyArchiveMock.mockResolvedValue(
+      archivePayload({
+        slotsUsed: 0,
+        inactiveCount: 2,
+        billing: billingActive({ plan: 'explorer', slotsLimit: 1 }),
+        slotsLimit: 1,
+        artists: [inactiveArtist('a1', 'Artist One'), inactiveArtist('a2', 'Artist Two')],
+      })
+    );
+    activateArchiveArtistsApiMock.mockResolvedValue({
+      archive: afterActivate,
+      activatedCount: 1,
+    });
+
+    renderMyArchive(<MyArchiveContent active />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Manage collection' })).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Manage collection' }));
+
+    const selectableRows = document.querySelectorAll('.collection__artist-card-wrap--selectable');
+    expect(selectableRows.length).toBe(2);
+    fireEvent.click(selectableRows[0]!);
+    fireEvent.click(selectableRows[1]!);
+
+    expect(screen.getByText('2 selected')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Activate (1)' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Activate (1)' }));
+
+    await waitFor(() => {
+      expect(activateArchiveArtistsApiMock).toHaveBeenCalledWith(['a1']);
+    });
+  });
+
+  test('shows overage hint and select toolbar when active artists exceed plan limit (2 of 1)', async () => {
+    getMyArchiveMock.mockResolvedValue(
+      archivePayload({
+        slotsUsed: 2,
+        inactiveCount: 0,
+        billing: billingActive({ plan: 'explorer', slotsLimit: 1 }),
+        slotsLimit: 1,
+        artists: [activeArtist('a1', 'Artist One'), activeArtist('a2', 'Artist Two')],
+      })
+    );
+
+    renderMyArchive(<MyArchiveContent active />);
+
+    await waitFor(() => {
+      expect(document.querySelector('.collection-billing__usage-overage')).toBeTruthy();
+    });
+
+    expect(
+      screen.getByText(
+        'Your collection has more artists than your current plan allows. Remove extra artists or choose a plan with more slots'
+      )
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Manage collection' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Clear collection' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Manage collection' }));
+
+    const selectableRows = document.querySelectorAll('.collection__artist-card-wrap--selectable');
+    expect(selectableRows.length).toBe(2);
+    fireEvent.click(selectableRows[0]!);
+
+    expect(screen.getByText('1 selected')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Activate (0)' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Remove from collection' })).not.toBeDisabled();
+  });
+
+  test('keeps inactive cards selectable when the slot limit is full and blocks activation', async () => {
+    getMyArchiveMock.mockResolvedValue(
+      archivePayload({
+        slotsUsed: 1,
+        inactiveCount: 2,
+        billing: billingActive({ plan: 'explorer', slotsLimit: 1 }),
+        slotsLimit: 1,
+        artists: [
+          activeArtist('a1', 'Active Artist'),
+          inactiveArtist('a2', 'Inactive One'),
+          inactiveArtist('a3', 'Inactive Two'),
+        ],
+      })
+    );
+
+    renderMyArchive(<MyArchiveContent active />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Manage collection' })).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Manage collection' }));
+
+    const selectableRows = document.querySelectorAll('.collection__artist-card-wrap--selectable');
+    expect(selectableRows.length).toBe(2);
+    fireEvent.click(selectableRows[0]!);
+    fireEvent.click(selectableRows[1]!);
+
+    expect(screen.getByText('2 selected')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Activate (0)' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Remove from collection' })).not.toBeDisabled();
+  });
+
+  test('removes selected inactive artists from the collection', async () => {
+    const emptyArchive = archivePayload({
+      slotsUsed: 0,
+      inactiveCount: 0,
+      billing: billingActive({ plan: 'archivist', slotsLimit: 3 }),
+      slotsLimit: 3,
+      artists: [],
+    });
+
+    getMyArchiveMock.mockResolvedValue(
+      archivePayload({
+        slotsUsed: 0,
+        inactiveCount: 2,
+        billing: billingActive({ plan: 'archivist', slotsLimit: 3 }),
+        slotsLimit: 3,
+        artists: [inactiveArtist('a1', 'Artist One'), inactiveArtist('a2', 'Artist Two')],
+      })
+    );
+    removeArtistFromArchiveApiMock.mockResolvedValue({ archive: emptyArchive });
+
+    renderMyArchive(<MyArchiveContent active />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Manage collection' })).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Manage collection' }));
+
+    const selectableRows = document.querySelectorAll('.collection__artist-card-wrap--selectable');
+    fireEvent.click(selectableRows[0]!);
+    fireEvent.click(selectableRows[1]!);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove from collection' }));
+
+    await waitFor(() => {
+      expect(removeArtistFromArchiveApiMock).toHaveBeenCalledTimes(2);
+    });
   });
 
   test('done exits select mode', async () => {
@@ -644,10 +798,10 @@ describe('MyArchiveContent collection', () => {
     renderMyArchive(<MyArchiveContent active />);
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Select' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Manage collection' })).toBeTruthy();
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Select' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Manage collection' }));
     expect(screen.getByRole('button', { name: 'Done' })).toBeTruthy();
     expect(document.querySelector('.collection__action-bar')).toBeTruthy();
 
@@ -809,13 +963,47 @@ describe('MyArchiveContent collection', () => {
     renderMyArchive(<MyArchiveContent active />);
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Select' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Manage collection' })).toBeTruthy();
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Select' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Manage collection' }));
 
     expect(screen.getByText('0 selected')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Remove from collection' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Activate (0)' })).toBeTruthy();
+  });
+
+  test('shows subscription tooltip on disabled activate in manage mode when support is inactive', async () => {
+    getMyArchiveMock.mockResolvedValue(
+      archivePayload({
+        slotsUsed: 0,
+        inactiveCount: 1,
+        billing: billingExpired({ plan: 'archivist', slotsLimit: 3 }),
+        slotsLimit: 3,
+        artists: [inactiveArtist('a1', 'Inactive Artist')],
+      })
+    );
+
+    renderMyArchive(<MyArchiveContent active />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Manage collection' })).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Manage collection' }));
+    fireEvent.click(document.querySelector('.collection__artist-card-wrap--selectable')!);
+
+    const activateButton = screen.getByRole('button', { name: 'Activate (1)' });
+    expect(activateButton).toBeDisabled();
+    expect(document.querySelector('.collection__action-bar-activate-tooltip-wrap')).toBeTruthy();
+
+    const wrap = document.querySelector('.collection__action-bar-activate-tooltip-wrap')!;
+    fireEvent.mouseEnter(wrap);
+
+    await waitFor(() => {
+      expect(screen.getByRole('tooltip')).toHaveTextContent(
+        'Renew your subscription to activate artists'
+      );
+    });
   });
 });

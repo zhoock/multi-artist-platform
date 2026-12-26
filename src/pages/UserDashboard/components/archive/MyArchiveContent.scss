@@ -233,12 +233,31 @@ dialog {
         font-size: var(--dashboard-font-size);
       }
 
+      &__plan-change-banner {
+        padding: var(--ms-01) 0;
+
+        p {
+          margin: 0;
+
+          @include dashboard-helper-text;
+        }
+      }
+
+      &__action-bar-activate-tooltip-wrap {
+        display: inline-flex;
+        max-width: 100%;
+      }
+
       &__inactive-toolbar {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         gap: var(--ms-01);
+
+        &--actions-only {
+          justify-content: flex-end;
+        }
       }
 
       &__inactive-toolbar-count {
@@ -363,6 +382,11 @@ dialog {
           opacity: 1;
           pointer-events: auto;
         }
+      }
+
+      &__artist-card-wrap--inactive .collection__artist-card-toolbar-reveal {
+        opacity: 1;
+        pointer-events: auto;
       }
 
       &__artist-card-select {

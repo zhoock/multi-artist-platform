@@ -320,6 +320,12 @@ dialog {
         font-variant-numeric: tabular-nums;
       }
 
+      &__usage-overage {
+        margin: 0;
+
+        @include dashboard-helper-text(var(--soft-red));
+      }
+
       &__usage-progress {
         --collection-slots-progress: 0%;
 

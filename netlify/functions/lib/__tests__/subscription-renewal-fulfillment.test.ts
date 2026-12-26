@@ -7,10 +7,12 @@ import type { QueryResult } from 'pg';
 
 jest.mock('../db', () => ({
   query: jest.fn(),
+  withTransaction: jest.fn(),
   isMissingRelationError: jest.fn(() => false),
 }));
 
 jest.mock('../archive', () => ({
+  deactivateAllArchiveArtists: jest.fn(),
   deactivateExcessArchiveArtists: jest.fn(),
   extendActiveArchiveLockedUntil: jest.fn(),
 }));
@@ -60,9 +62,13 @@ jest.mock('../subscription-feature-flag', () => ({
   isSubscriptionAutoRenewEnabled: jest.fn(() => true),
 }));
 
-import { query } from '../db';
+import { query, withTransaction } from '../db';
 import { awaitRenewalScheduleSync } from '../subscription-renewal-schedule';
-import { deactivateExcessArchiveArtists, extendActiveArchiveLockedUntil } from '../archive';
+import {
+  deactivateAllArchiveArtists,
+  deactivateExcessArchiveArtists,
+  extendActiveArchiveLockedUntil,
+} from '../archive';
 import {
   claimSubscriptionPaymentCanceled,
   claimSubscriptionPaymentSuccess,
@@ -80,7 +86,11 @@ import {
 } from '../subscription-renewal-fulfillment';
 
 const mockedQuery = query as jest.MockedFunction<typeof query>;
+const mockedTx = withTransaction as jest.MockedFunction<typeof withTransaction>;
 const mockedGetSub = getViewerSubscription as jest.MockedFunction<typeof getViewerSubscription>;
+const mockedDeactivateAll = deactivateAllArchiveArtists as jest.MockedFunction<
+  typeof deactivateAllArchiveArtists
+>;
 const mockedDeactivateExcess = deactivateExcessArchiveArtists as jest.MockedFunction<
   typeof deactivateExcessArchiveArtists
 >;
@@ -156,6 +166,8 @@ function subscriptionRowFrom(sub: ReturnType<typeof activeSub>) {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockedTx.mockImplementation(async (fn) => fn({ query: mockedQuery } as never));
+  mockedDeactivateAll.mockResolvedValue(2);
   mockedDeactivateExcess.mockResolvedValue(1);
   mockedExtendLock.mockResolvedValue(1);
 });
@@ -168,7 +180,7 @@ describe('isRenewalSubscriptionPaymentKind', () => {
 });
 
 describe('fulfillRenewalSubscriptionPayment', () => {
-  test('applies scheduled_plan, deactivates excess, clears scheduled_plan', async () => {
+  test('applies scheduled_plan, deactivates all regular cards, clears scheduled_plan', async () => {
     mockedIsFulfilled.mockResolvedValue(false);
     mockedGetSub.mockResolvedValue(
       activeSub({ scheduledPlan: 'explorer', plan: 'collector', slotsLimit: 2 })
@@ -193,9 +205,11 @@ describe('fulfillRenewalSubscriptionPayment', () => {
     });
 
     expect(result.fulfilled).toBe(true);
-    expect(mockedDeactivateExcess).toHaveBeenCalledWith(USER_ID, 1);
+    expect(mockedDeactivateAll).toHaveBeenCalledWith(USER_ID, expect.anything());
+    expect(mockedDeactivateExcess).not.toHaveBeenCalled();
     expect(mockedExtendLock).not.toHaveBeenCalled();
     expect(String(mockedQuery.mock.calls[0]?.[0])).toContain('scheduled_plan = NULL');
+    expect(mockedTx).toHaveBeenCalledTimes(1);
   });
 
   test('honors in-flight renewal after unlink: cancel_at_period_end extends period without restoring PM', async () => {
@@ -240,7 +254,8 @@ describe('fulfillRenewalSubscriptionPayment', () => {
     expect(updateSql).toContain('next_charge_at = NULL');
     const updateParams = mockedQuery.mock.calls[0]?.[1] as unknown[];
     expect(updateParams[4]).toEqual(expectedExpires);
-    expect(mockedDeactivateExcess).toHaveBeenCalledWith(USER_ID, 1);
+    expect(mockedDeactivateAll).toHaveBeenCalledWith(USER_ID, expect.anything());
+    expect(mockedDeactivateExcess).not.toHaveBeenCalled();
   });
 
   test('sets next_charge_at equal to expires_at when payment method exists', async () => {
@@ -261,7 +276,7 @@ describe('fulfillRenewalSubscriptionPayment', () => {
 
     await fulfillRenewalSubscriptionPayment({
       userId: USER_ID,
-      planSlug: 'explorer',
+      planSlug: 'collector',
       providerPaymentId: PAYMENT_ID,
     });
 
@@ -269,9 +284,12 @@ describe('fulfillRenewalSubscriptionPayment', () => {
     expect(updateParams[5]).toEqual(expectedExpires);
     expect(updateParams[6]).toEqual(expectedExpires);
     expect(awaitRenewalScheduleSync).toHaveBeenCalledWith(SUB_ID);
+    expect(mockedDeactivateAll).not.toHaveBeenCalled();
+    expect(mockedDeactivateExcess).not.toHaveBeenCalled();
+    expect(mockedTx).not.toHaveBeenCalled();
   });
 
-  test('skips subscription update when already fulfilled but still runs archive side effects', async () => {
+  test('skips subscription update and collection reset when already fulfilled', async () => {
     mockedIsFulfilled.mockResolvedValue(true);
     mockedGetSub.mockResolvedValue(
       activeSub({
@@ -289,17 +307,31 @@ describe('fulfillRenewalSubscriptionPayment', () => {
 
     expect(result.alreadyFulfilled).toBe(true);
     expect(mockedQuery).not.toHaveBeenCalled();
-    expect(mockedDeactivateExcess).toHaveBeenCalledWith(USER_ID, 1);
+    expect(mockedDeactivateAll).not.toHaveBeenCalled();
+    expect(mockedDeactivateExcess).not.toHaveBeenCalled();
     expect(mockedExtendLock).not.toHaveBeenCalled();
   });
 });
 
 describe('applyRenewalArchiveSideEffects', () => {
-  test('deactivates excess artists without shifting locked_until snapshots', async () => {
+  test('same-plan renewal leaves collection cards and locked_until snapshots unchanged', async () => {
     const expiresAt = new Date('2026-09-10T00:00:00.000Z');
     await applyRenewalArchiveSideEffects({ userId: USER_ID, slotsLimit: 2, expiresAt });
-    expect(mockedDeactivateExcess).toHaveBeenCalledWith(USER_ID, 2);
+    expect(mockedDeactivateAll).not.toHaveBeenCalled();
+    expect(mockedDeactivateExcess).not.toHaveBeenCalled();
     expect(mockedExtendLock).not.toHaveBeenCalled();
+  });
+
+  test('plan change deactivates all regular cards', async () => {
+    const expiresAt = new Date('2026-09-10T00:00:00.000Z');
+    await applyRenewalArchiveSideEffects({
+      userId: USER_ID,
+      slotsLimit: 1,
+      expiresAt,
+      planChanged: true,
+    });
+    expect(mockedDeactivateAll).toHaveBeenCalledWith(USER_ID, undefined);
+    expect(mockedDeactivateExcess).not.toHaveBeenCalled();
   });
 });
 

@@ -7,10 +7,11 @@ import type { QueryResult } from 'pg';
 
 jest.mock('../db', () => ({
   query: jest.fn(),
+  withTransaction: jest.fn(),
   isMissingRelationError: jest.fn(() => false),
 }));
 
-import { query } from '../db';
+import { query, withTransaction } from '../db';
 import { buildBillingSnapshot } from '../subscription-billing-snapshot';
 import {
   PLAN_CATALOG,
@@ -33,6 +34,7 @@ const COLLECTOR_AMOUNT = formatPlanAmountValue('collector');
 const MISMATCH_AMOUNT = '99.00';
 
 const mockedQuery = query as jest.MockedFunction<typeof query>;
+const mockedTx = withTransaction as jest.MockedFunction<typeof withTransaction>;
 
 const USER_ID = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
 
@@ -236,6 +238,8 @@ describe('fulfillSubscriptionPayment', () => {
     jest.useFakeTimers();
     jest.setSystemTime(new Date('2026-06-20T12:00:00.000Z'));
     mockedQuery.mockReset();
+    mockedTx.mockReset();
+    mockedTx.mockImplementation(async (fn) => fn({ query: mockedQuery } as never));
   });
 
   afterEach(() => {
@@ -281,7 +285,7 @@ describe('fulfillSubscriptionPayment', () => {
     ]);
   });
 
-  test('upgrade on active subscription updates plan, slots, and new period without deactivating archive', async () => {
+  test('upgrade on active subscription updates plan, slots, and new period and deactivates archive', async () => {
     const startedAt = new Date('2026-06-20T12:00:00.000Z');
     const expiresAt = computeSupportExpiresAt(startedAt);
 
@@ -314,7 +318,90 @@ describe('fulfillSubscriptionPayment', () => {
     expect(updateCall?.[1]?.[2]).toBe(PLAN_CATALOG.archivist.slotsLimit);
     expect(updateCall?.[1]?.[6]).toEqual(expiresAt);
 
-    expect(mockedQuery.mock.calls[2]).toBeUndefined();
+    const deactivateCall = mockedQuery.mock.calls[2];
+    expect(String(deactivateCall?.[0])).toContain('UPDATE user_archive');
+    expect(String(deactivateCall?.[0])).toContain('is_active = false');
+    expect(String(deactivateCall?.[0])).toContain('locked_until = NULL');
+    expect(String(deactivateCall?.[0])).not.toContain('collection_card_gifts');
+    expect(deactivateCall?.[1]?.[0]).toBe(USER_ID);
+    expect(mockedTx).toHaveBeenCalledTimes(1);
+  });
+
+  test('plan change still updates and deactivates archive when provider payment id is unchanged', async () => {
+    const expiresAt = computeSupportExpiresAt(new Date('2026-06-20T12:00:00.000Z'));
+    const sharedProviderId = 'pay-1';
+
+    mockedQuery
+      .mockResolvedValueOnce(
+        fakeQueryResult([
+          subscriptionRow({
+            plan: 'archivist',
+            slots_limit: PLAN_CATALOG.archivist.slotsLimit,
+            provider_subscription_id: sharedProviderId,
+          }),
+        ])
+      )
+      .mockResolvedValueOnce(
+        fakeQueryResult([
+          subscriptionRow({
+            plan: 'explorer',
+            slots_limit: PLAN_CATALOG.explorer.slotsLimit,
+            provider_subscription_id: sharedProviderId,
+            expires_at: expiresAt,
+          }),
+        ])
+      )
+      .mockResolvedValueOnce(fakeQueryResult([], 2));
+
+    const result = await fulfillSubscriptionPayment({
+      userId: USER_ID,
+      planSlug: 'explorer',
+      providerPaymentId: sharedProviderId,
+    });
+
+    expect(result.plan).toBe('explorer');
+    expect(mockedTx).toHaveBeenCalledTimes(1);
+    const updateSql = String(mockedQuery.mock.calls[1]?.[0]);
+    expect(updateSql).toContain('plan IS DISTINCT FROM');
+    const deactivateCall = mockedQuery.mock.calls[2];
+    expect(String(deactivateCall?.[0])).toContain('is_active = false');
+  });
+
+  test('downgrade deactivates all archive artists on plan change', async () => {
+    const expiresAt = computeSupportExpiresAt(new Date('2026-06-20T12:00:00.000Z'));
+
+    mockedQuery
+      .mockResolvedValueOnce(
+        fakeQueryResult([
+          subscriptionRow({
+            plan: 'archivist',
+            slots_limit: PLAN_CATALOG.archivist.slotsLimit,
+          }),
+        ])
+      )
+      .mockResolvedValueOnce(
+        fakeQueryResult([
+          subscriptionRow({
+            plan: 'explorer',
+            slots_limit: PLAN_CATALOG.explorer.slotsLimit,
+            expires_at: expiresAt,
+          }),
+        ])
+      )
+      .mockResolvedValueOnce(fakeQueryResult([], 3));
+
+    const result = await fulfillSubscriptionPayment({
+      userId: USER_ID,
+      planSlug: 'explorer',
+      providerPaymentId: 'pay-downgrade',
+    });
+
+    expect(result.plan).toBe('explorer');
+    expect(result.slotsLimit).toBe(PLAN_CATALOG.explorer.slotsLimit);
+
+    const deactivateCall = mockedQuery.mock.calls[2];
+    expect(String(deactivateCall?.[0])).toContain('is_active = false');
+    expect(deactivateCall?.[1]?.[0]).toBe(USER_ID);
   });
 
   test('same-plan renewal does not deactivate archive artists', async () => {

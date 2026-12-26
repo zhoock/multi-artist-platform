@@ -1270,6 +1270,7 @@ export interface IInterface {
       removeSelected: string;
       activateSelected: string;
       activateArtist: string;
+      activateRequiresSubscriptionTooltip: string;
       selectActivateHint: string;
       inactiveArtistsCount: string;
       clearCollection: string;

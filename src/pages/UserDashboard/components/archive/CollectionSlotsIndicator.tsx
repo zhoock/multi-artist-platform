@@ -6,15 +6,22 @@ export type CollectionSlotsIndicatorCopy = {
   sectionLabel: string;
   usageCount: string;
   activeSlotsLabel: string;
+  overageHint?: string;
 };
 
 type Props = {
   slotsUsed: number;
   slotsLimit: number;
+  isOverPlanLimit?: boolean;
   copy: CollectionSlotsIndicatorCopy;
 };
 
-export function CollectionSlotsIndicator({ slotsUsed, slotsLimit, copy }: Props) {
+export function CollectionSlotsIndicator({
+  slotsUsed,
+  slotsLimit,
+  isOverPlanLimit = false,
+  copy,
+}: Props) {
   const usageCountLabel = copy.usageCount
     .replace('{used}', String(slotsUsed))
     .replace('{limit}', String(slotsLimit));
@@ -35,6 +42,11 @@ export function CollectionSlotsIndicator({ slotsUsed, slotsLimit, copy }: Props)
       >
         <span className="collection-billing__usage-progress-fill" />
       </div>
+      {isOverPlanLimit && copy.overageHint ? (
+        <p className="collection-billing__usage-overage" role="status">
+          {copy.overageHint}
+        </p>
+      ) : null}
     </DashboardCard>
   );
 }

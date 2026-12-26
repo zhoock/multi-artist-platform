@@ -3,7 +3,8 @@
  * Separate pipeline from initial/resubscribe checkout.
  */
 
-import { query } from './db';
+import { deactivateAllArchiveArtists } from './archive';
+import { query, withTransaction } from './db';
 import {
   claimSubscriptionPaymentCanceled,
   claimSubscriptionPaymentSuccess,
@@ -75,7 +76,8 @@ export function resolveUpgradePaymentMethodId(
 
 /**
  * Apply upgrade after successful payment: new plan, new period, exit dunning, clear scheduled_plan.
- * Never deactivates archive artists (ADR-005 / project rule).
+ * Regular collection cards become inactive so the user can rebuild within the new limit.
+ * Gifted cards stay in collection_card_gifts and are not changed.
  */
 export async function fulfillUpgradeSubscriptionPayment(
   params: FulfillUpgradeSubscriptionPaymentParams
@@ -124,8 +126,9 @@ export async function fulfillUpgradeSubscriptionPayment(
   const slotsLimit = getPlanSlotsLimit(params.planSlug);
   const nextChargeAt = existing.paymentMethodId?.trim() ? expiresAt : null;
 
-  const updated = await query<SubscriptionRow>(
-    `UPDATE subscriptions
+  const updated = await withTransaction(async (client) => {
+    const result = await client.query<SubscriptionRow>(
+      `UPDATE subscriptions
      SET status = $2,
          plan = $3,
          slots_limit = $4,
@@ -157,17 +160,22 @@ export async function fulfillUpgradeSubscriptionPayment(
        first_failed_at,
        created_at,
        updated_at`,
-    [
-      existing.id,
-      nextStatus,
-      params.planSlug,
-      slotsLimit,
-      params.providerPaymentId,
-      expiresAt,
-      nextChargeAt,
-      params.userId,
-    ]
-  );
+      [
+        existing.id,
+        nextStatus,
+        params.planSlug,
+        slotsLimit,
+        params.providerPaymentId,
+        expiresAt,
+        nextChargeAt,
+        params.userId,
+      ]
+    );
+    if (result.rows[0]) {
+      await deactivateAllArchiveArtists(params.userId, client);
+    }
+    return result;
+  });
 
   const row = updated.rows[0];
   if (!row) {

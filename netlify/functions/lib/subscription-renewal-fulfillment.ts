@@ -1,10 +1,13 @@
 /**
  * Premium subscription renewal fulfillment (PR-7).
- * Only pipeline that applies scheduled_plan and deactivates excess archive artists.
+ * Applies scheduled_plan. When the plan actually changes, regular collection cards
+ * become inactive so the user can rebuild within the new limit.
  */
 
-import { deactivateExcessArchiveArtists } from './archive';
-import { query } from './db';
+import type { PoolClient } from 'pg';
+
+import { deactivateAllArchiveArtists } from './archive';
+import { query, withTransaction } from './db';
 import {
   claimSubscriptionPaymentCanceled,
   claimSubscriptionPaymentSuccess,
@@ -64,14 +67,21 @@ function resolveRenewalFailureEvent(presence: SubscriptionPresenceStatus): Subsc
   return presence === 'past_due' ? 'RETRY_FAILED' : 'RENEWAL_FAILED';
 }
 
-/** Idempotent archive side effects after renewal subscription row is updated (PR-7.1). */
+/**
+ * Archive side effects after renewal.
+ * Same-plan renewal leaves collection cards and locked_until snapshots unchanged.
+ * Plan-change deactivation runs in the same transaction as the subscription update.
+ */
 export async function applyRenewalArchiveSideEffects(params: {
   userId: string;
   slotsLimit: number;
   expiresAt: Date;
+  planChanged?: boolean;
+  client?: PoolClient;
 }): Promise<void> {
-  await deactivateExcessArchiveArtists(params.userId, params.slotsLimit);
-  // Per-artist locked_until stays the snapshot set at add/activate — not shifted on renewal.
+  if (params.planChanged) {
+    await deactivateAllArchiveArtists(params.userId, params.client);
+  }
 }
 
 export async function fulfillRenewalSubscriptionPayment(params: {
@@ -91,19 +101,6 @@ export async function fulfillRenewalSubscriptionPayment(params: {
     if (!subscription) {
       throw new Error('Subscription row missing after fulfilled renewal payment');
     }
-    const expiresAt =
-      subscription.expiresAt instanceof Date
-        ? subscription.expiresAt
-        : subscription.expiresAt
-          ? new Date(subscription.expiresAt)
-          : null;
-    if (expiresAt && !Number.isNaN(expiresAt.getTime())) {
-      await applyRenewalArchiveSideEffects({
-        userId: params.userId,
-        slotsLimit: subscription.slotsLimit,
-        expiresAt,
-      });
-    }
     await awaitRenewalScheduleSync(subscription.id);
     return { subscription, fulfilled: false, alreadyFulfilled: true };
   }
@@ -117,16 +114,19 @@ export async function fulfillRenewalSubscriptionPayment(params: {
   const scheduledPlanSlug = normalizeSubscriptionPlanSlug(existing.scheduledPlan);
   const appliedPlanSlug = scheduledPlanSlug ?? params.planSlug;
   const appliedSlotsLimit = getPlanSlotsLimit(appliedPlanSlug);
+  const previousPlanSlug = normalizeSubscriptionPlanSlug(existing.plan);
+  const planChanged = previousPlanSlug !== null && previousPlanSlug !== appliedPlanSlug;
   const now = params.now ?? new Date();
   const expiresAt = computeSupportExpiresAt(now);
 
-  let updated: { rows: SubscriptionRow[] };
-
-  if (presence === 'cancel_at_period_end') {
-    // In-flight renewal charged before auto-renew was disabled/unlinked: honor paid period
-    // without re-enabling auto-renew or restoring payment_method_id.
-    updated = await query<SubscriptionRow>(
-      `UPDATE subscriptions
+  const applyRenewalUpdate = async (
+    executor: Pick<PoolClient, 'query'>
+  ): Promise<{ rows: SubscriptionRow[] }> => {
+    if (presence === 'cancel_at_period_end') {
+      // In-flight renewal charged before auto-renew was disabled/unlinked: honor paid period
+      // without re-enabling auto-renew or restoring payment_method_id.
+      return executor.query<SubscriptionRow>(
+        `UPDATE subscriptions
        SET plan = $2,
            slots_limit = $3,
            provider = 'yookassa',
@@ -157,31 +157,33 @@ export async function fulfillRenewalSubscriptionPayment(params: {
          first_failed_at,
          created_at,
          updated_at`,
-      [
-        existing.id,
-        appliedPlanSlug,
-        appliedSlotsLimit,
-        params.providerPaymentId,
-        expiresAt,
-        params.userId,
-      ]
-    );
-  } else if (presence === 'active' || presence === 'past_due') {
-    let nextStatus;
-    try {
-      nextStatus = getNextSubscriptionStatus(presence, resolveRenewalSuccessEvent(presence));
-    } catch (error) {
-      if (error instanceof InvalidSubscriptionTransitionError) {
-        throw Object.assign(new Error(error.message), { statusCode: 409 });
-      }
-      throw error;
+        [
+          existing.id,
+          appliedPlanSlug,
+          appliedSlotsLimit,
+          params.providerPaymentId,
+          expiresAt,
+          params.userId,
+        ]
+      );
     }
 
-    const nextChargeAt =
-      isSubscriptionAutoRenewEnabled() && existing.paymentMethodId?.trim() ? expiresAt : null;
+    if (presence === 'active' || presence === 'past_due') {
+      let nextStatus;
+      try {
+        nextStatus = getNextSubscriptionStatus(presence, resolveRenewalSuccessEvent(presence));
+      } catch (error) {
+        if (error instanceof InvalidSubscriptionTransitionError) {
+          throw Object.assign(new Error(error.message), { statusCode: 409 });
+        }
+        throw error;
+      }
 
-    updated = await query<SubscriptionRow>(
-      `UPDATE subscriptions
+      const nextChargeAt =
+        isSubscriptionAutoRenewEnabled() && existing.paymentMethodId?.trim() ? expiresAt : null;
+
+      return executor.query<SubscriptionRow>(
+        `UPDATE subscriptions
        SET status = $2,
            plan = $3,
            slots_limit = $4,
@@ -213,22 +215,39 @@ export async function fulfillRenewalSubscriptionPayment(params: {
          first_failed_at,
          created_at,
          updated_at`,
-      [
-        existing.id,
-        nextStatus,
-        appliedPlanSlug,
-        appliedSlotsLimit,
-        params.providerPaymentId,
-        expiresAt,
-        nextChargeAt,
-        params.userId,
-      ]
-    );
-  } else {
+        [
+          existing.id,
+          nextStatus,
+          appliedPlanSlug,
+          appliedSlotsLimit,
+          params.providerPaymentId,
+          expiresAt,
+          nextChargeAt,
+          params.userId,
+        ]
+      );
+    }
+
     throw Object.assign(new Error('Renewal fulfillment requires active or past_due subscription'), {
       statusCode: 409,
     });
-  }
+  };
+
+  const updated = planChanged
+    ? await withTransaction(async (client) => {
+        const result = await applyRenewalUpdate(client);
+        if (result.rows[0]) {
+          await applyRenewalArchiveSideEffects({
+            userId: params.userId,
+            slotsLimit: appliedSlotsLimit,
+            expiresAt,
+            planChanged: true,
+            client,
+          });
+        }
+        return result;
+      })
+    : await applyRenewalUpdate({ query });
 
   let subscription: Subscription;
 
@@ -241,19 +260,6 @@ export async function fulfillRenewalSubscriptionPayment(params: {
     }
     subscription = reloaded;
   }
-
-  const sideEffectExpiresAt =
-    subscription.expiresAt instanceof Date
-      ? subscription.expiresAt
-      : subscription.expiresAt
-        ? new Date(subscription.expiresAt)
-        : expiresAt;
-
-  await applyRenewalArchiveSideEffects({
-    userId: params.userId,
-    slotsLimit: subscription.slotsLimit,
-    expiresAt: sideEffectExpiresAt,
-  });
 
   const wasFirstWriter = Boolean(updated.rows[0]);
 

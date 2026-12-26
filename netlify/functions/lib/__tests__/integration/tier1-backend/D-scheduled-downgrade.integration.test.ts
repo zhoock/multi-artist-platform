@@ -5,14 +5,13 @@
 import { describe, expect, test } from '@jest/globals';
 
 import { query } from '../../../db';
-import { attachDevSucceededSubscriptionCheckout } from '../../../complete-dev-payment';
 import {
-  createPendingSubscriptionPayment,
-  getPlanSlotsLimit,
-  getSubscriptionPaymentByInternalId,
-} from '../../../subscription-billing';
-import { mapDevSubscriptionPaymentToProviderPayment } from '../../../subscription-provider-payment';
-import { processSubscriptionProviderPaymentForRow } from '../../../subscription-payment-router';
+  activateArtistsInArchive,
+  ArchiveSlotsLimitError,
+  getMyArchiveForUser,
+} from '../../../archive';
+import { getPlanSlotsLimit } from '../../../subscription-billing';
+import { fulfillRenewalSubscriptionPayment } from '../../../subscription-renewal-fulfillment';
 import { setActiveE2eContext } from '../../helpers/subscription-e2e-context';
 import {
   expectBillingSnapshot,
@@ -68,7 +67,7 @@ const SCENARIOS: E2eScenarioMeta[] = [
   },
   {
     id: 'D-ON-005',
-    title: 'excess artists deactivation on downgrade',
+    title: 'all regular artists deactivated on downgrade',
     priority: 'P0',
     flags: ['on'],
     tier: 'tier1-backend',
@@ -102,21 +101,12 @@ const flagOnDbTest =
     ? test
     : test.skip;
 
-async function fulfillDevRenewal(userId: string) {
-  const subscriptionPaymentId = await createPendingSubscriptionPayment(
+async function fulfillDevRenewal(userId: string, providerPaymentId: string) {
+  return fulfillRenewalSubscriptionPayment({
     userId,
-    'explorer',
-    'renewal'
-  );
-  const { paymentId } = await attachDevSucceededSubscriptionCheckout({ subscriptionPaymentId });
-  const row = await getSubscriptionPaymentByInternalId(subscriptionPaymentId, userId);
-  if (!row) throw new Error('payment row missing');
-  const providerPayment = mapDevSubscriptionPaymentToProviderPayment(row, paymentId, {
-    devMode: true,
-  });
-  if (!providerPayment) throw new Error('provider payment missing');
-  return processSubscriptionProviderPaymentForRow(providerPayment, userId, row.kind, {
-    devMode: true,
+    planSlug: 'explorer',
+    providerPaymentId,
+    now: E2E_TIME_ANCHOR,
   });
 }
 
@@ -137,7 +127,7 @@ describe('Group D — Scheduled downgrade @tier1', () => {
         scheduledPlan: 'explorer',
       });
 
-      await fulfillDevRenewal(ctx.userId);
+      await fulfillDevRenewal(ctx.userId, 'pay-d-renewal');
 
       const subscription = await loadSubscriptionForUser(ctx.userId);
       await expectSubscriptionState(
@@ -189,11 +179,12 @@ describe('Group D — Scheduled downgrade @tier1', () => {
           scheduledPlan: 'explorer',
         });
 
-        const artistIds: string[] = [];
-        for (let i = 0; i < 22; i += 1) {
-          const artistId = `eeeeeeee-eeee-4eee-8eee-${String(i).padStart(12, '0')}`;
-          artistIds.push(artistId);
-          await seedTestUser(artistId, `artist-${i}@pr10-e2e.test`);
+        const artistIds = [
+          'bbbbbbbb-cccc-4ddd-8eee-ffffffffffff',
+          'cccccccc-dddd-4eee-8fff-000000000000',
+        ];
+        for (const [index, artistId] of artistIds.entries()) {
+          await seedTestUser(artistId, `artist-${index}@pr10-e2e.test`);
         }
 
         await seedArchiveArtists(
@@ -205,16 +196,31 @@ describe('Group D — Scheduled downgrade @tier1', () => {
           }))
         );
 
-        await fulfillDevRenewal(ctx.userId);
+        await fulfillDevRenewal(ctx.userId, 'pay-d-excess');
 
-        const activeCount = await query<{ count: string }>(
-          `SELECT COUNT(*)::text AS count
+        const remaining = await query<{ artist_user_id: string; is_active: boolean }>(
+          `SELECT artist_user_id, is_active
          FROM user_archive
-         WHERE user_id = $1::uuid AND is_active = true`,
+         WHERE user_id = $1::uuid
+         ORDER BY artist_user_id`,
           [ctx.userId]
         );
+        expect(remaining.rows).toHaveLength(2);
+        expect(remaining.rows.every((row) => row.is_active === false)).toBe(true);
 
-        expect(Number(activeCount.rows[0]?.count ?? 0)).toBeLessThanOrEqual(20);
+        const afterDowngrade = await getMyArchiveForUser(ctx.userId);
+        expect(afterDowngrade.slotsUsed).toBe(0);
+        expect(afterDowngrade.slotsLimit).toBe(getPlanSlotsLimit('explorer'));
+        expect(afterDowngrade.inactiveCount).toBe(2);
+
+        await expect(activateArtistsInArchive(ctx.userId, [artistIds[0]!])).resolves.toBe(1);
+        const rebuilt = await getMyArchiveForUser(ctx.userId);
+        expect(rebuilt.slotsUsed).toBe(getPlanSlotsLimit('explorer'));
+        expect(rebuilt.slotsLimit).toBe(getPlanSlotsLimit('explorer'));
+
+        await expect(activateArtistsInArchive(ctx.userId, [artistIds[1]!])).rejects.toBeInstanceOf(
+          ArchiveSlotsLimitError
+        );
 
         const subscription = await loadSubscriptionForUser(ctx.userId);
         await expectSubscriptionState(

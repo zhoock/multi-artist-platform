@@ -143,9 +143,17 @@ describe('canRemoveArchiveArtist', () => {
 });
 
 describe('deactivateAllArchiveArtists', () => {
-  test('deactivates active rows', async () => {
+  test('deactivates regular collection rows without touching gifts', async () => {
     mockedQuery.mockResolvedValue(fakeQueryResult([], 2));
     await expect(deactivateAllArchiveArtists(USER_ID)).resolves.toBe(2);
+
+    const sql = String(mockedQuery.mock.calls[0]?.[0]);
+    expect(sql).toContain('UPDATE user_archive');
+    expect(sql).toContain('is_active = false');
+    expect(sql).toContain('locked_until = NULL');
+    expect(sql).not.toContain('DELETE FROM user_archive');
+    expect(sql).not.toContain('collection_card_gifts');
+    expect(mockedQuery.mock.calls[0]?.[1]).toEqual([USER_ID]);
   });
 });
 
@@ -188,6 +196,29 @@ describe('activateArtistsInArchive', () => {
     const updateCall = mockedQuery.mock.calls[1];
     expect(String(updateCall?.[0])).toContain('locked_until');
     expect(updateCall?.[1]?.[2]).toEqual(PERIOD_END);
+  });
+
+  test('after plan-change reset, user can reactivate only within the new slot limit', async () => {
+    mockedGetSubscription.mockResolvedValue(activeSubscription(1));
+    mockedHasPremiumAccess.mockReturnValue(true);
+    mockedQuery
+      .mockResolvedValueOnce(fakeQueryResult([{ count: '0' }]))
+      .mockResolvedValueOnce(fakeQueryResult([], 1));
+
+    await expect(activateArtistsInArchive(USER_ID, [ARTIST_A, ARTIST_B])).resolves.toBe(1);
+
+    const updateCall = mockedQuery.mock.calls[1];
+    expect(updateCall?.[1]?.[1]).toEqual([ARTIST_A]);
+  });
+
+  test('rejects reactivation when the new plan slots are already full', async () => {
+    mockedGetSubscription.mockResolvedValue(activeSubscription(1));
+    mockedHasPremiumAccess.mockReturnValue(true);
+    mockedQuery.mockResolvedValueOnce(fakeQueryResult([{ count: '1' }]));
+
+    await expect(activateArtistsInArchive(USER_ID, [ARTIST_B])).rejects.toMatchObject({
+      code: 'ARCHIVE_SLOTS_LIMIT',
+    });
   });
 });
 

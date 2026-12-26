@@ -237,16 +237,22 @@ export async function userHasActiveArtistInArchive(
   }
 }
 
-export async function deactivateAllArchiveArtists(userId: string): Promise<number> {
+/**
+ * Deactivates every regular collection card for the user.
+ * Rows stay in user_archive as history. Gifted cards live in collection_card_gifts
+ * and are not touched. Pass `client` to run inside an open transaction.
+ */
+export async function deactivateAllArchiveArtists(
+  userId: string,
+  client?: PoolClient
+): Promise<number> {
   try {
-    const r = await query(
-      `UPDATE user_archive
+    const sql = `UPDATE user_archive
        SET is_active = false,
            locked_until = NULL,
            updated_at = CURRENT_TIMESTAMP
-       WHERE user_id = $1::uuid`,
-      [userId]
-    );
+       WHERE user_id = $1::uuid`;
+    const r = client ? await client.query(sql, [userId]) : await query(sql, [userId]);
     return r.rowCount ?? 0;
   } catch (error) {
     if (isMissingRelationError(error)) return 0;

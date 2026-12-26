@@ -1037,8 +1037,9 @@ export async function fulfillSubscriptionPayment(params: {
       row.status === 'cancel_at_period_end';
 
     if (canReuse || row.status === 'active') {
-      const updated = await query<SubscriptionRow>(
-        `UPDATE subscriptions
+      const previousPlanSlug = normalizeSubscriptionPlanSlug(row.plan);
+      const planChanged = previousPlanSlug !== null && previousPlanSlug !== planSlug;
+      const updateSql = `UPDATE subscriptions
          SET status = 'active',
              plan = $2,
              slots_limit = $3,
@@ -1056,12 +1057,36 @@ export async function fulfillSubscriptionPayment(params: {
              END,
              updated_at = CURRENT_TIMESTAMP
          WHERE id = $1
-           AND ($4::text IS NULL OR provider_subscription_id IS DISTINCT FROM $4::text)
+           AND (
+             $4::text IS NULL
+             OR provider_subscription_id IS DISTINCT FROM $4::text
+             OR plan IS DISTINCT FROM $2::text
+             OR slots_limit IS DISTINCT FROM $3::int
+           )
          RETURNING
            id, user_id, status, plan, slots_limit, provider, provider_subscription_id,
-           started_at, expires_at, billing_origin, created_at, updated_at`,
-        [row.id, planSlug, slotsLimit, providerId, canReuse, now, expiresAt, billingOrigin]
-      );
+           started_at, expires_at, billing_origin, created_at, updated_at`;
+      const updateParams = [
+        row.id,
+        planSlug,
+        slotsLimit,
+        providerId,
+        canReuse,
+        now,
+        expiresAt,
+        billingOrigin,
+      ];
+
+      const updated = planChanged
+        ? await withTransaction(async (client) => {
+            const result = await client.query<SubscriptionRow>(updateSql, updateParams);
+            if (result.rows[0]) {
+              const { deactivateAllArchiveArtists } = await import('./archive');
+              await deactivateAllArchiveArtists(userId, client);
+            }
+            return result;
+          })
+        : await query<SubscriptionRow>(updateSql, updateParams);
       const next = updated.rows[0];
       if (next) return mapSubscriptionRow(next);
 

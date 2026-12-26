@@ -105,6 +105,8 @@ export type CollectionArtistCardProps = {
   menuCopy: MenuCopy;
   actionBusy: boolean;
   isSelectMode: boolean;
+  /** Bulk select target in collection management (inactive rebuild or over-limit removal). */
+  isBulkSelectable?: boolean;
   isSelected: boolean;
   onToggleSelect?: () => void;
   onRemoveRequest: (artist: MyArchiveArtist) => void;
@@ -131,6 +133,7 @@ export function CollectionArtistCard({
   menuCopy,
   actionBusy,
   isSelectMode,
+  isBulkSelectable = false,
   isSelected,
   onToggleSelect,
   onRemoveRequest,
@@ -212,8 +215,8 @@ export function CollectionArtistCard({
     [artist.genreCode]
   );
 
-  const isInactiveSelectable = isSelectMode && !artist.isActive;
-  const artistNavEnabled = isActive && !isInactiveSelectable && Boolean(collectionArtistSlug);
+  const isBulkSelectTarget = isBulkSelectable;
+  const artistNavEnabled = isActive && !isBulkSelectTarget && Boolean(collectionArtistSlug);
   const artistNavigateHref =
     artistNavEnabled && collectionArtistSlug
       ? buildArtistPagePath(lang, collectionArtistSlug)
@@ -240,7 +243,7 @@ export function CollectionArtistCard({
     actionBusy,
   });
   const showInactiveActivate = !artist.isActive && !isSelectMode;
-  const showCornerLock = timeLocked && !isInactiveSelectable;
+  const showCornerLock = timeLocked && !isBulkSelectTarget;
 
   const activateAria =
     activateDisabled && menuCopy.activateDisabledSuffix
@@ -262,12 +265,13 @@ export function CollectionArtistCard({
       ref={cardRef}
       className={clsx(
         'collection__artist-card-wrap',
-        isInactiveSelectable && 'collection__artist-card-wrap--selectable',
+        !artist.isActive && 'collection__artist-card-wrap--inactive',
+        isBulkSelectTarget && 'collection__artist-card-wrap--selectable',
         isSelected && 'collection__artist-card-wrap--selected'
       )}
-      onClick={isInactiveSelectable ? onToggleSelect : undefined}
+      onClick={isBulkSelectTarget ? onToggleSelect : undefined}
       onKeyDown={
-        isInactiveSelectable
+        isBulkSelectTarget
           ? (event) => {
               if (event.key === 'Enter' || event.key === ' ') {
                 event.preventDefault();
@@ -276,14 +280,14 @@ export function CollectionArtistCard({
             }
           : undefined
       }
-      role={isInactiveSelectable ? 'button' : undefined}
-      tabIndex={isInactiveSelectable ? 0 : undefined}
+      role={isBulkSelectTarget ? 'button' : undefined}
+      tabIndex={isBulkSelectTarget ? 0 : undefined}
     >
       <Universe3dArtistCardView
         title={artist.name}
         genreLabel={genreLabel}
         genreCode={artist.genreCode}
-        onGenreNavigate={openGenreCluster}
+        onGenreNavigate={isBulkSelectTarget ? undefined : openGenreCluster}
         genreDotCssColor={genreDotCssColor}
         coverUrl={artist.cover}
         artistSlug={artistNavEnabled ? collectionArtistSlug : null}
@@ -300,7 +304,7 @@ export function CollectionArtistCard({
             <Gift {...dashboardActionIconProps({ size: 18 })} aria-hidden />
           </span>
         ) : null}
-        {isInactiveSelectable ? (
+        {isBulkSelectTarget ? (
           <span className="collection__artist-card-select" aria-hidden>
             {isSelected ? <CheckSquare size={20} /> : <Square size={20} />}
           </span>
