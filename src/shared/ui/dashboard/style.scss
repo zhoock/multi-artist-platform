@@ -133,7 +133,6 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.55em;
 
     @include dashboard-btn-primary($margin: 0, $padding: var(--ms-01) var(--ms-1));
 
@@ -173,6 +172,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 0.55em;
   }
 
   &--icon {
