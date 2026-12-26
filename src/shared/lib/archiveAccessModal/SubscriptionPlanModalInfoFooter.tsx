@@ -33,8 +33,8 @@ export function SubscriptionPlanModalInfoFooter({ lang, ui }: Props) {
     const renewalTemplate =
       t?.subscriptionPlanModalInfoRenewal?.trim() ??
       (lang === 'en'
-        ? 'Subscriptions renew automatically every {durationDays} days. Manage or cancel anytime in Dashboard → Collection.'
-        : 'Подписка автоматически продлевается каждые {durationDays} дней. Управляйте подпиской или отменяйте её в любое время в Кабинете → Коллекция.');
+        ? 'Subscriptions renew automatically every {durationDays} days. Manage or cancel anytime in Dashboard → Subscription.'
+        : 'Подписка автоматически продлевается каждые {durationDays} дней. Управляйте подпиской или отменяйте её в любое время в Кабинете → Подписка.');
 
     return {
       unlock,

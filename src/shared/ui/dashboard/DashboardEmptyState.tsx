@@ -1,7 +1,12 @@
 import clsx from 'clsx';
 import type { ReactNode } from 'react';
 
-import { EmptyState, type EmptyStateAction, type EmptyStateLayout } from '@shared/ui/emptyState';
+import {
+  EmptyState,
+  type EmptyStateAction,
+  type EmptyStateLayout,
+  type EmptyStateTone,
+} from '@shared/ui/emptyState';
 
 type DashboardEmptyStateVariant = 'tab' | 'card';
 
@@ -13,6 +18,7 @@ type DashboardEmptyStateProps = {
   primaryAction?: EmptyStateAction;
   className?: string;
   descriptionMultiline?: boolean;
+  tone?: EmptyStateTone;
 };
 
 export function DashboardEmptyState({
@@ -23,12 +29,14 @@ export function DashboardEmptyState({
   primaryAction,
   className,
   descriptionMultiline = false,
+  tone = 'default',
 }: DashboardEmptyStateProps) {
   const layout: EmptyStateLayout = variant;
 
   return (
     <EmptyState
       layout={layout}
+      tone={tone}
       icon={icon}
       title={title}
       description={description}

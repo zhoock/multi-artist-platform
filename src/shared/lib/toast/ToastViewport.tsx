@@ -1,8 +1,7 @@
 import { type CSSProperties } from 'react';
-import { X as XIcon } from 'lucide-react';
 
 import { ToastTopLayer } from '@shared/ui/toastTopLayer';
-import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
+import { ModalCloseButton } from '@shared/ui/modal';
 
 import { dismissToast } from './toastStore';
 import { ToastViewportLayer } from './ToastViewportLayer';
@@ -147,9 +146,7 @@ function ToastCard({ item }: { item: ToastItem }) {
         ) : null}
       </div>
       {showDismiss ? (
-        <button type="button" className="toast__close" onClick={handleDismiss} aria-label="Close">
-          <XIcon {...dashboardActionIconProps({ size: 18 })} />
-        </button>
+        <ModalCloseButton className="toast__close" onClick={handleDismiss} aria-label="Close" />
       ) : null}
       {showProgress ? <div className="toast__progress" aria-hidden="true" /> : null}
     </div>

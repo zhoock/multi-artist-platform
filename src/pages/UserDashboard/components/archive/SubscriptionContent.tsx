@@ -1,9 +1,7 @@
 import clsx from 'clsx';
 
-import { DashboardButton, DashboardEmptyState } from '@shared/ui/dashboard';
 import { AlertModal } from '@shared/ui/alertModal';
-import { CreditCard as CreditCardIcon } from 'lucide-react';
-import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
+import { SubscriptionPlanPicker } from '@shared/lib/archiveAccessModal/SubscriptionPlanPicker';
 
 import {
   DisableAutoRenewConfirmModal,
@@ -24,8 +22,6 @@ type Props = {
   onContentBusy?: () => void;
   onMountPinChange?: (pinned: boolean) => void;
 };
-
-const SUBSCRIPTION_EMPTY_ICON_SIZE = 108;
 
 export function SubscriptionContent({
   active,
@@ -63,7 +59,6 @@ export function SubscriptionContent({
     setAlertModalMessage,
     alertModalTitle,
     alertModalCloseLabel,
-    choosePlanCta,
     shouldBlockShell,
     handleBillingBannerAction,
     handleRenewCurrentPlan,
@@ -76,7 +71,6 @@ export function SubscriptionContent({
     handleChangePlan,
     handleUpgradePlan,
     handleCancelScheduledDowngrade,
-    openSupportModal,
   } = controller;
 
   const errorAlertModal = alertModalMessage ? (
@@ -97,25 +91,12 @@ export function SubscriptionContent({
   if (billingScreen === 'NONE') {
     return (
       <>
-        <section className="subscription__tab subscription__tab--empty">
-          <DashboardEmptyState
-            variant="tab"
-            icon={
-              <CreditCardIcon
-                {...dashboardActionIconProps({ size: SUBSCRIPTION_EMPTY_ICON_SIZE })}
-              />
-            }
-            title={lang === 'en' ? 'No active subscription' : 'Нет активной подписки'}
-            description={
-              lang === 'en'
-                ? 'Choose a plan to support artists and unlock premium features.'
-                : 'Выберите тариф, чтобы поддерживать артистов и получить доступ к премиум-функциям.'
-            }
-            primaryAction={{
-              label: choosePlanCta,
-              onClick: () => openSupportModal(),
-            }}
-          />
+        <section className="subscription__tab subscription__tab--plans">
+          <div className="user-dashboard__section">
+            <div className="user-dashboard__albums-list">
+              <SubscriptionPlanPicker variant="embedded" />
+            </div>
+          </div>
         </section>
         {errorAlertModal}
       </>

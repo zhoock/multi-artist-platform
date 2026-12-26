@@ -340,6 +340,37 @@ describe('MyArchiveContent exchange flow', () => {
     });
   });
 
+  test('hides the exchanges entry on an empty collection without offers', async () => {
+    getMyArchiveMock.mockResolvedValue({
+      ...archivePayload(),
+      slotsUsed: 0,
+      artists: [],
+    });
+    renderMyArchive();
+    await waitFor(() => {
+      expect(screen.getByText(/Your collection is empty|Ваша коллекция пуста/i)).toBeTruthy();
+    });
+    expect(screen.queryByRole('button', { name: /Exchanges/ })).toBeNull();
+  });
+
+  test('keeps the exchanges entry on an empty collection when an offer is waiting', async () => {
+    getMyArchiveMock.mockResolvedValue({
+      ...archivePayload(),
+      slotsUsed: 0,
+      artists: [],
+    });
+    listCollectionExchangesMock.mockResolvedValue({
+      ...emptyExchanges(),
+      incoming: [offer()],
+      incomingCount: 1,
+    });
+    renderMyArchive();
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Exchanges/ })).toBeTruthy();
+    });
+    expect(screen.getByText('1')).toBeTruthy();
+  });
+
   test('shows empty incoming, outgoing and history states', async () => {
     renderMyArchive();
     await waitFor(() => {

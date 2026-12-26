@@ -3,6 +3,7 @@ import type { EmailVerificationOnboardingContext } from './EmailVerificationOnbo
 type OnboardingCopy = {
   onboardingBodyAlbums?: string;
   onboardingBodyPosts?: string;
+  onboardingBodyConcerts?: string;
   onboardingBodyMixer?: string;
   onboardingBodyPaymentSettings?: string;
   onboardingBodyContent?: string;
@@ -18,6 +19,8 @@ export function getEmailVerificationOnboardingBody(
       return copy.onboardingBodyAlbums ?? copy.verifyBody ?? '';
     case 'posts':
       return copy.onboardingBodyPosts ?? copy.verifyBody ?? '';
+    case 'concerts':
+      return copy.onboardingBodyConcerts ?? copy.verifyBody ?? '';
     case 'mixer':
       return copy.onboardingBodyMixer ?? copy.verifyBody ?? '';
     case 'payment-settings':

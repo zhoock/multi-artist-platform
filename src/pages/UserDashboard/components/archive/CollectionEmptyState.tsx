@@ -1,4 +1,4 @@
-import { HeartHandshake as HeartHandshakeIcon, Search as SearchIcon } from 'lucide-react';
+import { HeartHandshake as HeartHandshakeIcon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 import type { IInterface } from '@models';
@@ -31,7 +31,6 @@ export function CollectionEmptyState({ ui, embedded = false }: CollectionEmptySt
       primaryAction={{
         label: t?.discoverArtists ?? 'Find artists',
         onClick: () => navigate('/'),
-        icon: <SearchIcon {...dashboardActionIconProps({ size: 18 })} />,
       }}
     />
   );

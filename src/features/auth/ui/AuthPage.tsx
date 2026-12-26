@@ -6,12 +6,7 @@ import {
   type Location,
   type NavigateFunction,
 } from 'react-router-dom';
-import {
-  isAuthenticated,
-  isEmailVerified,
-  getUser,
-  AUTH_SESSION_CHANGED_EVENT,
-} from '@shared/lib/auth';
+import { isAuthenticated, getUser, AUTH_SESSION_CHANGED_EVENT } from '@shared/lib/auth';
 import {
   abandonSessionExpiredReauth,
   consumeSessionExpiredBannerReason,
@@ -34,14 +29,12 @@ import {
   clearAccountDeletedSkipReturn,
   shouldLeaveDeletedArtistPage,
 } from '@shared/lib/accountDeletedSession';
-import { useAuthSessionUser } from '@shared/lib/hooks/useAuthSessionUser';
 import { Popup, PopupCloseButton } from '@shared/ui/popup';
 import { ModalCloseIcon } from '@shared/ui/icons/ModalCloseIcon';
 import { NoindexHelmet } from '@shared/lib/seo/noindexRobotsMeta';
 import { LoginForm } from './LoginForm';
 import { RegisterForm } from './RegisterForm';
 import { RoleSelectionScreen } from './RoleSelectionScreen';
-import { VerifyEmailModal } from './VerifyEmailModal';
 import { ForgotPasswordForm } from './ForgotPasswordForm';
 import type { AccountType } from '@shared/lib/accountType';
 import { resolveAuthPageHeaderTitle, type AuthPageHeaderScreen } from './authPageHeaderTitle';
@@ -88,7 +81,7 @@ function resolveSessionExpiredBannerMessage(
  *  2. **Standalone page** — прямой переход по URL `/auth`. backgroundLocation
  *     отсутствует, AuthPage рендерится как полноэкранная страница.
  *
- * UI — shared `<Popup>` / native `<dialog>` (как UserDashboard, VerifyEmailModal).
+ * UI — shared `<Popup>` / native `<dialog>` (как UserDashboard).
  * Закрытие: × / backdrop / Escape → dialog.close() → `onClose` → `handleCloseAuth`
  * (overlay → явный переход в backgroundLocation; standalone → /).
  *
@@ -96,15 +89,16 @@ function resolveSessionExpiredBannerMessage(
  * overflow:hidden на body.
  *
  * После успешного login/register пользователь сразу попадает на postAuthPath
- * (album page, checkout resume, /, …). Никакого onboarding-модала "выберите
- * язык" больше нет: язык определяется автоматически (`@shared/lib/lang`).
+ * (album page, checkout resume, /, …). Неподтверждённый email не блокирует вход:
+ * напоминание — компактный баннер в шапке приложения (`EmailVerificationBanner`).
+ * Никакого onboarding-модала "выберите язык" больше нет: язык определяется
+ * автоматически (`@shared/lib/lang`).
  */
 export function AuthPage() {
   const [searchParams] = useSearchParams();
   const location = useLocation();
   const { lang } = useLang();
   const ui = useAppSelector((state) => selectUiDictionaryFirst(state, lang));
-  const user = useAuthSessionUser();
   const [mode, setMode] = useState<AuthMode>(() => {
     const m = searchParams.get('mode');
     if (m === 'register') return 'register';
@@ -115,9 +109,6 @@ export function AuthPage() {
   const [selectedAccountType, setSelectedAccountType] = useState<AccountType>('listener');
   const [forgotInitialEmail, setForgotInitialEmail] = useState('');
   const [forgotPasswordPhase, setForgotPasswordPhase] = useState<'form' | 'sent'>('form');
-  const [showVerifyEmailModal, setShowVerifyEmailModal] = useState(() =>
-    Boolean((location.state as { showVerifyEmail?: boolean } | null)?.showVerifyEmail)
-  );
   const [sessionExpiredReason, setSessionExpiredReason] =
     useState<SessionExpiredBannerReason | null>(null);
   const navigate = useNavigate();
@@ -127,8 +118,6 @@ export function AuthPage() {
   const sessionExpiredMessage = sessionExpiredReason
     ? resolveSessionExpiredBannerMessage(sessionExpiredReason, ui)
     : null;
-
-  const needsVerification = Boolean(user && !isEmailVerified(user));
 
   // True, когда AuthPage открыт как overlay поверх другой страницы — тогда
   // в `location.state.backgroundLocation` лежит URL underlying-страницы.
@@ -220,15 +209,12 @@ export function AuthPage() {
   }, [mode]);
 
   useEffect(() => {
-    if (isAuthenticated() && !showVerifyEmailModal && !needsVerification) {
+    if (isAuthenticated()) {
       void finishPostAuthNavigation();
     }
-  }, [finishPostAuthNavigation, showVerifyEmailModal, needsVerification]);
+  }, [finishPostAuthNavigation]);
 
-  // Что показано на экране СЕЙЧАС: auth-form vs только VerifyEmailModal.
-  // Scroll-lock вешается ДО early return, иначе нарушим rules-of-hooks.
-  const isHidden = isAuthenticated() && !showVerifyEmailModal && !needsVerification;
-  const showAuthForm = !showVerifyEmailModal && !isHidden;
+  const isHidden = isAuthenticated();
   const showRoleSelection = mode === 'register' && registerStep === 'role';
 
   const headerScreen = useMemo((): AuthPageHeaderScreen => {
@@ -273,95 +259,77 @@ export function AuthPage() {
     if (registeredUser?.id && isListenerAccount(registeredUser)) {
       markListenerWelcomePending(registeredUser.id);
     }
-    setShowVerifyEmailModal(true);
-  };
-
-  const handleLoginSuccess = () => {
-    const current = getUser();
-    if (current && !isEmailVerified(current)) {
-      setShowVerifyEmailModal(true);
-      return;
-    }
     finishPostAuthNavigation();
   };
 
-  const handleVerifyContinueLater = () => {
-    setShowVerifyEmailModal(false);
+  const handleLoginSuccess = () => {
     finishPostAuthNavigation();
   };
 
   return (
     <>
       <NoindexHelmet />
-      <VerifyEmailModal
-        isOpen={showVerifyEmailModal && needsVerification}
-        onContinueLater={handleVerifyContinueLater}
-        onClose={handleVerifyContinueLater}
-      />
-
-      {showAuthForm && (
-        <Popup
-          isActive
-          onClose={handleCloseAuth}
-          publicBackdrop
-          autoFocusFirstElement={false}
-          aria-labelledby="auth-page-title"
-        >
-          <div className="auth-page">
-            <div
-              className={`auth-page__container${showRoleSelection ? ' auth-page__container--wide' : ''}`}
-            >
-              <header className="auth-page__header">
-                <h2 id="auth-page-title" className="auth-page__header-title">
-                  {headerTitle}
-                </h2>
-                <PopupCloseButton className="auth-page__header-close" aria-label="Закрыть">
-                  <ModalCloseIcon />
-                </PopupCloseButton>
-              </header>
-              {sessionExpiredMessage ? (
-                <p className="auth-page__session-notice" role="status">
-                  {sessionExpiredMessage}
-                </p>
-              ) : null}
-              {mode === 'login' ? (
-                <LoginForm
-                  onSuccess={handleLoginSuccess}
-                  onSwitchToRegister={() => {
-                    setMode('register');
-                    setRegisterStep('role');
-                  }}
-                  onForgotPassword={(currentEmail) => {
-                    setForgotInitialEmail(currentEmail);
-                    setMode('forgot');
-                  }}
-                />
-              ) : mode === 'forgot' ? (
-                <ForgotPasswordForm
-                  initialEmail={forgotInitialEmail}
-                  onBackToLogin={() => setMode('login')}
-                  onPhaseChange={setForgotPasswordPhase}
-                />
-              ) : showRoleSelection ? (
-                <RoleSelectionScreen
-                  onSelect={(accountType) => {
-                    setSelectedAccountType(accountType);
-                    setRegisterStep('form');
-                  }}
-                  onSwitchToLogin={() => setMode('login')}
-                />
-              ) : (
-                <RegisterForm
-                  accountType={selectedAccountType}
-                  onSuccess={handleRegisterSuccess}
-                  onSwitchToLogin={() => setMode('login')}
-                  onBack={() => setRegisterStep('role')}
-                />
-              )}
-            </div>
+      <Popup
+        isActive
+        onClose={handleCloseAuth}
+        publicBackdrop
+        autoFocusFirstElement={false}
+        aria-labelledby="auth-page-title"
+      >
+        <div className="auth-page">
+          <div
+            className={`auth-page__container${showRoleSelection ? ' auth-page__container--wide' : ''}`}
+          >
+            <header className="auth-page__header">
+              <h2 id="auth-page-title" className="auth-page__header-title">
+                {headerTitle}
+              </h2>
+              <PopupCloseButton className="auth-page__header-close" aria-label="Закрыть">
+                <ModalCloseIcon />
+              </PopupCloseButton>
+            </header>
+            {sessionExpiredMessage ? (
+              <p className="auth-page__session-notice" role="status">
+                {sessionExpiredMessage}
+              </p>
+            ) : null}
+            {mode === 'login' ? (
+              <LoginForm
+                onSuccess={handleLoginSuccess}
+                onSwitchToRegister={() => {
+                  setMode('register');
+                  setRegisterStep('role');
+                }}
+                onForgotPassword={(currentEmail) => {
+                  setForgotInitialEmail(currentEmail);
+                  setMode('forgot');
+                }}
+              />
+            ) : mode === 'forgot' ? (
+              <ForgotPasswordForm
+                initialEmail={forgotInitialEmail}
+                onBackToLogin={() => setMode('login')}
+                onPhaseChange={setForgotPasswordPhase}
+              />
+            ) : showRoleSelection ? (
+              <RoleSelectionScreen
+                onSelect={(accountType) => {
+                  setSelectedAccountType(accountType);
+                  setRegisterStep('form');
+                }}
+                onSwitchToLogin={() => setMode('login')}
+              />
+            ) : (
+              <RegisterForm
+                accountType={selectedAccountType}
+                onSuccess={handleRegisterSuccess}
+                onSwitchToLogin={() => setMode('login')}
+                onBack={() => setRegisterStep('role')}
+              />
+            )}
           </div>
-        </Popup>
-      )}
+        </div>
+      </Popup>
     </>
   );
 }

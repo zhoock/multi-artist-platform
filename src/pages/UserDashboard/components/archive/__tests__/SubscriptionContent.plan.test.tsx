@@ -13,15 +13,18 @@ import { PLAN_CATALOG } from '@shared/lib/payment/subscriptionPlans';
 import { PremiumSubscriptionProvider } from '@features/premiumSubscription';
 import type { SubscriptionCheckoutResult } from '@shared/lib/archiveAccessModal/useSubscriptionCheckout';
 import { buildSubscriptionPaymentStatusReturnUrl } from '@shared/lib/internalAppUrls';
+import { createSubscriptionPayment } from '@shared/api/subscription';
 
 import { SubscriptionContent } from '../SubscriptionContent';
 
 const getMyArchiveMock = jest.fn<() => Promise<unknown>>();
 const openSupportModalMock = jest.fn();
 const startCheckoutMock = jest.fn<(planSlug: string) => Promise<SubscriptionCheckoutResult>>();
+const createSubscriptionPaymentMock = jest.mocked(createSubscriptionPayment);
 
 jest.mock('@shared/lib/auth', () => ({
   getToken: () => 'test-token',
+  isEmailVerified: () => true,
   AUTH_SESSION_CHANGED_EVENT: 'auth:session-changed',
 }));
 
@@ -58,6 +61,7 @@ jest.mock('@shared/api/subscription', () => ({
   deleteSubscriptionPaymentMethod: jest.fn(),
   scheduleSubscriptionDowngrade: jest.fn(),
   cancelScheduledSubscriptionDowngrade: jest.fn(),
+  createSubscriptionPayment: jest.fn(),
 }));
 
 function billingActive(overrides: Partial<BillingSnapshot> = {}): BillingSnapshot {
@@ -124,6 +128,11 @@ describe('SubscriptionContent plan display', () => {
     openSupportModalMock.mockReset();
     startCheckoutMock.mockReset();
     startCheckoutMock.mockResolvedValue({ ok: true, redirected: 'payment' });
+    createSubscriptionPaymentMock.mockReset();
+    createSubscriptionPaymentMock.mockResolvedValue({
+      success: false,
+      error: 'test-stop',
+    });
   });
 
   test('shows billing summary with plan and support status when active', async () => {
@@ -141,7 +150,7 @@ describe('SubscriptionContent plan display', () => {
     expect(document.querySelector('.collection-billing__usage-card')).toBeNull();
   });
 
-  test('shows empty state when user has no subscription history', async () => {
+  test('shows plan cards in the subscription tab when user has no subscription history', async () => {
     getMyArchiveMock.mockResolvedValue({
       isPremium: false,
       slotsUsed: 0,
@@ -153,11 +162,44 @@ describe('SubscriptionContent plan display', () => {
     renderSubscription(<SubscriptionContent active />);
 
     await waitFor(() => {
-      expect(screen.getByText(/No active subscription|Нет активной подписки/i)).toBeTruthy();
+      expect(screen.getByText(/Choose your plan|Выберите тариф/i)).toBeTruthy();
     });
 
-    expect(screen.queryByText('Explorer')).toBeNull();
+    expect(screen.queryByText(/No active subscription|Нет активной подписки/i)).toBeNull();
+    expect(screen.queryByRole('button', { name: /Choose a plan|Выбрать тариф/i })).toBeNull();
+    expect(screen.getByText('Explorer')).toBeTruthy();
+    expect(screen.getByText('Collector')).toBeTruthy();
+    expect(screen.getByText('Archivist')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Choose Explorer|Выбрать Explorer/i })).toBeTruthy();
     expect(document.querySelector('.collection-billing__plan-card')).toBeNull();
+    expect(document.querySelector('.subscription-plan-picker--embedded')).toBeTruthy();
+  });
+
+  test('starts existing checkout when a plan is selected in the subscription tab', async () => {
+    getMyArchiveMock.mockResolvedValue({
+      isPremium: false,
+      slotsUsed: 0,
+      slotsLimit: 3,
+      billing: billingNone(),
+      artists: [],
+    });
+
+    renderSubscription(<SubscriptionContent active />);
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: /Choose Explorer|Выбрать Explorer/i })
+      ).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Choose Explorer|Выбрать Explorer/i }));
+
+    await waitFor(() => {
+      expect(createSubscriptionPaymentMock).toHaveBeenCalledWith(
+        expect.objectContaining({ plan: 'explorer' })
+      );
+    });
+    expect(openSupportModalMock).not.toHaveBeenCalled();
   });
 
   test('shows expired banner with choose plan action when support is inactive', async () => {

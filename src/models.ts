@@ -687,6 +687,7 @@ export interface IInterface {
       emailWillBeSentTo?: string;
       onboardingBodyAlbums?: string;
       onboardingBodyPosts?: string;
+      onboardingBodyConcerts?: string;
       onboardingBodyMixer?: string;
       onboardingBodyPaymentSettings?: string;
       onboardingBodyContent?: string;

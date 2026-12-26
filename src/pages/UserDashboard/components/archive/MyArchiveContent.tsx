@@ -1087,6 +1087,12 @@ export function MyArchiveContent({
 
   const isCollectionEmpty = (data?.artists.length ?? 0) === 0;
   const showFullTabEmptyState = Boolean(data && !loading && !loadError && isCollectionEmpty);
+  const hasExchangeActivity =
+    exchanges.incomingCount > 0 ||
+    exchanges.incoming.length > 0 ||
+    exchanges.outgoing.length > 0 ||
+    exchanges.history.length > 0;
+  const showExchangesEntry = !isCollectionEmpty || hasExchangeActivity;
   const shouldBlockShell = !hasLoadedOnce || loading || (!data && !loadError);
 
   const errorAlertModal = alertModal ? (
@@ -1134,14 +1140,16 @@ export function MyArchiveContent({
     return (
       <>
         <section className="collection__tab collection__tab--empty">
-          <CollectionExchangesEntry
-            label={exchangesPanelCopy.title}
-            count={exchanges.incomingCount}
-            onOpen={() => {
-              setExchangesOpen(true);
-              void loadExchanges();
-            }}
-          />
+          {showExchangesEntry ? (
+            <CollectionExchangesEntry
+              label={exchangesPanelCopy.title}
+              count={exchanges.incomingCount}
+              onOpen={() => {
+                setExchangesOpen(true);
+                void loadExchanges();
+              }}
+            />
+          ) : null}
           {exchangesOpen ? (
             <CollectionExchangesPanel
               lang={lang}
@@ -1156,7 +1164,7 @@ export function MyArchiveContent({
               }}
             />
           ) : (
-            <CollectionEmptyState ui={ui} embedded />
+            <CollectionEmptyState ui={ui} embedded={showExchangesEntry} />
           )}
         </section>
         {errorAlertModal}

@@ -9,7 +9,8 @@ dialog {
         gap: var(--ms-1);
         min-height: 0;
 
-        &--empty {
+        &--empty,
+        &--plans {
           flex: 1;
           min-height: min(480px, 58vh);
         }

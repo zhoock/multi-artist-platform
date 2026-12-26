@@ -9,6 +9,11 @@ import { getStore } from '@shared/model/appStore';
 import { resetCatalogAfterAuthEnd } from '@shared/lib/resetCatalogAfterAuthEnd';
 import { clearCachedOwnPublicSlug } from '@shared/lib/ownPublicSlugCache';
 import { resetSessionExpiredHandlingState } from '@shared/lib/sessionExpired';
+import {
+  getHttpErrorMessage,
+  isRecord,
+  readJsonFromApiResponse,
+} from '@shared/lib/errors/apiError';
 
 const TOKEN_STORAGE_KEY = 'auth_token';
 const USER_STORAGE_KEY = 'auth_user';
@@ -464,6 +469,21 @@ export async function refreshAuthSession(): Promise<AuthUser | null> {
   return getUser();
 }
 
+function readVerificationApiErrorBody(body: unknown, status: number) {
+  if (!isRecord(body)) {
+    return { success: false as const, code: 'EMAIL_SEND_FAILED' as const };
+  }
+  const code = typeof body.code === 'string' ? body.code : undefined;
+  const retryAfterSeconds =
+    typeof body.retryAfterSeconds === 'number' ? body.retryAfterSeconds : undefined;
+  return {
+    success: false as const,
+    error: getHttpErrorMessage(body, status),
+    code,
+    retryAfterSeconds,
+  };
+}
+
 export async function resendVerificationEmail(): Promise<{
   success: boolean;
   error?: string;
@@ -478,19 +498,14 @@ export async function resendVerificationEmail(): Promise<{
         ...getAuthHeader(),
       },
     });
-    const result = await response.json();
-    return {
-      success: Boolean(result.success),
-      error: result.error,
-      code: result.code,
-      retryAfterSeconds:
-        typeof result.retryAfterSeconds === 'number' ? result.retryAfterSeconds : undefined,
-    };
+    const body = await readJsonFromApiResponse(response);
+    if (!isRecord(body) || body.success !== true) {
+      return readVerificationApiErrorBody(body, response.status);
+    }
+    return { success: true };
   } catch (error) {
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : 'Unknown error',
-    };
+    console.error('❌ Failed to resend verification email:', error);
+    return { success: false, code: 'EMAIL_SEND_FAILED' };
   }
 }
 
@@ -510,27 +525,24 @@ export async function changeVerificationEmail(email: string): Promise<{
       },
       body: JSON.stringify({ email }),
     });
-    const result = await response.json();
-    if (result.success && result.data?.user) {
-      if (result.data.token) {
-        saveAuth(result.data.token, result.data.user);
-      } else {
-        updateStoredUser(result.data.user);
+    const body = await readJsonFromApiResponse(response);
+    if (isRecord(body) && body.success === true && isRecord(body.data)) {
+      const data = body.data;
+      const user = data.user;
+      if (user && typeof user === 'object') {
+        const authUser = user as AuthUser;
+        if (typeof data.token === 'string') {
+          saveAuth(data.token, authUser);
+        } else {
+          updateStoredUser(authUser);
+        }
+        return { success: true, user: authUser };
       }
-      return { success: true, user: result.data.user };
     }
-    return {
-      success: false,
-      error: result.error,
-      code: result.code,
-      retryAfterSeconds:
-        typeof result.retryAfterSeconds === 'number' ? result.retryAfterSeconds : undefined,
-    };
+    return readVerificationApiErrorBody(body, response.status);
   } catch (error) {
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : 'Unknown error',
-    };
+    console.error('❌ Failed to change verification email:', error);
+    return { success: false, code: 'EMAIL_SEND_FAILED' };
   }
 }
 

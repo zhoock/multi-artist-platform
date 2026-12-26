@@ -1,5 +1,4 @@
 import { useState, FormEvent } from 'react';
-import { Mail as MailIcon } from 'lucide-react';
 import { Popup } from '@shared/ui/popup';
 import { changeVerificationEmail, refreshAuthSession } from '@shared/lib/auth';
 import { useAuthSessionUser } from '@shared/lib/hooks/useAuthSessionUser';
@@ -9,7 +8,6 @@ import {
   useResendCooldown,
   resolveVerificationEmailSend,
 } from '@shared/lib/emailVerification';
-import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
 import { ModalCloseButton } from '@shared/ui/modal';
 import { ModalCloseIcon } from '@shared/ui/icons/ModalCloseIcon';
 import { DashboardButton } from '@shared/ui/dashboard';
@@ -69,9 +67,6 @@ export function ChangeEmailModal({ isOpen, onBack, onClose }: ChangeEmailModalPr
         <form className="dashboard-compact-modal__card" onSubmit={handleSubmit} noValidate>
           <header className="dashboard-compact-modal__header">
             <div className="dashboard-compact-modal__title-row">
-              <span className="change-email-modal__icon" aria-hidden="true">
-                <MailIcon {...dashboardActionIconProps({ size: 22, strokeWidth: 1.75 })} />
-              </span>
               <h2 className="dashboard-compact-modal__title">{copy.changeEmailTitle}</h2>
             </div>
             <ModalCloseButton

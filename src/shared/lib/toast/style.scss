@@ -1,4 +1,5 @@
 @use './z-index' as toast-z;
+@use '../../../scss/components/modal' as dashboard-modal;
 
 .toast-viewport {
   position: fixed;
@@ -112,22 +113,10 @@
   }
 
   &__close {
-    display: inline-flex;
     flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
     margin-block-start: 0.05rem;
-    padding: 0;
-    color: rgb(255 255 255 / 72%);
-    background: none;
-    border: none;
-    cursor: pointer;
 
-    @media (hover: hover) and (pointer: fine) {
-      &:hover {
-        color: var(--white);
-      }
-    }
+    @include dashboard-modal.map-modal-header-close;
   }
 
   &__progress {

@@ -37,6 +37,6 @@ describe('SubscriptionPlanModalInfoFooter', () => {
         /Открывайте треки, статьи, стемы и скачивание альбомов артистов из вашей коллекции/
       )
     ).toBeTruthy();
-    expect(screen.getByText(/Кабинете → Коллекция/)).toBeTruthy();
+    expect(screen.getByText(/Кабинете → Подписка/)).toBeTruthy();
   });
 });

@@ -21,16 +21,18 @@ export function useEmailVerificationCopy() {
             'We use email confirmation to protect your account and access to music uploads.',
           onboardingBodyPosts:
             'We use email confirmation to protect your account and access to article publishing.',
+          onboardingBodyConcerts:
+            'We use email confirmation to protect your account and access to concert publishing.',
           onboardingBodyMixer:
             'We use email confirmation to protect your account and access to mixer tools.',
           onboardingBodyPaymentSettings:
             'We use email confirmation to protect your account and access to payment settings.',
           onboardingBodyContent:
             'We use email confirmation to protect your account and access to content publishing.',
-          resendEmail: 'Resend email',
+          resendEmail: 'Resend verification email',
           changeEmail: 'Change email',
           continueLater: 'Continue later',
-          bannerText: 'Verify your email to unlock all features',
+          bannerText: 'Verify your email to access all platform features',
           bannerSubtitle: 'We sent a verification link to {{email}}',
           successTitle: 'Email verified',
           successBody:
@@ -79,16 +81,18 @@ export function useEmailVerificationCopy() {
             'Мы используем подтверждение email для защиты вашего аккаунта и доступа к загрузке музыки.',
           onboardingBodyPosts:
             'Мы используем подтверждение email для защиты вашего аккаунта и доступа к публикации статей.',
+          onboardingBodyConcerts:
+            'Мы используем подтверждение email для защиты вашего аккаунта и доступа к публикации концертов.',
           onboardingBodyMixer:
             'Мы используем подтверждение email для защиты вашего аккаунта и доступа к инструментам миксера.',
           onboardingBodyPaymentSettings:
             'Мы используем подтверждение email для защиты вашего аккаунта и доступа к настройке приёма платежей.',
           onboardingBodyContent:
             'Мы используем подтверждение email для защиты вашего аккаунта и доступа к публикации контента.',
-          resendEmail: 'Отправить снова',
+          resendEmail: 'Отправить письмо повторно',
           changeEmail: 'Изменить email',
           continueLater: 'Продолжить позже',
-          bannerText: 'Подтвердите email, чтобы открыть все функции',
+          bannerText: 'Подтвердите email, чтобы получить доступ ко всем возможностям платформы',
           bannerSubtitle: 'Мы отправили ссылку для подтверждения на {{email}}',
           successTitle: 'Email подтверждён',
           successBody: 'Ваш email успешно подтверждён. Теперь вам доступны все функции проекта.',

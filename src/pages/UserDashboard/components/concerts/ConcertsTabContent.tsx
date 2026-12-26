@@ -49,7 +49,7 @@ export function ConcertsTabContent({
   const locale = lang;
 
   if (!emailVerified) {
-    return <EmailVerificationOnboarding context="posts" />;
+    return <EmailVerificationOnboarding context="concerts" />;
   }
 
   if (concertsStatus === 'loading' || (concertsStatus === 'idle' && concerts.length === 0)) {

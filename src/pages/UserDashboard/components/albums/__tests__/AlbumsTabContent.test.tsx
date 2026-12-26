@@ -227,8 +227,11 @@ describe('AlbumsTabContent', () => {
   });
 
   it('shows email verification onboarding instead of upload UI when unverified', () => {
-    renderWithProviders(<AlbumsTabContent {...createBaseProps({ emailVerified: false })} />);
+    const { container } = renderWithProviders(
+      <AlbumsTabContent {...createBaseProps({ emailVerified: false })} />
+    );
 
+    expect(container.querySelector('.dashboard-empty-state--tab')).toBeTruthy();
     expect(screen.getByRole('region', { name: /verify your email/i })).toBeTruthy();
     expect(screen.queryByText('Upload New Album')).toBeNull();
     expect(screen.queryByText('No albums yet')).toBeNull();

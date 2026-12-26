@@ -266,6 +266,29 @@
   }
 }
 
+.subscription-plan-picker--embedded {
+  width: 100%;
+
+  .subscription-plan-picker__heading {
+    margin-block-end: var(--ms-1);
+  }
+
+  .subscription-plan-picker__title {
+    margin: 0 0 var(--ms-02);
+    color: var(--dashboard-text-primary, var(--text-color));
+    font-size: clamp(1.35rem, 3vw, 1.65rem);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .subscription-plan-picker__subtitle {
+    margin: 0;
+    color: var(--dashboard-text-secondary, var(--time-color));
+    font-size: var(--type-compact);
+    line-height: 1.45;
+  }
+}
+
 .add-artist-to-archive-modal {
   max-width: calc(100vw - 1.5rem);
   font-weight: 400;

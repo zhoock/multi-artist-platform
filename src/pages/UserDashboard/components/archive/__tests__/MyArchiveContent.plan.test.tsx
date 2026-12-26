@@ -546,6 +546,7 @@ describe('MyArchiveContent collection', () => {
     expect(screen.queryByText(/0 of 3|0 из 3/)).toBeNull();
     expect(screen.getByRole('button', { name: /Find artists|Найти артистов/i })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Change$|Сменить$/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Exchanges|Обмены/i })).toBeNull();
     expect(document.querySelector('.collection__list-card')).toBeNull();
   });
 

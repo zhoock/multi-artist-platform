@@ -19,8 +19,7 @@
       .subscription-plan-change-modal,
       .alert-modal,
       .auth-page,
-      .album-checkout-modal,
-      .verify-email-modal
+      .album-checkout-modal
     ):not(:has(.user-dashboard)) {
     @include mobile.popup-local-modal-dialog-scroll-host;
     @include mobile.popup-mobile-fullscreen-dialog-host;
@@ -32,8 +31,7 @@
       .subscription-plan-change-modal,
       .alert-modal,
       .auth-page,
-      .album-checkout-modal,
-      .verify-email-modal
+      .album-checkout-modal
     ) {
       @include mobile.popup-mobile-fullscreen-shell;
 
@@ -47,10 +45,6 @@
         .album-checkout-modal__container
       ) {
         @include mobile.popup-mobile-fullscreen-surface;
-      }
-
-      :is(.verify-email-modal__container) {
-        @include mobile.popup-mobile-fullscreen-scrollable-surface;
       }
     }
   }

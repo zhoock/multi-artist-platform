@@ -3,12 +3,6 @@
 
 dialog {
   .change-email-modal {
-    &__icon {
-      display: flex;
-      flex-shrink: 0;
-      color: var(--dark-greenish-yellow);
-    }
-
     &__field {
       @include dashboard-form-field;
     }
