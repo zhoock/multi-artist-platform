@@ -306,7 +306,7 @@ dialog {
     &__album-publish-footer {
       display: flex;
       flex-direction: column;
-      align-items: stretch;
+      align-items: flex-end;
       gap: 0.65rem;
       margin-top: var(--ms-01);
       padding-top: var(--ms-01);
@@ -316,7 +316,7 @@ dialog {
       @include breakpoint(tablet) {
         flex-direction: row;
         align-items: center;
-        justify-content: space-between;
+        justify-content: flex-end;
         gap: var(--ms-0);
       }
     }
@@ -324,16 +324,11 @@ dialog {
     &__album-publish-actions {
       display: flex;
       flex-direction: column;
-      align-items: stretch;
+      align-items: flex-end;
       gap: 0.25rem;
       flex-shrink: 0;
       min-width: 0;
-      width: 100%;
-
-      @include breakpoint(tablet) {
-        align-items: flex-end;
-        width: auto;
-      }
+      width: auto;
     }
 
     &__publish-album-button {
@@ -341,15 +336,11 @@ dialog {
       align-items: center;
       justify-content: center;
       gap: var(--ms-01);
-      width: 100%;
+      width: auto;
       height: auto;
       box-sizing: border-box;
 
       @include dashboard-btn-primary($margin: 0, $padding: var(--ms-01) var(--ms-1));
-
-      @include breakpoint(tablet) {
-        width: auto;
-      }
 
       &:disabled {
         opacity: 0.45;

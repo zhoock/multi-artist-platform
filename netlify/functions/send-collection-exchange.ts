@@ -83,6 +83,8 @@ export const handler: Handler = async (event: HandlerEvent) => {
       return createErrorResponse(error.statusCode, error.message, undefined, { code: error.code });
     }
     console.error('❌ [send-collection-exchange]', error);
-    return createErrorResponse(500, 'Failed to send exchange offer');
+    return createErrorResponse(500, 'Failed to send exchange offer', undefined, {
+      code: 'EXCHANGE_INTERNAL_ERROR',
+    });
   }
 };

@@ -76,6 +76,8 @@ import { LangLayout } from '@app/layouts/LangLayout';
 import { MinimalLayout } from '@app/layouts/MinimalLayout';
 import { isMinimalLayoutPathname } from '@app/layouts/minimalLayoutRoutes';
 import { isServiceScreenBodyClassActive } from '@app/layouts/serviceScreenBodyClass';
+/** Body class `page--service-screen` (payment returns, 404, auth) — styles live here, not only via ServicePageLayout mount. */
+import '@shared/ui/serviceScreen/ServicePageLayout.scss';
 import { UnprefixedRedirect } from '@app/layouts/UnprefixedRedirect';
 import { InitialAppLoader, PageRouteLoader } from '@app/ui/InitialAppLoader';
 import { DEFAULT_ROUTE_LANG, stripLangPrefix } from '@shared/lib/i18n/routeLang';

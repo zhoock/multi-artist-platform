@@ -49,7 +49,7 @@ function isAlbumMetadataReadyToPublish(album: AlbumEditable): boolean {
 
   const release = (album.release ?? {}) as Record<string, unknown>;
   if (!releaseString(release, 'date')) return false;
-  if (!releaseString(release, 'UPC')) return false;
+  // UPC/EAN is optional in EditAlbumModal step 1 — must not block publish when empty.
   if (releaseGenreCodes(release).length === 0) return false;
 
   return true;

@@ -155,6 +155,25 @@ export async function listCollectionExchangeRecipientCards(
   return payload.data.cards ?? [];
 }
 
+export function findMatchingPendingOutgoingOffer(
+  data: CollectionExchangesList,
+  params: {
+    offeredArtistUserId: string;
+    requestedArtistUserId: string;
+    recipientUserId: string;
+  }
+): CollectionExchangeOffer | null {
+  return (
+    data.outgoing.find(
+      (offer) =>
+        offer.status === 'pending' &&
+        offer.offeredCard.artistUserId === params.offeredArtistUserId &&
+        offer.requestedCard.artistUserId === params.requestedArtistUserId &&
+        offer.counterparty.userId === params.recipientUserId
+    ) ?? null
+  );
+}
+
 export async function listCollectionExchanges(): Promise<CollectionExchangesList> {
   const authHeader = requireAuth();
   const response = await fetchWithAuthSession('/api/collection-exchanges', {
@@ -189,7 +208,10 @@ export async function sendCollectionCardExchange(params: {
   if (!response.ok) throw await readExchangeApiError(response);
   const payload = (await response.json()) as ApiEnvelope<{ exchange: CollectionExchangeOffer }>;
   if (!payload.success || !payload.data?.exchange) {
-    throw new CollectionExchangeApiError(payload.error || 'Failed to send exchange', 'UNKNOWN');
+    throw new CollectionExchangeApiError(
+      payload.error || 'Failed to send exchange',
+      payload.code || 'UNKNOWN'
+    );
   }
   return payload.data.exchange;
 }

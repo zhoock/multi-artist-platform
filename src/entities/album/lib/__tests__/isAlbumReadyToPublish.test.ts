@@ -100,4 +100,13 @@ describe('getAlbumPublishHintKey', () => {
   test('returns ready for publishable draft', () => {
     expect(getAlbumPublishHintKey(readyDraft)).toBe('ready');
   });
+
+  test('returns ready without UPC when other metadata and tracks are complete', () => {
+    const withoutUpc = {
+      ...readyDraft,
+      release: { date: '2020-01-01', UPC: '', genreCodes: ['rock'] },
+    };
+    expect(isAlbumReadyToPublish(withoutUpc)).toBe(true);
+    expect(getAlbumPublishHintKey(withoutUpc)).toBe('ready');
+  });
 });

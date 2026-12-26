@@ -3,7 +3,6 @@ import clsx from 'clsx';
 import {
   FileArchive as FileArchiveIcon,
   Pencil as PencilIcon,
-  Plus as PlusIcon,
   Replace as ReplaceIcon,
   Trash2 as Trash2Icon,
 } from 'lucide-react';
@@ -172,7 +171,6 @@ export function AlbumAdditionalContentSection({
               primaryAction={{
                 label: emptyAction,
                 onClick: openAddPicker,
-                icon: <PlusIcon {...dashboardActionIconProps({ size: 18 })} />,
               }}
               actionsVariant="dashboard"
             />

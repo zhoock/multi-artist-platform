@@ -1,4 +1,4 @@
-import { Music2 as Music2Icon, Upload as UploadIcon } from 'lucide-react';
+import { Music2 as Music2Icon } from 'lucide-react';
 
 import type { IInterface } from '@models';
 import { resolveAlbumNoTracksOwnerDescription } from '@entities/album/lib/resolveAlbumNoTracksOwnerDescription';
@@ -41,7 +41,6 @@ export function AlbumNoTracksEmptyState({
       primaryAction={{
         label: d?.albumNoTracksOwnerAction ?? 'Upload',
         onClick: onUploadTracks,
-        icon: <UploadIcon {...dashboardActionIconProps({ size: 18 })} />,
       }}
       actionsVariant="dashboard"
     />

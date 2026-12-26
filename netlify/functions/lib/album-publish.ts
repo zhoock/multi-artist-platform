@@ -130,7 +130,7 @@ export function isAlbumMetadataReadyToPublish(album: AlbumPublishCheckRow): bool
 
   const release = (album.release ?? {}) as Record<string, unknown>;
   if (!releaseString(release, 'date')) return false;
-  if (!releaseString(release, 'UPC')) return false;
+  // Matches dashboard: UPC/EAN is optional in the edit form.
   if (releaseGenreCodes(release).length === 0) return false;
 
   return true;

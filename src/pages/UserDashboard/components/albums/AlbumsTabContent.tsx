@@ -386,8 +386,11 @@ export function AlbumsTabContent({
               src: track.src,
             }))
           );
-          const publishHintKey = albumFromStore
-            ? getAlbumPublishHintKey(mergeAlbumPublishTracksFromUi(albumFromStore, album))
+          const mergedForPublish = albumFromStore
+            ? mergeAlbumPublishTracksFromUi(albumFromStore, album)
+            : null;
+          const publishHintKey = mergedForPublish
+            ? getAlbumPublishHintKey(mergedForPublish)
             : 'fields';
           const canPublishAlbum = publishHintKey === 'ready' && Boolean(albumFromStore);
           const isPublishingAlbum = publishingAlbumId === album.id;

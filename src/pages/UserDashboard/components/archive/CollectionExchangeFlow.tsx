@@ -28,8 +28,10 @@ import {
 import {
   CollectionExchangeApiError,
   createExchangeIdempotencyKey,
+  findMatchingPendingOutgoingOffer,
   formatExchangeValidFor,
   listCollectionExchangeRecipientCards,
+  listCollectionExchanges,
   searchCollectionExchangeRecipients,
   sendCollectionCardExchange,
   type CollectionExchangeCard,
@@ -79,6 +81,10 @@ export type CollectionExchangeFlowCopy = {
   sendErrorAlreadyOffered: string;
   sendErrorAlreadyHasCard: string;
   sendErrorGift: string;
+  sendErrorRequestedCardMissing: string;
+  sendErrorOfferedCardMissing: string;
+  sendErrorBusy: string;
+  sendErrorUnavailable: string;
   successTitle: string;
   successBody: string;
 };
@@ -127,8 +133,26 @@ function resolveSendError(error: unknown, copy: CollectionExchangeFlowCopy): str
       return copy.sendErrorAlreadyHasCard;
     }
     if (error.code === 'EXCHANGE_CARD_NOT_TRANSFERABLE') return copy.sendErrorGift;
+    if (error.code === 'EXCHANGE_REQUESTED_CARD_MISSING') return copy.sendErrorRequestedCardMissing;
+    if (error.code === 'EXCHANGE_OFFERED_CARD_MISSING') return copy.sendErrorOfferedCardMissing;
+    if (error.code === 'COLLECTION_CARD_OPERATION_BUSY') return copy.sendErrorBusy;
+    if (error.code === 'EXCHANGE_UNAVAILABLE') return copy.sendErrorUnavailable;
   }
   return copy.sendError;
+}
+
+async function tryRecoverExistingOutgoingOffer(params: {
+  offeredArtistUserId: string;
+  requestedArtistUserId: string;
+  recipientUserId: string;
+}): Promise<boolean> {
+  try {
+    const list = await listCollectionExchanges();
+    const existing = findMatchingPendingOutgoingOffer(list, params);
+    return existing !== null;
+  } catch {
+    return false;
+  }
 }
 
 export function CollectionExchangeFlow({ artist, lang, copy, onExit, onSent }: Props) {
@@ -271,7 +295,23 @@ export function CollectionExchangeFlow({ artist, lang, copy, onExit, onSent }: P
         onSent();
         setStep('success');
       })
-      .catch((error: unknown) => setSendError(resolveSendError(error, copy)))
+      .catch((error: unknown) => {
+        void (async () => {
+          if (selectedRecipient && selectedCard) {
+            const recovered = await tryRecoverExistingOutgoingOffer({
+              offeredArtistUserId: artist.artistUserId,
+              requestedArtistUserId: selectedCard.artistUserId,
+              recipientUserId: selectedRecipient.userId,
+            });
+            if (recovered) {
+              onSent();
+              setStep('success');
+              return;
+            }
+          }
+          setSendError(resolveSendError(error, copy));
+        })();
+      })
       .finally(() => setSending(false));
   };
 

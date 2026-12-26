@@ -817,6 +817,13 @@ export async function listCollectionExchangeRecipientCards(params: {
            SELECT 1 FROM collection_card_gifts gift
            WHERE gift.recipient_user_id = $2::uuid AND gift.artist_user_id = ua.artist_user_id
          )
+         AND NOT EXISTS (
+           SELECT 1 FROM collection_card_exchanges ex
+           WHERE ex.status = 'pending'
+             AND ex.expires_at > NOW()
+             AND ex.recipient_user_id = $1::uuid
+             AND ex.requested_artist_user_id = ua.artist_user_id
+         )
        ORDER BY ua.created_at ASC`,
       [recipientUserId, viewerUserId]
     );

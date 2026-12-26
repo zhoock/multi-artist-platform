@@ -1335,6 +1335,10 @@ export interface IInterface {
       exchangeSendErrorAlreadyOffered?: string;
       exchangeSendErrorAlreadyHasCard?: string;
       exchangeSendErrorGift?: string;
+      exchangeSendErrorRequestedCardMissing?: string;
+      exchangeSendErrorOfferedCardMissing?: string;
+      exchangeSendErrorBusy?: string;
+      exchangeSendErrorUnavailable?: string;
       exchangeSuccessTitle?: string;
       exchangeSuccessBody?: string;
       exchangesIncoming?: string;

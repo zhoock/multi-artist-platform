@@ -995,6 +995,26 @@ export function MyArchiveContent({
         (lang === 'en'
           ? 'Gifted cards cannot be exchanged.'
           : 'Подаренные карточки нельзя обменивать.'),
+      sendErrorRequestedCardMissing:
+        t?.exchangeSendErrorRequestedCardMissing ??
+        (lang === 'en'
+          ? 'The recipient no longer has this card in their collection.'
+          : 'У получателя больше нет этой карточки в коллекции.'),
+      sendErrorOfferedCardMissing:
+        t?.exchangeSendErrorOfferedCardMissing ??
+        (lang === 'en'
+          ? 'This card is no longer in your collection.'
+          : 'Этой карточки больше нет в вашей коллекции.'),
+      sendErrorBusy:
+        t?.exchangeSendErrorBusy ??
+        (lang === 'en'
+          ? 'The service is busy. Wait a moment and try again.'
+          : 'Сервис занят. Подождите немного и попробуйте ещё раз.'),
+      sendErrorUnavailable:
+        t?.exchangeSendErrorUnavailable ??
+        (lang === 'en'
+          ? 'Exchanges are temporarily unavailable. Try again later.'
+          : 'Обмен временно недоступен. Попробуйте позже.'),
       successTitle:
         t?.exchangeSuccessTitle ?? (lang === 'en' ? 'Offer sent' : 'Предложение отправлено'),
       successBody:
@@ -1342,6 +1362,7 @@ export function MyArchiveContent({
                           if (entry.isGift) return;
                           setOpenMenuArtistId(null);
                           if (exchanges.pendingOfferedArtistUserIds.includes(entry.artistUserId)) {
+                            setExchangesOpen(true);
                             showErrorAlert(exchangeFlowCopy.sendErrorAlreadyOffered);
                             return;
                           }
