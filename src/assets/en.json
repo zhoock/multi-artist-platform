@@ -764,6 +764,8 @@
         "loading": "Loading collection…",
         "loadError": "Failed to load collection",
         "removeError": "Failed to remove artist",
+        "removeExchangeHoldError": "This card is reserved by an active exchange offer. Respond to the offer in Exchanges first.",
+        "removeExchangeHoldHint": "This card is reserved by an active exchange offer.",
         "artistLockedError": "This artist is locked until the end of your billing period.",
         "removeRequiresSubscriptionError": "Active support is required to remove artists.",
         "collectionOverageHint": "Your collection has more artists than your current plan allows. Remove extra artists or choose a plan with more slots",

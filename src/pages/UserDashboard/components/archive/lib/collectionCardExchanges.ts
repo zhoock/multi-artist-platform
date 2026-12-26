@@ -68,6 +68,19 @@ export const EMPTY_COLLECTION_EXCHANGES: CollectionExchangesList = {
   pendingOfferedArtistUserIds: [],
 };
 
+/** Archive cards reserved by live pending exchanges (offered outgoing or requested on incoming). */
+export function collectPendingExchangeHeldArtistUserIds(
+  list: Pick<CollectionExchangesList, 'incoming' | 'pendingOfferedArtistUserIds'>
+): Set<string> {
+  const ids = new Set<string>(list.pendingOfferedArtistUserIds);
+  for (const offer of list.incoming) {
+    if (offer.status === 'pending') {
+      ids.add(offer.requestedCard.artistUserId);
+    }
+  }
+  return ids;
+}
+
 export class CollectionExchangeApiError extends Error {
   constructor(
     message: string,

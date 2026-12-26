@@ -1253,6 +1253,8 @@ export interface IInterface {
       loading: string;
       loadError: string;
       removeError: string;
+      removeExchangeHoldError?: string;
+      removeExchangeHoldHint?: string;
       artistLockedError: string;
       removeRequiresSubscriptionError: string;
       collectionOverageHint: string;

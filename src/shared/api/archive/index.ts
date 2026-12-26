@@ -47,6 +47,7 @@ export type ArchiveApiErrorCode =
   | 'ARCHIVE_SUBSCRIPTION_REQUIRED'
   | 'ARCHIVE_ACTIVATION_LIMIT'
   | 'ARCHIVE_ARTIST_LOCKED'
+  | 'ARCHIVE_ARTIST_IN_EXCHANGE'
   | 'ARCHIVE_SELF_ADD'
   | 'UNAUTHORIZED'
   | 'UNKNOWN';
@@ -73,6 +74,7 @@ function parseErrorCode(raw: string | undefined): ArchiveApiErrorCode {
   if (raw === 'ARCHIVE_SLOTS_LIMIT') return 'ARCHIVE_SLOTS_LIMIT';
   if (raw === 'ARCHIVE_SUBSCRIPTION_REQUIRED') return 'ARCHIVE_SUBSCRIPTION_REQUIRED';
   if (raw === 'ARCHIVE_ARTIST_LOCKED') return 'ARCHIVE_ARTIST_LOCKED';
+  if (raw === 'ARCHIVE_ARTIST_IN_EXCHANGE') return 'ARCHIVE_ARTIST_IN_EXCHANGE';
   if (raw === 'ARCHIVE_ACTIVATION_LIMIT') return 'ARCHIVE_ACTIVATION_LIMIT';
   if (raw === 'ARCHIVE_SELF_ADD') return 'ARCHIVE_SELF_ADD';
   if (raw === 'UNAUTHORIZED' || raw === 'SESSION_EXPIRED' || raw === 'INVALID_SESSION') {

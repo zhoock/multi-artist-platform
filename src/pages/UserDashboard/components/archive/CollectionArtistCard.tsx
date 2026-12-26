@@ -101,6 +101,8 @@ export type CollectionArtistCardProps = {
   removeLockedPeriodHint: string;
   /** Tooltip on the lock icon while `lockedUntil` applies (defaults to collection copy). */
   artistLockCardTooltip?: string;
+  heldByPendingExchange?: boolean;
+  removeExchangeHoldHint?: string;
   menuCopy: MenuCopy;
   actionBusy: boolean;
   isSelectMode: boolean;
@@ -130,6 +132,8 @@ export function CollectionArtistCard({
   removeSubscriptionTooltip,
   removeLockedPeriodHint,
   artistLockCardTooltip = 'You can remove this artist from your collection only after the paid subscription period ends.',
+  heldByPendingExchange = false,
+  removeExchangeHoldHint = 'This card is reserved by an active exchange offer.',
   menuCopy,
   actionBusy,
   isSelectMode,
@@ -160,7 +164,9 @@ export function CollectionArtistCard({
     hasPremiumAccess,
     billing,
     now: lockNow,
+    heldByPendingExchange,
   });
+  const exchangeHoldBlocksRemove = mode === 'exchange-hold';
 
   const lastModeRef = useRef<string | null>(null);
   useLayoutEffect(() => {
@@ -244,7 +250,7 @@ export function CollectionArtistCard({
     actionBusy,
   });
   const showActivateMenuItem = !artist.isActive && !isBulkSelectTarget;
-  const showCornerLock = timeLocked && !isBulkSelectTarget;
+  const showCornerLock = (timeLocked || exchangeHoldBlocksRemove) && !isBulkSelectTarget;
   const activateTooltipText =
     activateDisabled && activateDisabledTooltip?.trim() ? activateDisabledTooltip.trim() : null;
 
@@ -252,12 +258,15 @@ export function CollectionArtistCard({
   const activateMenuTooltip = useCollectionActionTooltip();
 
   const lockTooltipContent = useMemo((): ReactNode => {
+    if (exchangeHoldBlocksRemove) {
+      return <p className="collection__lock-tooltip-primary">{removeExchangeHoldHint}</p>;
+    }
     if (!timeLocked) return null;
     return <p className="collection__lock-tooltip-primary">{artistLockCardTooltip}</p>;
-  }, [artistLockCardTooltip, timeLocked]);
+  }, [artistLockCardTooltip, exchangeHoldBlocksRemove, removeExchangeHoldHint, timeLocked]);
 
   const lockHasTooltip = Boolean(lockTooltipContent);
-  const lockAriaLabel = artistLockCardTooltip;
+  const lockAriaLabel = exchangeHoldBlocksRemove ? removeExchangeHoldHint : artistLockCardTooltip;
 
   return (
     <div

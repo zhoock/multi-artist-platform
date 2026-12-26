@@ -41,6 +41,16 @@ describe('resolveCollectionArtistRemoveButtonMode', () => {
       })
     ).toBe('inactive-remove');
   });
+
+  test('pending exchange hold → exchange-hold', () => {
+    expect(
+      resolveCollectionArtistRemoveButtonMode({
+        artist: { isActive: false, lockedUntil: null },
+        heldByPendingExchange: true,
+        now: new Date(),
+      })
+    ).toBe('exchange-hold');
+  });
 });
 
 describe('isCollectionArtistRemoveMenuDisabled', () => {
@@ -81,8 +91,9 @@ describe('isCollectionArtistPremiumPerkDisabled', () => {
 });
 
 describe('canTriggerCollectionArtistRemove', () => {
-  test('blocks time-lock only', () => {
+  test('blocks time-lock and exchange-hold', () => {
     expect(canTriggerCollectionArtistRemove('time-lock')).toBe(false);
+    expect(canTriggerCollectionArtistRemove('exchange-hold')).toBe(false);
     expect(canTriggerCollectionArtistRemove('renewal-hold')).toBe(false);
     expect(canTriggerCollectionArtistRemove('subscription-gate')).toBe(false);
   });

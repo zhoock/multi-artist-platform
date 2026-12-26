@@ -5,6 +5,8 @@ import type { CollectionRemoveButtonMode } from './collectionArtistRemoveTrace';
 
 export type ResolveCollectionArtistRemoveButtonModeParams = {
   artist: Pick<MyArchiveArtist, 'isActive' | 'lockedUntil'>;
+  /** Card is part of a live pending exchange offer. */
+  heldByPendingExchange?: boolean;
   /** @deprecated Remove eligibility no longer depends on subscription — kept for call-site compatibility. */
   hasPremiumAccess?: boolean;
   /** @deprecated Remove eligibility no longer depends on billing hold — kept for call-site compatibility. */
@@ -19,7 +21,11 @@ export type ResolveCollectionArtistRemoveButtonModeParams = {
 export function resolveCollectionArtistRemoveButtonMode(
   params: ResolveCollectionArtistRemoveButtonModeParams
 ): CollectionRemoveButtonMode {
-  const { artist, now } = params;
+  const { artist, now, heldByPendingExchange = false } = params;
+
+  if (heldByPendingExchange) {
+    return 'exchange-hold';
+  }
 
   if (!isCollectionArtistActive(artist)) {
     return 'inactive-remove';
@@ -39,6 +45,13 @@ export function canTriggerCollectionArtistRemove(
 ): boolean {
   if (options?.actionBusy) return false;
   return mode === 'active-remove' || mode === 'inactive-remove';
+}
+
+export function isCollectionArtistHeldByPendingExchange(
+  artistUserId: string,
+  heldArtistUserIds: ReadonlySet<string>
+): boolean {
+  return heldArtistUserIds.has(artistUserId);
 }
 
 /** Gift / exchange require active support (premium perks). */

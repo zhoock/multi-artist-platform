@@ -5,6 +5,7 @@
 
 export type CollectionRemoveButtonMode =
   | 'time-lock'
+  | 'exchange-hold'
   | 'renewal-hold'
   | 'subscription-gate'
   | 'active-remove'

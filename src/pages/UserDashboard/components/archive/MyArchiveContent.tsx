@@ -48,6 +48,7 @@ import { CollectionActionBarActivateButton } from './CollectionActionBarActivate
 import { CollectionArtistCard } from './CollectionArtistCard';
 import {
   canTriggerCollectionArtistRemove,
+  isCollectionArtistHeldByPendingExchange,
   isCollectionArtistRemoveMenuDisabled,
   resolveCollectionArtistRemoveButtonMode,
 } from '@shared/lib/archive/collectionArtistRemoveMode';
@@ -63,6 +64,7 @@ import {
 import { CollectionSlotsIndicator } from './CollectionSlotsIndicator';
 import {
   EMPTY_COLLECTION_EXCHANGES,
+  collectPendingExchangeHeldArtistUserIds,
   listCollectionExchanges,
   type CollectionExchangesList,
 } from './lib/collectionCardExchanges';
@@ -74,13 +76,19 @@ type RemovalToastKind = 'single' | 'bulk' | 'cleared';
 function canRemoveArtist(
   artist: MyArchiveArtist,
   hasPremiumAccess: boolean,
-  billing?: BillingSnapshot
+  billing: BillingSnapshot | undefined,
+  heldArtistUserIds: ReadonlySet<string>
 ): boolean {
+  const heldByPendingExchange = isCollectionArtistHeldByPendingExchange(
+    artist.artistUserId,
+    heldArtistUserIds
+  );
   const mode = resolveCollectionArtistRemoveButtonMode({
     artist,
     hasPremiumAccess,
     billing,
     now: new Date(),
+    heldByPendingExchange,
   });
   return canTriggerCollectionArtistRemove(mode);
 }
@@ -311,6 +319,10 @@ export function MyArchiveContent({
   const slotsUsed = data?.slotsUsed ?? premium.slotsUsed;
   const slotsLimit = premium.billing.slotsLimit ?? data?.slotsLimit ?? premium.slotsLimit ?? 3;
   const inactiveCount = data?.inactiveCount ?? data?.artists.filter((a) => !a.isActive).length ?? 0;
+  const pendingExchangeHeldArtistUserIds = useMemo(
+    () => collectPendingExchangeHeldArtistUserIds(exchanges),
+    [exchanges]
+  );
   const hasPremiumAccess = premium.billing.hasPremiumAccess;
   const billingEvaluationNow = useMemo(() => resolveBillingEvaluationNow(billingNow), [billingNow]);
   const autorenewCollectionHold = useMemo(
@@ -495,7 +507,11 @@ export function MyArchiveContent({
   );
 
   const removeArtistsList = useCallback(
-    async (toRemove: MyArchiveArtist[], removalToast?: 'bulk' | 'cleared') => {
+    async (
+      toRemove: MyArchiveArtist[],
+      removalToast?: 'bulk' | 'cleared',
+      heldSkipMessage?: string
+    ) => {
       if (!data || bulkLoading || toRemove.length === 0) return;
 
       setBulkLoading(true);
@@ -517,6 +533,9 @@ export function MyArchiveContent({
           showRemovalToast('cleared');
         } else if (removalToast === 'bulk') {
           showRemovalToast(toRemove.length === 1 ? 'single' : 'bulk', toRemove.length);
+        }
+        if (heldSkipMessage) {
+          showErrorAlert(heldSkipMessage);
         }
       } catch (err) {
         void loadArchive({ silent: true, traceSource: 'remove-error-recovery' });
@@ -540,7 +559,11 @@ export function MyArchiveContent({
   );
 
   const handleRemove = async (artist: MyArchiveArtist) => {
-    if (removingId || bulkLoading || !canRemoveArtist(artist, hasPremiumAccess, premium.billing)) {
+    if (
+      removingId ||
+      bulkLoading ||
+      !canRemoveArtist(artist, hasPremiumAccess, premium.billing, pendingExchangeHeldArtistUserIds)
+    ) {
       return;
     }
 
@@ -580,10 +603,15 @@ export function MyArchiveContent({
           ? err.code === 'ARCHIVE_ARTIST_LOCKED'
             ? (t?.artistLockedError ??
               'This artist is locked until the end of your billing period.')
-            : err.code === 'ARCHIVE_SUBSCRIPTION_REQUIRED'
-              ? (t?.removeRequiresSubscriptionError ??
-                'Active support is required to remove artists.')
-              : err.message
+            : err.code === 'ARCHIVE_ARTIST_IN_EXCHANGE'
+              ? (t?.removeExchangeHoldError ??
+                (lang === 'en'
+                  ? 'This card is reserved by an active exchange offer. Respond to the offer in Exchanges first.'
+                  : 'Карточка зарезервирована активным обменом. Сначала ответьте на предложение в разделе «Обмены».'))
+              : err.code === 'ARCHIVE_SUBSCRIPTION_REQUIRED'
+                ? (t?.removeRequiresSubscriptionError ??
+                  'Active support is required to remove artists.')
+                : err.message
           : err instanceof Error
             ? err.message
             : (t?.removeError ?? 'Failed to remove artist');
@@ -599,7 +627,7 @@ export function MyArchiveContent({
     const toRemove = data.artists.filter(
       (artist) =>
         selectedIds.has(artist.artistUserId) &&
-        canRemoveArtist(artist, hasPremiumAccess, premium.billing)
+        canRemoveArtist(artist, hasPremiumAccess, premium.billing, pendingExchangeHeldArtistUserIds)
     );
     await removeArtistsList(toRemove, 'bulk');
   };
@@ -607,10 +635,28 @@ export function MyArchiveContent({
   const handleClearInactiveCollection = async () => {
     if (!data || bulkLoading || removingId) return;
 
-    const toRemove = data.artists.filter(
-      (artist) => !artist.isActive && canRemoveArtist(artist, hasPremiumAccess, premium.billing)
+    const inactiveArtists = data.artists.filter((artist) => !artist.isActive);
+    const toRemove = inactiveArtists.filter((artist) =>
+      canRemoveArtist(artist, hasPremiumAccess, premium.billing, pendingExchangeHeldArtistUserIds)
     );
-    await removeArtistsList(toRemove, 'cleared');
+    const heldCount = inactiveArtists.length - toRemove.length;
+    const removeExchangeHoldErrorMessage =
+      t?.removeExchangeHoldError ??
+      (lang === 'en'
+        ? 'This card is reserved by an active exchange offer. Respond to the offer in Exchanges first.'
+        : 'Карточка зарезервирована активным обменом. Сначала ответьте на предложение в разделе «Обмены».');
+
+    if (toRemove.length === 0) {
+      setExchangesOpen(true);
+      showErrorAlert(removeExchangeHoldErrorMessage);
+      return;
+    }
+
+    await removeArtistsList(
+      toRemove,
+      'cleared',
+      heldCount > 0 ? removeExchangeHoldErrorMessage : undefined
+    );
   };
 
   const handleActivateSelected = async () => {
@@ -706,18 +752,29 @@ export function MyArchiveContent({
   const requestArtistRemove = useCallback(
     (artist: MyArchiveArtist) => {
       const now = billingEvaluationNow;
+      const heldByPendingExchange = isCollectionArtistHeldByPendingExchange(
+        artist.artistUserId,
+        pendingExchangeHeldArtistUserIds
+      );
       const mode = resolveCollectionArtistRemoveButtonMode({
         artist,
         hasPremiumAccess,
         billing: premium.billing,
         now,
+        heldByPendingExchange,
       });
       if (isCollectionArtistRemoveMenuDisabled({ artist, mode, now })) {
         return;
       }
       setRemoveConfirmArtist(artist);
     },
-    [autorenewCollectionHold, billingEvaluationNow, hasPremiumAccess, premium.billing]
+    [
+      autorenewCollectionHold,
+      billingEvaluationNow,
+      hasPremiumAccess,
+      pendingExchangeHeldArtistUserIds,
+      premium.billing,
+    ]
   );
 
   const removeLabel = t?.remove ?? 'Remove';
@@ -729,6 +786,11 @@ export function MyArchiveContent({
     'You can remove this artist from your collection only after the paid subscription period ends.';
   const removeSubscriptionTooltip =
     t?.removeSubscriptionTooltip ?? 'Active support is required to remove active artists.';
+  const removeExchangeHoldHint =
+    t?.removeExchangeHoldHint ??
+    (lang === 'en'
+      ? 'This card is reserved by an active exchange offer.'
+      : 'Карточка зарезервирована активным предложением обмена.');
   const selectModeLabel = t?.selectMode ?? 'Manage collection';
   const cancelSelectLabel = t?.cancelSelect ?? 'Done';
   const selectedCountLabel = t?.selectedCount ?? '{count} selected';
@@ -1102,7 +1164,8 @@ export function MyArchiveContent({
     selectedCount === 0 ||
     !data?.artists.some(
       (a) =>
-        selectedIds.has(a.artistUserId) && canRemoveArtist(a, hasPremiumAccess, premium.billing)
+        selectedIds.has(a.artistUserId) &&
+        canRemoveArtist(a, hasPremiumAccess, premium.billing, pendingExchangeHeldArtistUserIds)
     );
 
   const isCollectionEmpty = (data?.artists.length ?? 0) === 0;
@@ -1351,6 +1414,10 @@ export function MyArchiveContent({
                         removeSubscriptionTooltip={removeSubscriptionTooltip}
                         removeLockedPeriodHint={removeLockedPeriodHint}
                         artistLockCardTooltip={artistLockCardTooltip}
+                        heldByPendingExchange={pendingExchangeHeldArtistUserIds.has(
+                          artist.artistUserId
+                        )}
+                        removeExchangeHoldHint={removeExchangeHoldHint}
                         menuCopy={cardMenuCopy}
                         actionBusy={actionBusy}
                         isSelectMode={isSelectMode}
