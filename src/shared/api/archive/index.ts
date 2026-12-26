@@ -5,63 +5,27 @@
 
 import { getAuthHeader } from '@shared/lib/auth';
 import { fetchWithAuthSession } from '@shared/lib/authFetch';
-import type { BillingSnapshot } from '@shared/api/billing';
 
-export interface ArchiveStatus {
-  isPremium: boolean;
-  artistInArchive: boolean;
-  artistActiveInArchive?: boolean;
-  slotsUsed: number;
-  slotsLimit: number;
-}
+import {
+  getMyArchiveCached,
+  invalidateMyArchiveCache,
+  peekMyArchiveCache,
+  seedMyArchiveCache,
+  type GetMyArchiveOptions,
+} from './myArchiveCache';
+import {
+  ArchiveApiError,
+  type ArchiveApiErrorCode,
+  type ArchiveStatus,
+  type MyArchiveArtist,
+  type MyArchiveData,
+} from './types';
 
-export interface MyArchiveArtist {
-  id: string;
-  artistUserId: string;
-  slug: string;
-  name: string;
-  genreCode: string;
-  genreLabel: { en: string; ru: string };
-  cover: string | null;
-  addedAt: string;
-  isActive: boolean;
-  lockedUntil: string | null;
-  isLocked: boolean;
-  isGift?: boolean;
-}
-
-export interface MyArchiveData {
-  isPremium: boolean;
-  slotsUsed: number;
-  slotsLimit: number;
-  inactiveCount?: number;
-  subscriptionExpiresAt?: string | null;
-  billing: BillingSnapshot;
-  artists: MyArchiveArtist[];
-}
-
+export type { ArchiveApiErrorCode, ArchiveStatus, MyArchiveArtist, MyArchiveData } from './types';
+export { ArchiveApiError } from './types';
 export type { BillingSnapshot } from '@shared/api/billing';
-
-export type ArchiveApiErrorCode =
-  | 'ARCHIVE_SLOTS_LIMIT'
-  | 'ARCHIVE_SUBSCRIPTION_REQUIRED'
-  | 'ARCHIVE_ACTIVATION_LIMIT'
-  | 'ARCHIVE_ARTIST_LOCKED'
-  | 'ARCHIVE_ARTIST_IN_EXCHANGE'
-  | 'ARCHIVE_SELF_ADD'
-  | 'UNAUTHORIZED'
-  | 'UNKNOWN';
-
-export class ArchiveApiError extends Error {
-  constructor(
-    message: string,
-    public readonly code: ArchiveApiErrorCode,
-    public readonly status?: number
-  ) {
-    super(message);
-    this.name = 'ArchiveApiError';
-  }
-}
+export type { GetMyArchiveOptions } from './myArchiveCache';
+export { invalidateMyArchiveCache, peekMyArchiveCache, seedMyArchiveCache };
 
 interface ApiEnvelope<T> {
   success?: boolean;
@@ -138,29 +102,12 @@ export async function addArtistToArchiveApi(artistUserId: string): Promise<{
     throw new ArchiveApiError(payload.error || 'Failed to add artist to collection', 'UNKNOWN');
   }
 
+  invalidateMyArchiveCache();
   return { status: payload.data.status };
 }
 
-export async function getMyArchive(): Promise<MyArchiveData> {
-  const authHeader = getAuthHeader();
-  if (!('Authorization' in authHeader)) {
-    throw new ArchiveApiError('Authentication required', 'UNAUTHORIZED', 401);
-  }
-
-  const response = await fetchWithAuthSession('/api/my-archive', {
-    headers: { ...authHeader },
-  });
-
-  if (!response.ok) {
-    throw await readApiError(response);
-  }
-
-  const payload = (await response.json()) as ApiEnvelope<MyArchiveData>;
-  if (!payload.success || !payload.data) {
-    throw new ArchiveApiError(payload.error || 'Failed to load collection', 'UNKNOWN');
-  }
-
-  return payload.data;
+export async function getMyArchive(options?: GetMyArchiveOptions): Promise<MyArchiveData> {
+  return getMyArchiveCached(options);
 }
 
 export async function removeArtistFromArchiveApi(artistUserId: string): Promise<{
@@ -186,6 +133,7 @@ export async function removeArtistFromArchiveApi(artistUserId: string): Promise<
     throw new ArchiveApiError(payload.error || 'Failed to remove from collection', 'UNKNOWN');
   }
 
+  seedMyArchiveCache(payload.data.archive);
   return { archive: payload.data.archive };
 }
 
@@ -216,6 +164,7 @@ export async function activateArchiveArtistsApi(artistUserIds: string[]): Promis
     throw new ArchiveApiError(payload.error || 'Failed to activate artists', 'UNKNOWN');
   }
 
+  seedMyArchiveCache(payload.data.archive);
   return {
     archive: payload.data.archive,
     activatedCount: payload.data.activatedCount ?? 0,

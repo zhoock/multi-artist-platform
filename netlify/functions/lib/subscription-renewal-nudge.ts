@@ -12,15 +12,19 @@ import {
   listChargeReadySubscriptionIds,
   reconcileRenewalClaimBlockers,
 } from './subscription-renewal-engine';
-import { getViewerSubscription } from './subscriptions';
+import { getViewerSubscription, type Subscription } from './subscriptions';
 
 export async function nudgeRenewalChargeIfDueForUser(
   userId: string,
-  now: Date = new Date()
+  now: Date = new Date(),
+  subscriptionPreloaded?: Subscription | null
 ): Promise<void> {
   if (!isSubscriptionAutoRenewEnabled()) return;
 
-  const subscription = await getViewerSubscription(userId);
+  const subscription =
+    subscriptionPreloaded === undefined
+      ? await getViewerSubscription(userId)
+      : subscriptionPreloaded;
   if (!subscription?.id) return;
 
   if (isSubscriptionQStashScheduleEnabled()) {

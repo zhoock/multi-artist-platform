@@ -652,33 +652,35 @@ async function buildArchiveBillingSnapshot(
 
 export async function getMyArchiveForUser(userId: string): Promise<MyArchiveDto> {
   const now = new Date();
-  await nudgeRenewalChargeIfDueForUser(userId, now);
   const subscription = await getViewerSubscription(userId);
+  await nudgeRenewalChargeIfDueForUser(userId, now, subscription);
   const slotsLimit = subscription?.slotsLimit ?? SUBSCRIPTION_SLOTS_LIMIT_FALLBACK;
-  const billing = await buildArchiveBillingSnapshot(subscription, slotsLimit, now);
 
   try {
-    const r = await query<MyArchiveRow>(
-      `SELECT
-         ua.id,
-         ua.artist_user_id,
-         ua.created_at,
-         ua.is_active,
-         ua.locked_until,
-         u.public_slug,
-         u.site_name,
-         u.name,
-         u.genre_code,
-         g.label_en,
-         g.label_ru,
-         u.header_images
-       FROM user_archive ua
-       JOIN users u ON u.id = ua.artist_user_id
-       LEFT JOIN genres g ON g.code = u.genre_code
-       WHERE ua.user_id = $1::uuid
-       ORDER BY ua.created_at ASC`,
-      [userId]
-    );
+    const [billing, r] = await Promise.all([
+      buildArchiveBillingSnapshot(subscription, slotsLimit, now),
+      query<MyArchiveRow>(
+        `SELECT
+           ua.id,
+           ua.artist_user_id,
+           ua.created_at,
+           ua.is_active,
+           ua.locked_until,
+           u.public_slug,
+           u.site_name,
+           u.name,
+           u.genre_code,
+           g.label_en,
+           g.label_ru,
+           u.header_images
+         FROM user_archive ua
+         JOIN users u ON u.id = ua.artist_user_id
+         LEFT JOIN genres g ON g.code = u.genre_code
+         WHERE ua.user_id = $1::uuid
+         ORDER BY ua.created_at ASC`,
+        [userId]
+      ),
+    ]);
 
     const artists: MyArchiveArtistDto[] = r.rows.map((row) => {
       const genreCode = row.genre_code || 'other';

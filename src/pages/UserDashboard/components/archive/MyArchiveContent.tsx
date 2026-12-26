@@ -26,6 +26,7 @@ import {
   type MyArchiveArtist,
   type MyArchiveData,
 } from '@shared/api/archive';
+import { peekMyArchiveCache } from '@shared/api/archive/myArchiveCache';
 import {
   isCollectionGiftArtist,
   normalizeCollectionArchive,
@@ -201,7 +202,7 @@ export function MyArchiveContent({
       }
       const generation = beginMyArchiveCollectionFetch();
       try {
-        const next = normalizeCollectionArchive(await getMyArchive());
+        const next = normalizeCollectionArchive(await getMyArchive({ fresh: silent }));
         if (isMyArchiveCollectionFetchStale(generation)) {
           traceCollectionRemove({
             source: `${traceSource}(stale-skip)`,
@@ -237,19 +238,35 @@ export function MyArchiveContent({
           );
         }
       } finally {
-        if (!silent) {
-          setLoading(false);
+        if (!isMyArchiveCollectionFetchStale(generation)) {
+          if (!silent) {
+            setLoading(false);
+          }
+          setHasLoadedOnce(true);
         }
-        setHasLoadedOnce(true);
       }
     },
     [applyArchiveSnapshot, publishArchiveEntitlementIfChanged, showErrorAlert]
   );
 
+  const loadArchiveRef = useRef(loadArchive);
+  loadArchiveRef.current = loadArchive;
+
   useEffect(() => {
     if (!active) return;
-    void loadArchive();
-  }, [active, loadArchive]);
+    const cached = peekMyArchiveCache();
+    if (cached) {
+      const next = normalizeCollectionArchive(cached);
+      setData(next);
+      applyArchiveSnapshot(next);
+      publishArchiveEntitlementIfChanged(next);
+      setLoading(false);
+      setHasLoadedOnce(true);
+      void loadArchiveRef.current({ silent: true, traceSource: 'cache-revalidate' });
+      return;
+    }
+    void loadArchiveRef.current();
+  }, [active]);
 
   const loadExchanges = useCallback(async (options?: { silent?: boolean }) => {
     if (!options?.silent) {
@@ -278,10 +295,11 @@ export function MyArchiveContent({
   }, [bulkLoading, removingId, activatingId, onMountPinChange]);
 
   useLayoutEffect(() => {
-    if (hasLoadedOnce && !loading) {
+    const contentSettled = data !== null || loadError !== null;
+    if (hasLoadedOnce && !loading && contentSettled) {
       onContentReadyRef.current?.();
     }
-  }, [hasLoadedOnce, loading]);
+  }, [hasLoadedOnce, loading, data, loadError]);
 
   useEffect(() => {
     if (!active) return;

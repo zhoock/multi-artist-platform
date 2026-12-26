@@ -83,7 +83,7 @@ export function PremiumSubscriptionProvider({ children }: { children: ReactNode 
       }
       const generation = beginMyArchiveProviderFetch();
       try {
-        const data = await getMyArchive();
+        const data = await getMyArchive({ fresh: true });
         if (isMyArchiveProviderFetchStale(generation)) {
           traceCollectionRemove({
             source: 'PremiumSubscriptionProvider.refetch(stale-skip)',
