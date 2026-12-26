@@ -1,20 +1,16 @@
 @use '../../../scss/abstracts/mixins' as *;
 
 .artist-onboarding {
-  --onboarding-accent: #d4b483;
-  --onboarding-accent-rgb: 212 180 131;
-  --onboarding-text: #f5f5f4;
-  --onboarding-muted: rgb(245 245 244 / 58%);
-  --onboarding-surface: rgb(255 255 255 / 4%);
-  --onboarding-surface-border: rgb(255 255 255 / 9%);
-  --onboarding-card-bg: rgb(255 255 255 / 3%);
+  // Hero PNG + scrim tuned for near-black; --black matches art better than deep-coal / deep-black.
+  --onboarding-canvas: var(--black);
+  --onboarding-canvas-rgb: var(--black-rgb);
   --onboarding-hero-image: url('/images/onboarding-hero.png');
 
   display: flex;
   flex-direction: column;
   flex: 1 0 auto;
   padding-block-end: clamp($ms-3, 10vw, $ms-4);
-  background: #050505;
+  background: var(--onboarding-canvas);
   font-family: var(--base-font-family);
   font-weight: var(--regular, 400);
 
@@ -81,9 +77,6 @@
     inline-size: 100%;
     min-block-size: 100%;
     padding: clamp($ms-1, 3vw, $ms-2);
-    background: var(--onboarding-card-bg);
-    border: 1px solid var(--onboarding-surface-border);
-    border-radius: calc($ms-0 + 2px);
   }
 
   &__feature-icon {
@@ -109,21 +102,21 @@
 
 html.theme-light .artist-onboarding-skeleton {
   .skeleton {
-    --skeleton-base-rgb: 0 0 0;
+    --skeleton-base-rgb: var(--charcoal-rgb, 39 39 39);
   }
 }
 
 .artist-onboarding-hero {
   position: relative;
   overflow: hidden;
-  background-color: #050505;
+  background-color: var(--onboarding-canvas);
   min-block-size: clamp(480px, 72vh, 640px);
 
   &__backdrop {
     position: absolute;
     inset-inline: 0;
     inset-block: clamp(12.5rem, 52%, 25rem) 0;
-    background-color: #050505;
+    background-color: var(--onboarding-canvas);
     background-image: var(--onboarding-hero-image);
     background-repeat: no-repeat;
     background-position: 52% bottom;
@@ -147,17 +140,17 @@ html.theme-light .artist-onboarding-skeleton {
     background:
       linear-gradient(
         180deg,
-        rgb(5 5 5 / 92%) 0%,
-        rgb(5 5 5 / 72%) 14%,
-        rgb(5 5 5 / 28%) 28%,
+        rgb(var(--onboarding-canvas-rgb) / 92%) 0%,
+        rgb(var(--onboarding-canvas-rgb) / 72%) 14%,
+        rgb(var(--onboarding-canvas-rgb) / 28%) 28%,
         transparent 42%
       ),
       linear-gradient(
         90deg,
-        rgb(5 5 5 / 99%) 0%,
-        rgb(5 5 5 / 94%) 26%,
-        rgb(5 5 5 / 72%) 40%,
-        rgb(5 5 5 / 28%) 54%,
+        rgb(var(--onboarding-canvas-rgb) / 99%) 0%,
+        rgb(var(--onboarding-canvas-rgb) / 94%) 26%,
+        rgb(var(--onboarding-canvas-rgb) / 72%) 40%,
+        rgb(var(--onboarding-canvas-rgb) / 28%) 54%,
         transparent 68%
       );
     pointer-events: none;
@@ -166,13 +159,18 @@ html.theme-light .artist-onboarding-skeleton {
       background:
         linear-gradient(
           90deg,
-          rgb(5 5 5 / 99%) 0%,
-          rgb(5 5 5 / 94%) 26%,
-          rgb(5 5 5 / 72%) 40%,
-          rgb(5 5 5 / 28%) 54%,
+          rgb(var(--onboarding-canvas-rgb) / 99%) 0%,
+          rgb(var(--onboarding-canvas-rgb) / 94%) 26%,
+          rgb(var(--onboarding-canvas-rgb) / 72%) 40%,
+          rgb(var(--onboarding-canvas-rgb) / 28%) 54%,
           transparent 68%
         ),
-        linear-gradient(180deg, rgb(5 5 5 / 50%) 0%, transparent 18%, rgb(5 5 5 / 75%) 100%);
+        linear-gradient(
+          180deg,
+          rgb(var(--onboarding-canvas-rgb) / 50%) 0%,
+          transparent 18%,
+          rgb(var(--onboarding-canvas-rgb) / 75%) 100%
+        );
     }
   }
 
@@ -201,7 +199,7 @@ html.theme-light .artist-onboarding-skeleton {
 
   &__eyebrow {
     margin: 0;
-    color: var(--onboarding-accent);
+    color: var(--accent-color);
     font-size: clamp(0.6875rem, 1.5vw, 0.75rem);
     font-weight: 500;
     letter-spacing: 0.16em;
@@ -211,7 +209,7 @@ html.theme-light .artist-onboarding-skeleton {
 
   &__headline {
     margin: 0;
-    color: var(--onboarding-text);
+    color: var(--dashboard-text-primary);
     font-family: var(--base-font-family);
     font-size: clamp(2.125rem, 7vw, 3.5rem);
     font-weight: 300;
@@ -219,45 +217,44 @@ html.theme-light .artist-onboarding-skeleton {
   }
 
   &__headline-accent {
-    color: var(--onboarding-accent);
+    color: var(--accent-color);
     font-weight: 400;
   }
 
   &__subtext {
     margin: 0;
     max-inline-size: 38ch;
-    color: var(--onboarding-muted);
+    color: var(--dashboard-text-secondary);
     font-size: clamp(1rem, 2.2vw, 1.125rem);
     line-height: 1.65;
     text-wrap: pretty;
   }
 
   &__cta {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: $ms-01;
-    align-self: flex-start;
-    margin-block-start: $ms-01;
-    padding: 0.9rem clamp($ms-1, 4vw, 1.75rem);
-    color: #0a0a0a;
-    font-size: clamp(0.9375rem, 2vw, 1rem);
-    font-weight: 500;
+    color: var(--dashboard-btn-primary-active-text);
     line-height: 1;
-    background: var(--onboarding-accent);
-    border: 0;
-    border-radius: 999px;
-    box-shadow: 0 0 48px rgb(var(--onboarding-accent-rgb) / 28%);
-    cursor: pointer;
+    background: var(--dashboard-btn-primary-active-bg);
+    border: 1px solid var(--dashboard-btn-primary-active-bg);
+    box-shadow: 0 0 48px rgb(var(--dashboard-accent-rgb) / 28%);
     transition:
       transform 200ms ease,
       box-shadow 200ms ease,
       background 200ms ease;
+    align-self: flex-start;
+    margin-block-start: $ms-01;
+    font-weight: 500;
+
+    @include dashboard-btn-base(
+      $margin: 0,
+      $padding: 0.9rem clamp($ms-1, 4vw, 1.75rem),
+      $border-radius: var(--dashboard-btn-radius),
+      $font-size: clamp(0.9375rem, 2vw, 1rem)
+    );
 
     @media (hover: hover) and (pointer: fine) {
       &:hover {
-        background: color-mix(in srgb, var(--onboarding-accent) 90%, white);
-        box-shadow: 0 0 56px rgb(var(--onboarding-accent-rgb) / 38%);
+        background: color-mix(in srgb, var(--dashboard-btn-primary-active-bg) 90%, white);
+        box-shadow: 0 0 56px rgb(var(--dashboard-accent-rgb) / 38%);
       }
     }
 
@@ -299,6 +296,7 @@ html.theme-light .artist-onboarding-skeleton {
   }
 }
 
+// Surface, border, hover — dashboard-card (+ --interactive on buttons). Layout + typography only here.
 .artist-onboarding-feature {
   display: flex;
   flex-direction: column;
@@ -307,27 +305,12 @@ html.theme-light .artist-onboarding-skeleton {
   inline-size: 100%;
   min-block-size: 100%;
   padding: clamp($ms-1, 3vw, $ms-2);
-  color: inherit;
   text-align: start;
-  background: var(--onboarding-card-bg);
-  border: 1px solid var(--onboarding-surface-border);
-  border-radius: calc($ms-0 + 2px);
-  cursor: pointer;
-  appearance: none;
-  transition:
-    border-color 200ms ease,
-    background 200ms ease,
-    transform 200ms ease;
 
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      background: rgb(255 255 255 / 5%);
-      border-color: rgb(var(--onboarding-accent-rgb) / 28%);
-    }
-  }
-
-  &:active {
-    transform: scale(0.995);
+  &:is(button) {
+    cursor: pointer;
+    font: inherit;
+    appearance: none;
   }
 
   &__icon {
@@ -335,7 +318,7 @@ html.theme-light .artist-onboarding-skeleton {
     align-items: center;
     flex-shrink: 0;
     margin-block-end: $ms-02;
-    color: var(--onboarding-accent);
+    color: var(--dashboard-text-secondary);
 
     svg {
       inline-size: 1.5rem;
@@ -344,35 +327,30 @@ html.theme-light .artist-onboarding-skeleton {
   }
 
   &__title {
-    color: var(--onboarding-text);
-    font-size: 1rem;
+    margin: 0;
+    color: var(--dashboard-text-primary);
+    font-size: var(--dashboard-font-size);
     font-weight: 500;
     line-height: 1.35;
+
+    @include dashboard-isolate-heading;
   }
 
   &__description {
     flex: 1 1 auto;
     margin: 0;
-    color: var(--onboarding-muted);
-    font-size: 0.875rem;
+    color: var(--dashboard-text-secondary);
+    font-size: var(--dashboard-font-size);
     line-height: 1.6;
   }
 }
 
 html.theme-light .artist-onboarding {
-  --onboarding-accent: var(--honeydew-melon, #998238);
-  --onboarding-accent-rgb: var(--honeydew-melon-rgb, 153 130 56);
-  --onboarding-text: #1c1917;
-  --onboarding-muted: rgb(28 25 23 / 62%);
-  --onboarding-surface: rgb(0 0 0 / 3%);
-  --onboarding-surface-border: rgb(0 0 0 / 8%);
-  --onboarding-card-bg: rgb(0 0 0 / 3%);
+  --onboarding-canvas: var(--main-background-color);
+  --onboarding-canvas-rgb: var(--white-rgb);
   --onboarding-hero-image: url('/images/onboarding-banner-light.png');
 
-  background: var(--main-background-color);
-
   .artist-onboarding-hero__backdrop {
-    background-color: var(--main-background-color);
     background-position: 94% bottom;
     background-size: auto min(100%, 640px);
   }
@@ -381,20 +359,16 @@ html.theme-light .artist-onboarding {
     background:
       linear-gradient(
         90deg,
-        rgb(255 255 255 / 96%) 0%,
-        rgb(255 255 255 / 82%) 30%,
-        rgb(255 255 255 / 40%) 48%,
+        rgb(var(--white-rgb) / 96%) 0%,
+        rgb(var(--white-rgb) / 82%) 30%,
+        rgb(var(--white-rgb) / 40%) 48%,
         transparent 66%
       ),
       linear-gradient(
         180deg,
-        rgb(255 255 255 / 65%) 0%,
+        rgb(var(--white-rgb) / 65%) 0%,
         transparent 24%,
-        rgb(255 255 255 / 88%) 100%
+        rgb(var(--white-rgb) / 88%) 100%
       );
-  }
-
-  .artist-onboarding-hero__cta {
-    color: #ffffff;
   }
 }

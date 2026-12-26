@@ -224,6 +224,13 @@ body {
       flex-direction: column;
       min-block-size: min-content;
       overflow: visible;
+
+      /* Same canvas as ArtistOnboarding (--black), not default deep-coal — avoids seams in scrim + footer gap. */
+      background: var(--black, #000000);
+
+      .artist-onboarding {
+        flex: 1 0 auto;
+      }
     }
   }
 

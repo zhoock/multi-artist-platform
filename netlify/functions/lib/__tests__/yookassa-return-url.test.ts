@@ -103,6 +103,8 @@ describe('yookassa-return-url', () => {
     expect(fromSharedEnv).toBe('https://platform.example/pay/success?subscriptionPaymentId=sub-2');
 
     delete process.env.YOOKASSA_RETURN_URL;
+    process.env.NETLIFY_DEV = 'true';
+    process.env.URL = 'http://localhost:8888';
 
     const fromOrigin = resolveSubscriptionPaymentReturnUrl({ subscriptionPaymentId: 'sub-3' });
     expect(fromOrigin).toBe(
@@ -121,6 +123,7 @@ describe('yookassa-return-url', () => {
   });
 
   it('includes checkout status token params when provided', () => {
+    process.env.URL = 'https://multi-artist-platform.netlify.app';
     process.env.JWT_SECRET = 'test-yookassa-return-url-secret-with-enough-length';
     const checkoutStatusToken = createCheckoutStatusToken('ord-token-1');
 

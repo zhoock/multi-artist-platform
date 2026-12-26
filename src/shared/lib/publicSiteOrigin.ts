@@ -31,9 +31,44 @@ export function isLocalBackendOrigin(url: string): boolean {
   }
 }
 
+/** True for localhost / loopback on any port (e.g. dev webpack :8080 or Netlify Dev :8888). */
+export function isLocalPublicSiteOrigin(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname.toLowerCase();
+    return host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Whether server-side code is running in local Netlify/webpack dev (not production or deploy-preview).
+ * Mirrors `local-billing-runtime` without importing Netlify-only modules into shared code.
+ */
+export function isLocalPublicSiteRuntime(): boolean {
+  if (typeof process === 'undefined') return false;
+  if (process.env.CONTEXT === 'production') return false;
+  if (process.env.NODE_ENV === 'production' && process.env.NETLIFY_DEV !== 'true') {
+    return false;
+  }
+  if (process.env.NETLIFY_DEV === 'true') return true;
+  if (process.env.CONTEXT === 'dev') return true;
+  return false;
+}
+
+function isOriginCandidateAccepted(origin: string): boolean {
+  if (isLocalBackendOrigin(origin)) return false;
+  if (isLocalPublicSiteOrigin(origin) && !isLocalPublicSiteRuntime()) return false;
+  return true;
+}
+
 /**
  * Server / build-time origin (Netlify functions, sitemap generation).
- * Priority: PUBLIC_APP_URL → NETLIFY_SITE_URL → URL → DEPLOY_PRIME_URL → localhost:8080.
+ * Priority: PUBLIC_APP_URL → NETLIFY_SITE_URL → URL → DEPLOY_PRIME_URL → localhost:8080 (local dev only).
+ *
+ * Local `PUBLIC_APP_URL` values are ignored on deployed runtimes so an All-scoped
+ * `http://localhost:8080` override in Netlify cannot leak into production emails.
  */
 export function resolvePublicSiteOriginFromEnv(): string {
   const candidates = [
@@ -45,12 +80,18 @@ export function resolvePublicSiteOriginFromEnv(): string {
 
   for (const raw of candidates) {
     const origin = normalizeOrigin(raw);
-    if (!isLocalBackendOrigin(origin)) {
+    if (isOriginCandidateAccepted(origin)) {
       return origin;
     }
   }
 
-  return LOCAL_DEV_FRONTEND_ORIGIN;
+  if (isLocalPublicSiteRuntime()) {
+    return LOCAL_DEV_FRONTEND_ORIGIN;
+  }
+
+  throw new Error(
+    'Cannot resolve public site origin for deployed environment. Set PUBLIC_APP_URL (or NETLIFY_SITE_URL) to the public HTTPS origin; do not use localhost in Production scope.'
+  );
 }
 
 /**

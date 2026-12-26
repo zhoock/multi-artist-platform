@@ -8,7 +8,15 @@ import {
 } from '../publicSiteOrigin';
 
 describe('publicSiteOrigin', () => {
-  const envKeys = ['PUBLIC_APP_URL', 'NETLIFY_SITE_URL', 'URL', 'DEPLOY_PRIME_URL'] as const;
+  const envKeys = [
+    'PUBLIC_APP_URL',
+    'NETLIFY_SITE_URL',
+    'URL',
+    'DEPLOY_PRIME_URL',
+    'NETLIFY_DEV',
+    'CONTEXT',
+    'NODE_ENV',
+  ] as const;
   const originalEnv: Partial<Record<(typeof envKeys)[number], string | undefined>> = {};
 
   beforeEach(() => {
@@ -34,9 +42,28 @@ describe('publicSiteOrigin', () => {
     expect(resolvePublicSiteOriginFromEnv()).toBe('https://multi-artist-platform.netlify.app');
   });
 
-  it('resolvePublicSiteOriginFromEnv skips local Netlify backend URL', () => {
+  it('resolvePublicSiteOriginFromEnv skips local Netlify backend URL in local dev', () => {
+    process.env.NETLIFY_DEV = 'true';
     process.env.URL = 'http://localhost:8888';
     expect(resolvePublicSiteOriginFromEnv()).toBe(LOCAL_DEV_FRONTEND_ORIGIN);
+  });
+
+  it('resolvePublicSiteOriginFromEnv ignores localhost PUBLIC_APP_URL on production runtime', () => {
+    process.env.CONTEXT = 'production';
+    process.env.NODE_ENV = 'production';
+    process.env.PUBLIC_APP_URL = 'http://localhost:8080';
+    process.env.URL = 'https://multi-artist-platform.netlify.app';
+    expect(resolvePublicSiteOriginFromEnv()).toBe('https://multi-artist-platform.netlify.app');
+  });
+
+  it('resolvePublicSiteOriginFromEnv uses DEPLOY_PRIME_URL for deploy previews', () => {
+    process.env.CONTEXT = 'deploy-preview';
+    process.env.NODE_ENV = 'production';
+    process.env.PUBLIC_APP_URL = 'http://localhost:8080';
+    process.env.DEPLOY_PRIME_URL = 'https://deploy-preview-123--multi-artist-platform.netlify.app';
+    expect(resolvePublicSiteOriginFromEnv()).toBe(
+      'https://deploy-preview-123--multi-artist-platform.netlify.app'
+    );
   });
 
   it('buildPublicAppPath builds absolute URLs from env origin', () => {

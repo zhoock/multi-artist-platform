@@ -244,6 +244,8 @@ describe('token rotation on resend', () => {
 
 describe('verification email URL', () => {
   it('embeds the raw token unchanged', async () => {
+    process.env.NETLIFY_DEV = 'true';
+    process.env.URL = 'http://localhost:8888';
     seedUser({ id: 'u1', email: 'a@b.c' });
     const raw = await assignVerificationToken('u1');
     const url = buildEmailVerificationUrl(raw);

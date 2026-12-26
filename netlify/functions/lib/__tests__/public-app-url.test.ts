@@ -24,14 +24,27 @@ describe('public-app-url', () => {
   });
 
   it('maps local Netlify backend URL to frontend dev origin', () => {
+    process.env.NETLIFY_DEV = 'true';
     process.env.URL = 'http://localhost:8888';
     expect(getPublicAppOrigin()).toBe(LOCAL_DEV_FRONTEND_ORIGIN);
   });
 
-  it('prefers PUBLIC_APP_URL over local backend URL', () => {
+  it('prefers PUBLIC_APP_URL over local backend URL in local dev', () => {
+    process.env.NETLIFY_DEV = 'true';
     process.env.PUBLIC_APP_URL = 'http://localhost:8080';
     process.env.URL = 'http://localhost:8888';
     expect(getPublicAppOrigin()).toBe('http://localhost:8080');
+  });
+
+  it('ignores localhost PUBLIC_APP_URL on production runtime', () => {
+    process.env.CONTEXT = 'production';
+    process.env.NODE_ENV = 'production';
+    process.env.PUBLIC_APP_URL = 'http://localhost:8080';
+    process.env.URL = 'https://multi-artist-platform.netlify.app';
+    expect(getPublicAppOrigin()).toBe('https://multi-artist-platform.netlify.app');
+    expect(buildEmailVerificationUrl('abc123')).toBe(
+      'https://multi-artist-platform.netlify.app/api/auth/verify-email?token=abc123'
+    );
   });
 
   it('uses NETLIFY_SITE_URL when it is a public production URL', () => {
@@ -41,6 +54,7 @@ describe('public-app-url', () => {
   });
 
   it('builds verify-email links on the public app origin', () => {
+    process.env.NETLIFY_DEV = 'true';
     process.env.URL = 'http://localhost:8888';
     expect(buildEmailVerificationUrl('abc123')).toBe(
       'http://localhost:8080/api/auth/verify-email?token=abc123'
@@ -48,6 +62,7 @@ describe('public-app-url', () => {
   });
 
   it('builds post-verify redirect paths on the public app origin', () => {
+    process.env.NETLIFY_DEV = 'true';
     process.env.URL = 'http://localhost:8888';
     expect(buildPublicAppPath('/email-verified')).toBe('http://localhost:8080/email-verified');
     expect(buildPublicAppPath('email-verification-expired?reason=expired')).toBe(

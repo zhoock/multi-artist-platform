@@ -18,6 +18,8 @@ import { selectUiDictionaryFirst } from '@shared/model/uiDictionary';
 import type { DashboardTab } from '@shared/lib/accountType';
 import type { DashboardOpenIntent } from '@shared/lib/dashboardOpenIntent';
 import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
+import clsx from 'clsx';
+import '@shared/ui/dashboard/style.scss';
 import './ArtistOnboarding.scss';
 
 type SecondaryFeatureId = 'article' | 'earning' | 'mixer' | 'profile';
@@ -135,7 +137,15 @@ export function ArtistOnboarding() {
         <ul className="artist-onboarding-secondary__list">
           {preparationFeatures.map((feature) => (
             <li key={feature.id}>
-              <button type="button" className="artist-onboarding-feature" onClick={feature.onClick}>
+              <button
+                type="button"
+                className={clsx(
+                  'dashboard-card',
+                  'dashboard-card--interactive',
+                  'artist-onboarding-feature'
+                )}
+                onClick={feature.onClick}
+              >
                 <span className="artist-onboarding-feature__icon">
                   <FeatureIcon id={feature.id} />
                 </span>

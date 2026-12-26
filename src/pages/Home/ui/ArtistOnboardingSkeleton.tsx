@@ -1,3 +1,5 @@
+import clsx from 'clsx';
+import '@shared/ui/dashboard/style.scss';
 import '@shared/ui/skeleton/skeleton.scss';
 import './ArtistOnboarding.scss';
 
@@ -28,7 +30,13 @@ export function ArtistOnboardingSkeleton() {
         <ul className="artist-onboarding-secondary__list">
           {[0, 1, 2, 3].map((index) => (
             <li key={index}>
-              <div className="artist-onboarding-skeleton__feature">
+              <div
+                className={clsx(
+                  'dashboard-card',
+                  'artist-onboarding-feature',
+                  'artist-onboarding-skeleton__feature'
+                )}
+              >
                 <div className="skeleton artist-onboarding-skeleton__feature-icon" />
                 <div className="skeleton artist-onboarding-skeleton__feature-title" />
                 <div className="skeleton artist-onboarding-skeleton__feature-line" />

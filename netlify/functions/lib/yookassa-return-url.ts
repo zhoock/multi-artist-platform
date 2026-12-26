@@ -30,13 +30,13 @@ export function resolveYooKassaReturnUrl(options: ResolveYooKassaReturnUrlOption
   const { requestedUrl, envReturnUrl, refererOrigin, successPath, queryParams } = options;
 
   const path = successPath.startsWith('/') ? successPath : `/${successPath}`;
-  const platformFallback = buildPublicAppPath(path);
+  const platformFallback = () => buildPublicAppPath(path);
 
   const baseReturnUrl =
     requestedUrl?.trim() ||
     envReturnUrl?.trim() ||
     (refererOrigin ? `${refererOrigin.replace(/\/+$/, '')}${path}` : '') ||
-    platformFallback;
+    platformFallback();
 
   try {
     const urlObject = new URL(baseReturnUrl, refererOrigin || undefined);
@@ -45,7 +45,7 @@ export function resolveYooKassaReturnUrl(options: ResolveYooKassaReturnUrlOption
     }
     return alignReturnUrlToRefererOrigin(urlObject, refererOrigin).toString();
   } catch {
-    const fallbackUrl = new URL(platformFallback);
+    const fallbackUrl = new URL(platformFallback());
     for (const [key, value] of Object.entries(queryParams)) {
       fallbackUrl.searchParams.set(key, value);
     }

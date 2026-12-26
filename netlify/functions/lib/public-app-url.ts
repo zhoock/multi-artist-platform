@@ -11,6 +11,8 @@ export {
   getPublicAppOrigin,
   getPublicSiteOrigin,
   isLocalBackendOrigin,
+  isLocalPublicSiteOrigin,
+  isLocalPublicSiteRuntime,
   normalizeOrigin,
   resolvePublicSiteOriginFromEnv,
 } from '../../../src/shared/lib/publicSiteOrigin';
@@ -23,16 +25,32 @@ import {
 import { buildPublicAlbumPagePath } from '../../../src/shared/lib/seo/publicPagePaths';
 import {
   getPublicAppOrigin,
+  isLocalPublicSiteOrigin,
+  isLocalPublicSiteRuntime,
   normalizeOrigin,
   resolvePublicSiteOriginFromEnv,
 } from '../../../src/shared/lib/publicSiteOrigin';
 
+const DEPLOYED_LOCAL_ORIGIN_EMAIL_ERROR =
+  'Refusing to build transactional email links with a local origin on a deployed runtime. ' +
+  'Set PUBLIC_APP_URL to the public site origin in Netlify (Production / Deploy Preview scope) ' +
+  'and remove any All-context localhost override.';
+
+/** Origin for links inside outbound email (verification, password reset). */
+export function getPublicAppOriginForEmail(): string {
+  const origin = getPublicAppOrigin();
+  if (isLocalPublicSiteOrigin(origin) && !isLocalPublicSiteRuntime()) {
+    throw new Error(DEPLOYED_LOCAL_ORIGIN_EMAIL_ERROR);
+  }
+  return origin;
+}
+
 export function buildEmailVerificationUrl(token: string): string {
-  return `${getPublicAppOrigin()}/api/auth/verify-email?token=${encodeURIComponent(token)}`;
+  return `${getPublicAppOriginForEmail()}/api/auth/verify-email?token=${encodeURIComponent(token)}`;
 }
 
 export function buildPasswordResetUrl(token: string): string {
-  return `${getPublicAppOrigin()}/auth/reset-password?token=${encodeURIComponent(token)}`;
+  return `${getPublicAppOriginForEmail()}/auth/reset-password?token=${encodeURIComponent(token)}`;
 }
 
 function resolveAlbumRouteLang(albumLang: string): RouteLang {
