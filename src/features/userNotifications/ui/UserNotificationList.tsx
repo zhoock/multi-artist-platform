@@ -2,6 +2,7 @@ import clsx from 'clsx';
 import {
   CornerUpLeft as CornerUpLeftIcon,
   Heart as HeartIcon,
+  ArrowLeftRight as ArrowLeftRightIcon,
   Gift as GiftIcon,
   HeartHandshake as HeartHandshakeIcon,
   MessageCircle as MessageCircleIcon,
@@ -49,7 +50,9 @@ export function UserNotificationList({
         <ul className="user-notification-list">
           {items.map((n) => {
             const collectionGiftActor =
-              n.type === 'collection_gift_received' && Boolean(n.actorDisplayName?.trim());
+              (n.type === 'collection_gift_received' ||
+                n.type === 'collection_exchange_received') &&
+              Boolean(n.actorDisplayName?.trim());
             const collectionActor = isCollectionAddPublicActor(n);
             const staticListenerCollectionAdd = isListenerCollectionAddNotification(n);
             const albumPurchaseCoverUrl =
@@ -86,6 +89,8 @@ export function UserNotificationList({
                     />
                   ) : n.type === 'collection_gift_received' ? (
                     <GiftIcon size={18} strokeWidth={2} />
+                  ) : n.type === 'collection_exchange_received' ? (
+                    <ArrowLeftRightIcon size={18} strokeWidth={2} />
                   ) : n.type === 'collection_add' ? (
                     <HeartHandshakeIcon size={18} strokeWidth={2} />
                   ) : n.type === 'comment_like' ? (

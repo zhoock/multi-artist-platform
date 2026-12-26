@@ -40,7 +40,10 @@ export function useNotificationNavigation(lang: RouteLang) {
         return;
       }
 
-      if (notification.type === 'collection_gift_received') {
+      if (
+        notification.type === 'collection_gift_received' ||
+        notification.type === 'collection_exchange_received'
+      ) {
         options?.beforeNavigate?.();
         const dashboardLocation = {
           ...location,

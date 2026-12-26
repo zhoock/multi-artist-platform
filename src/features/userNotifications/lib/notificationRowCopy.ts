@@ -16,6 +16,8 @@ export type UserNotificationRowCopy = {
   albumPurchaseBody: string;
   collectionGiftReceivedTitle: string;
   collectionGiftReceivedBody: string;
+  collectionExchangeReceivedTitle: string;
+  collectionExchangeReceivedBody: string;
 };
 
 /** Maps `ui.header.notifications` dictionary slice to list row copy. */
@@ -33,6 +35,8 @@ export function headerNotificationsToRowCopy(
     newAlbumPurchaseBody?: string;
     newCollectionGiftReceivedTitle?: string;
     newCollectionGiftReceivedBody?: string;
+    newCollectionExchangeReceivedTitle?: string;
+    newCollectionExchangeReceivedBody?: string;
   } | null
 ): UserNotificationRowCopy {
   return {
@@ -51,6 +55,10 @@ export function headerNotificationsToRowCopy(
     collectionGiftReceivedTitle: copy?.newCollectionGiftReceivedTitle ?? 'Gift',
     collectionGiftReceivedBody:
       copy?.newCollectionGiftReceivedBody ?? '{{name}} gifted you the «{{artist}}» card',
+    collectionExchangeReceivedTitle: copy?.newCollectionExchangeReceivedTitle ?? 'Exchange',
+    collectionExchangeReceivedBody:
+      copy?.newCollectionExchangeReceivedBody ??
+      '{{name}} offered to exchange the «{{artist}}» card',
   };
 }
 
@@ -60,6 +68,9 @@ export function notificationRowTitle(
 ): string {
   if (notification.type === 'album_purchase') return copy.albumPurchaseTitle;
   if (notification.type === 'collection_gift_received') return copy.collectionGiftReceivedTitle;
+  if (notification.type === 'collection_exchange_received') {
+    return copy.collectionExchangeReceivedTitle;
+  }
   if (notification.type === 'collection_add') return copy.collectionAddTitle;
   if (notification.type === 'comment_like') return copy.likeTitle;
   if (notification.type === 'comment_reply') return copy.commentReplyTitle;
@@ -81,6 +92,12 @@ export function notificationRowBody(
     return formatCollectionGiftReceivedNotificationBody(
       notification,
       copy.collectionGiftReceivedBody
+    );
+  }
+  if (notification.type === 'collection_exchange_received') {
+    return formatCollectionGiftReceivedNotificationBody(
+      notification,
+      copy.collectionExchangeReceivedBody
     );
   }
   if (notification.type === 'album_purchase') {

@@ -26,6 +26,7 @@ import {
   activateArtistsInArchive,
   addArtistToArchive,
   ArchiveArtistAlreadyOwnedError,
+  ArchiveArtistInExchangeError,
   ArchiveArtistLockedError,
   ArchiveSlotsLimitError,
   ArchiveSubscriptionRequiredError,
@@ -345,30 +346,48 @@ describe('addArtistToArchive', () => {
 });
 
 describe('removeArtistFromArchive', () => {
-  test('allows removing inactive artist without subscription', async () => {
-    mockedQuery
-      .mockResolvedValueOnce(fakeQueryResult([archiveRow(false, null)]))
-      .mockResolvedValueOnce(fakeQueryResult([], 1));
+  beforeEach(() => {
+    mockedTx.mockImplementation(async (fn) => fn({ query: mockedQuery } as never));
+  });
 
+  function mockRemoveQueries(options: {
+    row?: Record<string, unknown> | null;
+    heldByExchange?: boolean;
+    deleted?: number;
+  }) {
+    mockedQuery.mockImplementation(async (text: string) => {
+      const sql = text.replace(/\s+/g, ' ').trim();
+      if (isRecipientArtistLockSql(sql)) return fakeQueryResult([]);
+      if (sql.startsWith('UPDATE collection_card_exchanges')) return fakeQueryResult([]);
+      if (sql.includes('FROM user_archive') && sql.includes('LIMIT 1')) {
+        return fakeQueryResult(options.row ? [options.row] : []);
+      }
+      if (sql.includes('FROM collection_card_exchanges')) {
+        return fakeQueryResult(options.heldByExchange ? [{ id: 'exchange-1' }] : []);
+      }
+      if (sql.startsWith('DELETE FROM user_archive')) {
+        return fakeQueryResult([], options.deleted ?? 1);
+      }
+      return fakeQueryResult([]);
+    });
+  }
+
+  test('allows removing inactive artist without subscription', async () => {
+    mockRemoveQueries({ row: archiveRow(false, null) });
     await expect(removeArtistFromArchive(USER_ID, ARTIST_A)).resolves.toBe(true);
   });
 
   test('allows removing active artist without subscription when lock expired', async () => {
     mockedGetSubscription.mockResolvedValue(activeSubscription());
     mockedHasPremiumAccess.mockReturnValue(false);
-    mockedQuery
-      .mockResolvedValueOnce(
-        fakeQueryResult([archiveRow(true, new Date('2026-01-01T00:00:00.000Z'))])
-      )
-      .mockResolvedValueOnce(fakeQueryResult([], 1));
-
+    mockRemoveQueries({ row: archiveRow(true, new Date('2026-01-01T00:00:00.000Z')) });
     await expect(removeArtistFromArchive(USER_ID, ARTIST_A)).resolves.toBe(true);
   });
 
   test('throws when active artist is locked', async () => {
     mockedGetSubscription.mockResolvedValue(activeSubscription());
     mockedHasPremiumAccess.mockReturnValue(true);
-    mockedQuery.mockResolvedValueOnce(fakeQueryResult([archiveRow(true, PERIOD_END)]));
+    mockRemoveQueries({ row: archiveRow(true, PERIOD_END) });
 
     await expect(removeArtistFromArchive(USER_ID, ARTIST_A)).rejects.toBeInstanceOf(
       ArchiveArtistLockedError
@@ -378,19 +397,23 @@ describe('removeArtistFromArchive', () => {
   test('allows remove when lock expired', async () => {
     mockedGetSubscription.mockResolvedValue(activeSubscription());
     mockedHasPremiumAccess.mockReturnValue(true);
-    mockedQuery
-      .mockResolvedValueOnce(
-        fakeQueryResult([archiveRow(true, new Date('2026-01-01T00:00:00.000Z'))])
-      )
-      .mockResolvedValueOnce(fakeQueryResult([], 1));
-
+    mockRemoveQueries({ row: archiveRow(true, new Date('2026-01-01T00:00:00.000Z')) });
     await expect(removeArtistFromArchive(USER_ID, ARTIST_A)).resolves.toBe(true);
   });
 
   test('returns false when artist not in archive', async () => {
-    mockedQuery.mockResolvedValueOnce(fakeQueryResult([]));
-
+    mockRemoveQueries({ row: null });
     await expect(removeArtistFromArchive(USER_ID, ARTIST_B)).resolves.toBe(false);
+  });
+
+  test('rejects remove when the card is held by a pending exchange', async () => {
+    mockRemoveQueries({
+      row: archiveRow(true, new Date('2026-01-01T00:00:00.000Z')),
+      heldByExchange: true,
+    });
+    await expect(removeArtistFromArchive(USER_ID, ARTIST_A)).rejects.toBeInstanceOf(
+      ArchiveArtistInExchangeError
+    );
   });
 });
 

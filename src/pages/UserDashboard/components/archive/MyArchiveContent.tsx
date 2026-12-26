@@ -49,7 +49,18 @@ import {
 import { CollectionArtistSlotPlaceholder } from './CollectionArtistSlotPlaceholder';
 import { CollectionEmptyState } from './CollectionEmptyState';
 import { CollectionGiftFlow, type CollectionGiftFlowCopy } from './CollectionGiftFlow';
+import { CollectionExchangeFlow, type CollectionExchangeFlowCopy } from './CollectionExchangeFlow';
+import { CollectionExchangesEntry } from './CollectionExchangesEntry';
+import {
+  CollectionExchangesPanel,
+  type CollectionExchangesPanelCopy,
+} from './CollectionExchangesPanel';
 import { CollectionSlotsIndicator } from './CollectionSlotsIndicator';
+import {
+  EMPTY_COLLECTION_EXCHANGES,
+  listCollectionExchanges,
+  type CollectionExchangesList,
+} from './lib/collectionCardExchanges';
 import './CollectionBillingSummary.scss';
 import './MyArchiveContent.scss';
 
@@ -108,6 +119,11 @@ export function MyArchiveContent({
   const [openMenuArtistId, setOpenMenuArtistId] = useState<string | null>(null);
   const [removeConfirmArtist, setRemoveConfirmArtist] = useState<MyArchiveArtist | null>(null);
   const [giftArtist, setGiftArtist] = useState<MyArchiveArtist | null>(null);
+  const [exchangeArtist, setExchangeArtist] = useState<MyArchiveArtist | null>(null);
+  const [exchangesOpen, setExchangesOpen] = useState(false);
+  const [exchanges, setExchanges] = useState<CollectionExchangesList>(EMPTY_COLLECTION_EXCHANGES);
+  const [exchangesLoading, setExchangesLoading] = useState(false);
+  const [exchangesError, setExchangesError] = useState(false);
   const skipNextArchiveReloadRef = useRef(false);
   const archiveEntitlementFingerprintRef = useRef<string | null>(null);
   const loadErrorTextRef = useRef<string | null>(null);
@@ -221,6 +237,27 @@ export function MyArchiveContent({
     if (!active) return;
     void loadArchive();
   }, [active, loadArchive]);
+
+  const loadExchanges = useCallback(async (options?: { silent?: boolean }) => {
+    if (!options?.silent) {
+      setExchangesLoading(true);
+      setExchangesError(false);
+    }
+    try {
+      const next = await listCollectionExchanges();
+      setExchanges(next);
+      setExchangesError(false);
+    } catch {
+      if (!options?.silent) setExchangesError(true);
+    } finally {
+      if (!options?.silent) setExchangesLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!active) return;
+    void loadExchanges({ silent: true });
+  }, [active, loadExchanges]);
 
   useEffect(() => {
     if (!onMountPinChange) return;
@@ -700,11 +737,15 @@ export function MyArchiveContent({
   const giftCopy = useMemo<CollectionGiftFlowCopy>(
     () => ({
       title: t?.giftTitle ?? (lang === 'en' ? 'Gift card' : 'Подарить карточку'),
-      searchSubtitle:
-        t?.giftSearchSubtitle ??
+      recipientTitle:
+        t?.giftRecipientTitle ??
+        (lang === 'en' ? 'Who should receive the gift?' : 'Кому подарить карточку?'),
+      recipientSubtitle:
+        t?.giftRecipientSubtitle ??
+        t?.exchangeRecipientSubtitle ??
         (lang === 'en'
-          ? 'Find the user you want to gift the “{artist}” card to.'
-          : 'Найдите пользователя, которому хотите подарить карточку «{artist}».'),
+          ? 'Choose a user with an active subscription.'
+          : 'Выберите пользователя с активной подпиской.'),
       searchPlaceholder:
         t?.giftSearchPlaceholder ??
         (lang === 'en' ? 'Search by name or nickname' : 'Поиск по имени или нику'),
@@ -715,13 +756,6 @@ export function MyArchiveContent({
           : 'Поиск получателя по имени или нику'),
       searchClearAria:
         t?.giftSearchClearAria ?? (lang === 'en' ? 'Clear search' : 'Очистить поиск'),
-      searchIdleTitle:
-        t?.giftSearchIdleTitle ?? (lang === 'en' ? 'Find a user' : 'Найдите пользователя'),
-      searchIdleDescription:
-        t?.giftSearchIdleDescription ??
-        (lang === 'en'
-          ? 'Enter a user name or nickname. Only users with an active subscription are shown.'
-          : 'Введите имя или ник пользователя. Показываются только пользователи с активной подпиской.'),
       searchNoResultsTitle:
         t?.giftSearchNoResultsTitle ??
         (lang === 'en' ? 'No users found' : 'Пользователи не найдены'),
@@ -775,6 +809,206 @@ export function MyArchiveContent({
         (lang === 'en'
           ? 'This user already has a card for this artist'
           : 'У этого пользователя уже есть карточка данного артиста'),
+    }),
+    [lang, t]
+  );
+
+  const exchangeFlowCopy = useMemo<CollectionExchangeFlowCopy>(
+    () => ({
+      title: t?.exchangeTitle ?? (lang === 'en' ? 'Exchange card' : 'Обмен карточкой'),
+      back: t?.giftBack ?? (lang === 'en' ? 'Back' : 'Назад'),
+      next: t?.exchangeNext ?? (lang === 'en' ? 'Next' : 'Далее'),
+      send: t?.exchangeSend ?? (lang === 'en' ? 'Send offer' : 'Отправить предложение'),
+      sending: t?.giftSending ?? (lang === 'en' ? 'Sending…' : 'Отправка…'),
+      backToCollection:
+        t?.giftBackToCollection ?? (lang === 'en' ? 'Back to collection' : 'Вернуться в коллекцию'),
+      offeredCaption:
+        t?.exchangeOfferedCaption ??
+        (lang === 'en' ? 'You are offering this card' : 'Вы предлагаете в обмен карточку'),
+      recipientTitle:
+        t?.exchangeRecipientTitle ??
+        (lang === 'en' ? 'Who should receive the offer?' : 'Кому предложить обмен?'),
+      recipientSubtitle:
+        t?.exchangeRecipientSubtitle ??
+        (lang === 'en'
+          ? 'Choose a user with an active subscription.'
+          : 'Выберите пользователя с активной подпиской.'),
+      searchPlaceholder:
+        t?.giftSearchPlaceholder ??
+        (lang === 'en' ? 'Search by name or nickname' : 'Поиск по имени или нику'),
+      searchAria:
+        t?.giftSearchAria ??
+        (lang === 'en'
+          ? 'Search recipient by name or nickname'
+          : 'Поиск получателя по имени или нику'),
+      searchClearAria:
+        t?.giftSearchClearAria ?? (lang === 'en' ? 'Clear search' : 'Очистить поиск'),
+      searchNoResultsTitle:
+        t?.giftSearchNoResultsTitle ??
+        (lang === 'en' ? 'No users found' : 'Пользователи не найдены'),
+      searchNoResultsDescription:
+        t?.giftSearchNoResultsDescription ??
+        (lang === 'en'
+          ? 'Try another name or nickname. Only users with an active subscription are shown.'
+          : 'Попробуйте другое имя или ник. Показываются только пользователи с активной подпиской.'),
+      searchErrorTitle:
+        t?.giftSearchErrorTitle ?? (lang === 'en' ? 'Search failed' : 'Не удалось выполнить поиск'),
+      searchErrorDescription:
+        t?.giftSearchErrorDescription ??
+        (lang === 'en'
+          ? 'Try again. Only users with an active subscription are shown.'
+          : 'Попробуйте ещё раз. Показываются только пользователи с активной подпиской.'),
+      searchLoadMore: t?.giftSearchLoadMore ?? (lang === 'en' ? 'Show more' : 'Показать ещё'),
+      recipientListAria:
+        t?.giftRecipientListAria ??
+        (lang === 'en' ? 'Recipient search results' : 'Результаты поиска получателя'),
+      premium: t?.exchangePremium ?? (lang === 'en' ? 'Premium' : 'Премиум'),
+      alreadyHasCard:
+        t?.giftRecipientHasCardLabel ??
+        (lang === 'en' ? 'Already has the card' : 'Карточка уже есть'),
+      alreadyHasCardTooltip:
+        t?.giftRecipientHasCardTooltip ??
+        (lang === 'en'
+          ? 'This user already has a card for this artist'
+          : 'У этого пользователя уже есть карточка данного артиста'),
+      pickCardTitle:
+        t?.exchangePickCardTitle ??
+        (lang === 'en' ? 'Choose a card for the exchange' : 'Выберите карточку для обмена'),
+      pickCardSubtitle:
+        t?.exchangePickCardSubtitle ??
+        (lang === 'en'
+          ? 'Choose one of {name}’s cards that you want to receive.'
+          : 'Выберите одну из карточек пользователя {name}, которую хотите получить.'),
+      youGive: t?.exchangeYouGive ?? (lang === 'en' ? 'You give' : 'Вы отдаёте'),
+      recipientLabel: t?.exchangeRecipientLabel ?? (lang === 'en' ? 'Recipient' : 'Получатель'),
+      cardsEmptyTitle:
+        t?.exchangeCardsEmptyTitle ??
+        (lang === 'en' ? 'No cards available' : 'Нет доступных карточек'),
+      cardsEmptyDescription:
+        t?.exchangeCardsEmptyDescription ??
+        (lang === 'en'
+          ? 'This user has no cards that can be exchanged.'
+          : 'У этого пользователя нет карточек, которые можно обменять.'),
+      cardsErrorTitle:
+        t?.exchangeCardsErrorTitle ??
+        (lang === 'en' ? 'Could not load cards' : 'Не удалось загрузить карточки'),
+      cardsErrorDescription:
+        t?.exchangeCardsErrorDescription ?? (lang === 'en' ? 'Try again.' : 'Попробуйте ещё раз.'),
+      confirmTitle:
+        t?.exchangeConfirmTitle ??
+        (lang === 'en' ? 'Confirm the exchange offer' : 'Подтвердите предложение обмена'),
+      confirmSubtitle:
+        t?.exchangeConfirmSubtitle ??
+        (lang === 'en'
+          ? 'Check the details and send the offer to {name}.'
+          : 'Проверьте детали и отправьте предложение пользователю {name}.'),
+      youReceive: t?.exchangeYouReceive ?? (lang === 'en' ? 'You receive' : 'Вы получаете'),
+      validForDays:
+        t?.exchangeValidForDays ??
+        (lang === 'en' ? 'Valid for {days} more {dayWord}' : 'Действует ещё {days} {dayWord}'),
+      validUntil: t?.exchangeValidUntil ?? (lang === 'en' ? 'until {date}' : 'до {date}'),
+      irreversible:
+        t?.exchangeIrreversible ??
+        (lang === 'en'
+          ? 'After acceptance the cards will be exchanged. This action cannot be undone.'
+          : 'После принятия карточки будут обменяны, действие необратимо.'),
+      sendError:
+        t?.exchangeSendError ??
+        (lang === 'en'
+          ? 'Could not send the offer. Try again.'
+          : 'Не удалось отправить предложение. Попробуйте ещё раз.'),
+      sendErrorSubscription:
+        t?.exchangeSendErrorSubscription ??
+        (lang === 'en'
+          ? 'Both participants must have an active subscription.'
+          : 'У обоих участников должна быть активная подписка.'),
+      sendErrorAlreadyOffered:
+        t?.exchangeSendErrorAlreadyOffered ??
+        (lang === 'en'
+          ? 'This card already has an active exchange offer.'
+          : 'На эту карточку уже есть активное предложение обмена.'),
+      sendErrorAlreadyHasCard:
+        t?.exchangeSendErrorAlreadyHasCard ??
+        (lang === 'en'
+          ? 'One of the participants already has this artist card.'
+          : 'У одного из участников уже есть карточка этого артиста.'),
+      sendErrorGift:
+        t?.exchangeSendErrorGift ??
+        (lang === 'en'
+          ? 'Gifted cards cannot be exchanged.'
+          : 'Подаренные карточки нельзя обменивать.'),
+      successTitle:
+        t?.exchangeSuccessTitle ?? (lang === 'en' ? 'Offer sent' : 'Предложение отправлено'),
+      successBody:
+        t?.exchangeSuccessBody ??
+        (lang === 'en'
+          ? 'You offered “{offered}” in exchange for “{requested}” to {name}.'
+          : 'Вы предложили карточку «{offered}» в обмен на «{requested}» пользователю {name}.'),
+    }),
+    [lang, t]
+  );
+
+  const exchangesPanelCopy = useMemo<CollectionExchangesPanelCopy>(
+    () => ({
+      title: t?.exchangesTitle ?? (lang === 'en' ? 'Exchanges' : 'Обмены'),
+      backToCollection:
+        t?.giftBackToCollection ?? (lang === 'en' ? 'Back to collection' : 'Вернуться в коллекцию'),
+      incoming: t?.exchangesIncoming ?? (lang === 'en' ? 'Incoming' : 'Входящие'),
+      outgoing: t?.exchangesOutgoing ?? (lang === 'en' ? 'Outgoing' : 'Исходящие'),
+      history: t?.exchangesHistory ?? (lang === 'en' ? 'Exchange history' : 'История обменов'),
+      offerTitle:
+        t?.exchangesOfferTitle ?? (lang === 'en' ? 'Exchange offer' : 'Предложение обмена'),
+      fromUser: t?.exchangesFromUser ?? (lang === 'en' ? 'From {name}' : 'От {name}'),
+      toUser: t?.exchangesToUser ?? (lang === 'en' ? 'To {name}' : 'Для {name}'),
+      accept: t?.exchangesAccept ?? (lang === 'en' ? 'Accept' : 'Принять'),
+      decline: t?.exchangesDecline ?? (lang === 'en' ? 'Decline' : 'Отклонить'),
+      view: t?.exchangesView ?? (lang === 'en' ? 'View' : 'Посмотреть'),
+      completed: t?.exchangesCompleted ?? (lang === 'en' ? 'Exchange completed' : 'Обмен завершён'),
+      declined: t?.exchangesDeclined ?? (lang === 'en' ? 'Declined' : 'Отклонено'),
+      expired: t?.exchangesExpired ?? (lang === 'en' ? 'Expired' : 'Истекло'),
+      pending:
+        t?.exchangesPending ?? (lang === 'en' ? 'Waiting for a response' : 'Ожидание ответа'),
+      validForDays:
+        t?.exchangeValidForDays ??
+        (lang === 'en' ? 'Valid for {days} more {dayWord}' : 'Действует ещё {days} {dayWord}'),
+      validUntil: t?.exchangeValidUntil ?? (lang === 'en' ? 'until {date}' : 'до {date}'),
+      emptyIncomingTitle:
+        t?.exchangesEmptyIncomingTitle ??
+        (lang === 'en' ? 'No incoming offers' : 'Нет входящих предложений'),
+      emptyIncomingDescription:
+        t?.exchangesEmptyIncomingDescription ??
+        (lang === 'en'
+          ? 'Incoming exchange offers will appear here.'
+          : 'Входящие предложения обмена появятся здесь.'),
+      emptyOutgoingTitle:
+        t?.exchangesEmptyOutgoingTitle ??
+        (lang === 'en' ? 'No outgoing offers' : 'Нет исходящих предложений'),
+      emptyOutgoingDescription:
+        t?.exchangesEmptyOutgoingDescription ??
+        (lang === 'en'
+          ? 'Offers you send will appear here until they are answered or expire.'
+          : 'Отправленные предложения появятся здесь, пока на них не ответят или не истечёт срок.'),
+      emptyHistoryTitle:
+        t?.exchangesEmptyHistoryTitle ??
+        (lang === 'en' ? 'No completed exchanges' : 'Нет завершённых обменов'),
+      emptyHistoryDescription:
+        t?.exchangesEmptyHistoryDescription ??
+        (lang === 'en'
+          ? 'Accepted, declined and expired offers will appear here.'
+          : 'Принятые, отклонённые и истёкшие предложения появятся здесь.'),
+      loadErrorTitle:
+        t?.exchangesLoadErrorTitle ??
+        (lang === 'en' ? 'Could not load exchanges' : 'Не удалось загрузить обмены'),
+      loadErrorDescription:
+        t?.exchangesLoadErrorDescription ?? (lang === 'en' ? 'Try again.' : 'Попробуйте ещё раз.'),
+      actionError:
+        t?.exchangesActionError ??
+        (lang === 'en'
+          ? 'Could not update the offer. Try again.'
+          : 'Не удалось обновить предложение. Попробуйте ещё раз.'),
+      expiredError:
+        t?.exchangesExpiredError ??
+        (lang === 'en' ? 'This offer has expired.' : 'Срок действия предложения истёк.'),
     }),
     [lang, t]
   );
@@ -842,7 +1076,79 @@ export function MyArchiveContent({
     return (
       <>
         <section className="collection__tab collection__tab--empty">
-          <CollectionEmptyState ui={ui} embedded />
+          <CollectionExchangesEntry
+            label={exchangesPanelCopy.title}
+            count={exchanges.incomingCount}
+            onOpen={() => {
+              setExchangesOpen(true);
+              void loadExchanges();
+            }}
+          />
+          {exchangesOpen ? (
+            <CollectionExchangesPanel
+              lang={lang}
+              copy={exchangesPanelCopy}
+              data={exchanges}
+              loading={exchangesLoading}
+              error={exchangesError}
+              onExit={() => setExchangesOpen(false)}
+              onChanged={() => {
+                void loadExchanges({ silent: true });
+                void loadArchive({ silent: true, traceSource: 'exchange-changed' });
+              }}
+            />
+          ) : (
+            <CollectionEmptyState ui={ui} embedded />
+          )}
+        </section>
+        {errorAlertModal}
+        {removeConfirmModal}
+      </>
+    );
+  }
+
+  if (exchangeArtist) {
+    return (
+      <>
+        <section className="collection__tab collection__tab--gift">
+          <div className="user-dashboard__section">
+            <div className="user-dashboard__albums-list">
+              <CollectionExchangeFlow
+                artist={exchangeArtist}
+                lang={lang}
+                copy={exchangeFlowCopy}
+                onExit={() => setExchangeArtist(null)}
+                onSent={() => void loadExchanges({ silent: true })}
+              />
+            </div>
+          </div>
+        </section>
+        {errorAlertModal}
+        {removeConfirmModal}
+      </>
+    );
+  }
+
+  if (exchangesOpen) {
+    return (
+      <>
+        <section className="collection__tab collection__tab--gift">
+          <div className="user-dashboard__section">
+            <div className="user-dashboard__albums-list">
+              <CollectionExchangesPanel
+                lang={lang}
+                copy={exchangesPanelCopy}
+                data={exchanges}
+                loading={exchangesLoading}
+                error={exchangesError}
+                onExit={() => setExchangesOpen(false)}
+                onChanged={() => {
+                  void loadExchanges({ silent: true });
+                  void loadArchive({ silent: true, traceSource: 'exchange-changed' });
+                }}
+              />
+            </div>
+          </div>
         </section>
         {errorAlertModal}
         {removeConfirmModal}
@@ -878,11 +1184,21 @@ export function MyArchiveContent({
           <div className="user-dashboard__albums-list">
             {expiredBanner}
             <div className="collection-billing collection__slots-wrap">
-              <CollectionSlotsIndicator
-                slotsUsed={slotsUsed}
-                slotsLimit={slotsLimit}
-                copy={slotsIndicatorCopy}
-              />
+              <div className="collection__summary-row">
+                <CollectionSlotsIndicator
+                  slotsUsed={slotsUsed}
+                  slotsLimit={slotsLimit}
+                  copy={slotsIndicatorCopy}
+                />
+                <CollectionExchangesEntry
+                  label={exchangesPanelCopy.title}
+                  count={exchanges.incomingCount}
+                  onOpen={() => {
+                    setExchangesOpen(true);
+                    void loadExchanges();
+                  }}
+                />
+              </div>
             </div>
 
             {data ? (
@@ -942,6 +1258,15 @@ export function MyArchiveContent({
                           if (entry.isGift) return;
                           setOpenMenuArtistId(null);
                           setGiftArtist(entry);
+                        }}
+                        onExchangeRequest={(entry) => {
+                          if (entry.isGift) return;
+                          setOpenMenuArtistId(null);
+                          if (exchanges.pendingOfferedArtistUserIds.includes(entry.artistUserId)) {
+                            showErrorAlert(exchangeFlowCopy.sendErrorAlreadyOffered);
+                            return;
+                          }
+                          setExchangeArtist(entry);
                         }}
                         onActivate={(entry) => void handleActivateArtist(entry)}
                         onTimeLockExpired={() =>

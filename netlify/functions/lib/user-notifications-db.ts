@@ -12,7 +12,8 @@ export type UserNotificationType =
   | 'comment_like'
   | 'collection_add'
   | 'album_purchase'
-  | 'collection_gift_received';
+  | 'collection_gift_received'
+  | 'collection_exchange_received';
 
 export const USER_NOTIFICATIONS_DROPDOWN_LIMIT = 10;
 export const USER_NOTIFICATIONS_PAGE_LIMIT = 25;
@@ -304,6 +305,54 @@ export async function insertCollectionGiftReceivedUserNotification(input: {
   );
 }
 
+/** Recipient alert when a listener offers a collection card exchange. */
+export async function insertCollectionExchangeReceivedUserNotification(input: {
+  exchangeId: string;
+  recipientUserId: string;
+  senderUserId: string;
+  artistUserId: string;
+}): Promise<void> {
+  const exchangeId = input.exchangeId?.trim();
+  const recipientUserId = input.recipientUserId?.trim();
+  const senderUserId = input.senderUserId?.trim();
+  const artistUserId = input.artistUserId?.trim();
+  if (!exchangeId || !recipientUserId || !senderUserId || !artistUserId) return;
+  if (recipientUserId === senderUserId) return;
+
+  const [sender, artist] = await Promise.all([
+    loadGiftNotificationUser(senderUserId),
+    loadGiftNotificationUser(artistUserId),
+  ]);
+  if (!sender || !artist) return;
+
+  const senderDisplayName = displayNameForGiftNotification(sender);
+  const senderAvatarPath = sender.profile_avatar_path?.trim() || '';
+  const artistSlug = artist.public_slug?.trim() || '';
+  const artistDisplayName = displayNameForGiftNotification(artist);
+
+  await query(
+    `INSERT INTO user_notifications (
+       recipient_user_id, type, comment_id, album_id, artist_slug, album_title,
+       actor_user_id, album_cover_path, collection_exchange_id
+     )
+     SELECT $1::uuid, 'collection_exchange_received', NULL, $2, $3, $4, $5::uuid, $6, $7::uuid
+     WHERE NOT EXISTS (
+       SELECT 1 FROM user_notifications
+       WHERE type = 'collection_exchange_received' AND collection_exchange_id = $7::uuid
+     )`,
+    [
+      recipientUserId,
+      senderAvatarPath,
+      artistSlug,
+      artistDisplayName,
+      senderUserId,
+      senderDisplayName,
+      exchangeId,
+    ],
+    0
+  );
+}
+
 export async function insertCommentUserNotification(input: {
   ctx: AlbumCommentContext;
   commentId: string;
@@ -350,6 +399,7 @@ export interface UserNotificationRow {
   purchase_order_id?: string | null;
   album_cover_path?: string | null;
   collection_gift_id?: string | null;
+  collection_exchange_id?: string | null;
   recipient_user_id?: string | null;
   is_read: boolean;
   created_at: Date;
@@ -395,7 +445,7 @@ export function mapUserNotificationRow(r: UserNotificationRow) {
     };
   }
 
-  if (r.type === 'collection_gift_received') {
+  if (r.type === 'collection_gift_received' || r.type === 'collection_exchange_received') {
     return {
       id: r.id,
       type: r.type,

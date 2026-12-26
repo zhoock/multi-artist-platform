@@ -217,9 +217,11 @@ describe('MyArchiveContent gift flow', () => {
     renderMyArchive();
     await openGiftSearch();
 
-    expect(screen.queryByText('Beatles')).toBeNull();
+    expect(screen.getByText('Beatles')).toBeTruthy();
     expect(screen.getByPlaceholderText('Search by name or nickname')).toBeTruthy();
-    expect(screen.getByText('Find a user')).toBeTruthy();
+    expect(screen.getByText('Who should receive the gift?')).toBeTruthy();
+    expect(screen.getByText('Choose a user with an active subscription.')).toBeTruthy();
+    expect(screen.queryByText('Find a user')).toBeNull();
     expect(screen.queryByRole('radio')).toBeNull();
     expect(screen.getByRole('button', { name: 'Send gift' })).toBeDisabled();
   });

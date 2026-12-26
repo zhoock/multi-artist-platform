@@ -42,6 +42,11 @@ function lockKeys(userId: string, artistUserId: string): [number, number] {
   return [RECIPIENT_ARTIST_COLLECTION_LOCK_NAMESPACE, hash];
 }
 
+export type RecipientArtistLockPair = {
+  userId: string;
+  artistUserId: string;
+};
+
 /** Call inside an open transaction (released on COMMIT/ROLLBACK). */
 export async function acquireRecipientArtistCollectionXactLock(
   client: PoolClient,
@@ -57,5 +62,26 @@ export async function acquireRecipientArtistCollectionXactLock(
       throw new RecipientArtistCollectionLockBusyError();
     }
     throw error;
+  }
+}
+
+/** Acquire several collection locks in a stable order to avoid deadlocks. */
+export async function acquireRecipientArtistCollectionXactLocks(
+  client: PoolClient,
+  pairs: RecipientArtistLockPair[]
+): Promise<void> {
+  const unique = new Map<string, RecipientArtistLockPair>();
+  for (const pair of pairs) {
+    const userId = pair.userId.trim();
+    const artistUserId = pair.artistUserId.trim();
+    if (!userId || !artistUserId) continue;
+    unique.set(`${userId}:${artistUserId}`, { userId, artistUserId });
+  }
+  const ordered = [...unique.values()].sort((left, right) => {
+    const byUser = left.userId.localeCompare(right.userId);
+    return byUser !== 0 ? byUser : left.artistUserId.localeCompare(right.artistUserId);
+  });
+  for (const pair of ordered) {
+    await acquireRecipientArtistCollectionXactLock(client, pair.userId, pair.artistUserId);
   }
 }

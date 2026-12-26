@@ -12,7 +12,9 @@ jest.mock('../archive', () => ({
   removeArtistFromArchive: jest.fn(),
   getMyArchiveForUser: jest.fn(),
   ArchiveArtistLockedError: class ArchiveArtistLockedError extends Error {},
+  ArchiveArtistInExchangeError: class ArchiveArtistInExchangeError extends Error {},
   ArchiveSubscriptionRequiredError: class ArchiveSubscriptionRequiredError extends Error {},
+  RecipientArtistCollectionLockBusyError: class RecipientArtistCollectionLockBusyError extends Error {},
 }));
 
 jest.mock('../collection-card-gifts', () => ({

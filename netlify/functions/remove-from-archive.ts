@@ -5,9 +5,11 @@
 
 import type { Handler, HandlerEvent } from '@netlify/functions';
 import {
+  ArchiveArtistInExchangeError,
   ArchiveArtistLockedError,
   ArchiveSubscriptionRequiredError,
   getMyArchiveForUser,
+  RecipientArtistCollectionLockBusyError,
   removeArtistFromArchive,
 } from './lib/archive';
 import { deleteCollectionCardGift } from './lib/collection-card-gifts';
@@ -74,6 +76,15 @@ export const handler: Handler = async (event: HandlerEvent) => {
           lockedUntil: error.lockedUntil.toISOString(),
         }),
       });
+    }
+    if (error instanceof ArchiveArtistInExchangeError) {
+      return createErrorResponse(409, error.message, undefined, {
+        code: error.code,
+        details: JSON.stringify({ artistUserId: error.artistUserId }),
+      });
+    }
+    if (error instanceof RecipientArtistCollectionLockBusyError) {
+      return createErrorResponse(error.statusCode, error.message, undefined, { code: error.code });
     }
     if (error instanceof ArchiveSubscriptionRequiredError) {
       return createErrorResponse(403, error.message, undefined, { code: error.code });

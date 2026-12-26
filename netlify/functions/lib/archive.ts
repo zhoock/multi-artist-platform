@@ -11,7 +11,14 @@ import {
   listRecipientGiftArchiveArtists,
   userHasCollectionCardGift,
 } from './collection-card-gifts';
-import { acquireRecipientArtistCollectionXactLock } from './recipient-artist-collection-lock';
+import {
+  expirePendingCollectionCardExchanges,
+  isArchiveCardHeldByPendingExchange,
+} from './collection-card-exchange-holds';
+import {
+  acquireRecipientArtistCollectionXactLock,
+  RecipientArtistCollectionLockBusyError,
+} from './recipient-artist-collection-lock';
 import { hasPremiumAccess } from './subscription-access';
 import { SUBSCRIPTION_SLOTS_LIMIT_FALLBACK } from './subscription-billing';
 import { findOpenRenewalPayment } from './subscription-billing';
@@ -100,6 +107,17 @@ export class ArchiveArtistLockedError extends Error {
     this.name = 'ArchiveArtistLockedError';
   }
 }
+
+export class ArchiveArtistInExchangeError extends Error {
+  readonly code = 'ARCHIVE_ARTIST_IN_EXCHANGE';
+
+  constructor(public readonly artistUserId: string) {
+    super('Artist card is reserved by an active exchange offer');
+    this.name = 'ArchiveArtistInExchangeError';
+  }
+}
+
+export { RecipientArtistCollectionLockBusyError };
 
 export function isArchiveArtistLocked(
   lockedUntil: Date | null | undefined,
@@ -476,27 +494,36 @@ export async function removeArtistFromArchive(
   userId: string,
   artistUserId: string
 ): Promise<boolean> {
-  const existing = await getArchiveRow(userId, artistUserId);
-  if (!existing) {
-    return false;
-  }
+  return withTransaction(async (client) => {
+    await acquireRecipientArtistCollectionXactLock(client, userId, artistUserId);
+    await expirePendingCollectionCardExchanges(client);
 
-  if (existing.is_active !== false) {
-    if (isArchiveArtistLocked(existing.locked_until ?? null)) {
-      const lockedUntil =
-        existing.locked_until instanceof Date
-          ? existing.locked_until
-          : new Date(existing.locked_until!);
-      throw new ArchiveArtistLockedError(artistUserId, lockedUntil);
+    const existing = await getArchiveRowWithClient(client, userId, artistUserId);
+    if (!existing) {
+      return false;
     }
-  }
 
-  const r = await query(
-    `DELETE FROM user_archive
-     WHERE user_id = $1::uuid AND artist_user_id = $2::uuid`,
-    [userId, artistUserId]
-  );
-  return (r.rowCount ?? 0) > 0;
+    if (existing.is_active !== false) {
+      if (isArchiveArtistLocked(existing.locked_until ?? null)) {
+        const lockedUntil =
+          existing.locked_until instanceof Date
+            ? existing.locked_until
+            : new Date(existing.locked_until!);
+        throw new ArchiveArtistLockedError(artistUserId, lockedUntil);
+      }
+    }
+
+    if (await isArchiveCardHeldByPendingExchange(client, userId, artistUserId)) {
+      throw new ArchiveArtistInExchangeError(artistUserId);
+    }
+
+    const r = await client.query(
+      `DELETE FROM user_archive
+       WHERE user_id = $1::uuid AND artist_user_id = $2::uuid`,
+      [userId, artistUserId]
+    );
+    return (r.rowCount ?? 0) > 0;
+  });
 }
 
 export async function getArchiveStatusForArtist(

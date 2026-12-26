@@ -8,7 +8,11 @@ import type { PoolClient, QueryResult } from 'pg';
 import { isMissingRelationError, query, withTransaction } from './db';
 import { insertCollectionGiftReceivedUserNotification } from './user-notifications-db';
 import {
-  acquireRecipientArtistCollectionXactLock,
+  expirePendingCollectionCardExchanges,
+  isArchiveCardHeldByPendingExchange,
+} from './collection-card-exchange-holds';
+import {
+  acquireRecipientArtistCollectionXactLocks,
   RecipientArtistCollectionLockBusyError,
 } from './recipient-artist-collection-lock';
 import { hasPremiumAccess } from './subscription-access';
@@ -504,7 +508,11 @@ export async function sendCollectionCardGift(params: {
         return toSendResult(existingByKey, true);
       }
 
-      await acquireRecipientArtistCollectionXactLock(client, recipientUserId, artistUserId);
+      await acquireRecipientArtistCollectionXactLocks(client, [
+        { userId: senderUserId, artistUserId },
+        { userId: recipientUserId, artistUserId },
+      ]);
+      await expirePendingCollectionCardExchanges(client);
 
       const existingGift = await findGiftByRecipientArtist(client, recipientUserId, artistUserId);
       if (existingGift) {
@@ -550,6 +558,14 @@ export async function sendCollectionCardGift(params: {
           'Artist card is not in the sender collection',
           'GIFT_ARTIST_NOT_IN_COLLECTION',
           403
+        );
+      }
+
+      if (await isArchiveCardHeldByPendingExchange(client, senderUserId, artistUserId)) {
+        throw new CollectionGiftError(
+          'This card is reserved by an active exchange offer',
+          'GIFT_CARD_IN_EXCHANGE',
+          409
         );
       }
 

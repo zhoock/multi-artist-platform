@@ -27,6 +27,7 @@ export function resolveE2eDatabaseUrl(): string {
 export async function truncateSubscriptionE2eTables(): Promise<void> {
   resolveE2eDatabaseUrl();
   await query('TRUNCATE subscription_payments RESTART IDENTITY CASCADE');
+  await query('TRUNCATE collection_card_exchanges RESTART IDENTITY CASCADE');
   await query('TRUNCATE collection_card_gifts RESTART IDENTITY CASCADE');
   await query('TRUNCATE user_archive RESTART IDENTITY CASCADE');
   await query('TRUNCATE subscriptions RESTART IDENTITY CASCADE');

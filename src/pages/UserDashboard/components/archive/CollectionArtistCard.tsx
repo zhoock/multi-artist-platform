@@ -109,6 +109,7 @@ export type CollectionArtistCardProps = {
   onToggleSelect?: () => void;
   onRemoveRequest: (artist: MyArchiveArtist) => void;
   onGiftRequest?: (artist: MyArchiveArtist) => void;
+  onExchangeRequest?: (artist: MyArchiveArtist) => void;
   onActivate?: (artist: MyArchiveArtist) => void;
   onTimeLockExpired?: () => void;
   activateDisabled: boolean;
@@ -134,6 +135,7 @@ export function CollectionArtistCard({
   onToggleSelect,
   onRemoveRequest,
   onGiftRequest,
+  onExchangeRequest,
   onActivate,
   onTimeLockExpired,
   activateDisabled,
@@ -413,6 +415,7 @@ export function CollectionArtistCard({
           onClick={() => {
             if (premiumPerksDisabled) return;
             closeMenu();
+            onExchangeRequest?.(artist);
           }}
         >
           <span className="user-dashboard__track-access-menu-item-icon" aria-hidden>

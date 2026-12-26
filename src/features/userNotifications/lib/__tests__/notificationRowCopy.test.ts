@@ -18,6 +18,8 @@ const copy: UserNotificationRowCopy = {
   albumPurchaseBody: 'Your album “{{title}}” was purchased',
   collectionGiftReceivedTitle: 'Gift',
   collectionGiftReceivedBody: '{{name}} gifted you the «{{artist}}» card',
+  collectionExchangeReceivedTitle: 'Exchange',
+  collectionExchangeReceivedBody: '{{name}} offered to exchange the «{{artist}}» card',
 };
 
 const base: UserNotificationItem = {

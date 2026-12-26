@@ -3,7 +3,6 @@ import clsx from 'clsx';
 import {
   ArrowLeft,
   Gift,
-  Info,
   Search as SearchIcon,
   Users as UsersIcon,
   X as XIcon,
@@ -13,7 +12,11 @@ import type { MyArchiveArtist } from '@shared/api/archive';
 import { useAuthSessionUser } from '@shared/lib/hooks/useAuthSessionUser';
 import { DashboardButton, DashboardEmptyState, DashboardLoadingState } from '@shared/ui/dashboard';
 import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
-import { useDashboardHoverTooltip } from '@pages/UserDashboard/lib/useDashboardHoverTooltip';
+
+import {
+  GiftRecipientAlreadyHasCardStatus,
+  GiftRecipientAvatar,
+} from './CollectionRecipientSearch';
 
 import {
   COLLECTION_GIFT_RECIPIENT_SEARCH_PAGE_SIZE,
@@ -31,12 +34,11 @@ const GIFT_EMPTY_ICON_SIZE = 72;
 
 export type CollectionGiftFlowCopy = {
   title: string;
-  searchSubtitle: string;
+  recipientTitle: string;
+  recipientSubtitle: string;
   searchPlaceholder: string;
   searchAria: string;
   searchClearAria?: string;
-  searchIdleTitle: string;
-  searchIdleDescription: string;
   searchNoResultsTitle: string;
   searchNoResultsDescription: string;
   searchErrorTitle: string;
@@ -65,21 +67,6 @@ type Props = {
   copy: CollectionGiftFlowCopy;
   onExit: () => void;
 };
-
-function recipientInitial(name: string): string {
-  const trimmed = name.trim();
-  return trimmed ? trimmed.slice(0, 1).toUpperCase() : '?';
-}
-
-function GiftRecipientAvatar({ name, avatarUrl }: { name: string; avatarUrl: string | null }) {
-  const src = avatarUrl?.trim() || null;
-
-  return (
-    <span className="collection__gift-avatar" aria-hidden>
-      {src ? <img src={src} alt="" /> : <span>{recipientInitial(name)}</span>}
-    </span>
-  );
-}
 
 function createIdempotencyKey(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -110,41 +97,6 @@ function resolveSendErrorMessage(error: unknown, copy: CollectionGiftFlowCopy): 
   return copy.sendError;
 }
 
-function GiftRecipientAlreadyHasCardStatus({ label, tooltip }: { label: string; tooltip: string }) {
-  const hint = useDashboardHoverTooltip<HTMLSpanElement>({
-    tooltipClassName: 'collection__lock-tooltip collection__lock-tooltip--portal',
-  });
-
-  return (
-    <span className="collection__gift-result-status">
-      <span className="collection__gift-result-status-pill">{label}</span>
-      <span
-        ref={hint.triggerRef}
-        className={clsx(
-          'collection__gift-result-status-info',
-          hint.tooltipOpen && 'collection__gift-result-status-info--open'
-        )}
-        onMouseEnter={hint.showTooltip}
-        onMouseLeave={hint.scheduleHideTooltip}
-      >
-        <button
-          type="button"
-          className="collection__gift-result-status-info-btn"
-          aria-label={tooltip}
-          aria-describedby={hint.tooltipId}
-          onFocus={hint.showTooltip}
-          onBlur={hint.scheduleHideTooltip}
-          onClick={hint.togglePinnedTooltip}
-          onMouseDown={(event) => event.stopPropagation()}
-        >
-          <Info {...dashboardActionIconProps({ size: 14 })} />
-        </button>
-        {hint.renderTooltipPortal(<p className="collection__lock-tooltip-primary">{tooltip}</p>)}
-      </span>
-    </span>
-  );
-}
-
 export function CollectionGiftFlow({ artist, lang, copy, onExit }: Props) {
   const currentUserId = useAuthSessionUser()?.id ?? null;
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -160,7 +112,6 @@ export function CollectionGiftFlow({ artist, lang, copy, onExit }: Props) {
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
 
-  const searchSubtitle = copy.searchSubtitle.replace('{artist}', artist.name);
   const searchClearLabel =
     copy.searchClearAria ?? (lang === 'en' ? 'Clear search' : 'Очистить поиск');
   const hasSearchQuery = query.trim().length > 0;
@@ -313,7 +264,7 @@ export function CollectionGiftFlow({ artist, lang, copy, onExit }: Props) {
   }
 
   return (
-    <div className="collection__gift">
+    <div className="collection__gift collection__exchange">
       <header className="collection__gift-header">
         <DashboardButton
           variant="icon"
@@ -324,9 +275,20 @@ export function CollectionGiftFlow({ artist, lang, copy, onExit }: Props) {
         </DashboardButton>
         <div className="collection__gift-heading">
           <h3 className="collection__gift-title">{copy.title}</h3>
-          <p className="collection__gift-subtitle">{searchSubtitle}</p>
         </div>
       </header>
+
+      <div className="collection__exchange-offer-preview">
+        <span className="collection__exchange-offer-cover">
+          {artist.cover ? <img src={artist.cover} alt="" /> : null}
+        </span>
+        <span className="collection__exchange-offer-name">{artist.name}</span>
+      </div>
+
+      <div className="collection__gift-heading">
+        <h4 className="collection__exchange-section-title">{copy.recipientTitle}</h4>
+        <p className="collection__gift-subtitle">{copy.recipientSubtitle}</p>
+      </div>
 
       <div className="collection__gift-search" role="search">
         <SearchIcon
@@ -359,17 +321,6 @@ export function CollectionGiftFlow({ artist, lang, copy, onExit }: Props) {
       </div>
 
       <div className="collection__gift-body">
-        {searchPhase === 'idle' ? (
-          <DashboardEmptyState
-            variant="tab"
-            className="collection__gift-empty"
-            icon={<UsersIcon {...dashboardActionIconProps({ size: GIFT_EMPTY_ICON_SIZE })} />}
-            title={copy.searchIdleTitle}
-            description={copy.searchIdleDescription}
-            descriptionMultiline
-          />
-        ) : null}
-
         {searchPhase === 'loading' ? (
           <DashboardLoadingState className="collection__gift-loading" />
         ) : null}

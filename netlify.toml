@@ -404,6 +404,41 @@
   status = 200
   force = true
 
+# Search collection exchange recipients
+[[redirects]]
+  from = "/api/search-exchange-recipients*"
+  to = "/.netlify/functions/search-exchange-recipients"
+  status = 200
+  force = true
+
+# Recipient cards available for a collection exchange
+[[redirects]]
+  from = "/api/collection-exchange-recipient-cards*"
+  to = "/.netlify/functions/collection-exchange-recipient-cards"
+  status = 200
+  force = true
+
+# List collection card exchanges
+[[redirects]]
+  from = "/api/collection-exchanges*"
+  to = "/.netlify/functions/collection-exchanges"
+  status = 200
+  force = true
+
+# Send collection card exchange offer
+[[redirects]]
+  from = "/api/send-collection-exchange*"
+  to = "/.netlify/functions/send-collection-exchange"
+  status = 200
+  force = true
+
+# Accept or decline a collection card exchange
+[[redirects]]
+  from = "/api/respond-collection-exchange*"
+  to = "/.netlify/functions/respond-collection-exchange"
+  status = 200
+  force = true
+
 # Saved mixes: list
 [[redirects]]
   from = "/api/my-saved-mixes*"
