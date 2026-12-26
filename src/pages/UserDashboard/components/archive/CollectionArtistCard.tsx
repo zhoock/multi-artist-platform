@@ -6,8 +6,8 @@ import {
   Gift,
   Lock as LockIcon,
   MoreHorizontal,
-  Plus as PlusIcon,
   Square,
+  UserRoundPlus,
   Trash2,
 } from 'lucide-react';
 
@@ -85,8 +85,7 @@ type MenuCopy = {
   exchange: string;
   remove: string;
   moreActions: string;
-  activate: string;
-  activateDisabledSuffix: string;
+  menuActivate: string;
   giftBadge: string;
 };
 
@@ -115,6 +114,7 @@ export type CollectionArtistCardProps = {
   onActivate?: (artist: MyArchiveArtist) => void;
   onTimeLockExpired?: () => void;
   activateDisabled: boolean;
+  activateDisabledTooltip?: string | null;
   menuOpen: boolean;
   onMenuOpenChange: (open: boolean) => void;
 };
@@ -142,6 +142,7 @@ export function CollectionArtistCard({
   onActivate,
   onTimeLockExpired,
   activateDisabled,
+  activateDisabledTooltip = null,
   menuOpen,
   onMenuOpenChange,
 }: CollectionArtistCardProps) {
@@ -242,15 +243,13 @@ export function CollectionArtistCard({
     now: lockNow,
     actionBusy,
   });
-  const showInactiveActivate = !artist.isActive && !isSelectMode;
+  const showActivateMenuItem = !artist.isActive && !isBulkSelectTarget;
   const showCornerLock = timeLocked && !isBulkSelectTarget;
-
-  const activateAria =
-    activateDisabled && menuCopy.activateDisabledSuffix
-      ? `${menuCopy.activate}. ${menuCopy.activateDisabledSuffix}`
-      : menuCopy.activate;
+  const activateTooltipText =
+    activateDisabled && activateDisabledTooltip?.trim() ? activateDisabledTooltip.trim() : null;
 
   const lockTooltip = useCollectionActionTooltip();
+  const activateMenuTooltip = useCollectionActionTooltip();
 
   const lockTooltipContent = useMemo((): ReactNode => {
     if (!timeLocked) return null;
@@ -347,20 +346,6 @@ export function CollectionArtistCard({
                 </button>
               )
             ) : null}
-            {showInactiveActivate ? (
-              <button
-                type="button"
-                className="universe3d-card__surface-icon-btn collection__artist-card-toolbar-reveal"
-                disabled={activateDisabled}
-                aria-label={activateAria}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  onActivate?.(artist);
-                }}
-              >
-                <PlusIcon {...dashboardActionIconProps()} />
-              </button>
-            ) : null}
             <button
               ref={triggerRef}
               type="button"
@@ -383,6 +368,76 @@ export function CollectionArtistCard({
         portalMount={portalMount}
         menuStyle={menuStyle}
       >
+        {showActivateMenuItem ? (
+          activateTooltipText ? (
+            <span
+              ref={activateMenuTooltip.triggerRef}
+              className={clsx(
+                'collection__artist-card-menu-tooltip-wrap',
+                activateMenuTooltip.tooltipOpen && 'collection__artist-card-menu-tooltip-wrap--open'
+              )}
+              onMouseEnter={activateMenuTooltip.showTooltip}
+              onMouseLeave={activateMenuTooltip.scheduleHideTooltip}
+            >
+              <button
+                type="button"
+                role="menuitem"
+                className={clsx(
+                  'user-dashboard__track-access-menu-item',
+                  activateDisabled && 'user-dashboard__track-access-menu-item--disabled'
+                )}
+                disabled={activateDisabled}
+                aria-disabled={activateDisabled}
+                aria-describedby={activateMenuTooltip.tooltipId}
+                tabIndex={activateDisabled ? -1 : undefined}
+                onFocus={activateMenuTooltip.showTooltip}
+                onBlur={activateMenuTooltip.scheduleHideTooltip}
+                onClick={(event) => {
+                  if (activateDisabled) {
+                    activateMenuTooltip.togglePinnedTooltip(event);
+                    return;
+                  }
+                  closeMenu();
+                  onActivate?.(artist);
+                }}
+              >
+                <span className="user-dashboard__track-access-menu-item-icon" aria-hidden>
+                  <UserRoundPlus {...dashboardActionIconProps()} />
+                </span>
+                <span className="user-dashboard__track-access-menu-item-title">
+                  {menuCopy.menuActivate}
+                </span>
+              </button>
+              {activateMenuTooltip.renderTooltipPortal(
+                <p className="collection__lock-tooltip-primary">{activateTooltipText}</p>
+              )}
+            </span>
+          ) : (
+            <button
+              type="button"
+              role="menuitem"
+              className={clsx(
+                'user-dashboard__track-access-menu-item',
+                activateDisabled && 'user-dashboard__track-access-menu-item--disabled'
+              )}
+              disabled={activateDisabled}
+              aria-disabled={activateDisabled}
+              tabIndex={activateDisabled ? -1 : undefined}
+              onClick={() => {
+                if (activateDisabled) return;
+                closeMenu();
+                onActivate?.(artist);
+              }}
+            >
+              <span className="user-dashboard__track-access-menu-item-icon" aria-hidden>
+                <UserRoundPlus {...dashboardActionIconProps()} />
+              </span>
+              <span className="user-dashboard__track-access-menu-item-title">
+                {menuCopy.menuActivate}
+              </span>
+            </button>
+          )
+        ) : null}
         <button
           type="button"
           role="menuitem"
@@ -432,7 +487,7 @@ export function CollectionArtistCard({
           role="menuitem"
           className={clsx(
             'user-dashboard__track-access-menu-item',
-            'collection__artist-card-menu-item--destructive',
+            'user-dashboard__track-access-menu-item--destructive',
             removeDisabled && 'user-dashboard__track-access-menu-item--disabled'
           )}
           disabled={removeDisabled}

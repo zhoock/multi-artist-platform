@@ -292,19 +292,7 @@ dialog {
           cursor: pointer;
         }
 
-        &--selected .universe3d-card {
-          box-shadow: 0 0 0 1px rgb(var(--dark-greenish-yellow-rgb) / 55%);
-        }
-
         @media (hover: hover) and (pointer: fine) {
-          &:hover .universe3d-card--in-flow {
-            transform: scale(1.02);
-          }
-
-          &--selectable:hover .universe3d-card--in-flow {
-            transform: none;
-          }
-
           &:hover .collection__artist-card-toolbar-reveal,
           &:focus-within .collection__artist-card-toolbar-reveal {
             opacity: 1;
@@ -314,23 +302,10 @@ dialog {
 
         .universe3d-card.universe3d-card--in-flow {
           width: 100%;
-          transition: transform 0.2s ease;
-
-          .universe3d-card__media-image {
-            transition: transform 0.45s ease;
-
-            @media (prefers-reduced-motion: reduce) {
-              transition: none;
-            }
-          }
         }
 
         .collection__artist-card--selected {
           border-color: rgb(var(--dark-greenish-yellow-rgb) / 45%);
-        }
-
-        .universe3d-card:hover .universe3d-card__media-image {
-          transform: none;
         }
       }
 
@@ -363,6 +338,7 @@ dialog {
         gap: var(--ms-02);
         align-items: center;
         pointer-events: none;
+        transform: translateZ(0);
       }
 
       &__artist-card-toolbar-reveal {
@@ -401,18 +377,9 @@ dialog {
         pointer-events: none;
       }
 
-      &__artist-card-menu-item--destructive {
-        color: var(--error-color);
-
-        &:disabled {
-          opacity: var(--dashboard-btn-disabled-opacity, 0.45);
-          cursor: not-allowed;
-          pointer-events: none;
-
-          &:hover {
-            background: transparent;
-          }
-        }
+      &__artist-card-menu-tooltip-wrap {
+        display: block;
+        inline-size: 100%;
       }
 
       &__artist-slot {
@@ -481,7 +448,9 @@ dialog {
       &__lock-action {
         position: relative;
         display: inline-flex;
+        align-items: center;
         justify-self: end;
+        flex-shrink: 0;
         pointer-events: auto;
       }
 

@@ -326,6 +326,12 @@ dialog {
         @include dashboard-helper-text(var(--soft-red));
       }
 
+      &__usage-hint {
+        margin: 0;
+
+        @include dashboard-helper-text;
+      }
+
       &__usage-progress {
         --collection-slots-progress: 0%;
 

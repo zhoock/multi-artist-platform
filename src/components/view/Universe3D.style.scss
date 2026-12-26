@@ -314,6 +314,7 @@
   svg {
     display: block;
     flex-shrink: 0;
+    pointer-events: none;
   }
 }
 
@@ -425,6 +426,7 @@
   width: 100%;
   min-height: 0;
   cursor: default;
+  box-shadow: none;
 
   *,
   *::before,
@@ -465,9 +467,32 @@
     cursor: pointer;
   }
 
+  .universe3d-card__surface-icon-btn {
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease,
+      opacity 150ms ease;
+
+    &:active {
+      scale: 1;
+      opacity: 0.88;
+    }
+  }
+
+  // Collection / dashboard cards — no cover zoom on hover (universe stage keeps tablet zoom).
   @include breakpoint(tablet) {
     width: 100%;
     aspect-ratio: 16 / 10;
     min-block-size: calc(10 * var(--ms-0));
+
+    .universe3d-card__media-image {
+      transition: none;
+      transform: none;
+    }
+
+    &:hover .universe3d-card__media-image {
+      transform: none;
+    }
   }
 }

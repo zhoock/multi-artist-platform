@@ -4,7 +4,7 @@
 
 import React from 'react';
 import { describe, test, expect, jest, beforeEach } from '@jest/globals';
-import { screen, waitFor, fireEvent } from '@testing-library/react';
+import { screen, waitFor, fireEvent, within } from '@testing-library/react';
 
 import { renderWithProviders } from '@shared/lib/test-utils';
 import { ToastProvider } from '@shared/lib/toast/ToastProvider';
@@ -49,7 +49,25 @@ jest.mock('@shared/lib/auth', () => ({
 }));
 
 function openFirstArtistActionsMenu() {
-  fireEvent.click(screen.getAllByRole('button', { name: 'Artist actions' })[0]!);
+  fireEvent.click(
+    screen.getAllByRole('button', { name: /Artist actions|Действия с карточкой/i })[0]!
+  );
+}
+
+function openArtistActionsMenu(artistName: string) {
+  const wrap = screen.getByText(artistName).closest('.collection__artist-card-wrap');
+  if (!wrap) {
+    throw new Error(`Artist card not found: ${artistName}`);
+  }
+  fireEvent.click(
+    within(wrap as HTMLElement).getByRole('button', {
+      name: /Artist actions|Действия с карточкой/i,
+    })
+  );
+}
+
+function activateArtistFromOpenMenu() {
+  fireEvent.click(screen.getByRole('menuitem', { name: /Activate artist|Активировать артиста/i }));
 }
 
 function requestRemoveFromOpenMenu() {
@@ -234,7 +252,12 @@ describe('MyArchiveContent collection', () => {
       expect(screen.getByText('2 inactive artists')).toBeTruthy();
     });
 
-    expect(screen.queryByText(/Previously supported artists are now inactive/i)).toBeNull();
+    expect(
+      screen.getByText(
+        /After your plan changed, artists were deactivated\. Choose which artists you want to activate again\./i
+      )
+    ).toBeTruthy();
+    expect(document.querySelector('.collection-billing__usage-hint')).toBeTruthy();
   });
 
   test('shows empty collection without billing plan cards', async () => {
@@ -383,9 +406,11 @@ describe('MyArchiveContent collection', () => {
       expect(screen.getByText('Inactive Artist')).toBeTruthy();
     });
 
-    expect(screen.getByRole('button', { name: 'Activate' })).toBeTruthy();
-    openFirstArtistActionsMenu();
-    expect(screen.getByRole('menuitem', { name: 'Remove' })).toBeTruthy();
+    openArtistActionsMenu('Inactive Artist');
+    expect(
+      screen.getByRole('menuitem', { name: /Activate artist|Активировать артиста/i })
+    ).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: /^Remove$/i })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Done' })).toBeNull();
   });
 
@@ -415,10 +440,11 @@ describe('MyArchiveContent collection', () => {
     renderMyArchive(<MyArchiveContent active />);
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Activate' })).toBeTruthy();
+      expect(screen.getByText('Inactive Artist')).toBeTruthy();
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Activate' }));
+    openArtistActionsMenu('Inactive Artist');
+    activateArtistFromOpenMenu();
 
     await waitFor(() => {
       expect(activateArchiveArtistsApiMock).toHaveBeenCalledWith(['a1']);
@@ -450,7 +476,10 @@ describe('MyArchiveContent collection', () => {
       expect(screen.getByText('Inactive Artist')).toBeTruthy();
     });
 
-    expect(screen.getByRole('button', { name: /^Activate\b/i })).toBeDisabled();
+    openArtistActionsMenu('Inactive Artist');
+    expect(
+      screen.getByRole('menuitem', { name: /Activate artist|Активировать артиста/i })
+    ).toBeDisabled();
   });
 
   test('shows enabled remove button for inactive artist without extra status copy', async () => {
@@ -1002,7 +1031,7 @@ describe('MyArchiveContent collection', () => {
 
     await waitFor(() => {
       expect(screen.getByRole('tooltip')).toHaveTextContent(
-        'Renew your subscription to activate artists'
+        'Renew your subscription to activate this artist'
       );
     });
   });

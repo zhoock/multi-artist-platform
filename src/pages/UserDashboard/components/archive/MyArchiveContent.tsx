@@ -335,11 +335,18 @@ export function MyArchiveContent({
       overageHint:
         t?.collectionOverageHint ??
         'Your collection has more artists than your current plan allows. Remove extra artists or choose a plan with more slots',
+      inactiveAfterPlanChangeHint:
+        t?.collectionInactiveAfterPlanChangeHint ??
+        (lang === 'en'
+          ? 'After your plan changed, artists were deactivated. Choose which artists you want to activate again.'
+          : 'После смены тарифа артисты были деактивированы. Выберите артистов, которых хотите снова активировать.'),
     }),
     [
+      lang,
       t?.activeSlotsLabel,
       t?.billingCollectionUsageCount,
       t?.billingCollectionUsageSection,
+      t?.collectionInactiveAfterPlanChangeHint,
       t?.collectionOverageHint,
     ]
   );
@@ -731,7 +738,10 @@ export function MyArchiveContent({
   const activateLimitTemplate = t?.activateLimitError ?? 'You can activate up to {count} artists.';
   const selectHintTemplate = t?.selectActivateHint ?? 'You can select up to {count} artists';
   const activateRequiresSubscriptionTooltip =
-    t?.activateRequiresSubscriptionTooltip ?? 'Renew your subscription to activate artists';
+    t?.activateRequiresSubscriptionTooltip ??
+    (lang === 'en'
+      ? 'Renew your subscription to activate this artist'
+      : 'Возобновите подписку, чтобы активировать артиста');
   const inactiveArtistsLabel = t?.inactiveArtistsCount ?? '{count} inactive artists';
   const clearCollectionLabel = t?.clearCollection ?? 'Clear collection';
   const removeConfirmTitle = t?.removeConfirmTitle ?? 'Remove from collection?';
@@ -748,6 +758,17 @@ export function MyArchiveContent({
       ? 'Add artist — find artists on the home page'
       : 'Добавить артиста — найти артистов на главной');
 
+  const activateCardDisabledTooltip = useMemo(() => {
+    if (hasPremiumAccess && slotsRemaining > 0) return null;
+    if (!hasPremiumAccess) return activateRequiresSubscriptionTooltip;
+    return activateLimitTemplate.replace('{count}', String(slotsRemaining));
+  }, [
+    activateLimitTemplate,
+    activateRequiresSubscriptionTooltip,
+    hasPremiumAccess,
+    slotsRemaining,
+  ]);
+
   const cardMenuCopy = useMemo(
     () => ({
       gift: t?.cardMenuGift ?? (lang === 'en' ? 'Gift card' : 'Подарить карточку'),
@@ -755,16 +776,14 @@ export function MyArchiveContent({
       remove: t?.cardMenuRemove ?? removeConfirmAction,
       moreActions:
         t?.cardMoreActions ?? (lang === 'en' ? 'Artist actions' : 'Действия с карточкой'),
-      activate: activateArtistLabel,
-      activateDisabledSuffix: activateLimitTemplate.replace('{count}', String(slotsRemaining)),
+      menuActivate:
+        t?.cardMenuActivate ?? (lang === 'en' ? 'Activate artist' : 'Активировать артиста'),
       giftBadge: t?.cardGiftBadge ?? (lang === 'en' ? 'Gift' : 'Подарок'),
     }),
     [
-      activateArtistLabel,
-      activateLimitTemplate,
       lang,
       removeConfirmAction,
-      slotsRemaining,
+      t?.cardMenuActivate,
       t?.cardMenuExchange,
       t?.cardMenuGift,
       t?.cardGiftBadge,
@@ -1228,6 +1247,7 @@ export function MyArchiveContent({
                   slotsUsed={slotsUsed}
                   slotsLimit={slotsLimit}
                   isOverPlanLimit={isOverPlanLimit}
+                  showInactiveAfterPlanChangeHint={collectionSelectMode === 'inactive'}
                   copy={slotsIndicatorCopy}
                 />
                 <CollectionExchangesEntry
@@ -1327,6 +1347,7 @@ export function MyArchiveContent({
                           })
                         }
                         activateDisabled={activateRowDisabled}
+                        activateDisabledTooltip={activateCardDisabledTooltip}
                         menuOpen={openMenuArtistId === artist.artistUserId}
                         onMenuOpenChange={(open) =>
                           setOpenMenuArtistId(open ? artist.artistUserId : null)

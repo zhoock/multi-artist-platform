@@ -1254,6 +1254,7 @@ export interface IInterface {
       artistLockedError: string;
       removeRequiresSubscriptionError: string;
       collectionOverageHint: string;
+      collectionInactiveAfterPlanChangeHint?: string;
       activeSlotsLabel: string;
       managePlanLink: string;
       subscriptionActiveLabel?: string;
@@ -1275,6 +1276,7 @@ export interface IInterface {
       inactiveArtistsCount: string;
       clearCollection: string;
       cardMenuGift?: string;
+      cardMenuActivate?: string;
       cardGiftBadge?: string;
       giftTitle?: string;
       giftRecipientTitle?: string;
