@@ -24,6 +24,9 @@ describe('DashboardButton', () => {
     );
 
     expect(container.querySelector('.dashboard-button--loading')).toBeTruthy();
+    expect(container.querySelector('.dashboard-button__spinner')).toBeTruthy();
+    expect(container.querySelector('.dashboard-button__label--loading')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Save' })).toBeTruthy();
   });
 
   it('renders outline variant with loading state', () => {

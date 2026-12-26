@@ -266,22 +266,13 @@ export function CollectionBillingSummary({
 
   const showPaymentMethodCard = billing.hasSavedPaymentMethod;
   const paymentMethodTitle = billing.paymentMethodTitle?.trim() || '—';
-  const cancelledAutoRenewResumeAllowed =
-    autoRenewActionsEnabled && billing.autoRenewResumeAllowed !== false;
-
   return (
     <div className={clsx('collection-billing', `collection-billing--${screen.toLowerCase()}`)}>
       {screen === 'CANCELLED' ? (
         <BillingAlertBanner
           title={copy.billingCancelledBannerTitle}
           body={copy.billingCancelledBannerBody}
-          ctaLabel={
-            autoRenewActionsEnabled
-              ? cancelledAutoRenewResumeAllowed
-                ? copy.billingCancelledBannerCta
-                : copy.billingExpiredBannerCta
-              : undefined
-          }
+          ctaLabel={autoRenewActionsEnabled ? copy.billingCancelledBannerCta : undefined}
           loading={bannerActionLoading}
           onAction={autoRenewActionsEnabled ? onBannerAction : undefined}
         />

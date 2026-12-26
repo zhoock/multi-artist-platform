@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Calendar, CreditCard, RefreshCw } from 'lucide-react';
+import { Calendar, CreditCard } from 'lucide-react';
 
 import { useLang } from '@app/providers/lang';
 import { useAppSelector } from '@shared/lib/hooks/useAppSelector';
@@ -17,7 +17,6 @@ import {
   BillingModalInfoText,
   BillingModalIntro,
   BillingModalLinkButton,
-  BillingModalNote,
   BillingModalShell,
 } from './BillingModalShell';
 
@@ -66,9 +65,6 @@ export function EnableAutoRenewConfirmModal({
         t?.billingRebindPaymentEmptyBody ??
         'Добавьте банковскую карту, чтобы возобновить автопродление.',
       changePayment: t?.billingEnableAutoRenewChangePayment ?? 'Изменить способ оплаты',
-      cancelNote:
-        t?.billingEnableAutoRenewCancelNote ??
-        'Вы можете отменить автопродление в любой момент. Доступ сохранится до конца оплаченного периода.',
       confirm: t?.billingEnableAutoRenewConfirm ?? 'Возобновить автопродление',
       cancel: ui?.buttons?.cancel ?? (lang === 'en' ? 'Cancel' : 'Отмена'),
       close: ui?.buttons?.articleLockedDialogClose ?? (lang === 'en' ? 'Close' : 'Закрыть'),
@@ -89,7 +85,6 @@ export function EnableAutoRenewConfirmModal({
     <BillingModalShell
       isOpen={isOpen}
       titleId="billing-enable-autorenew-title"
-      headerIcon={RefreshCw}
       title={copy.title}
       closeLabel={copy.close}
       loading={loading}
@@ -132,8 +127,6 @@ export function EnableAutoRenewConfirmModal({
           </>
         )}
       </BillingModalInfoCard>
-
-      <BillingModalNote>{copy.cancelNote}</BillingModalNote>
     </BillingModalShell>
   );
 }

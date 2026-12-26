@@ -38,6 +38,7 @@ export function DashboardButton<T extends ElementType = 'button'>({
     <Component
       {...rest}
       {...buttonProps}
+      aria-busy={loading || undefined}
       className={clsx(
         'dashboard-button',
         `dashboard-button--${variant}`,
@@ -47,8 +48,16 @@ export function DashboardButton<T extends ElementType = 'button'>({
         className
       )}
     >
-      {loading ? <DashboardSaveSpinner /> : null}
-      {children}
+      {loading ? (
+        <span className="dashboard-button__spinner" aria-hidden>
+          <DashboardSaveSpinner />
+        </span>
+      ) : null}
+      <span
+        className={clsx('dashboard-button__label', loading && 'dashboard-button__label--loading')}
+      >
+        {children}
+      </span>
     </Component>
   );
 }

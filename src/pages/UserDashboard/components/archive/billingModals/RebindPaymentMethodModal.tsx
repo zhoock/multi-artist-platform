@@ -54,7 +54,6 @@ export function RebindPaymentMethodModal({
     <BillingModalShell
       isOpen={isOpen}
       titleId="billing-rebind-payment-title"
-      headerIcon={CreditCard}
       title={copy.title}
       closeLabel={copy.close}
       loading={loading}

@@ -235,10 +235,6 @@ export function useSubscriptionTabController({
     if (renewLoading || autoRenewPatchLoading) return;
 
     if (billingScreen === 'CANCELLED') {
-      if (billingSnapshot.autoRenewResumeAllowed === false) {
-        openSupportModal();
-        return;
-      }
       setAutoRenewModal('enable');
       return;
     }
@@ -270,7 +266,6 @@ export function useSubscriptionTabController({
   }, [
     autoRenewPatchLoading,
     billingScreen,
-    billingSnapshot.autoRenewResumeAllowed,
     openSupportModal,
     planSlug,
     renewLoading,
@@ -282,10 +277,6 @@ export function useSubscriptionTabController({
     if (renewLoading || autoRenewPatchLoading) return;
 
     if (billingScreen === 'CANCELLED') {
-      if (billingSnapshot.autoRenewResumeAllowed === false) {
-        openSupportModal();
-        return;
-      }
       setAutoRenewModal('enable');
       return;
     }
@@ -317,7 +308,6 @@ export function useSubscriptionTabController({
   }, [
     autoRenewPatchLoading,
     billingScreen,
-    billingSnapshot.autoRenewResumeAllowed,
     openSupportModal,
     planSlug,
     renewLoading,

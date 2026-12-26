@@ -141,22 +141,38 @@
       opacity: 0.6;
       cursor: not-allowed;
     }
-
-    &.dashboard-button--loading {
-      @include dashboard-modal-inline-loading;
-    }
   }
 
   &--outline {
     @include dashboard-btn-secondary($margin: 0);
 
-    &.dashboard-button--loading {
-      @include dashboard-modal-inline-loading;
-    }
-
     &.dashboard-button--destructive {
       @include dashboard-btn-destructive-appearance;
     }
+  }
+
+  &--primary.dashboard-button--loading,
+  &--outline.dashboard-button--loading {
+    position: relative;
+
+    .dashboard-button__label--loading {
+      opacity: 0;
+    }
+
+    .dashboard-button__spinner {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      inset: 0;
+    }
+  }
+
+  &__label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
   &--icon {

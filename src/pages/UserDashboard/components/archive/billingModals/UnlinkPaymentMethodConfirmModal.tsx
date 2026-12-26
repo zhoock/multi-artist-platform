@@ -68,7 +68,6 @@ export function UnlinkPaymentMethodConfirmModal({
     <BillingModalShell
       isOpen={isOpen}
       titleId="billing-unlink-payment-title"
-      headerIcon={CreditCard}
       title={copy.title}
       closeLabel={copy.close}
       loading={loading}

@@ -354,19 +354,22 @@ describe('SubscriptionContent billing auto-renew modals', () => {
     ).toBeNull();
   });
 
-  test('cancelled banner offers choose plan when auto-renew resume is blocked', async () => {
+  test('cancelled banner still offers resume when auto-renew patch is origin-blocked', async () => {
     getMyArchiveMock.mockResolvedValue(cancelledArchivePayload({ autoRenewResumeAllowed: false }));
 
     renderSubscription(<SubscriptionContent active />);
 
     await waitFor(() => {
-      expect(screen.getByText(/Support cancelled|Поддержка отменена/i)).toBeTruthy();
+      expect(
+        screen.getByRole('button', { name: /Resume support|Возобновить поддержку/i })
+      ).toBeTruthy();
     });
 
-    expect(screen.getByRole('button', { name: /Choose plan|Выбрать тариф/i })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Resume support|Возобновить поддержку/i }));
+
     expect(
-      screen.queryByRole('button', { name: /Resume support|Возобновить поддержку/i })
-    ).toBeNull();
+      screen.getByRole('heading', { name: /Resume auto-renew\?|Возобновить автопродление\?/i })
+    ).toBeTruthy();
   });
 
   test('maps DEV_SUBSCRIPTION_RESUME_BLOCKED patch error to dedicated copy', async () => {
