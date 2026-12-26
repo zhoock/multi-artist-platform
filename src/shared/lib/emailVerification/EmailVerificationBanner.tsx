@@ -94,13 +94,10 @@ export function EmailVerificationBanner() {
 
           <div className="email-verification-banner__copy">
             <p className="email-verification-banner__title">{copy.bannerText}</p>
-            <BannerSubtitle template={copy.bannerSubtitle} email={user.email} />
-            {success ? (
-              <p className="email-verification-banner__success">
-                <span className="email-verification-banner__success-dot" aria-hidden="true" />
-                {copy.verificationSentTitle}. {copy.verificationSentBody}
-              </p>
-            ) : null}
+            <BannerSubtitle
+              template={success ? copy.bannerResentSubtitle : copy.bannerSubtitle}
+              email={user.email}
+            />
             {error ? (
               <p className="email-verification-banner__error" role="alert">
                 {error}

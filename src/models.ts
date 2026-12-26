@@ -696,6 +696,7 @@ export interface IInterface {
       continueLater: string;
       bannerText: string;
       bannerSubtitle: string;
+      bannerResentSubtitle: string;
       successTitle: string;
       successBody: string;
       continue: string;
