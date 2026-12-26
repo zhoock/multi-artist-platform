@@ -468,11 +468,16 @@
   }
 
   .universe3d-card__surface-icon-btn {
+    cursor: pointer;
     transition:
       color 150ms ease,
       background-color 150ms ease,
       border-color 150ms ease,
       opacity 150ms ease;
+
+    &[disabled] {
+      cursor: not-allowed;
+    }
 
     &:active {
       scale: 1;

@@ -1095,7 +1095,6 @@ export function MyArchiveContent({
         t?.giftBackToCollection ?? (lang === 'en' ? 'Back to collection' : 'Вернуться в коллекцию'),
       incoming: t?.exchangesIncoming ?? (lang === 'en' ? 'Incoming' : 'Входящие'),
       outgoing: t?.exchangesOutgoing ?? (lang === 'en' ? 'Outgoing' : 'Исходящие'),
-      history: t?.exchangesHistory ?? (lang === 'en' ? 'Exchange history' : 'История обменов'),
       offerTitle:
         t?.exchangesOfferTitle ?? (lang === 'en' ? 'Exchange offer' : 'Предложение обмена'),
       fromUser: t?.exchangesFromUser ?? (lang === 'en' ? 'From {name}' : 'От {name}'),
@@ -1128,14 +1127,6 @@ export function MyArchiveContent({
         (lang === 'en'
           ? 'Offers you send will appear here until they are answered or expire.'
           : 'Отправленные предложения появятся здесь, пока на них не ответят или не истечёт срок.'),
-      emptyHistoryTitle:
-        t?.exchangesEmptyHistoryTitle ??
-        (lang === 'en' ? 'No completed exchanges' : 'Нет завершённых обменов'),
-      emptyHistoryDescription:
-        t?.exchangesEmptyHistoryDescription ??
-        (lang === 'en'
-          ? 'Accepted, declined and expired offers will appear here.'
-          : 'Принятые, отклонённые и истёкшие предложения появятся здесь.'),
       loadErrorTitle:
         t?.exchangesLoadErrorTitle ??
         (lang === 'en' ? 'Could not load exchanges' : 'Не удалось загрузить обмены'),
@@ -1170,12 +1161,8 @@ export function MyArchiveContent({
 
   const isCollectionEmpty = (data?.artists.length ?? 0) === 0;
   const showFullTabEmptyState = Boolean(data && !loading && !loadError && isCollectionEmpty);
-  const hasExchangeActivity =
-    exchanges.incomingCount > 0 ||
-    exchanges.incoming.length > 0 ||
-    exchanges.outgoing.length > 0 ||
-    exchanges.history.length > 0;
-  const showExchangesEntry = !isCollectionEmpty || hasExchangeActivity;
+  const hasPendingExchanges = exchanges.incoming.length > 0 || exchanges.outgoing.length > 0;
+  const showExchangesEntry = !isCollectionEmpty || hasPendingExchanges;
   const shouldBlockShell = !hasLoadedOnce || loading || (!data && !loadError);
 
   const errorAlertModal = alertModal ? (

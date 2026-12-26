@@ -353,6 +353,23 @@ describe('MyArchiveContent exchange flow', () => {
     expect(screen.queryByRole('button', { name: /Exchanges/ })).toBeNull();
   });
 
+  test('hides the exchanges entry on an empty collection when only past offers exist', async () => {
+    getMyArchiveMock.mockResolvedValue({
+      ...archivePayload(),
+      slotsUsed: 0,
+      artists: [],
+    });
+    listCollectionExchangesMock.mockResolvedValue({
+      ...emptyExchanges(),
+      history: [offer({ status: 'accepted', direction: 'incoming' })],
+    });
+    renderMyArchive();
+    await waitFor(() => {
+      expect(screen.getByText(/Your collection is empty|Ваша коллекция пуста/i)).toBeTruthy();
+    });
+    expect(screen.queryByRole('button', { name: /Exchanges/ })).toBeNull();
+  });
+
   test('keeps the exchanges entry on an empty collection when an offer is waiting', async () => {
     getMyArchiveMock.mockResolvedValue({
       ...archivePayload(),
@@ -371,7 +388,7 @@ describe('MyArchiveContent exchange flow', () => {
     expect(screen.getByText('1')).toBeTruthy();
   });
 
-  test('shows empty incoming, outgoing and history states', async () => {
+  test('shows empty incoming and outgoing states', async () => {
     renderMyArchive();
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /Exchanges/ })).toBeTruthy();
@@ -380,7 +397,6 @@ describe('MyArchiveContent exchange flow', () => {
     await waitFor(() => {
       expect(screen.getByText('No incoming offers')).toBeTruthy();
     });
-    expect(screen.getByText('No completed exchanges')).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: /Outgoing/ }));
     expect(screen.getByText('No outgoing offers')).toBeTruthy();
   });

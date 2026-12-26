@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import clsx from 'clsx';
-import { ArrowLeft, ArrowLeftRight, Calendar, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, ArrowLeftRight, Calendar } from 'lucide-react';
 
 import { DashboardButton, DashboardEmptyState, DashboardLoadingState } from '@shared/ui/dashboard';
 import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
@@ -20,7 +20,6 @@ export type CollectionExchangesPanelCopy = {
   backToCollection: string;
   incoming: string;
   outgoing: string;
-  history: string;
   offerTitle: string;
   fromUser: string;
   toUser: string;
@@ -37,8 +36,6 @@ export type CollectionExchangesPanelCopy = {
   emptyIncomingDescription: string;
   emptyOutgoingTitle: string;
   emptyOutgoingDescription: string;
-  emptyHistoryTitle: string;
-  emptyHistoryDescription: string;
   loadErrorTitle: string;
   loadErrorDescription: string;
   actionError: string;
@@ -314,51 +311,6 @@ export function CollectionExchangesPanel({
                   onAccept={() => respond(offer, 'accept')}
                   onDecline={() => respond(offer, 'decline')}
                 />
-              ))}
-            </div>
-          )}
-
-          <h4 className="collection__exchange-section-title">{copy.history}</h4>
-          {(data?.history.length ?? 0) === 0 ? (
-            <DashboardEmptyState
-              variant="card"
-              className="collection__gift-empty"
-              title={copy.emptyHistoryTitle}
-              description={copy.emptyHistoryDescription}
-              descriptionMultiline
-            />
-          ) : (
-            <div className="collection__exchange-offer-list">
-              {data?.history.map((offer) => (
-                <article key={offer.id} className="collection__exchange-offer">
-                  <button
-                    type="button"
-                    className="collection__exchange-offer-main"
-                    onClick={() => setOpenOffer(offer)}
-                  >
-                    <CollectionExchangeThumb card={offer.offeredCard} lang={lang} />
-                    <ArrowLeftRight {...dashboardActionIconProps({ size: 16 })} />
-                    <CollectionExchangeThumb card={offer.requestedCard} lang={lang} />
-                    <span className="collection__exchange-offer-copy">
-                      <span className="collection__exchange-section-title">
-                        {offer.status === 'accepted' ? (
-                          <>
-                            <CheckCircle2 {...dashboardActionIconProps({ size: 16 })} />{' '}
-                            {copy.completed}
-                          </>
-                        ) : (
-                          statusLabel(offer, copy)
-                        )}
-                      </span>
-                      <span className="collection__gift-subtitle">
-                        {formatExchangeCalendarDate(offer.respondedAt || offer.expiresAt, lang)}
-                      </span>
-                    </span>
-                  </button>
-                  <DashboardButton variant="outline" onClick={() => setOpenOffer(offer)}>
-                    {copy.view}
-                  </DashboardButton>
-                </article>
               ))}
             </div>
           )}

@@ -1345,7 +1345,6 @@ export interface IInterface {
       exchangeSuccessBody?: string;
       exchangesIncoming?: string;
       exchangesOutgoing?: string;
-      exchangesHistory?: string;
       exchangesOfferTitle?: string;
       exchangesFromUser?: string;
       exchangesToUser?: string;
@@ -1360,8 +1359,6 @@ export interface IInterface {
       exchangesEmptyIncomingDescription?: string;
       exchangesEmptyOutgoingTitle?: string;
       exchangesEmptyOutgoingDescription?: string;
-      exchangesEmptyHistoryTitle?: string;
-      exchangesEmptyHistoryDescription?: string;
       exchangesLoadErrorTitle?: string;
       exchangesLoadErrorDescription?: string;
       exchangesActionError?: string;
