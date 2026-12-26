@@ -22,6 +22,7 @@ jest.mock('@shared/lib/archiveAccessModal', () => ({
 const premiumState = {
   isPremium: false,
   loading: false,
+  billingSnapshotLoaded: true,
   slotsLimit: 3,
   slotsUsed: 0,
   planSlug: null,

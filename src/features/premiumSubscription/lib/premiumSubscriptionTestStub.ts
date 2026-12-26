@@ -13,6 +13,7 @@ export function premiumSubscriptionTestStub(
     planSlug: null,
     billing: EMPTY_BILLING_SNAPSHOT,
     loading: false,
+    billingSnapshotLoaded: true,
     refetch: async () => {},
     applyArchiveSnapshot: () => {},
     ...overrides,

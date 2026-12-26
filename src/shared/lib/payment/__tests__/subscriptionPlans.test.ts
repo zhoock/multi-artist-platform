@@ -517,6 +517,20 @@ describe('resolveSubscriptionCheckoutIntent', () => {
       })
     ).toBe('upgrade');
   });
+
+  test('returns upgrade for cancel_at_period_end when hasPremiumAccess is false', () => {
+    expect(
+      resolveSubscriptionCheckoutIntent({
+        currentPlanSlug: 'collector',
+        targetPlanSlug: 'archivist',
+        billing: {
+          plan: 'collector',
+          status: 'cancel_at_period_end',
+          hasPremiumAccess: false,
+        },
+      })
+    ).toBe('upgrade');
+  });
 });
 
 describe('getPlanAmountRub', () => {

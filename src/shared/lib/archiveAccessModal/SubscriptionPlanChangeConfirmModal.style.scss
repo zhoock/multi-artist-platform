@@ -47,7 +47,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--ms-0);
-    padding: 0 var(--ms-2) var(--ms-0);
+    padding: var(--ms-1) var(--ms-2) var(--ms-0);
   }
 
   &__messages {
@@ -120,7 +120,7 @@
   }
 
   &__footer {
-    margin-top: 0;
+    margin-top: var(--ms-1);
   }
 }
 

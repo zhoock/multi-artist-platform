@@ -35,6 +35,8 @@ export type PremiumSubscriptionContextValue = {
   planSlug: SubscriptionPlanSlug | null;
   billing: BillingSnapshot;
   loading: boolean;
+  /** True after the first successful `/api/my-archive` billing apply (avoids empty-state flash). */
+  billingSnapshotLoaded: boolean;
   refetch: (options?: PremiumSubscriptionRefetchOptions) => Promise<void>;
   /** Apply `/api/my-archive` fields without a second network round-trip. */
   applyArchiveSnapshot: (
@@ -50,6 +52,7 @@ export function PremiumSubscriptionProvider({ children }: { children: ReactNode 
   const [slotsUsed, setSlotsUsed] = useState(0);
   const [billing, setBilling] = useState<BillingSnapshot>(EMPTY_BILLING_SNAPSHOT);
   const [loading, setLoading] = useState(() => Boolean(getToken()));
+  const [billingSnapshotLoaded, setBillingSnapshotLoaded] = useState(() => !getToken());
 
   const applyArchiveSnapshot = useCallback(
     (data: Pick<MyArchiveData, 'isPremium' | 'slotsLimit' | 'slotsUsed' | 'billing'>) => {
@@ -57,6 +60,7 @@ export function PremiumSubscriptionProvider({ children }: { children: ReactNode 
       setSlotsLimit(data.slotsLimit);
       setSlotsUsed(data.slotsUsed);
       setBilling(data.billing ?? EMPTY_BILLING_SNAPSHOT);
+      setBillingSnapshotLoaded(true);
     },
     []
   );
@@ -69,6 +73,7 @@ export function PremiumSubscriptionProvider({ children }: { children: ReactNode 
         setSlotsUsed(0);
         setBilling(EMPTY_BILLING_SNAPSHOT);
         setLoading(false);
+        setBillingSnapshotLoaded(true);
         return;
       }
 
@@ -76,8 +81,8 @@ export function PremiumSubscriptionProvider({ children }: { children: ReactNode 
       if (!silent) {
         setLoading(true);
       }
+      const generation = beginMyArchiveProviderFetch();
       try {
-        const generation = beginMyArchiveProviderFetch();
         const data = await getMyArchive();
         if (isMyArchiveProviderFetchStale(generation)) {
           traceCollectionRemove({
@@ -111,8 +116,11 @@ export function PremiumSubscriptionProvider({ children }: { children: ReactNode 
       } catch (err) {
         console.error('[PremiumSubscriptionProvider] my-archive refetch failed', err);
       } finally {
-        if (!silent) {
-          setLoading(false);
+        if (!isMyArchiveProviderFetchStale(generation)) {
+          if (!silent) {
+            setLoading(false);
+          }
+          setBillingSnapshotLoaded(true);
         }
       }
     },
@@ -158,10 +166,20 @@ export function PremiumSubscriptionProvider({ children }: { children: ReactNode 
       planSlug,
       billing,
       loading,
+      billingSnapshotLoaded,
       refetch,
       applyArchiveSnapshot,
     };
-  }, [applyArchiveSnapshot, billing, isPremium, loading, refetch, slotsLimit, slotsUsed]);
+  }, [
+    applyArchiveSnapshot,
+    billing,
+    billingSnapshotLoaded,
+    isPremium,
+    loading,
+    refetch,
+    slotsLimit,
+    slotsUsed,
+  ]);
 
   return (
     <PremiumSubscriptionContext.Provider value={value}>
@@ -180,6 +198,7 @@ export function usePremiumSubscription(): PremiumSubscriptionContextValue {
       planSlug: null,
       billing: EMPTY_BILLING_SNAPSHOT,
       loading: false,
+      billingSnapshotLoaded: true,
       refetch: async () => {},
       applyArchiveSnapshot: () => {},
     };

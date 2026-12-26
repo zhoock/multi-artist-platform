@@ -357,6 +357,17 @@ export function shouldShowCheckoutAutopaymentDisclosure(params: {
 
 export type PlanChangeAction = 'checkout' | 'upgrade' | 'downgrade' | 'blocked_downgrade';
 
+/** Matches server mid-cycle upgrade guard (`assertUpgradeIntentRequiredForMidCycleUpgrade`). */
+function hasMidCycleSubscriptionPresence(
+  billingStatus: 'active' | 'cancel_at_period_end' | 'past_due' | 'expired' | null
+): boolean {
+  return (
+    billingStatus === 'active' ||
+    billingStatus === 'cancel_at_period_end' ||
+    billingStatus === 'past_due'
+  );
+}
+
 export function resolvePlanChangeAction(params: {
   currentPlanSlug: SubscriptionPlanSlug | null;
   targetPlanSlug: SubscriptionPlanSlug;
@@ -371,7 +382,13 @@ export function resolvePlanChangeAction(params: {
 
   const tierCompare = comparePlanTiers(currentPlanSlug!, targetPlanSlug);
 
-  if (!hasPremiumAccess || billingStatus === 'expired') {
+  if (billingStatus === 'expired') {
+    return 'checkout';
+  }
+
+  const midCycleSubscription = hasMidCycleSubscriptionPresence(billingStatus);
+
+  if (!hasPremiumAccess && !midCycleSubscription) {
     return 'checkout';
   }
 
@@ -379,12 +396,7 @@ export function resolvePlanChangeAction(params: {
     return 'blocked_downgrade';
   }
 
-  if (
-    billingStatus === 'active' ||
-    billingStatus === 'cancel_at_period_end' ||
-    billingStatus === 'past_due' ||
-    billingStatus === null
-  ) {
+  if (midCycleSubscription || billingStatus === null) {
     if (tierCompare < 0) return 'upgrade';
     if (tierCompare > 0) return 'downgrade';
   }

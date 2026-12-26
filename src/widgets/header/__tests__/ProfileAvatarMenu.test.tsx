@@ -101,6 +101,7 @@ describe('ProfileAvatarMenu dashboard links', () => {
       slotsLimit: 3,
       billing: { ...EMPTY_BILLING_SNAPSHOT, hasPremiumAccess: true, status: 'active' },
       loading: false,
+      billingSnapshotLoaded: true,
       refetch: async () => {},
       applyArchiveSnapshot: () => {},
     });
@@ -122,6 +123,7 @@ describe('ProfileAvatarMenu dashboard links', () => {
       slotsLimit: 3,
       billing: EMPTY_BILLING_SNAPSHOT,
       loading: false,
+      billingSnapshotLoaded: true,
       refetch: async () => {},
       applyArchiveSnapshot: () => {},
     });
@@ -143,6 +145,7 @@ describe('ProfileAvatarMenu dashboard links', () => {
       slotsLimit: 3,
       billing: { ...EMPTY_BILLING_SNAPSHOT, hasPremiumAccess: false, status: 'expired' },
       loading: false,
+      billingSnapshotLoaded: true,
       refetch: async () => {},
       applyArchiveSnapshot: () => {},
     });
@@ -162,6 +165,7 @@ describe('ProfileAvatarMenu dashboard links', () => {
       slotsLimit: 3,
       billing: { ...EMPTY_BILLING_SNAPSHOT, hasPremiumAccess: false, status: 'past_due' },
       loading: false,
+      billingSnapshotLoaded: true,
       refetch: async () => {},
       applyArchiveSnapshot: () => {},
     });
@@ -181,6 +185,7 @@ describe('ProfileAvatarMenu dashboard links', () => {
       slotsLimit: 3,
       billing: { ...EMPTY_BILLING_SNAPSHOT, hasPremiumAccess: true, status: 'active' },
       loading: false,
+      billingSnapshotLoaded: true,
       refetch: async () => {},
       applyArchiveSnapshot: () => {},
     });
@@ -201,6 +206,7 @@ describe('ProfileAvatarMenu dashboard links', () => {
       slotsLimit: 3,
       billing: { ...EMPTY_BILLING_SNAPSHOT, hasPremiumAccess: true, status: 'active' },
       loading: false,
+      billingSnapshotLoaded: true,
       refetch: async () => {},
       applyArchiveSnapshot: () => {},
     });

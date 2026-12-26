@@ -34,6 +34,7 @@ jest.mock('@features/premiumSubscription/lib/PremiumSubscriptionContext', () => 
     planSlug: 'explorer',
     billing: {},
     loading: false,
+    billingSnapshotLoaded: true,
     refetch: async () => {},
     applyArchiveSnapshot: () => {},
   }),

@@ -41,6 +41,7 @@ jest.mock('@features/premiumSubscription', () => ({
   usePremiumSubscription: jest.fn(() => ({
     isPremium: false,
     loading: false,
+    billingSnapshotLoaded: true,
     slotsLimit: 3,
     slotsUsed: 0,
     planSlug: null,
@@ -158,6 +159,7 @@ describe('ArticlePage paywall', () => {
     jest.mocked(usePremiumSubscription).mockReturnValue({
       isPremium: false,
       loading: false,
+      billingSnapshotLoaded: true,
       slotsLimit: 3,
       slotsUsed: 0,
       planSlug: null,
@@ -195,6 +197,7 @@ describe('ArticlePage paywall', () => {
     jest.mocked(usePremiumSubscription).mockReturnValue({
       isPremium: false,
       loading: true,
+      billingSnapshotLoaded: false,
       slotsLimit: 3,
       slotsUsed: 0,
       planSlug: null,
@@ -224,6 +227,7 @@ describe('ArticlePage paywall', () => {
     jest.mocked(usePremiumSubscription).mockReturnValue({
       isPremium: true,
       loading: false,
+      billingSnapshotLoaded: true,
       slotsLimit: 3,
       slotsUsed: 1,
       planSlug: 'explorer',
@@ -261,6 +265,7 @@ describe('ArticlePage paywall', () => {
     jest.mocked(usePremiumSubscription).mockReturnValue({
       isPremium: true,
       loading: false,
+      billingSnapshotLoaded: true,
       slotsLimit: 3,
       slotsUsed: 1,
       planSlug: 'explorer',
@@ -298,6 +303,7 @@ describe('ArticlePage paywall', () => {
     jest.mocked(usePremiumSubscription).mockReturnValue({
       isPremium: true,
       loading: false,
+      billingSnapshotLoaded: true,
       slotsLimit: 3,
       slotsUsed: 1,
       planSlug: 'explorer',

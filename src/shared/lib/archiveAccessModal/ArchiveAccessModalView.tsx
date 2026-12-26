@@ -6,7 +6,9 @@ import { selectUiDictionaryFirst } from '@shared/model/uiDictionary';
 import { ModalCloseIcon } from '@shared/ui/icons/ModalCloseIcon';
 import { usePremiumSubscription } from '@features/premiumSubscription';
 import { ARCHIVE_CHANGED_EVENT } from '@features/artistArchive';
-import { isEmailVerified } from '@shared/lib/auth';
+import { getMyArchive } from '@shared/api/archive';
+import { EMPTY_BILLING_SNAPSHOT } from '@shared/api/billing';
+import { getToken, isEmailVerified } from '@shared/lib/auth';
 import { useEmailVerificationCopy } from '@shared/lib/emailVerification';
 import {
   SUBSCRIPTION_PLAN_SLUGS,
@@ -134,15 +136,33 @@ export function ArchiveAccessModalView({ dialogRef, onClose }: Props) {
       setLoadingPlan(planSlug);
       setAlertModal(null);
 
+      let checkoutBilling = billing;
+      if (getToken()) {
+        try {
+          const archive = await getMyArchive();
+          checkoutBilling = archive.billing ?? EMPTY_BILLING_SNAPSHOT;
+          void refetch({ silent: true });
+        } catch (err) {
+          console.error('[ArchiveAccessModalView] pre-checkout billing refresh failed', err);
+        }
+      }
+
+      const checkoutCurrentPlanSlug = resolveBillingCurrentPlanSlug({
+        billing: checkoutBilling,
+        resolvedPlanSlug: currentPlanSlug,
+        slotsLimit,
+      });
+
       const checkoutIntent =
         intent ??
         resolveSubscriptionCheckoutIntent({
-          currentPlanSlug,
+          currentPlanSlug: checkoutCurrentPlanSlug,
           targetPlanSlug: planSlug,
-          billing,
+          billing: checkoutBilling,
           hasPremiumAccessOverride: hasActivePremium,
           slotsLimit,
         });
+
       const result = await startCheckout(
         planSlug,
         checkoutIntent ? { intent: checkoutIntent } : undefined
@@ -158,7 +178,16 @@ export function ArchiveAccessModalView({ dialogRef, onClose }: Props) {
         setLoadingPlan(null);
       }
     },
-    [billing, currentPlanSlug, hasActivePremium, showErrorAlert, slotsLimit, startCheckout]
+    [
+      billing,
+      currentPlanSlug,
+      hasActivePremium,
+      refetch,
+      showErrorAlert,
+      slotsLimit,
+      startCheckout,
+      subscriptionErrorCopy,
+    ]
   );
 
   const handleCancelScheduledChange = useCallback(async () => {
@@ -195,6 +224,7 @@ export function ArchiveAccessModalView({ dialogRef, onClose }: Props) {
     scheduleLoading,
     scheduledPlanChange,
     showErrorAlert,
+    subscriptionErrorCopy,
   ]);
 
   const handleSelectPlan = useCallback(
@@ -238,9 +268,7 @@ export function ArchiveAccessModalView({ dialogRef, onClose }: Props) {
       billing.status,
       billingCurrentPlanSlug,
       collectionCopy?.billingDowngradeBlockedError,
-      currentPlanSlug,
       handleCancelScheduledChange,
-      lang,
       proceedToCheckout,
       scheduledPlanChange,
       showErrorAlert,
@@ -283,12 +311,22 @@ export function ArchiveAccessModalView({ dialogRef, onClose }: Props) {
       return;
     }
 
+    const upgradeAction = resolvePlanChangeAction({
+      currentPlanSlug: billingCurrentPlanSlug,
+      targetPlanSlug: planSlug,
+      billingStatus: billing.status,
+      hasPremiumAccess: billing.hasPremiumAccess || hasActivePremium,
+    });
+
     setPendingPlanChange(null);
     setPendingFlow(null);
-    void proceedToCheckout(planSlug);
+    void proceedToCheckout(planSlug, upgradeAction === 'upgrade' ? 'upgrade' : undefined);
   }, [
+    billing.status,
+    billing.hasPremiumAccess,
     billingCurrentPlanSlug,
     collectionCopy?.billingPlanChangeError,
+    hasActivePremium,
     lang,
     loadingPlan,
     pendingFlow,
@@ -298,6 +336,7 @@ export function ArchiveAccessModalView({ dialogRef, onClose }: Props) {
     scheduleDowngrade,
     scheduleLoading,
     showErrorAlert,
+    subscriptionErrorCopy,
   ]);
 
   const effectiveDateLabel = formatEffectiveDate(billing.expiresAt, lang);

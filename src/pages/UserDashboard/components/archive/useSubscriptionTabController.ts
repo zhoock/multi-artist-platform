@@ -41,7 +41,13 @@ export function useSubscriptionTabController({
   const { lang } = useLang() as { lang: 'ru' | 'en' };
   const ui = useAppSelector((state) => selectUiDictionaryFirst(state, lang));
   const { open: openSupportModal, startCheckout } = useArchiveAccessModal();
-  const { billing, slotsUsed, refetch } = usePremiumSubscription();
+  const {
+    billing,
+    slotsUsed,
+    refetch,
+    loading: premiumLoading,
+    billingSnapshotLoaded,
+  } = usePremiumSubscription();
 
   const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const hasLoadedOnceRef = useRef(false);
@@ -112,10 +118,13 @@ export function useSubscriptionTabController({
       onContentBusyRef.current?.();
       setHasLoadedOnce(false);
     }
-    void refetch({ silent: isRepeatVisit }).finally(() => {
-      setHasLoadedOnce(true);
-    });
+    void refetch({ silent: isRepeatVisit });
   }, [active, refetch]);
+
+  useEffect(() => {
+    if (!active || premiumLoading || !billingSnapshotLoaded) return;
+    setHasLoadedOnce(true);
+  }, [active, billingSnapshotLoaded, premiumLoading]);
 
   useEffect(() => {
     if (!onMountPinChange) return;
@@ -123,10 +132,10 @@ export function useSubscriptionTabController({
   }, [autoRenewPatchLoading, onMountPinChange, renewLoading]);
 
   useLayoutEffect(() => {
-    if (hasLoadedOnce) {
+    if (hasLoadedOnce && !premiumLoading && billingSnapshotLoaded) {
       onContentReadyRef.current?.();
     }
-  }, [hasLoadedOnce]);
+  }, [billingSnapshotLoaded, hasLoadedOnce, premiumLoading]);
 
   useEffect(() => {
     if (!active) return;
@@ -440,7 +449,7 @@ export function useSubscriptionTabController({
   ]);
 
   const autoRenewModalLoading = autoRenewPatchLoading || renewLoading;
-  const shouldBlockShell = !hasLoadedOnce;
+  const shouldBlockShell = !hasLoadedOnce || premiumLoading || !billingSnapshotLoaded;
 
   return {
     lang,
