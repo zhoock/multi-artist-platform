@@ -42,7 +42,7 @@ import {
   DeleteAccountError,
   mapDeleteAccountError,
 } from './lib/delete-user-account';
-import { buildPublicAppPath } from './lib/public-app-url';
+import { buildPublicAppRedirectPath } from './lib/public-app-url';
 import { normalizeEmailLocale } from './lib/email-locale';
 import { updateUserPreferredLanguage } from './lib/user-preferred-language';
 import {
@@ -249,7 +249,7 @@ async function handleVerifyEmailGet(
     return {
       statusCode: 302,
       headers: {
-        Location: buildPublicAppPath('/email-verification-expired?reason=missing'),
+        Location: buildPublicAppRedirectPath('/email-verification-expired?reason=missing'),
       },
       body: '',
     };
@@ -261,7 +261,7 @@ async function handleVerifyEmailGet(
     return {
       statusCode: 302,
       headers: {
-        Location: buildPublicAppPath('/email-verification-expired?reason=invalid'),
+        Location: buildPublicAppRedirectPath('/email-verification-expired?reason=invalid'),
       },
       body: '',
     };
@@ -270,7 +270,7 @@ async function handleVerifyEmailGet(
   if (user.is_email_verified) {
     return {
       statusCode: 302,
-      headers: { Location: buildPublicAppPath('/email-verified?already=1') },
+      headers: { Location: buildPublicAppRedirectPath('/email-verified?already=1') },
       body: '',
     };
   }
@@ -288,7 +288,7 @@ async function handleVerifyEmailGet(
     return {
       statusCode: 302,
       headers: {
-        Location: buildPublicAppPath('/email-verification-expired?reason=expired'),
+        Location: buildPublicAppRedirectPath('/email-verification-expired?reason=expired'),
       },
       body: '',
     };
@@ -298,7 +298,7 @@ async function handleVerifyEmailGet(
 
   return {
     statusCode: 302,
-    headers: { Location: buildPublicAppPath('/email-verified') },
+    headers: { Location: buildPublicAppRedirectPath('/email-verified') },
     body: '',
   };
 }

@@ -45,6 +45,25 @@ export function getPublicAppOriginForEmail(): string {
   return origin;
 }
 
+/** Last-line guard before Resend sends mail — blocks localhost leaking on deployed runtimes. */
+export function assertTransactionalEmailUrl(url: string): void {
+  let origin: string;
+  try {
+    origin = normalizeOrigin(new URL(url).origin);
+  } catch {
+    throw new Error('Transactional email URL is not a valid absolute URL');
+  }
+  if (isLocalPublicSiteOrigin(origin) && !isLocalPublicSiteRuntime()) {
+    throw new Error(DEPLOYED_LOCAL_ORIGIN_EMAIL_ERROR);
+  }
+}
+
+/** Post-auth browser redirects (verify-email GET) — same origin rules as email links. */
+export function buildPublicAppRedirectPath(pathname: string): string {
+  const path = pathname.startsWith('/') ? pathname : `/${pathname}`;
+  return `${getPublicAppOriginForEmail()}${path}`;
+}
+
 export function buildEmailVerificationUrl(token: string): string {
   return `${getPublicAppOriginForEmail()}/api/auth/verify-email?token=${encodeURIComponent(token)}`;
 }
@@ -65,7 +84,7 @@ export function buildPublicAlbumEmailUrl(options: {
   albumSlug: string;
   artistPublicSlug?: string | null;
 }): string {
-  const origin = normalizeOrigin(options.origin?.trim() || resolvePublicSiteOriginFromEnv());
+  const origin = normalizeOrigin(options.origin?.trim() || getPublicAppOriginForEmail());
   const path = buildPublicAlbumPagePath(
     resolveAlbumRouteLang(options.albumLang),
     options.albumSlug,

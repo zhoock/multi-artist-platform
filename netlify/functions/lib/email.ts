@@ -10,7 +10,11 @@ import { buildVerificationEmailContent } from './verification-email-template';
 import type { EmailLocale } from './email-locale';
 import { getEmailFrom, getSiteDisplayName } from './email-utils';
 import { buildAlbumCoverEmailUrl } from './storage-public-url';
-import { buildPublicAlbumEmailUrl, getPublicAppOrigin } from './public-app-url';
+import {
+  assertTransactionalEmailUrl,
+  buildPublicAlbumEmailUrl,
+  getPublicAppOriginForEmail,
+} from './public-app-url';
 import { reservePurchaseEmail, releasePurchaseEmailReservation } from './email-dedupe';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
@@ -102,7 +106,7 @@ export async function sendPurchaseEmail(
   }
 
   try {
-    const siteUrl = (options.siteUrl?.trim() || getPublicAppOrigin()).replace(/\/+$/, '');
+    const siteUrl = (options.siteUrl?.trim() || getPublicAppOriginForEmail()).replace(/\/+$/, '');
     const locale = options.locale ?? 'en';
     const albumLang = (options.albumLang || locale || 'en').toLowerCase();
 
@@ -177,6 +181,8 @@ export async function sendVerificationEmail(
       return { success: false, error: 'Email service not configured: RESEND_API_KEY is missing' };
     }
 
+    assertTransactionalEmailUrl(options.verifyUrl);
+
     const locale = options.locale ?? 'en';
     const { html, text, subject } = buildVerificationEmailContent({
       locale,
@@ -224,6 +230,8 @@ export async function sendPasswordResetEmail(
       console.error('❌ RESEND_API_KEY is not set');
       return { success: false, error: 'Email service not configured: RESEND_API_KEY is missing' };
     }
+
+    assertTransactionalEmailUrl(options.resetUrl);
 
     const locale = options.locale ?? 'en';
     const { html, text, subject } = buildPasswordResetEmailContent({

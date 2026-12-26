@@ -16,6 +16,7 @@
   SUBSCRIPTION_AUTO_RENEW_ENABLED = "true"
 
 # Overrides All-scoped localhost for published site + QStash callback URL.
+# Deploy previews: Netlify sets URL + DEPLOY_PRIME_URL — no override needed unless you use a fixed staging host.
 [context.production.environment]
   PUBLIC_APP_URL = "https://smolyanoechuchelko.ru"
 

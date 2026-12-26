@@ -1,8 +1,10 @@
 import {
   LOCAL_DEV_FRONTEND_ORIGIN,
+  assertTransactionalEmailUrl,
   buildEmailVerificationUrl,
   buildPublicAlbumEmailUrl,
   buildPublicAppPath,
+  buildPublicAppRedirectPath,
   getPublicAppOrigin,
   isLocalBackendOrigin,
   normalizeOrigin,
@@ -44,6 +46,32 @@ describe('public-app-url', () => {
     expect(getPublicAppOrigin()).toBe('https://multi-artist-platform.netlify.app');
     expect(buildEmailVerificationUrl('abc123')).toBe(
       'https://multi-artist-platform.netlify.app/api/auth/verify-email?token=abc123'
+    );
+  });
+
+  it('refuses verification links when only localhost origins are configured on deploy', () => {
+    process.env.CONTEXT = 'production';
+    process.env.NODE_ENV = 'production';
+    process.env.PUBLIC_APP_URL = 'http://localhost:8080';
+    process.env.NETLIFY_SITE_URL = 'http://127.0.0.1:8080';
+    expect(() => getPublicAppOrigin()).toThrow(/Cannot resolve public site origin/);
+    expect(() => buildEmailVerificationUrl('abc123')).toThrow(/Cannot resolve public site origin/);
+  });
+
+  it('assertTransactionalEmailUrl blocks localhost on deployed runtimes', () => {
+    process.env.CONTEXT = 'production';
+    process.env.NODE_ENV = 'production';
+    expect(() =>
+      assertTransactionalEmailUrl('http://localhost:8080/api/auth/verify-email?token=x')
+    ).toThrow(/Refusing to build transactional email links/);
+  });
+
+  it('buildPublicAppRedirectPath matches email origin on production', () => {
+    process.env.CONTEXT = 'production';
+    process.env.NODE_ENV = 'production';
+    process.env.URL = 'https://multi-artist-platform.netlify.app';
+    expect(buildPublicAppRedirectPath('/email-verified')).toBe(
+      'https://multi-artist-platform.netlify.app/email-verified'
     );
   });
 
