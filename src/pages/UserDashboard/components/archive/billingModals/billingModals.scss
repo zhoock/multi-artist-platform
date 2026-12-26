@@ -1,9 +1,36 @@
 @use '../../../../../scss/abstracts/mixins' as *;
 @use '../../../../../scss/components/dashboard-compact-modal';
 
+dialog.popup.local-modal .dashboard-compact-modal.billing-modal {
+  .dashboard-compact-modal__header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--ms-0);
+  }
+
+  .dashboard-compact-modal__header > .dashboard-compact-modal__title {
+    margin: 0;
+    padding: 0;
+    line-height: var(--map-modal-header-close-size, 36px);
+    flex: none;
+    block-size: var(--map-modal-header-close-size, 36px);
+  }
+
+  .dashboard-compact-modal__title-row {
+    align-items: center;
+    min-width: 0;
+    min-block-size: var(--map-modal-header-close-size, 36px);
+  }
+
+  .dashboard-compact-modal__close {
+    place-self: center end;
+  }
+}
+
 .billing-modal {
   &__header-main {
-    flex: 1;
+    min-width: 0;
   }
 
   &__header-icon {

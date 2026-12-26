@@ -98,8 +98,14 @@
   $background: var(--dashboard-card-bg),
   $padding-inline: var(--ms-2)
 ) {
+  --map-modal-header-close-size: 36px;
+  --dashboard-compact-modal-chrome-block-size: calc(
+    (var(--ms-1) - var(--ms-02)) * 2 + var(--map-modal-header-close-size)
+  );
+
   box-sizing: border-box;
   flex-shrink: 0;
+  min-block-size: var(--dashboard-compact-modal-chrome-block-size);
   padding: calc(var(--ms-1) - var(--ms-02)) $padding-inline;
   background: $background;
   border-bottom: 1px solid $border-bottom;
@@ -110,10 +116,10 @@
   $background: var(--dashboard-card-bg),
   $padding-inline: var(--ms-2)
 ) {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--ms-0);
+  column-gap: var(--ms-0);
 
   @include map-modal-header-metrics(
     $border-bottom: $border-bottom,
@@ -187,11 +193,17 @@
     $margin: 0,
     $padding: 0,
     $font-weight: $font-weight,
-    $line-height: 1.25
+    $line-height: null
   );
 
+  box-sizing: border-box;
   min-width: 0;
   flex: 1;
+  block-size: var(--map-modal-header-close-size, 36px);
+  line-height: var(--map-modal-header-close-size, 36px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 
   @if $color {
     color: $color;
@@ -250,8 +262,8 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: 36px;
-  height: 36px;
+  width: var(--map-modal-header-close-size, 36px);
+  height: var(--map-modal-header-close-size, 36px);
   padding: 0;
   color: var(--dashboard-text-secondary);
   font-size: $font-size;
@@ -266,6 +278,10 @@
     color 0.2s ease,
     background-color 0.2s ease,
     filter 0.2s ease;
+
+  svg {
+    display: block;
+  }
 
   @if $flex-shrink {
     flex-shrink: $flex-shrink;

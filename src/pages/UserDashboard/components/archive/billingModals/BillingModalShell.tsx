@@ -46,17 +46,21 @@ export function BillingModalShell({
     >
       <div className="dashboard-compact-modal billing-modal">
         <div className="dashboard-compact-modal__card">
-          <header className="dashboard-compact-modal__header">
-            <div className="dashboard-compact-modal__title-row billing-modal__header-main">
-              {HeaderIcon ? (
+          <header className="dashboard-compact-modal__header billing-modal__header">
+            {HeaderIcon ? (
+              <div className="dashboard-compact-modal__title-row billing-modal__header-main">
                 <span className="billing-modal__header-icon" aria-hidden>
                   <HeaderIcon {...dashboardActionIconProps({ size: 20 })} />
                 </span>
-              ) : null}
+                <h2 id={titleId} className="dashboard-compact-modal__title">
+                  {title}
+                </h2>
+              </div>
+            ) : (
               <h2 id={titleId} className="dashboard-compact-modal__title">
                 {title}
               </h2>
-            </div>
+            )}
             <PopupCloseButton
               type="button"
               className="dashboard-compact-modal__close"

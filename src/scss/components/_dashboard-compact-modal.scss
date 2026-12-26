@@ -11,6 +11,11 @@ dialog {
     @include dashboard-modal-shell;
 
     &__card {
+      --map-modal-header-close-size: 36px;
+      --dashboard-compact-modal-chrome-block-size: calc(
+        (var(--ms-1) - var(--ms-02)) * 2 + var(--map-modal-header-close-size)
+      );
+
       display: flex;
       flex-direction: column;
       min-height: auto;
@@ -47,8 +52,18 @@ dialog {
       align-items: center;
       gap: var(--ms-01);
       min-width: 0;
-      flex: 1;
+      min-block-size: var(--map-modal-header-close-size, 36px);
       inline-size: 100%;
+
+      .dashboard-compact-modal__title {
+        flex: 1;
+        block-size: auto;
+        min-block-size: var(--map-modal-header-close-size, 36px);
+        line-height: 1.25;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: unset;
+      }
     }
 
     &__title {
@@ -110,6 +125,13 @@ dialog {
 
     &__footer {
       flex-shrink: 0;
+
+      &.dashboard-modal-footer {
+        box-sizing: border-box;
+        min-block-size: var(--dashboard-compact-modal-chrome-block-size);
+        padding-block: calc(var(--ms-1) - var(--ms-02));
+        padding-inline: var(--ms-2);
+      }
     }
   }
 }

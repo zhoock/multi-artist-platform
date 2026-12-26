@@ -23,7 +23,7 @@ describe('DisableAutoRenewConfirmModal', () => {
     jest.useRealTimers();
   });
 
-  test('renders calm copy without header warning icon', () => {
+  test('renders simplified copy without header warning icon', () => {
     render(
       <DisableAutoRenewConfirmModal
         isOpen
@@ -35,14 +35,16 @@ describe('DisableAutoRenewConfirmModal', () => {
     );
 
     expect(screen.getByRole('heading', { name: 'Отключить автопродление?' })).toBeTruthy();
-    expect(
-      screen.getByText('После отключения автопродления новые списания выполняться не будут.')
-    ).toBeTruthy();
+    expect(screen.getByText('Новые списания больше не будут выполняться.')).toBeTruthy();
+    expect(screen.getByText('Доступ сохранится до конца периода')).toBeTruthy();
     expect(document.querySelector('.billing-modal__header-icon')).toBeNull();
-    expect(document.querySelector('.billing-modal__header')).toBeTruthy();
+    expect(
+      document.querySelector('.dashboard-compact-modal__header > .dashboard-compact-modal__title')
+    ).toBeTruthy();
+    expect(document.querySelector('.billing-modal__note')).toBeNull();
   });
 
-  test('shows live relative access countdown in info card', () => {
+  test('shows absolute period end date in info card without relative countdown', () => {
     render(
       <DisableAutoRenewConfirmModal
         isOpen
@@ -54,11 +56,9 @@ describe('DisableAutoRenewConfirmModal', () => {
     );
 
     const infoText = document.querySelector('.billing-modal__info-text');
-    expect(infoText?.textContent).toMatch(/Доступ сохранится ещё/i);
-    expect(infoText?.textContent).toMatch(/4 минуты/i);
-    expect(infoText?.textContent).toMatch(/\(до .+\)/);
-    expect(screen.getByText('После окончания текущего периода поддержка завершится.')).toBeTruthy();
-    expect(screen.getByText('Включить автопродление можно в любой момент.')).toBeTruthy();
+    expect(infoText?.textContent).toMatch(/^До /i);
+    expect(infoText?.textContent).not.toMatch(/ещё|минут|ожидается/i);
+    expect(infoText?.getAttribute('title')).toBeNull();
   });
 
   test('shows absolute access date for long periods', () => {
@@ -73,8 +73,9 @@ describe('DisableAutoRenewConfirmModal', () => {
     );
 
     const infoText = document.querySelector('.billing-modal__info-text');
-    expect(infoText?.textContent).toMatch(/Доступ сохранится до/i);
+    expect(infoText?.textContent).toMatch(/До /i);
     expect(infoText?.textContent).toMatch(/12/i);
+    expect(infoText?.textContent).toMatch(/2026/i);
     expect(infoText?.textContent).not.toMatch(/ещё/i);
   });
 });
