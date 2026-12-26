@@ -1265,7 +1265,7 @@ export function MyArchiveContent({
 
   return (
     <>
-      <section className={clsx('collection__tab', isSelectMode && 'collection__tab--select-mode')}>
+      <section className="collection__tab">
         <div className="user-dashboard__section">
           <div className="user-dashboard__albums-list">
             {expiredBanner}
@@ -1290,7 +1290,12 @@ export function MyArchiveContent({
             </div>
 
             {data ? (
-              <div className="collection__list-card">
+              <div
+                className={clsx(
+                  'collection__list-card',
+                  isSelectMode && 'collection__list-card--select-mode'
+                )}
+              >
                 {showCollectionManagementToolbar ? (
                   <div
                     className={clsx(

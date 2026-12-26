@@ -38,10 +38,6 @@ dialog {
         gap: var(--ms-1);
         min-height: 0;
 
-        &--select-mode {
-          padding-bottom: calc(var(--ms-1) + 4.5rem);
-        }
-
         &--gift {
           flex: 1;
           min-height: min(480px, 58vh);
@@ -523,10 +519,19 @@ dialog {
           padding: 0;
         }
 
-        .collection__action-bar {
-          margin-top: 0;
-          padding: var(--ms-01) 0;
-          background: transparent;
+        &--select-mode {
+          .collection__gallery {
+            padding-bottom: var(--ms-01);
+          }
+
+          .collection__action-bar {
+            position: static;
+            flex-shrink: 0;
+            margin-top: 0;
+            padding: var(--ms-01) 0 calc(var(--ms-01) + env(safe-area-inset-bottom, 0));
+            background: var(--dashboard-card-bg);
+            box-shadow: none;
+          }
         }
       }
 

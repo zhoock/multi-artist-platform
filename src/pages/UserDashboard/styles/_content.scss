@@ -57,6 +57,10 @@ dialog {
       position: relative;
     }
 
+    &__content:has(.collection__list-card--select-mode) {
+      scroll-padding-bottom: 5.5rem;
+    }
+
     /** Audience: allow scroll inside content; avoid fixed min-height clipping lower panels */
     &__tab-shell:has(.user-dashboard__tab-panel--audience:not([hidden])) {
       min-height: 0;
