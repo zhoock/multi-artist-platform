@@ -537,8 +537,8 @@ export async function sendCollectionCardGift(params: {
         );
       }
 
-      const senderArchive = await client.query<{ id: string }>(
-        `SELECT id
+      const senderArchive = await client.query<{ id: string; is_active: boolean | null }>(
+        `SELECT id, is_active
          FROM user_archive
          WHERE user_id = $1::uuid AND artist_user_id = $2::uuid
          LIMIT 1
@@ -557,6 +557,13 @@ export async function sendCollectionCardGift(params: {
         throw new CollectionGiftError(
           'Artist card is not in the sender collection',
           'GIFT_ARTIST_NOT_IN_COLLECTION',
+          403
+        );
+      }
+      if (senderArchive.rows[0].is_active !== true) {
+        throw new CollectionGiftError(
+          'Only active artist cards can be gifted',
+          'GIFT_CARD_INACTIVE',
           403
         );
       }

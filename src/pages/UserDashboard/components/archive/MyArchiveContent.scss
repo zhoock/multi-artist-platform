@@ -372,9 +372,24 @@ dialog {
         }
       }
 
-      &__artist-card-wrap--inactive .collection__artist-card-toolbar-reveal {
-        opacity: 1;
-        pointer-events: auto;
+      &__artist-card-wrap--inactive-owned {
+        .universe3d-card.universe3d-card--in-flow::before {
+          content: '';
+          position: absolute;
+          z-index: 3;
+          background: rgb(0 0 0 / 44%);
+          pointer-events: none;
+          inset: 0;
+        }
+
+        .collection__artist-card-toolbar .universe3d-card__surface-icon-btn {
+          color: rgb(255 255 255 / 80%);
+        }
+
+        .collection__artist-card-toolbar-reveal {
+          opacity: 1;
+          pointer-events: auto;
+        }
       }
 
       &__artist-card-wrap--reactivate {

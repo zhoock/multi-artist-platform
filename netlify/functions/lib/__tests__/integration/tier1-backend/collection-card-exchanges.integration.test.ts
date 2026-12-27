@@ -179,7 +179,7 @@ describe('Collection card exchanges @tier1', () => {
     expect(await exchangeStatus(offer.id)).toBe('accepted');
   });
 
-  dbTest('exchanges an active card for an inactive card and keeps slot counts', async () => {
+  dbTest('rejects an exchange when the requested card is inactive', async () => {
     assertLocalTestDatabase();
     await seedExchangeUsers({ slotsA: 1, slotsB: 1 });
     await seedArchiveArtists(USER_A, [
@@ -190,30 +190,41 @@ describe('Collection card exchanges @tier1', () => {
       { artistUserId: ARTIST_Y, isActive: false, lockedUntil: null },
     ]);
 
-    const slotsA = await countSlots(USER_A);
-    const slotsB = await countSlots(USER_B);
-    expect(slotsA).toBe(1);
-    expect(slotsB).toBe(1);
+    await expect(
+      createOffer({
+        senderUserId: USER_A,
+        recipientUserId: USER_B,
+        offeredArtistUserId: ARTIST_X,
+        requestedArtistUserId: ARTIST_Y,
+      })
+    ).rejects.toMatchObject({ code: 'EXCHANGE_REQUESTED_CARD_INACTIVE' });
 
-    const offer = await createOffer({
-      senderUserId: USER_A,
-      recipientUserId: USER_B,
-      offeredArtistUserId: ARTIST_X,
-      requestedArtistUserId: ARTIST_Y,
-    });
-    await respondToCollectionCardExchange({
-      userId: USER_B,
-      exchangeId: offer.id,
-      action: 'accept',
-    });
+    expect(await archiveOwner(ARTIST_X)).toBe(USER_A);
+    expect(await archiveOwner(ARTIST_Y)).toBe(USER_B);
+  });
 
-    expect(await archiveOwner(ARTIST_X)).toBe(USER_B);
+  dbTest('rejects an exchange when the offered card is inactive', async () => {
+    assertLocalTestDatabase();
+    await seedExchangeUsers({ slotsA: 1, slotsB: 1 });
+    await seedArchiveArtists(USER_A, [
+      { artistUserId: ARTIST_X, isActive: true, lockedUntil: EXPIRES },
+      { artistUserId: ARTIST_Y, isActive: false, lockedUntil: null },
+    ]);
+    await seedArchiveArtists(USER_B, [
+      { artistUserId: ARTIST_Z, isActive: true, lockedUntil: EXPIRES },
+    ]);
+
+    await expect(
+      createOffer({
+        senderUserId: USER_A,
+        recipientUserId: USER_B,
+        offeredArtistUserId: ARTIST_Y,
+        requestedArtistUserId: ARTIST_Z,
+      })
+    ).rejects.toMatchObject({ code: 'EXCHANGE_OFFERED_CARD_INACTIVE' });
+
     expect(await archiveOwner(ARTIST_Y)).toBe(USER_A);
-    expect((await archiveRow(USER_A, ARTIST_Y))?.isActive).toBe(true);
-    expect((await archiveRow(USER_B, ARTIST_X))?.isActive).toBe(false);
-    expect((await archiveRow(USER_B, ARTIST_Z))?.isActive).toBe(true);
-    expect(await countSlots(USER_A)).toBe(slotsA);
-    expect(await countSlots(USER_B)).toBe(slotsB);
+    expect(await archiveOwner(ARTIST_Z)).toBe(USER_B);
   });
 
   dbTest('keeps occupied slots when participants have different slot limits', async () => {

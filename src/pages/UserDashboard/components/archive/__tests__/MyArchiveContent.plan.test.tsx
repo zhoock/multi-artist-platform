@@ -54,20 +54,28 @@ function openFirstArtistActionsMenu() {
   );
 }
 
-function openArtistActionsMenu(artistName: string) {
+function artistCardWrap(artistName: string) {
   const wrap = screen.getByText(artistName).closest('.collection__artist-card-wrap');
   if (!wrap) {
     throw new Error(`Artist card not found: ${artistName}`);
   }
+  return wrap as HTMLElement;
+}
+
+function openArtistActionsMenu(artistName: string) {
   fireEvent.click(
-    within(wrap as HTMLElement).getByRole('button', {
+    within(artistCardWrap(artistName)).getByRole('button', {
       name: /Artist actions|Действия с карточкой/i,
     })
   );
 }
 
-function activateArtistFromOpenMenu() {
-  fireEvent.click(screen.getByRole('menuitem', { name: /Activate artist|Активировать артиста/i }));
+function inactiveOwnedRemoveButton(artistName: string) {
+  return within(artistCardWrap(artistName)).getByRole('button', { name: /^Remove$/i });
+}
+
+function clickInactiveOwnedRemove(artistName: string) {
+  fireEvent.click(inactiveOwnedRemoveButton(artistName));
 }
 
 function reactivateButtonForArtist(artistName: string) {
@@ -469,7 +477,7 @@ describe('MyArchiveContent collection', () => {
     expect(screen.queryByRole('button', { name: 'Done' })).toBeNull();
   });
 
-  test('hides recovery activate control when no slots remain and keeps card menu', async () => {
+  test('hides recovery activate control when no slots remain and shows trash remove on inactive card', async () => {
     getMyArchiveMock.mockResolvedValue(
       archivePayload({
         slotsUsed: 3,
@@ -492,10 +500,43 @@ describe('MyArchiveContent collection', () => {
     });
 
     expect(screen.queryByRole('button', { name: /^Activate$|^Активировать$/i })).toBeNull();
-    openArtistActionsMenu('Inactive Artist');
+    const inactiveWrap = artistCardWrap('Inactive Artist');
+    expect(inactiveWrap.className).toMatch(/collection__artist-card-wrap--inactive-owned/);
     expect(
-      screen.getByRole('menuitem', { name: /Activate artist|Активировать артиста/i })
-    ).toHaveAttribute('aria-disabled', 'true');
+      within(inactiveWrap).queryByRole('button', {
+        name: /Artist actions|Действия с карточкой/i,
+      })
+    ).toBeNull();
+    expect(inactiveOwnedRemoveButton('Inactive Artist')).not.toBeDisabled();
+  });
+
+  test('inactive owned card shows trash remove and opens existing confirm dialog', async () => {
+    getMyArchiveMock.mockResolvedValue(
+      archivePayload({
+        slotsUsed: 1,
+        inactiveCount: 1,
+        billing: billingActive({ plan: 'explorer', slotsLimit: 1 }),
+        slotsLimit: 1,
+        artists: [activeArtist('a1', 'Active'), inactiveArtist('a2', 'Inactive')],
+      })
+    );
+
+    renderMyArchive(<MyArchiveContent active />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Inactive')).toBeTruthy();
+    });
+
+    const inactiveWrap = artistCardWrap('Inactive');
+    expect(inactiveWrap.className).toMatch(/collection__artist-card-wrap--inactive-owned/);
+    expect(
+      within(inactiveWrap).queryByRole('button', {
+        name: /Artist actions|Действия с карточкой/i,
+      })
+    ).toBeNull();
+
+    clickInactiveOwnedRemove('Inactive');
+    expect(screen.getByRole('button', { name: 'Remove from collection' })).toBeTruthy();
   });
 
   test('inactive recovery hides card menus and legacy collection controls', async () => {
@@ -519,6 +560,9 @@ describe('MyArchiveContent collection', () => {
     expect(screen.queryByRole('button', { name: 'Manage collection' })).toBeNull();
     expect(
       screen.queryByRole('button', { name: /Artist actions|Действия с карточкой/i })
+    ).toBeNull();
+    expect(
+      within(artistCardWrap('Inactive Artist')).queryByRole('button', { name: /^Remove$/i })
     ).toBeNull();
     expect(reactivateButtonForArtist('Inactive Artist')).toBeTruthy();
   });
@@ -678,8 +722,11 @@ describe('MyArchiveContent collection', () => {
       expect(screen.queryByRole('button', { name: /^Activate$|^Активировать$/i })).toBeNull();
     });
 
+    const activeWrap = artistCardWrap('Artist One');
+    expect(activeWrap.className).not.toMatch(/collection__artist-card-wrap--inactive-owned/);
     openArtistActionsMenu('Artist One');
     expect(screen.getByRole('menuitem', { name: /^Remove$/i })).toBeTruthy();
+    expect(inactiveOwnedRemoveButton('Artist Two')).toBeTruthy();
   });
 
   test('shows overage hint and select toolbar when active artists exceed plan limit (2 of 1)', async () => {
@@ -718,7 +765,7 @@ describe('MyArchiveContent collection', () => {
     expect(screen.getByRole('button', { name: 'Remove from collection' })).not.toBeDisabled();
   });
 
-  test('exits recovery when slots are full and shows collection menus on all cards', async () => {
+  test('exits recovery when slots are full and shows menu on active and trash on inactive cards', async () => {
     getMyArchiveMock.mockResolvedValue(
       archivePayload({
         slotsUsed: 1,
@@ -746,8 +793,12 @@ describe('MyArchiveContent collection', () => {
     openArtistActionsMenu('Active Artist');
     expect(screen.getByRole('menuitem', { name: /^Remove$/i })).toBeTruthy();
 
-    openArtistActionsMenu('Inactive One');
-    expect(screen.getByRole('menuitem', { name: /^Remove$/i })).toBeTruthy();
+    expect(
+      within(artistCardWrap('Inactive One')).queryByRole('button', {
+        name: /Artist actions|Действия с карточкой/i,
+      })
+    ).toBeNull();
+    expect(inactiveOwnedRemoveButton('Inactive One')).not.toBeDisabled();
   });
 
   test('ends recovery after last slot is filled and restores menus', async () => {
@@ -798,8 +849,8 @@ describe('MyArchiveContent collection', () => {
     openArtistActionsMenu('Beatles');
     expect(screen.getByRole('menuitem', { name: /^Remove$/i })).toBeTruthy();
 
-    openArtistActionsMenu('Kristina');
-    expect(screen.getByRole('menuitem', { name: /^Remove$/i })).toBeTruthy();
+    expect(inactiveOwnedRemoveButton('Kristina')).not.toBeDisabled();
+    expect(inactiveOwnedRemoveButton('Yaroslav')).not.toBeDisabled();
   });
 
   test('inactive recovery has no bulk action bar', async () => {

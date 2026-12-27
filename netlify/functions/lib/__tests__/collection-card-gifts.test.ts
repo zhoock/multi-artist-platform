@@ -231,7 +231,7 @@ describe('sendCollectionCardGift', () => {
       if (isFindGiftBySenderIdempotencySql(sql)) return fakeQueryResult([]);
       if (isFindGiftByRecipientArtistSql(sql)) return fakeQueryResult([]);
       if (sql.includes('FROM user_archive')) {
-        if (params?.[0] === SENDER) return fakeQueryResult([{ id: 'archive-1' }]);
+        if (params?.[0] === SENDER) return fakeQueryResult([{ id: 'archive-1', is_active: true }]);
         return fakeQueryResult([]);
       }
       if (sql.includes('FROM users WHERE id')) {
@@ -314,6 +314,36 @@ describe('sendCollectionCardGift', () => {
       statusCode: 403,
     });
     expect(mockedTx).not.toHaveBeenCalled();
+  });
+
+  test('rejects gifting an inactive archive card', async () => {
+    clientQuery.mockImplementation(async (sql: string, params?: unknown[]) => {
+      if (isRecipientArtistLockSql(sql)) return fakeQueryResult([]);
+      if (isFindGiftBySenderIdempotencySql(sql)) return fakeQueryResult([]);
+      if (isFindGiftByRecipientArtistSql(sql)) return fakeQueryResult([]);
+      if (sql.includes('FROM user_archive')) {
+        if (params?.[0] === SENDER) {
+          return fakeQueryResult([{ id: 'archive-1', is_active: false }]);
+        }
+        return fakeQueryResult([]);
+      }
+      if (sql.includes('FROM users WHERE id')) {
+        return fakeQueryResult([{ id: params?.[0] ?? RECIPIENT, is_active: true }]);
+      }
+      return fakeQueryResult([]);
+    });
+
+    await expect(
+      sendCollectionCardGift({
+        senderUserId: SENDER,
+        recipientUserId: RECIPIENT,
+        artistUserId: ARTIST,
+        idempotencyKey: IDEMPOTENCY,
+      })
+    ).rejects.toMatchObject({
+      code: 'GIFT_CARD_INACTIVE',
+      statusCode: 403,
+    });
   });
 
   test('rejects send when recipient already owns the artist in their collection', async () => {
@@ -436,7 +466,7 @@ describe('sendCollectionCardGift', () => {
         return fakeQueryResult([]);
       }
       if (sql.includes('FROM user_archive')) {
-        if (params?.[0] === SENDER) return fakeQueryResult([{ id: 'archive-1' }]);
+        if (params?.[0] === SENDER) return fakeQueryResult([{ id: 'archive-1', is_active: true }]);
         return fakeQueryResult([]);
       }
       if (sql.includes('FROM users WHERE id')) {
@@ -501,7 +531,9 @@ describe('sendCollectionCardGift', () => {
       }
       if (sql.includes('FROM user_archive')) {
         const owner = params?.[0];
-        if (owner === SENDER || owner === OTHER) return fakeQueryResult([{ id: 'archive-1' }]);
+        if (owner === SENDER || owner === OTHER) {
+          return fakeQueryResult([{ id: 'archive-1', is_active: true }]);
+        }
         return fakeQueryResult([]);
       }
       if (sql.includes('FROM users WHERE id')) {

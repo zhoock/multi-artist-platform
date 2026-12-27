@@ -787,6 +787,7 @@
         "activateSelected": "Активировать ({count})",
         "activateArtist": "Активировать",
         "reactivateOverlayHint": "Займёт активный слот в коллекции.",
+        "inactiveCardTransferDisabledTooltip": "Подарить или обменять можно только активную карточку артиста.",
         "cardMenuActivate": "Активировать артиста",
         "activateRequiresSubscriptionTooltip": "Возобновите подписку, чтобы активировать артиста",
         "selectActivateHint": "Можно выбрать до {count} артистов",

@@ -819,14 +819,11 @@ export function MyArchiveContent({
       remove: t?.cardMenuRemove ?? removeConfirmAction,
       moreActions:
         t?.cardMoreActions ?? (lang === 'en' ? 'Artist actions' : 'Действия с карточкой'),
-      menuActivate:
-        t?.cardMenuActivate ?? (lang === 'en' ? 'Activate artist' : 'Активировать артиста'),
       giftBadge: t?.cardGiftBadge ?? (lang === 'en' ? 'Gift' : 'Подарок'),
     }),
     [
       lang,
       removeConfirmAction,
-      t?.cardMenuActivate,
       t?.cardMenuExchange,
       t?.cardMenuGift,
       t?.cardGiftBadge,

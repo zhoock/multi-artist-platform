@@ -393,6 +393,20 @@ async function assertArchiveCardAvailableForExchange(
   }
 }
 
+function assertOwnedArchiveCardIsActive(
+  row: ArchiveCardRow | null | undefined,
+  inactiveCode: string
+): asserts row is ArchiveCardRow {
+  if (!row) return;
+  if (row.is_active !== true) {
+    throw new CollectionExchangeError(
+      'Only active artist cards can be exchanged',
+      inactiveCode,
+      403
+    );
+  }
+}
+
 async function userOwnsArchiveCard(
   client: Queryable,
   userId: string,
@@ -624,9 +638,9 @@ export async function searchCollectionExchangeRecipientsForUser(params: {
     );
   }
 
-  const senderArchive = await query<{ id: string }>(
-    `SELECT id FROM user_archive
-     WHERE user_id = $1::uuid AND artist_user_id = $2::uuid
+  const senderArchive = await query<{ id: string; is_active: boolean | null }>(
+    `SELECT id, is_active FROM user_archive
+     WHERE user_id = $1::uuid AND artist_user_id = $2::uuid AND is_active = true
      LIMIT 1`,
     [senderUserId, artistUserId]
   );
@@ -773,9 +787,9 @@ export async function listCollectionExchangeRecipientCards(params: {
     );
   }
 
-  const viewerArchive = await query<{ id: string }>(
-    `SELECT id FROM user_archive
-     WHERE user_id = $1::uuid AND artist_user_id = $2::uuid
+  const viewerArchive = await query<{ id: string; is_active: boolean | null }>(
+    `SELECT id, is_active FROM user_archive
+     WHERE user_id = $1::uuid AND artist_user_id = $2::uuid AND is_active = true
      LIMIT 1`,
     [viewerUserId, offeredArtistUserId]
   );
@@ -1014,6 +1028,7 @@ export async function sendCollectionCardExchange(params: {
           403
         );
       }
+      assertOwnedArchiveCardIsActive(offered, 'EXCHANGE_OFFERED_CARD_INACTIVE');
       const requested = await userOwnsArchiveCard(client, recipientUserId, requestedArtistUserId);
       if (!requested) {
         throw new CollectionExchangeError(
@@ -1022,6 +1037,7 @@ export async function sendCollectionCardExchange(params: {
           403
         );
       }
+      assertOwnedArchiveCardIsActive(requested, 'EXCHANGE_REQUESTED_CARD_INACTIVE');
       if (await userHasArtistCard(client, recipientUserId, offeredArtistUserId)) {
         throw new CollectionExchangeError(
           'The recipient already has this artist card',
@@ -1432,6 +1448,8 @@ export async function respondToCollectionCardExchange(params: {
           409
         );
       }
+      assertOwnedArchiveCardIsActive(offered, 'EXCHANGE_OFFERED_CARD_INACTIVE');
+      assertOwnedArchiveCardIsActive(requested, 'EXCHANGE_REQUESTED_CARD_INACTIVE');
       if (
         await userHasArtistCard(
           client,

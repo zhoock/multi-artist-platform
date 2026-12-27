@@ -787,6 +787,7 @@
         "activateSelected": "Activate ({count})",
         "activateArtist": "Activate",
         "reactivateOverlayHint": "Uses an active collection slot.",
+        "inactiveCardTransferDisabledTooltip": "Only active artist cards can be gifted or exchanged.",
         "cardMenuActivate": "Activate artist",
         "activateRequiresSubscriptionTooltip": "Renew your subscription to activate this artist",
         "selectActivateHint": "You can select up to {count} artists",
