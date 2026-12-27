@@ -13,6 +13,7 @@ import { useAuthSessionUser } from '@shared/lib/hooks/useAuthSessionUser';
 import { DashboardButton, DashboardEmptyState, DashboardLoadingState } from '@shared/ui/dashboard';
 import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
 
+import { CollectionArtistCard, type CollectionArtistCardProps } from './CollectionArtistCard';
 import {
   GiftRecipientAlreadyHasCardStatus,
   GiftRecipientAvatar,
@@ -32,8 +33,51 @@ import {
 const SEARCH_DEBOUNCE_MS = 200;
 const GIFT_EMPTY_ICON_SIZE = 72;
 
+const GIFT_FLOW_MENU_COPY: CollectionArtistCardProps['menuCopy'] = {
+  gift: '',
+  exchange: '',
+  remove: '',
+  moreActions: '',
+  giftBadge: 'Gift',
+};
+
+function GiftFlowArtistCard({
+  artist,
+  lang,
+  exchangeCardPreviewCompact = false,
+}: {
+  artist: MyArchiveArtist;
+  lang: 'ru' | 'en';
+  exchangeCardPreviewCompact?: boolean;
+}) {
+  return (
+    <CollectionArtistCard
+      artist={artist}
+      lang={lang}
+      hasPremiumAccess
+      autorenewCollectionHold={false}
+      removeLabel=""
+      removeSubscriptionTooltip=""
+      removeLockedPeriodHint=""
+      menuCopy={GIFT_FLOW_MENU_COPY}
+      actionBusy={false}
+      isSelectMode={false}
+      isBulkSelectable={false}
+      isSelected={false}
+      onRemoveRequest={() => undefined}
+      activateDisabled
+      reactivateLabel=""
+      reactivateHint=""
+      menuOpen={false}
+      onMenuOpenChange={() => undefined}
+      exchangeCardPreviewCompact={exchangeCardPreviewCompact}
+    />
+  );
+}
+
 export type CollectionGiftFlowCopy = {
   title: string;
+  offeredCaption: string;
   recipientTitle: string;
   recipientSubtitle: string;
   searchPlaceholder: string;
@@ -279,45 +323,46 @@ export function CollectionGiftFlow({ artist, lang, copy, onExit }: Props) {
       </header>
 
       <div className="collection__exchange-offer-preview">
-        <span className="collection__exchange-offer-cover">
-          {artist.cover ? <img src={artist.cover} alt="" /> : null}
+        <GiftFlowArtistCard artist={artist} lang={lang} exchangeCardPreviewCompact />
+        <span>
+          <span className="collection__exchange-offer-kicker">{copy.offeredCaption}</span>
+          <span className="collection__exchange-offer-name">{artist.name}</span>
         </span>
-        <span className="collection__exchange-offer-name">{artist.name}</span>
       </div>
 
-      <div className="collection__gift-heading">
-        <h4 className="collection__exchange-section-title">{copy.recipientTitle}</h4>
-        <p className="collection__gift-subtitle">{copy.recipientSubtitle}</p>
-      </div>
-
-      <div className="collection__gift-search" role="search">
-        <SearchIcon
-          {...dashboardActionIconProps({
-            size: 18,
-            className: 'collection__gift-search-icon',
-          })}
-        />
-        <input
-          ref={searchInputRef}
-          className="dashboard-form-input collection__gift-search-input"
-          type="search"
-          value={query}
-          placeholder={copy.searchPlaceholder}
-          aria-label={copy.searchAria}
-          autoComplete="off"
-          spellCheck={false}
-          onChange={(event) => setQuery(event.target.value)}
-        />
-        {hasSearchQuery ? (
-          <button
-            type="button"
-            className="collection__gift-search-clear"
-            aria-label={searchClearLabel}
-            onClick={handleClearSearch}
-          >
-            <XIcon {...dashboardActionIconProps({ size: 14 })} />
-          </button>
-        ) : null}
+      <div className="collection__exchange-recipient-search">
+        <div className="collection__gift-heading">
+          <h4 className="collection__exchange-section-title">{copy.recipientTitle}</h4>
+        </div>
+        <div className="collection__gift-search" role="search">
+          <SearchIcon
+            {...dashboardActionIconProps({
+              size: 18,
+              className: 'collection__gift-search-icon',
+            })}
+          />
+          <input
+            ref={searchInputRef}
+            className="dashboard-form-input collection__gift-search-input"
+            type="search"
+            value={query}
+            placeholder={copy.searchPlaceholder}
+            aria-label={copy.searchAria}
+            autoComplete="off"
+            spellCheck={false}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+          {hasSearchQuery ? (
+            <button
+              type="button"
+              className="collection__gift-search-clear"
+              aria-label={searchClearLabel}
+              onClick={handleClearSearch}
+            >
+              <XIcon {...dashboardActionIconProps({ size: 14 })} />
+            </button>
+          ) : null}
+        </div>
       </div>
 
       <div className="collection__gift-body">

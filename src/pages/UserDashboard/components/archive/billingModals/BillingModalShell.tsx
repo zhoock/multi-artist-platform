@@ -19,8 +19,8 @@ type BillingModalShellProps = {
   onClose: () => void;
   children: ReactNode;
   cancelLabel: string;
-  confirmLabel: string;
-  onConfirm: () => void;
+  confirmLabel?: string;
+  onConfirm?: () => void;
 };
 
 export function BillingModalShell({
@@ -47,20 +47,21 @@ export function BillingModalShell({
       <div className="dashboard-compact-modal billing-modal">
         <div className="dashboard-compact-modal__card">
           <header className="dashboard-compact-modal__header billing-modal__header">
-            {HeaderIcon ? (
-              <div className="dashboard-compact-modal__title-row billing-modal__header-main">
+            <div
+              className={clsx(
+                'dashboard-compact-modal__title-row',
+                HeaderIcon && 'billing-modal__header-main'
+              )}
+            >
+              {HeaderIcon ? (
                 <span className="billing-modal__header-icon" aria-hidden>
                   <HeaderIcon {...dashboardActionIconProps({ size: 20 })} />
                 </span>
-                <h2 id={titleId} className="dashboard-compact-modal__title">
-                  {title}
-                </h2>
-              </div>
-            ) : (
+              ) : null}
               <h2 id={titleId} className="dashboard-compact-modal__title">
                 {title}
               </h2>
-            )}
+            </div>
             <PopupCloseButton
               type="button"
               className="dashboard-compact-modal__close"
@@ -74,17 +75,25 @@ export function BillingModalShell({
           <div className="dashboard-compact-modal__body billing-modal__body">{children}</div>
 
           <footer className="dashboard-modal-footer dashboard-compact-modal__footer">
-            <DashboardButton as={PopupCloseButton} variant="outline" disabled={loading}>
-              {cancelLabel}
-            </DashboardButton>
-            <DashboardButton
-              variant="primary"
-              loading={loading}
-              disabled={loading}
-              onClick={onConfirm}
-            >
-              {confirmLabel}
-            </DashboardButton>
+            {onConfirm && confirmLabel ? (
+              <>
+                <DashboardButton as={PopupCloseButton} variant="outline" disabled={loading}>
+                  {cancelLabel}
+                </DashboardButton>
+                <DashboardButton
+                  variant="primary"
+                  loading={loading}
+                  disabled={loading}
+                  onClick={onConfirm}
+                >
+                  {confirmLabel}
+                </DashboardButton>
+              </>
+            ) : (
+              <DashboardButton variant="outline" onClick={onClose} disabled={loading}>
+                {cancelLabel}
+              </DashboardButton>
+            )}
           </footer>
         </div>
       </div>

@@ -170,6 +170,9 @@ async function openExchangeSearch() {
   fireEvent.click(screen.getByRole('menuitem', { name: 'Exchange card' }));
   await waitFor(() => {
     expect(screen.getByRole('heading', { name: 'Exchange card' })).toBeTruthy();
+    expect(
+      document.querySelector('.collection__artist-card-wrap--exchange-preview-compact')
+    ).toBeTruthy();
   });
 }
 
@@ -312,6 +315,16 @@ describe('MyArchiveContent exchange flow', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Choose a card for the exchange')).toBeTruthy();
+      expect(document.querySelector('.collection__exchange-card-grid--pick')).toBeTruthy();
+      expect(document.querySelector('.collection__exchange-summary')).toBeTruthy();
+      expect(document.querySelector('.collection__exchange-summary-card-slot')).toBeTruthy();
+      expect(document.querySelector('.collection__exchange-summary-recipient-avatar')).toBeTruthy();
+      const summary = document.querySelector('.collection__exchange-summary');
+      expect(summary?.textContent).toMatch(/Artem/);
+      expect(summary?.textContent).not.toMatch(/@artem\.music/);
+      expect(screen.getByText(/Choose one of Artem/i)).toBeTruthy();
+      expect(screen.queryByText('Recipient')).toBeNull();
+      expect(screen.queryByText('Premium')).toBeNull();
     });
     fireEvent.click(screen.getByRole('button', { name: /David Bowie/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
@@ -430,7 +443,7 @@ describe('MyArchiveContent exchange flow', () => {
     await openExchangeSearch();
 
     expect(screen.getByText('Who should receive the offer?')).toBeTruthy();
-    expect(screen.getByText('Choose a user with an active subscription.')).toBeTruthy();
+    expect(screen.queryByText('Choose a user with an active subscription.')).toBeNull();
     expect(screen.queryByText('Find a user')).toBeNull();
     expect(screen.queryByRole('radio')).toBeNull();
     expect(searchCollectionExchangeRecipientsMock).not.toHaveBeenCalled();

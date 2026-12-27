@@ -10,6 +10,7 @@ import {
 import clsx from 'clsx';
 import {
   ArrowLeftRight,
+  Check,
   CheckSquare,
   Gift,
   Lock as LockIcon,
@@ -133,6 +134,12 @@ export type CollectionArtistCardProps = {
   activateLoading?: boolean;
   menuOpen: boolean;
   onMenuOpenChange: (open: boolean) => void;
+  /** Exchange pick step: collection card as a selectable tile (no menus or navigation). */
+  exchangeCardPick?: boolean;
+  /** Exchange summary: static card preview without actions. */
+  exchangeCardPreview?: boolean;
+  /** Exchange recipient row: scaled-down static preview (same card, compact layout). */
+  exchangeCardPreviewCompact?: boolean;
 };
 
 export function CollectionArtistCard({
@@ -168,6 +175,9 @@ export function CollectionArtistCard({
   activateLoading = false,
   menuOpen,
   onMenuOpenChange,
+  exchangeCardPick = false,
+  exchangeCardPreview = false,
+  exchangeCardPreviewCompact = false,
 }: CollectionArtistCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const isActive = isCollectionArtistActive(artist);
@@ -244,11 +254,21 @@ export function CollectionArtistCard({
     [artist.genreCode]
   );
 
-  const isBulkSelectTarget = isBulkSelectable && !inactiveReactivateLayout;
+  const exchangeStaticPreview = exchangeCardPreview || exchangeCardPreviewCompact;
+  const exchangePickTarget = exchangeCardPick && !exchangeStaticPreview;
+  const exchangeChromeHidden = exchangePickTarget || exchangeStaticPreview;
+  const isBulkSelectTarget = isBulkSelectable && !inactiveReactivateLayout && !exchangePickTarget;
+  const isCardPickTarget = isBulkSelectTarget || exchangePickTarget;
   const showInactiveOwnedRemove =
-    inactiveOwnedCard && !inactiveRecoveryMode && !inactiveReactivateLayout && !isBulkSelectTarget;
-  const showAccessMenuToolbar = !inactiveRecoveryMode && !isBulkSelectTarget && !inactiveOwnedCard;
-  const artistNavEnabled = isActive && !isBulkSelectTarget && Boolean(collectionArtistSlug);
+    inactiveOwnedCard &&
+    !inactiveRecoveryMode &&
+    !inactiveReactivateLayout &&
+    !isBulkSelectTarget &&
+    !exchangeChromeHidden;
+  const showAccessMenuToolbar =
+    !inactiveRecoveryMode && !isBulkSelectTarget && !inactiveOwnedCard && !exchangeChromeHidden;
+  const artistNavEnabled =
+    isActive && !isCardPickTarget && !exchangeStaticPreview && Boolean(collectionArtistSlug);
   const artistNavigateHref =
     artistNavEnabled && collectionArtistSlug
       ? buildArtistPagePath(lang, collectionArtistSlug)
@@ -274,7 +294,8 @@ export function CollectionArtistCard({
     now: lockNow,
     actionBusy,
   });
-  const showCornerLock = (timeLocked || exchangeHoldBlocksRemove) && !isBulkSelectTarget;
+  const showCornerLock =
+    (timeLocked || exchangeHoldBlocksRemove) && !isBulkSelectTarget && !exchangeChromeHidden;
   const activateTooltipText =
     activateDisabled && activateDisabledTooltip?.trim() ? activateDisabledTooltip.trim() : null;
 
@@ -300,11 +321,13 @@ export function CollectionArtistCard({
         inactiveOwnedCard && 'collection__artist-card-wrap--inactive-owned',
         inactiveReactivateLayout && 'collection__artist-card-wrap--reactivate',
         isBulkSelectTarget && 'collection__artist-card-wrap--selectable',
+        exchangePickTarget && 'collection__artist-card-wrap--exchange-pick',
+        exchangeCardPreviewCompact && 'collection__artist-card-wrap--exchange-preview-compact',
         isSelected && 'collection__artist-card-wrap--selected'
       )}
-      onClick={isBulkSelectTarget ? onToggleSelect : undefined}
+      onClick={isCardPickTarget ? onToggleSelect : undefined}
       onKeyDown={
-        isBulkSelectTarget
+        isCardPickTarget
           ? (event) => {
               if (event.key === 'Enter' || event.key === ' ') {
                 event.preventDefault();
@@ -313,152 +336,165 @@ export function CollectionArtistCard({
             }
           : undefined
       }
-      role={isBulkSelectTarget ? 'button' : undefined}
-      tabIndex={isBulkSelectTarget ? 0 : undefined}
+      role={isCardPickTarget ? 'button' : undefined}
+      aria-label={exchangePickTarget ? artist.name : undefined}
+      aria-pressed={exchangePickTarget ? isSelected : undefined}
+      tabIndex={isCardPickTarget ? 0 : undefined}
     >
-      <Universe3dArtistCardView
-        title={artist.name}
-        genreLabel={genreLabel}
-        genreCode={artist.genreCode}
-        onGenreNavigate={isBulkSelectTarget ? undefined : openGenreCluster}
-        genreDotCssColor={genreDotCssColor}
-        coverUrl={artist.cover}
-        artistSlug={artistNavEnabled ? collectionArtistSlug : null}
-        artistNavigateHref={artistNavigateHref}
-        onArtistNavigate={artistNavEnabled ? openArtistOnUniverse : undefined}
-        className={clsx(isSelected && 'collection__artist-card--selected')}
+      <div
+        className={clsx(exchangeCardPreviewCompact && 'collection__artist-card-compact-scale')}
+        style={exchangeCardPreviewCompact ? undefined : { display: 'contents' }}
       >
-        {isGift && !inactiveReactivateLayout ? (
-          <span
-            className="collection__artist-card-gift-badge"
-            role="img"
-            aria-label={menuCopy.giftBadge}
-          >
-            <Gift {...dashboardActionIconProps({ size: 18 })} aria-hidden />
-          </span>
-        ) : null}
-        {inactiveReactivateLayout ? (
-          <div className="collection__artist-card-reactivate" aria-hidden={false}>
-            {activateTooltipText ? (
-              <span
-                ref={reactivateTooltip.triggerRef}
-                className={clsx(
-                  'collection__artist-card-reactivate-tooltip-wrap',
-                  reactivateTooltip.tooltipOpen &&
-                    'collection__artist-card-reactivate-tooltip-wrap--open'
-                )}
-                onMouseEnter={reactivateTooltip.showTooltip}
-                onMouseLeave={reactivateTooltip.scheduleHideTooltip}
-                onFocus={reactivateTooltip.showTooltip}
-                onBlur={reactivateTooltip.scheduleHideTooltip}
-              >
+        <Universe3dArtistCardView
+          title={artist.name}
+          genreLabel={genreLabel}
+          genreCode={artist.genreCode}
+          onGenreNavigate={isCardPickTarget || exchangeStaticPreview ? undefined : openGenreCluster}
+          genreDotCssColor={genreDotCssColor}
+          coverUrl={artist.cover}
+          artistSlug={artistNavEnabled ? collectionArtistSlug : null}
+          artistNavigateHref={artistNavigateHref}
+          onArtistNavigate={artistNavEnabled ? openArtistOnUniverse : undefined}
+          className={clsx(isSelected && 'collection__artist-card--selected')}
+        >
+          {isGift && !inactiveReactivateLayout ? (
+            <span
+              className="collection__artist-card-gift-badge"
+              role="img"
+              aria-label={menuCopy.giftBadge}
+            >
+              <Gift {...dashboardActionIconProps({ size: 18 })} aria-hidden />
+            </span>
+          ) : null}
+          {inactiveReactivateLayout ? (
+            <div className="collection__artist-card-reactivate" aria-hidden={false}>
+              {activateTooltipText ? (
+                <span
+                  ref={reactivateTooltip.triggerRef}
+                  className={clsx(
+                    'collection__artist-card-reactivate-tooltip-wrap',
+                    reactivateTooltip.tooltipOpen &&
+                      'collection__artist-card-reactivate-tooltip-wrap--open'
+                  )}
+                  onMouseEnter={reactivateTooltip.showTooltip}
+                  onMouseLeave={reactivateTooltip.scheduleHideTooltip}
+                  onFocus={reactivateTooltip.showTooltip}
+                  onBlur={reactivateTooltip.scheduleHideTooltip}
+                >
+                  <ReactivateControl
+                    label={reactivateLabel}
+                    hint={reactivateHint}
+                    disabled={activateDisabled || activateLoading}
+                    loading={activateLoading}
+                    describedBy={reactivateTooltip.tooltipId}
+                    onClick={(event) => {
+                      if (activateDisabled || activateLoading) {
+                        reactivateTooltip.togglePinnedTooltip(event);
+                        return;
+                      }
+                      onActivate?.(artist);
+                    }}
+                  />
+                  {reactivateTooltip.renderTooltipPortal(
+                    <p className="collection__lock-tooltip-primary">{activateTooltipText}</p>
+                  )}
+                </span>
+              ) : (
                 <ReactivateControl
                   label={reactivateLabel}
                   hint={reactivateHint}
                   disabled={activateDisabled || activateLoading}
                   loading={activateLoading}
-                  describedBy={reactivateTooltip.tooltipId}
-                  onClick={(event) => {
-                    if (activateDisabled || activateLoading) {
-                      reactivateTooltip.togglePinnedTooltip(event);
-                      return;
-                    }
+                  onClick={() => {
+                    if (activateDisabled || activateLoading) return;
                     onActivate?.(artist);
                   }}
                 />
-                {reactivateTooltip.renderTooltipPortal(
-                  <p className="collection__lock-tooltip-primary">{activateTooltipText}</p>
-                )}
-              </span>
-            ) : (
-              <ReactivateControl
-                label={reactivateLabel}
-                hint={reactivateHint}
-                disabled={activateDisabled || activateLoading}
-                loading={activateLoading}
+              )}
+            </div>
+          ) : null}
+          {isBulkSelectTarget ? (
+            <span className="collection__artist-card-select" aria-hidden>
+              {isSelected ? <CheckSquare size={20} /> : <Square size={20} />}
+            </span>
+          ) : null}
+          {exchangePickTarget && isSelected ? (
+            <span className="collection__artist-card-exchange-pick-check" aria-hidden>
+              <Check {...dashboardActionIconProps({ size: 14 })} />
+            </span>
+          ) : null}
+          {showInactiveOwnedRemove ? (
+            <div className="collection__artist-card-toolbar">
+              <button
+                type="button"
+                className="universe3d-card__surface-icon-btn collection__artist-card-toolbar-reveal"
+                disabled={removeDisabled}
+                aria-disabled={removeDisabled}
+                aria-label={removeLabel}
                 onClick={() => {
-                  if (activateDisabled || activateLoading) return;
-                  onActivate?.(artist);
+                  if (removeDisabled) return;
+                  onRemoveRequest(artist);
                 }}
-              />
-            )}
-          </div>
-        ) : null}
-        {isBulkSelectTarget ? (
-          <span className="collection__artist-card-select" aria-hidden>
-            {isSelected ? <CheckSquare size={20} /> : <Square size={20} />}
-          </span>
-        ) : showInactiveOwnedRemove ? (
-          <div className="collection__artist-card-toolbar">
-            <button
-              type="button"
-              className="universe3d-card__surface-icon-btn collection__artist-card-toolbar-reveal"
-              disabled={removeDisabled}
-              aria-disabled={removeDisabled}
-              aria-label={removeLabel}
-              onClick={() => {
-                if (removeDisabled) return;
-                onRemoveRequest(artist);
-              }}
-              onMouseDown={(event) => event.stopPropagation()}
-            >
-              <Trash2 {...dashboardActionIconProps()} />
-            </button>
-          </div>
-        ) : showAccessMenuToolbar ? (
-          <div className="collection__artist-card-toolbar">
-            {showCornerLock ? (
-              lockHasTooltip ? (
-                <span
-                  ref={lockTooltip.triggerRef}
-                  className={clsx(
-                    'collection__lock-action',
-                    lockTooltip.tooltipOpen && 'collection__lock-action--open'
-                  )}
-                  onMouseEnter={lockTooltip.showTooltip}
-                  onMouseLeave={lockTooltip.scheduleHideTooltip}
-                >
+                onMouseDown={(event) => event.stopPropagation()}
+              >
+                <Trash2 {...dashboardActionIconProps()} />
+              </button>
+            </div>
+          ) : showAccessMenuToolbar ? (
+            <div className="collection__artist-card-toolbar">
+              {showCornerLock ? (
+                lockHasTooltip ? (
+                  <span
+                    ref={lockTooltip.triggerRef}
+                    className={clsx(
+                      'collection__lock-action',
+                      lockTooltip.tooltipOpen && 'collection__lock-action--open'
+                    )}
+                    onMouseEnter={lockTooltip.showTooltip}
+                    onMouseLeave={lockTooltip.scheduleHideTooltip}
+                  >
+                    <button
+                      type="button"
+                      className="universe3d-card__surface-icon-btn"
+                      aria-label={lockAriaLabel}
+                      aria-describedby={lockTooltip.tooltipId}
+                      onFocus={lockTooltip.showTooltip}
+                      onBlur={lockTooltip.scheduleHideTooltip}
+                      onClick={lockTooltip.togglePinnedTooltip}
+                      onMouseDown={(event) => event.stopPropagation()}
+                    >
+                      <LockIcon {...dashboardActionIconProps()} />
+                    </button>
+                    {lockTooltip.renderTooltipPortal(lockTooltipContent)}
+                  </span>
+                ) : (
                   <button
                     type="button"
                     className="universe3d-card__surface-icon-btn"
-                    aria-label={lockAriaLabel}
-                    aria-describedby={lockTooltip.tooltipId}
-                    onFocus={lockTooltip.showTooltip}
-                    onBlur={lockTooltip.scheduleHideTooltip}
-                    onClick={lockTooltip.togglePinnedTooltip}
-                    onMouseDown={(event) => event.stopPropagation()}
+                    tabIndex={-1}
+                    disabled
+                    aria-hidden
                   >
                     <LockIcon {...dashboardActionIconProps()} />
                   </button>
-                  {lockTooltip.renderTooltipPortal(lockTooltipContent)}
-                </span>
-              ) : (
-                <button
-                  type="button"
-                  className="universe3d-card__surface-icon-btn"
-                  tabIndex={-1}
-                  disabled
-                  aria-hidden
-                >
-                  <LockIcon {...dashboardActionIconProps()} />
-                </button>
-              )
-            ) : null}
-            <button
-              ref={triggerRef}
-              type="button"
-              className="universe3d-card__surface-icon-btn collection__artist-card-toolbar-reveal"
-              onClick={toggleMenu}
-              onMouseDown={(event) => event.stopPropagation()}
-              aria-expanded={menuOpen}
-              aria-haspopup="menu"
-              aria-label={menuCopy.moreActions}
-            >
-              <MoreHorizontal {...dashboardActionIconProps()} />
-            </button>
-          </div>
-        ) : null}
-      </Universe3dArtistCardView>
+                )
+              ) : null}
+              <button
+                ref={triggerRef}
+                type="button"
+                className="universe3d-card__surface-icon-btn collection__artist-card-toolbar-reveal"
+                onClick={toggleMenu}
+                onMouseDown={(event) => event.stopPropagation()}
+                aria-expanded={menuOpen}
+                aria-haspopup="menu"
+                aria-label={menuCopy.moreActions}
+              >
+                <MoreHorizontal {...dashboardActionIconProps()} />
+              </button>
+            </div>
+          ) : null}
+        </Universe3dArtistCardView>
+      </div>
 
       {showAccessMenuToolbar ? (
         <DashboardAccessMenuPortal

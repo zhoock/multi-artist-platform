@@ -184,7 +184,12 @@ async function openGiftSearch() {
   });
   fireEvent.click(screen.getByRole('button', { name: 'Artist actions' }));
   fireEvent.click(screen.getByRole('menuitem', { name: 'Gift card' }));
-  expect(screen.getByRole('heading', { name: 'Gift card' })).toBeTruthy();
+  await waitFor(() => {
+    expect(screen.getByRole('heading', { name: 'Gift card' })).toBeTruthy();
+    expect(
+      document.querySelector('.collection__artist-card-wrap--exchange-preview-compact')
+    ).toBeTruthy();
+  });
 }
 
 async function searchFor(query: string) {
@@ -217,10 +222,10 @@ describe('MyArchiveContent gift flow', () => {
     renderMyArchive();
     await openGiftSearch();
 
-    expect(screen.getByText('Beatles')).toBeTruthy();
+    expect(screen.getByText('You are gifting this card')).toBeTruthy();
     expect(screen.getByPlaceholderText('Search by name or nickname')).toBeTruthy();
     expect(screen.getByText('Who should receive the gift?')).toBeTruthy();
-    expect(screen.getByText('Choose a user with an active subscription.')).toBeTruthy();
+    expect(screen.queryByText('Choose a user with an active subscription.')).toBeNull();
     expect(screen.queryByText('Find a user')).toBeNull();
     expect(screen.queryByRole('radio')).toBeNull();
     expect(screen.getByRole('button', { name: 'Send gift' })).toBeDisabled();

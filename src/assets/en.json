@@ -796,6 +796,7 @@
         "cardMenuGift": "Gift card",
         "cardGiftBadge": "Gift",
         "giftTitle": "Gift card",
+        "giftOfferedCaption": "You are gifting this card",
         "giftRecipientTitle": "Who should receive the gift?",
         "giftRecipientSubtitle": "Choose a user with an active subscription.",
         "giftSearchSubtitle": "Find the user you want to gift the “{artist}” card to.",

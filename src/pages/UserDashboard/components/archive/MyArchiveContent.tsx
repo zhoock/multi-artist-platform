@@ -835,6 +835,9 @@ export function MyArchiveContent({
   const giftCopy = useMemo<CollectionGiftFlowCopy>(
     () => ({
       title: t?.giftTitle ?? (lang === 'en' ? 'Gift card' : 'Подарить карточку'),
+      offeredCaption:
+        t?.giftOfferedCaption ??
+        (lang === 'en' ? 'You are gifting this card' : 'Вы дарите карточку'),
       recipientTitle:
         t?.giftRecipientTitle ??
         (lang === 'en' ? 'Who should receive the gift?' : 'Кому подарить карточку?'),

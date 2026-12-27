@@ -796,6 +796,7 @@
         "cardMenuGift": "Подарить карточку",
         "cardGiftBadge": "Подарок",
         "giftTitle": "Подарить карточку",
+        "giftOfferedCaption": "Вы дарите карточку",
         "giftRecipientTitle": "Кому подарить карточку?",
         "giftRecipientSubtitle": "Выберите пользователя с активной подпиской.",
         "giftSearchSubtitle": "Найдите пользователя, которому хотите подарить карточку «{artist}».",

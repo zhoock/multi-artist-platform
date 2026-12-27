@@ -9,20 +9,14 @@ import {
   getPlanDisplayName,
   type SubscriptionPlanSlug,
 } from '@shared/lib/payment/subscriptionPlans';
-import { DashboardButton } from '@shared/ui/dashboard';
-import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
-import { ModalCloseIcon } from '@shared/ui/icons/ModalCloseIcon';
-import { Popup, PopupCloseButton } from '@shared/ui/popup';
-
 import {
   BillingModalDateHighlight,
   BillingModalInfoCard,
   BillingModalInfoText,
   BillingModalIntro,
   BillingModalNote,
+  BillingModalShell,
 } from '@pages/UserDashboard/components/archive/billingModals/BillingModalShell';
-
-import '@pages/UserDashboard/components/archive/billingModals/billingModals.scss';
 
 type Props = {
   isOpen: boolean;
@@ -103,72 +97,38 @@ export function ScheduledPlanChangeDetailsModal({
   const slotsBody = copy.slotsBodyTemplate.replace('{count}', artistLimit.count);
 
   return (
-    <Popup
-      isActive={isOpen}
+    <BillingModalShell
+      isOpen={isOpen}
+      titleId="scheduled-plan-change-details-title"
+      title={copy.title}
+      closeLabel={copy.close}
       onClose={onClose}
-      publicBackdrop
-      aria-labelledby="scheduled-plan-change-details-title"
+      cancelLabel={copy.close}
     >
-      <div className="billing-modal">
-        <div className="billing-modal__card">
-          <header className="billing-modal__header">
-            <div className="billing-modal__header-main">
-              <span className="billing-modal__header-icon" aria-hidden>
-                <ArrowDownCircle {...dashboardActionIconProps({ size: 20 })} />
-              </span>
-              <h2 id="scheduled-plan-change-details-title" className="billing-modal__title">
-                {copy.title}
-              </h2>
-            </div>
-            <PopupCloseButton
-              type="button"
-              className="billing-modal__close"
-              aria-label={copy.close}
-              onClick={onClose}
-            >
-              <ModalCloseIcon />
-            </PopupCloseButton>
-          </header>
+      <BillingModalIntro>{copy.intro}</BillingModalIntro>
 
-          <div className="billing-modal__body">
-            <BillingModalIntro>{copy.intro}</BillingModalIntro>
+      <BillingModalInfoCard icon={Calendar} title={copy.effectiveTitle}>
+        <BillingModalInfoText>
+          {effectiveBody.split(effectiveDate)[0]}
+          <BillingModalDateHighlight>{effectiveDate}</BillingModalDateHighlight>
+          {effectiveBody.split(effectiveDate)[1] ?? ''}
+        </BillingModalInfoText>
+      </BillingModalInfoCard>
 
-            <BillingModalInfoCard icon={Calendar} title={copy.effectiveTitle}>
-              <BillingModalInfoText>
-                {effectiveBody.split(effectiveDate)[0]}
-                <BillingModalDateHighlight>{effectiveDate}</BillingModalDateHighlight>
-                {effectiveBody.split(effectiveDate)[1] ?? ''}
-              </BillingModalInfoText>
-            </BillingModalInfoCard>
+      <BillingModalInfoCard icon={Calendar} title={copy.keepTitle} variant="neutral" mutedIcon>
+        <BillingModalInfoText>{keepBody}</BillingModalInfoText>
+      </BillingModalInfoCard>
 
-            <BillingModalInfoCard
-              icon={Calendar}
-              title={copy.keepTitle}
-              variant="neutral"
-              mutedIcon
-            >
-              <BillingModalInfoText>{keepBody}</BillingModalInfoText>
-            </BillingModalInfoCard>
+      <BillingModalInfoCard
+        icon={ArrowDownCircle}
+        title={copy.slotsTitle}
+        variant="neutral"
+        mutedIcon
+      >
+        <BillingModalInfoText>{slotsBody}</BillingModalInfoText>
+      </BillingModalInfoCard>
 
-            <BillingModalInfoCard
-              icon={ArrowDownCircle}
-              title={copy.slotsTitle}
-              variant="neutral"
-              mutedIcon
-            >
-              <BillingModalInfoText>{slotsBody}</BillingModalInfoText>
-            </BillingModalInfoCard>
-
-            <BillingModalNote>{copy.note}</BillingModalNote>
-          </div>
-
-          <footer className="dashboard-modal-footer">
-            <DashboardButton variant="outline" onClick={onClose}>
-              {copy.close}
-            </DashboardButton>
-          </footer>
-        </div>
-      </div>
-    </Popup>
+      <BillingModalNote>{copy.note}</BillingModalNote>
+    </BillingModalShell>
   );
 }

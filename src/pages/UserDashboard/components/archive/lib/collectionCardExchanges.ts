@@ -3,6 +3,7 @@
  * Calls the exchange endpoints. Does not invent recipients or cards.
  */
 
+import type { MyArchiveArtist } from '@shared/api/archive';
 import { getAuthHeader } from '@shared/lib/auth';
 import { fetchWithAuthSession } from '@shared/lib/authFetch';
 
@@ -24,6 +25,22 @@ export type CollectionExchangeCard = {
   cover: string | null;
   lockedUntil: string | null;
 };
+
+export function exchangeCardToMyArchiveArtist(card: CollectionExchangeCard): MyArchiveArtist {
+  return {
+    id: card.artistUserId,
+    artistUserId: card.artistUserId,
+    slug: card.slug,
+    name: card.name,
+    genreCode: card.genreCode,
+    genreLabel: card.genreLabel,
+    cover: card.cover,
+    addedAt: '',
+    isActive: true,
+    lockedUntil: card.lockedUntil,
+    isLocked: false,
+  };
+}
 
 export type CollectionExchangeParty = {
   userId: string;

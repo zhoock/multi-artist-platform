@@ -942,6 +942,45 @@ describe('ArchiveAccessModalView scheduled plan change', () => {
     ).toBeTruthy();
   });
 
+  test('details opens scheduled change modal with billing compact shell', async () => {
+    getMyArchiveMock.mockResolvedValue(
+      buildArchiveResponse({
+        isPremium: true,
+        slotsUsed: 0,
+        slotsLimit: PLAN_CATALOG.collector.slotsLimit,
+        scheduledPlan: 'explorer',
+      })
+    );
+    getTokenMock.mockReturnValue('test-token');
+
+    renderWithProviders(
+      <PremiumSubscriptionProvider>
+        <ArchiveAccessModalProvider>
+          <OpenModalButton />
+        </ArchiveAccessModalProvider>
+      </PremiumSubscriptionProvider>,
+      { preloadedState: { lang: { current: 'en' } } }
+    );
+
+    await waitFor(() => {
+      expect(getMyArchiveMock).toHaveBeenCalled();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open Artist Support' }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Details' })).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Details' }));
+
+    await waitFor(() => {
+      expect(document.querySelector('.dashboard-compact-modal.billing-modal')).toBeTruthy();
+      expect(screen.getByRole('heading', { name: 'Scheduled plan change' })).toBeTruthy();
+      expect(document.querySelector('.billing-modal__info-card--accent')).toBeTruthy();
+    });
+  });
+
   test('cancel change clears scheduled downgrade UI', async () => {
     let scheduledPlan: 'explorer' | null = 'explorer';
     getMyArchiveMock.mockImplementation(async () =>

@@ -39,7 +39,9 @@ describe('DisableAutoRenewConfirmModal', () => {
     expect(screen.getByText('Доступ сохранится до конца периода')).toBeTruthy();
     expect(document.querySelector('.billing-modal__header-icon')).toBeNull();
     expect(
-      document.querySelector('.dashboard-compact-modal__header > .dashboard-compact-modal__title')
+      document.querySelector(
+        '.dashboard-compact-modal__header .dashboard-compact-modal__title-row .dashboard-compact-modal__title'
+      )
     ).toBeTruthy();
     expect(document.querySelector('.billing-modal__note')).toBeNull();
   });

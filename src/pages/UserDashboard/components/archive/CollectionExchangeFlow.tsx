@@ -14,6 +14,7 @@ import type { MyArchiveArtist } from '@shared/api/archive';
 import { DashboardButton, DashboardEmptyState, DashboardLoadingState } from '@shared/ui/dashboard';
 import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
 
+import { CollectionArtistCard, type CollectionArtistCardProps } from './CollectionArtistCard';
 import { CollectionExchangeThumb } from './CollectionExchangeCard';
 import {
   GiftRecipientAlreadyHasCardStatus,
@@ -34,11 +35,67 @@ import {
   listCollectionExchanges,
   searchCollectionExchangeRecipients,
   sendCollectionCardExchange,
+  exchangeCardToMyArchiveArtist,
   type CollectionExchangeCard,
   type CollectionExchangeRecipient,
 } from './lib/collectionCardExchanges';
 
 const SEARCH_DEBOUNCE_MS = 200;
+
+const EXCHANGE_FLOW_MENU_COPY: CollectionArtistCardProps['menuCopy'] = {
+  gift: '',
+  exchange: '',
+  remove: '',
+  moreActions: '',
+  giftBadge: 'Gift',
+};
+
+type ExchangeFlowArtistCardProps = {
+  artist: MyArchiveArtist;
+  lang: 'ru' | 'en';
+  exchangeCardPick?: boolean;
+  exchangeCardPreview?: boolean;
+  exchangeCardPreviewCompact?: boolean;
+  isSelected?: boolean;
+  onToggleSelect?: () => void;
+};
+
+function ExchangeFlowArtistCard({
+  artist,
+  lang,
+  exchangeCardPick = false,
+  exchangeCardPreview = false,
+  exchangeCardPreviewCompact = false,
+  isSelected = false,
+  onToggleSelect,
+}: ExchangeFlowArtistCardProps) {
+  return (
+    <CollectionArtistCard
+      artist={artist}
+      lang={lang}
+      hasPremiumAccess
+      autorenewCollectionHold={false}
+      removeLabel=""
+      removeSubscriptionTooltip=""
+      removeLockedPeriodHint=""
+      menuCopy={EXCHANGE_FLOW_MENU_COPY}
+      actionBusy={false}
+      isSelectMode={false}
+      isBulkSelectable={false}
+      isSelected={isSelected}
+      onToggleSelect={onToggleSelect}
+      onRemoveRequest={() => undefined}
+      activateDisabled
+      reactivateLabel=""
+      reactivateHint=""
+      menuOpen={false}
+      onMenuOpenChange={() => undefined}
+      exchangeCardPick={exchangeCardPick}
+      exchangeCardPreview={exchangeCardPreview}
+      exchangeCardPreviewCompact={exchangeCardPreviewCompact}
+    />
+  );
+}
 
 export type CollectionExchangeFlowCopy = {
   title: string;
@@ -177,9 +234,11 @@ export function CollectionExchangeFlow({ artist, lang, copy, onExit, onSent }: P
   const [sendError, setSendError] = useState<string | null>(null);
 
   const offered = offeredCardFromArtist(artist);
-  const nickname = selectedRecipient
-    ? formatCollectionGiftNickname(selectedRecipient.nickname) || selectedRecipient.name
-    : '';
+  const recipientDisplayName = selectedRecipient?.name?.trim()
+    ? selectedRecipient.name.trim()
+    : selectedRecipient
+      ? formatCollectionGiftNickname(selectedRecipient.nickname) || ''
+      : '';
 
   useEffect(() => {
     if (step !== 'recipient') return;
@@ -333,7 +392,7 @@ export function CollectionExchangeFlow({ artist, lang, copy, onExit, onSent }: P
           description={copy.successBody
             .replace('{offered}', artist.name)
             .replace('{requested}', selectedCard.name)
-            .replace('{name}', nickname)}
+            .replace('{name}', recipientDisplayName)}
           descriptionMultiline
           primaryAction={{ label: copy.backToCollection, onClick: onExit, variant: 'primary' }}
         />
@@ -351,7 +410,13 @@ export function CollectionExchangeFlow({ artist, lang, copy, onExit, onSent }: P
   );
 
   return (
-    <div className="collection__gift collection__exchange">
+    <div
+      className={clsx(
+        'collection__gift',
+        'collection__exchange',
+        step === 'card' && 'collection__exchange--has-pick-footer'
+      )}
+    >
       <header className="collection__gift-header">
         <DashboardButton variant="icon" aria-label={copy.backToCollection} onClick={goBack}>
           <ArrowLeft {...dashboardActionIconProps()} />
@@ -364,47 +429,49 @@ export function CollectionExchangeFlow({ artist, lang, copy, onExit, onSent }: P
       {step === 'recipient' ? (
         <>
           <div className="collection__exchange-offer-preview">
-            <span className="collection__exchange-offer-cover">
-              {offered.cover ? <img src={offered.cover} alt="" /> : null}
-            </span>
+            <ExchangeFlowArtistCard artist={artist} lang={lang} exchangeCardPreviewCompact />
             <span>
               <span className="collection__exchange-offer-kicker">{copy.offeredCaption}</span>
               <span className="collection__exchange-offer-name">{artist.name}</span>
             </span>
           </div>
-          <div className="collection__gift-heading">
-            <h4 className="collection__exchange-section-title">{copy.recipientTitle}</h4>
-            <p className="collection__gift-subtitle">{copy.recipientSubtitle}</p>
-          </div>
-          <div className="collection__gift-search" role="search">
-            <SearchIcon
-              {...dashboardActionIconProps({ size: 18, className: 'collection__gift-search-icon' })}
-            />
-            <input
-              ref={searchInputRef}
-              className="dashboard-form-input collection__gift-search-input"
-              type="search"
-              value={query}
-              placeholder={copy.searchPlaceholder}
-              aria-label={copy.searchAria}
-              autoComplete="off"
-              spellCheck={false}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-            {query.trim() ? (
-              <button
-                type="button"
-                className="collection__gift-search-clear"
-                aria-label={copy.searchClearAria}
-                onClick={() => {
-                  setQuery('');
-                  setSelectedRecipient(null);
-                  searchInputRef.current?.focus();
-                }}
-              >
-                <XIcon {...dashboardActionIconProps({ size: 14 })} />
-              </button>
-            ) : null}
+          <div className="collection__exchange-recipient-search">
+            <div className="collection__gift-heading">
+              <h4 className="collection__exchange-section-title">{copy.recipientTitle}</h4>
+            </div>
+            <div className="collection__gift-search" role="search">
+              <SearchIcon
+                {...dashboardActionIconProps({
+                  size: 18,
+                  className: 'collection__gift-search-icon',
+                })}
+              />
+              <input
+                ref={searchInputRef}
+                className="dashboard-form-input collection__gift-search-input"
+                type="search"
+                value={query}
+                placeholder={copy.searchPlaceholder}
+                aria-label={copy.searchAria}
+                autoComplete="off"
+                spellCheck={false}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+              {query.trim() ? (
+                <button
+                  type="button"
+                  className="collection__gift-search-clear"
+                  aria-label={copy.searchClearAria}
+                  onClick={() => {
+                    setQuery('');
+                    setSelectedRecipient(null);
+                    searchInputRef.current?.focus();
+                  }}
+                >
+                  <XIcon {...dashboardActionIconProps({ size: 14 })} />
+                </button>
+              ) : null}
+            </div>
           </div>
           <div className="collection__gift-body">
             {searchPhase === 'loading' ? (
@@ -515,28 +582,37 @@ export function CollectionExchangeFlow({ artist, lang, copy, onExit, onSent }: P
 
       {step === 'card' && selectedRecipient ? (
         <>
-          <div className="collection__exchange-pair">
-            <CollectionExchangeThumb card={offered} lang={lang} caption={copy.youGive} />
-            <ArrowLeftRight {...dashboardActionIconProps()} />
-            <div className="collection__exchange-recipient-chip">
-              <span className="collection__gift-avatar" aria-hidden>
-                {selectedRecipient.avatarUrl ? (
-                  <img src={selectedRecipient.avatarUrl} alt="" />
-                ) : (
-                  <span>{recipientInitial(selectedRecipient.name)}</span>
-                )}
+          <div className="collection__exchange-summary">
+            <div className="collection__exchange-summary-track">
+              <div className="collection__exchange-summary-offered">
+                <p className="collection__exchange-offer-kicker">{copy.youGive}</p>
+                <div className="collection__exchange-summary-card-slot">
+                  <div className="collection__gallery">
+                    <ExchangeFlowArtistCard artist={artist} lang={lang} exchangeCardPreview />
+                  </div>
+                </div>
+              </div>
+              <span className="collection__exchange-summary-arrows" aria-hidden>
+                <ArrowLeftRight {...dashboardActionIconProps()} />
               </span>
-              <span>
-                <span className="collection__exchange-offer-kicker">{copy.recipientLabel}</span>
-                <span className="collection__exchange-offer-name">{nickname}</span>
-                <span className="collection__exchange-premium">{copy.premium}</span>
-              </span>
+              <div className="collection__exchange-summary-recipient">
+                <span className="collection__exchange-summary-recipient-avatar" aria-hidden>
+                  {selectedRecipient.avatarUrl ? (
+                    <img src={selectedRecipient.avatarUrl} alt="" />
+                  ) : (
+                    <span className="collection__exchange-summary-recipient-initial">
+                      {recipientInitial(selectedRecipient.name)}
+                    </span>
+                  )}
+                </span>
+                <span className="collection__gift-result-name">{recipientDisplayName}</span>
+              </div>
             </div>
           </div>
           <div className="collection__gift-heading">
             <h4 className="collection__exchange-section-title">{copy.pickCardTitle}</h4>
             <p className="collection__gift-subtitle">
-              {copy.pickCardSubtitle.replace('{name}', nickname)}
+              {copy.pickCardSubtitle.replace('{name}', recipientDisplayName)}
             </p>
           </div>
           <div className="collection__gift-body">
@@ -563,19 +639,24 @@ export function CollectionExchangeFlow({ artist, lang, copy, onExit, onSent }: P
             ) : null}
             {cardsPhase === 'ready' ? (
               <div
-                className="collection__exchange-card-grid"
+                className="collection__exchange-card-grid collection__exchange-card-grid--pick"
                 role="listbox"
                 aria-label={copy.pickCardTitle}
               >
-                {cards.map((card) => (
-                  <CollectionExchangeThumb
-                    key={card.artistUserId}
-                    card={card}
-                    lang={lang}
-                    selected={selectedCard?.artistUserId === card.artistUserId}
-                    onSelect={() => setSelectedCard(card)}
-                  />
-                ))}
+                {cards.map((card) => {
+                  const cardArtist = exchangeCardToMyArchiveArtist(card);
+                  const selected = selectedCard?.artistUserId === card.artistUserId;
+                  return (
+                    <ExchangeFlowArtistCard
+                      key={card.artistUserId}
+                      artist={cardArtist}
+                      lang={lang}
+                      exchangeCardPick
+                      isSelected={selected}
+                      onToggleSelect={() => setSelectedCard(card)}
+                    />
+                  );
+                })}
               </div>
             ) : null}
           </div>
@@ -587,7 +668,7 @@ export function CollectionExchangeFlow({ artist, lang, copy, onExit, onSent }: P
           <div className="collection__gift-heading">
             <h4 className="collection__exchange-section-title">{copy.confirmTitle}</h4>
             <p className="collection__gift-subtitle">
-              {copy.confirmSubtitle.replace('{name}', nickname)}
+              {copy.confirmSubtitle.replace('{name}', recipientDisplayName)}
             </p>
           </div>
           <div className="collection__exchange-confirm-cards">
@@ -605,7 +686,7 @@ export function CollectionExchangeFlow({ artist, lang, copy, onExit, onSent }: P
             <p>
               <UserRound {...dashboardActionIconProps({ size: 16 })} />
               <span>
-                {copy.recipientLabel} {nickname}
+                {copy.recipientLabel} {recipientDisplayName}
               </span>
             </p>
             <p>
