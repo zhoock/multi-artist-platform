@@ -295,6 +295,8 @@ dialog {
         @media (width < 768px) {
           grid-template-columns: minmax(0, 1fr);
         }
+
+        @include grid-card-hover-dim('.collection__artist-card-wrap');
       }
 
       &__artist-card-wrap {
@@ -1057,6 +1059,8 @@ dialog {
           grid-template-columns: minmax(0, 1fr);
         }
 
+        @include grid-card-hover-dim('.collection__artist-card-wrap--exchange-pick');
+
         .universe3d-card.universe3d-card--in-flow {
           @include breakpoint(tablet) {
             min-block-size: 0;
@@ -1082,6 +1086,12 @@ dialog {
         justify-content: flex-start;
         width: 100%;
         max-width: 100%;
+
+        @include breakpoint(tablet) {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+          align-items: center;
+        }
       }
 
       &__exchange-summary-offered {
@@ -1094,7 +1104,8 @@ dialog {
         max-width: 100%;
 
         @include breakpoint(tablet) {
-          width: calc((100% - var(--ms-0)) / 2);
+          width: 100%;
+          max-width: 100%;
         }
 
         @media (width < 768px) {
@@ -1123,6 +1134,7 @@ dialog {
 
       &__exchange-summary-arrows {
         flex: 0 0 auto;
+        justify-self: center;
         color: var(--dashboard-text-secondary);
       }
 
@@ -1134,6 +1146,15 @@ dialog {
         align-items: center;
         min-width: 0;
         text-align: center;
+
+        @include breakpoint(tablet) {
+          width: 100%;
+          max-width: 100%;
+        }
+
+        @media (width < 768px) {
+          flex: 1 1 0;
+        }
       }
 
       &__exchange-summary-recipient-avatar {

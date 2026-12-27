@@ -1118,6 +1118,19 @@ $desktops: 'width >= 1024px';
   line-height: math.div($base-line-height * 1.618, $to-font-size);
 }
 
+// Card grids (public albums, collection, exchange pick): dim siblings on hover (tablet+).
+@mixin grid-card-hover-dim($item-selector) {
+  #{$item-selector} {
+    transition: all 200ms ease;
+  }
+
+  @include breakpoint(tablet) {
+    &:has(:hover) #{$item-selector}:not(:hover) {
+      opacity: 0.5;
+    }
+  }
+}
+
 // List
 
 @mixin list($block) {
@@ -1138,9 +1151,7 @@ $desktops: 'width >= 1024px';
     padding: 0;
     grid-template: minmax(323px, auto) / repeat(auto-fill, minmax(calc(1 / 4 * 1000px), 1fr));
 
-    &:has(:hover) #{$block}__card:not(:hover) {
-      opacity: 0.5;
-    }
+    @include grid-card-hover-dim('#{$block}__card');
   }
 
   // @include breakpoint(desktops) {
