@@ -202,27 +202,35 @@ describe('SubscriptionContent plan display', () => {
     expect(openSupportModalMock).not.toHaveBeenCalled();
   });
 
-  test('shows expired banner with choose plan action when support is inactive', async () => {
+  test('shows embedded plan picker when support is expired (not management UI)', async () => {
     getMyArchiveMock.mockResolvedValue({
       isPremium: false,
       slotsUsed: 0,
       slotsLimit: 1,
-      billing: billingExpired(),
+      billing: billingExpired({
+        hasSavedPaymentMethod: true,
+        paymentMethodTitle: 'MasterCard •••• 4444',
+      }),
       artists: [],
     });
 
     renderSubscription(<SubscriptionContent active />);
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: /Choose a plan|Выбрать тариф/i })).toBeTruthy();
+      expect(screen.getByText(/Choose your plan|Выберите тариф/i)).toBeTruthy();
     });
 
-    expect(screen.getByText(/Support ended|Поддержка завершена/i)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /Choose a plan|Выбрать тариф/i }));
-    expect(openSupportModalMock).toHaveBeenCalled();
+    expect(document.querySelector('.subscription-plan-picker--embedded')).toBeTruthy();
+    expect(document.querySelector('.collection-billing')).toBeNull();
+    expect(screen.queryByText(/Support ended|Поддержка завершена/i)).toBeNull();
+    expect(screen.queryByText(/Last plan|Последний план/i)).toBeNull();
+    expect(document.querySelector('.collection-billing__payment-method-card')).toBeNull();
+    expect(screen.getByText('Explorer')).toBeTruthy();
+    expect(screen.getByText('Collector')).toBeTruthy();
+    expect(screen.getByText('Archivist')).toBeTruthy();
   });
 
-  test('renew current plan button starts checkout for expired support', async () => {
+  test('selecting a plan in expired state starts checkout via embedded picker', async () => {
     getMyArchiveMock.mockResolvedValue({
       isPremium: false,
       slotsUsed: 0,
@@ -245,8 +253,11 @@ describe('SubscriptionContent plan display', () => {
     fireEvent.click(screen.getByRole('button', { name: /Renew Explorer|Возобновить Explorer/i }));
 
     await waitFor(() => {
-      expect(startCheckoutMock).toHaveBeenCalledWith('explorer');
+      expect(createSubscriptionPaymentMock).toHaveBeenCalledWith(
+        expect.objectContaining({ plan: 'explorer' })
+      );
     });
+    expect(openSupportModalMock).not.toHaveBeenCalled();
   });
 
   test('opens plan modal when change plan button is clicked', async () => {

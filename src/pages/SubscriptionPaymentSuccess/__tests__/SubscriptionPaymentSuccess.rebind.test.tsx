@@ -177,7 +177,7 @@ describe('SubscriptionPaymentSuccess rebind success-flow', () => {
     renderSuccessPage();
 
     await waitFor(() => {
-      expect(screen.getByText(/Premium activated/i)).toBeTruthy();
+      expect(screen.getByText(/Подписка Premium активирована/i)).toBeTruthy();
     });
 
     expect(dispatchActivatedMock).toHaveBeenCalled();

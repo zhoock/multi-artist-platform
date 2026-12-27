@@ -260,6 +260,30 @@ describe('MyArchiveContent exchange flow', () => {
     respondToCollectionExchangeMock.mockResolvedValue(offer({ status: 'accepted' }));
   });
 
+  test('disables exchanges entry when no active artists are in the collection', async () => {
+    listCollectionExchangesMock.mockResolvedValue(emptyExchanges());
+    getMyArchiveMock.mockResolvedValue({
+      ...archivePayload(),
+      slotsUsed: 0,
+      inactiveCount: 1,
+      artists: [
+        {
+          ...archivePayload().artists[0],
+          isActive: false,
+        },
+      ],
+    });
+
+    renderMyArchive();
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Exchanges/ })).toBeDisabled();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Exchanges/ }));
+    expect(screen.queryByRole('heading', { name: 'Exchanges' })).toBeNull();
+  });
+
   test('shows the exchanges entry and keeps collection chrome unchanged', async () => {
     listCollectionExchangesMock.mockResolvedValue({
       ...emptyExchanges(),

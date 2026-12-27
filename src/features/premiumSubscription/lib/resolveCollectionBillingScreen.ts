@@ -61,3 +61,8 @@ export function resolveCollectionBillingScreen(
       return 'EXPIRED';
   }
 }
+
+/** Subscription tab: embedded plan checkout (not active-subscription management). */
+export function shouldShowSubscriptionCheckoutPlans(screen: BillingScreen): boolean {
+  return screen === 'NONE' || screen === 'EXPIRED';
+}

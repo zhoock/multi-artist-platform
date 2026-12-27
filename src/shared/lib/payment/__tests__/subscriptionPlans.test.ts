@@ -366,6 +366,17 @@ describe('resolvePlanChangeAction', () => {
     ).toBe('checkout');
   });
 
+  test('uses checkout for downgrade when paid period ended but status still active', () => {
+    expect(
+      resolvePlanChangeAction({
+        currentPlanSlug: 'archivist',
+        targetPlanSlug: 'explorer',
+        billingStatus: 'active',
+        hasPremiumAccess: false,
+      })
+    ).toBe('checkout');
+  });
+
   test('routes upgrade when billing status is null but premium access is active', () => {
     expect(
       resolvePlanChangeAction({
@@ -518,7 +529,7 @@ describe('resolveSubscriptionCheckoutIntent', () => {
     ).toBe('upgrade');
   });
 
-  test('returns upgrade for cancel_at_period_end when hasPremiumAccess is false', () => {
+  test('returns undefined when paid period ended on cancel_at_period_end row', () => {
     expect(
       resolveSubscriptionCheckoutIntent({
         currentPlanSlug: 'collector',
@@ -529,7 +540,7 @@ describe('resolveSubscriptionCheckoutIntent', () => {
           hasPremiumAccess: false,
         },
       })
-    ).toBe('upgrade');
+    ).toBeUndefined();
   });
 });
 

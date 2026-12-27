@@ -61,6 +61,10 @@ dialog {
       scroll-padding-bottom: 5.5rem;
     }
 
+    &__content:has(.user-dashboard__tab-panel--collection:not([hidden])) {
+      scroll-padding-bottom: var(--ms-1);
+    }
+
     /** Audience: allow scroll inside content; avoid fixed min-height clipping lower panels */
     &__tab-shell:has(.user-dashboard__tab-panel--audience:not([hidden])) {
       min-height: 0;

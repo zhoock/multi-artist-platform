@@ -231,7 +231,9 @@ export default function SubscriptionPaymentSuccess() {
               ? lang === 'en'
                 ? 'Payment method updated. Redirecting…'
                 : 'Способ оплаты обновлён. Перенаправляем…'
-              : 'Premium activated. Redirecting…'}
+              : lang === 'en'
+                ? 'Premium activated. Redirecting…'
+                : 'Подписка Premium активирована. Перенаправляем…'}
           </p>
         )}
         {status === 'canceled' && (

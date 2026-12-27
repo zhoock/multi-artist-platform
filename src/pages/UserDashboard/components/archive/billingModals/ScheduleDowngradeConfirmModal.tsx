@@ -107,7 +107,6 @@ export function ScheduleDowngradeConfirmModal({
     <BillingModalShell
       isOpen={isOpen}
       titleId="billing-downgrade-plan-title"
-      headerIcon={ArrowDownCircle}
       title={title}
       closeLabel={copy.close}
       loading={loading}

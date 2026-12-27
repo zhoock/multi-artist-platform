@@ -388,7 +388,10 @@ export function resolvePlanChangeAction(params: {
 
   const midCycleSubscription = hasMidCycleSubscriptionPresence(billingStatus);
 
-  if (!hasPremiumAccess && !midCycleSubscription) {
+  if (!hasPremiumAccess) {
+    if (billingStatus === 'past_due' && tierCompare > 0) {
+      return 'blocked_downgrade';
+    }
     return 'checkout';
   }
 

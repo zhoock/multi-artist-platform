@@ -620,7 +620,7 @@ describe('ArchiveAccessModalView plan change confirmation', () => {
     });
   });
 
-  test('passes upgrade intent through compact confirm when billing snapshot is stale', async () => {
+  test('starts checkout without upgrade when billing snapshot lacks premium access', async () => {
     isAutoRenewClientEnabledMock.mockReturnValue(true);
     getMyArchiveMock.mockResolvedValue({
       isPremium: true,
@@ -666,16 +666,18 @@ describe('ArchiveAccessModalView plan change confirmation', () => {
     fireEvent.click(
       within(getPlanCard('Collector')).getByRole('button', { name: 'Switch to Collector' })
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Proceed to payment' }));
 
     await waitFor(() => {
       expect(createSubscriptionPaymentMock).toHaveBeenCalledWith(
-        expect.objectContaining({ plan: 'collector', intent: 'upgrade' })
+        expect.objectContaining({ plan: 'collector' })
       );
     });
+    expect(createSubscriptionPaymentMock).not.toHaveBeenCalledWith(
+      expect.objectContaining({ intent: 'upgrade' })
+    );
   });
 
-  test('expired subscription shows compact confirmation when switching to Collector', async () => {
+  test('expired subscription goes straight to checkout when switching to Collector', async () => {
     renderModalWithProviderOrder({
       isPremium: false,
       slotsUsed: 1,
@@ -687,9 +689,13 @@ describe('ArchiveAccessModalView plan change confirmation', () => {
       within(getPlanCard('Collector')).getByRole('button', { name: 'Switch to Collector' })
     );
 
-    expect(screen.getByRole('heading', { name: 'Switch to the Collector plan?' })).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: 'Upgrade to Collector?' })).toBeNull();
-    expect(screen.queryByText('Due today')).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Switch to the Collector plan?' })).toBeNull();
+
+    await waitFor(() => {
+      expect(createSubscriptionPaymentMock).toHaveBeenCalledWith(
+        expect.objectContaining({ plan: 'collector' })
+      );
+    });
   });
 
   test('renew current plan skips confirmation modal', async () => {

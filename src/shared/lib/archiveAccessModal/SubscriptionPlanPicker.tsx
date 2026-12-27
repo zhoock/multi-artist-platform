@@ -154,7 +154,6 @@ export function SubscriptionPlanPicker({ variant, onCheckoutClose }: Props) {
           currentPlanSlug: checkoutCurrentPlanSlug,
           targetPlanSlug: planSlug,
           billing: checkoutBilling,
-          hasPremiumAccessOverride: hasActivePremium,
           slotsLimit,
         });
 
@@ -240,8 +239,13 @@ export function SubscriptionPlanPicker({ variant, onCheckoutClose }: Props) {
         currentPlanSlug: billingCurrentPlanSlug,
         targetPlanSlug: planSlug,
         billingStatus: billing.status,
-        hasPremiumAccess: billing.hasPremiumAccess || hasActivePremium,
+        hasPremiumAccess: billing.hasPremiumAccess,
       });
+
+      if (action === 'checkout') {
+        void proceedToCheckout(planSlug);
+        return;
+      }
 
       if (action === 'blocked_downgrade') {
         showErrorAlert(
@@ -310,7 +314,7 @@ export function SubscriptionPlanPicker({ variant, onCheckoutClose }: Props) {
       currentPlanSlug: billingCurrentPlanSlug,
       targetPlanSlug: planSlug,
       billingStatus: billing.status,
-      hasPremiumAccess: billing.hasPremiumAccess || hasActivePremium,
+      hasPremiumAccess: billing.hasPremiumAccess,
     });
 
     setPendingPlanChange(null);

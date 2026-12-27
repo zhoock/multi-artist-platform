@@ -1,6 +1,9 @@
 export type { BillingScreen } from './lib/billingScreen';
 export { BILLING_OVERLAY, BILLING_OVERLAYS, type BillingOverlay } from './lib/billingOverlay';
-export { resolveCollectionBillingScreen } from './lib/resolveCollectionBillingScreen';
+export {
+  resolveCollectionBillingScreen,
+  shouldShowSubscriptionCheckoutPlans,
+} from './lib/resolveCollectionBillingScreen';
 export { resolveCollectionBillingOverlays } from './lib/resolveCollectionBillingOverlays';
 export {
   MAX_RENEWAL_ATTEMPTS,

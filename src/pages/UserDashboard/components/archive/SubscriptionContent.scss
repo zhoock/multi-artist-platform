@@ -10,7 +10,8 @@ dialog {
         min-height: 0;
 
         &--empty,
-        &--plans {
+        &--plans,
+        &--expired {
           flex: 1;
           min-height: min(480px, 58vh);
         }

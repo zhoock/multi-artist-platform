@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 
 import { AlertModal } from '@shared/ui/alertModal';
+import { shouldShowSubscriptionCheckoutPlans } from '@features/premiumSubscription';
 import { SubscriptionPlanPicker } from '@shared/lib/archiveAccessModal/SubscriptionPlanPicker';
 
 import {
@@ -88,10 +89,13 @@ export function SubscriptionContent({
     return errorAlertModal;
   }
 
-  if (billingScreen === 'NONE') {
+  if (shouldShowSubscriptionCheckoutPlans(billingScreen)) {
+    const plansTabClass =
+      billingScreen === 'EXPIRED' ? 'subscription__tab--expired' : 'subscription__tab--plans';
+
     return (
       <>
-        <section className="subscription__tab subscription__tab--plans">
+        <section className={clsx('subscription__tab', plansTabClass)}>
           <div className="user-dashboard__section">
             <div className="user-dashboard__albums-list">
               <SubscriptionPlanPicker variant="embedded" />

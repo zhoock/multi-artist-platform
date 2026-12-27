@@ -256,6 +256,22 @@ dialog {
         }
       }
 
+      &__inactive-recovery-panel {
+        display: flex;
+        flex-direction: column;
+        gap: var(--ms-01);
+        min-width: 0;
+
+        &--labeled {
+          margin-block-start: var(--ms-0);
+          padding-block-start: 0;
+        }
+      }
+
+      &__inactive-recovery-meta {
+        margin: 0;
+      }
+
       &__inactive-toolbar-count {
         @include dashboard-helper-text;
       }
@@ -359,6 +375,88 @@ dialog {
       &__artist-card-wrap--inactive .collection__artist-card-toolbar-reveal {
         opacity: 1;
         pointer-events: auto;
+      }
+
+      &__artist-card-wrap--reactivate {
+        .universe3d-card.universe3d-card--in-flow {
+          position: relative;
+        }
+      }
+
+      &__artist-card-reactivate {
+        position: absolute;
+        z-index: 6;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      &__artist-card-reactivate-action {
+        position: absolute;
+        top: 50%;
+        display: flex;
+        margin: 0;
+        padding: var(--ms-01) var(--ms-1);
+        color: inherit;
+        text-align: center;
+        background: rgb(0 0 0 / 70%);
+        border: 0;
+        transition: background 0.2s ease;
+        transform: translateY(-50%);
+        inset-inline: 0;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        block-size: 65%;
+        min-block-size: 4.25rem;
+        gap: clamp(0.2rem, 1.5vw, 0.45rem);
+        cursor: pointer;
+        pointer-events: auto;
+
+        &:disabled {
+          cursor: not-allowed;
+          opacity: var(--dashboard-btn-disabled-opacity, 0.45);
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+          &:hover:not(:disabled) {
+            background: rgb(0 0 0 / 76%);
+          }
+        }
+      }
+
+      &__artist-card-reactivate-tooltip-wrap {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+      }
+
+      &__artist-card-reactivate-action-icon {
+        flex-shrink: 0;
+        color: #ffffff;
+        filter: drop-shadow(0 1px 2px rgb(0 0 0 / 45%));
+        opacity: 0.98;
+      }
+
+      &__artist-card-reactivate-action-title {
+        margin: 0;
+        font-weight: 700;
+        color: #ffffff;
+        font-size: clamp(0.7rem, 2.2vw, var(--ms-0));
+        line-height: 1.25;
+      }
+
+      &__artist-card-reactivate-action-hint {
+        margin: 0;
+        max-width: 16rem;
+        padding-inline: var(--ms-01);
+        font-weight: 400;
+        color: #ffffff;
+        font-size: clamp(0.58rem, 1.85vw, var(--ms-01));
+        line-height: 1.35;
+        opacity: 0.95;
       }
 
       &__artist-card-select {
@@ -516,12 +614,12 @@ dialog {
         }
 
         .collection__gallery {
-          padding: 0;
+          padding-bottom: var(--ms-1);
         }
 
         &--select-mode {
           .collection__gallery {
-            padding-bottom: var(--ms-01);
+            padding-bottom: var(--ms-0);
           }
 
           .collection__action-bar {
@@ -818,6 +916,11 @@ dialog {
         background: transparent;
         border: 0;
         cursor: pointer;
+
+        &:disabled {
+          opacity: var(--dashboard-btn-disabled-opacity, 0.45);
+          cursor: not-allowed;
+        }
       }
 
       &__exchanges-entry-lead,

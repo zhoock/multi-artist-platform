@@ -6,6 +6,7 @@ import { RENEWAL_OVERDUE_IN_PROGRESS_MS } from '@shared/lib/subscription/renewal
 import {
   isInAutorenewRenewalGrace,
   resolveCollectionBillingScreen,
+  shouldShowSubscriptionCheckoutPlans,
 } from '../resolveCollectionBillingScreen';
 
 function snap(overrides: Partial<BillingSnapshot> = {}): BillingSnapshot {
@@ -264,5 +265,15 @@ describe('resolveCollectionBillingScreen', () => {
         })
       )
     ).toBe('EXPIRED');
+  });
+});
+
+describe('shouldShowSubscriptionCheckoutPlans', () => {
+  test('true for NONE and EXPIRED only', () => {
+    expect(shouldShowSubscriptionCheckoutPlans('NONE')).toBe(true);
+    expect(shouldShowSubscriptionCheckoutPlans('EXPIRED')).toBe(true);
+    expect(shouldShowSubscriptionCheckoutPlans('ACTIVE')).toBe(false);
+    expect(shouldShowSubscriptionCheckoutPlans('CANCELLED')).toBe(false);
+    expect(shouldShowSubscriptionCheckoutPlans('PAYMENT_FAILED')).toBe(false);
   });
 });

@@ -1275,6 +1275,7 @@ export interface IInterface {
       removeSelected: string;
       activateSelected: string;
       activateArtist: string;
+      reactivateOverlayHint: string;
       activateRequiresSubscriptionTooltip: string;
       selectActivateHint: string;
       inactiveArtistsCount: string;
@@ -1310,6 +1311,7 @@ export interface IInterface {
       giftRecipientHasCardTooltip?: string;
       cardMenuExchange?: string;
       exchangesTitle?: string;
+      exchangesRequireActiveArtistTooltip?: string;
       exchangeTitle?: string;
       exchangeNext?: string;
       exchangeSend?: string;

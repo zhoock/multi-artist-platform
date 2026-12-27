@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 import clsx from 'clsx';
 import {
   ArrowLeftRight,
@@ -117,6 +125,13 @@ export type CollectionArtistCardProps = {
   onTimeLockExpired?: () => void;
   activateDisabled: boolean;
   activateDisabledTooltip?: string | null;
+  /** Post–plan-change recovery: no ⋯ menu or bulk select on any card in the list. */
+  inactiveRecoveryMode?: boolean;
+  /** Inactive card in recovery: centered activate control only. */
+  inactiveReactivateLayout?: boolean;
+  reactivateLabel: string;
+  reactivateHint: string;
+  activateLoading?: boolean;
   menuOpen: boolean;
   onMenuOpenChange: (open: boolean) => void;
 };
@@ -147,6 +162,11 @@ export function CollectionArtistCard({
   onTimeLockExpired,
   activateDisabled,
   activateDisabledTooltip = null,
+  inactiveRecoveryMode = false,
+  inactiveReactivateLayout = false,
+  reactivateLabel,
+  reactivateHint,
+  activateLoading = false,
   menuOpen,
   onMenuOpenChange,
 }: CollectionArtistCardProps) {
@@ -222,7 +242,7 @@ export function CollectionArtistCard({
     [artist.genreCode]
   );
 
-  const isBulkSelectTarget = isBulkSelectable;
+  const isBulkSelectTarget = isBulkSelectable && !inactiveReactivateLayout;
   const artistNavEnabled = isActive && !isBulkSelectTarget && Boolean(collectionArtistSlug);
   const artistNavigateHref =
     artistNavEnabled && collectionArtistSlug
@@ -256,6 +276,7 @@ export function CollectionArtistCard({
 
   const lockTooltip = useCollectionActionTooltip();
   const activateMenuTooltip = useCollectionActionTooltip();
+  const reactivateTooltip = useCollectionActionTooltip();
 
   const lockTooltipContent = useMemo((): ReactNode => {
     if (exchangeHoldBlocksRemove) {
@@ -274,6 +295,7 @@ export function CollectionArtistCard({
       className={clsx(
         'collection__artist-card-wrap',
         !artist.isActive && 'collection__artist-card-wrap--inactive',
+        inactiveReactivateLayout && 'collection__artist-card-wrap--reactivate',
         isBulkSelectTarget && 'collection__artist-card-wrap--selectable',
         isSelected && 'collection__artist-card-wrap--selected'
       )}
@@ -303,7 +325,7 @@ export function CollectionArtistCard({
         onArtistNavigate={artistNavEnabled ? openArtistOnUniverse : undefined}
         className={clsx(isSelected && 'collection__artist-card--selected')}
       >
-        {isGift ? (
+        {isGift && !inactiveReactivateLayout ? (
           <span
             className="collection__artist-card-gift-badge"
             role="img"
@@ -312,11 +334,58 @@ export function CollectionArtistCard({
             <Gift {...dashboardActionIconProps({ size: 18 })} aria-hidden />
           </span>
         ) : null}
+        {inactiveReactivateLayout ? (
+          <div className="collection__artist-card-reactivate" aria-hidden={false}>
+            {activateTooltipText ? (
+              <span
+                ref={reactivateTooltip.triggerRef}
+                className={clsx(
+                  'collection__artist-card-reactivate-tooltip-wrap',
+                  reactivateTooltip.tooltipOpen &&
+                    'collection__artist-card-reactivate-tooltip-wrap--open'
+                )}
+                onMouseEnter={reactivateTooltip.showTooltip}
+                onMouseLeave={reactivateTooltip.scheduleHideTooltip}
+                onFocus={reactivateTooltip.showTooltip}
+                onBlur={reactivateTooltip.scheduleHideTooltip}
+              >
+                <ReactivateControl
+                  label={reactivateLabel}
+                  hint={reactivateHint}
+                  disabled={activateDisabled || activateLoading}
+                  loading={activateLoading}
+                  describedBy={reactivateTooltip.tooltipId}
+                  onClick={(event) => {
+                    if (activateDisabled || activateLoading) {
+                      reactivateTooltip.togglePinnedTooltip(event);
+                      return;
+                    }
+                    onActivate?.(artist);
+                  }}
+                />
+                {reactivateTooltip.renderTooltipPortal(
+                  <p className="collection__lock-tooltip-primary">{activateTooltipText}</p>
+                )}
+              </span>
+            ) : (
+              <ReactivateControl
+                label={reactivateLabel}
+                hint={reactivateHint}
+                disabled={activateDisabled || activateLoading}
+                loading={activateLoading}
+                onClick={() => {
+                  if (activateDisabled || activateLoading) return;
+                  onActivate?.(artist);
+                }}
+              />
+            )}
+          </div>
+        ) : null}
         {isBulkSelectTarget ? (
           <span className="collection__artist-card-select" aria-hidden>
             {isSelected ? <CheckSquare size={20} /> : <Square size={20} />}
           </span>
-        ) : (
+        ) : inactiveRecoveryMode ? null : (
           <div className="collection__artist-card-toolbar">
             {showCornerLock ? (
               lockHasTooltip ? (
@@ -371,23 +440,59 @@ export function CollectionArtistCard({
         )}
       </Universe3dArtistCardView>
 
-      <DashboardAccessMenuPortal
-        menuRef={menuRef}
-        open={menuOpen}
-        portalMount={portalMount}
-        menuStyle={menuStyle}
-      >
-        {showActivateMenuItem ? (
-          activateTooltipText ? (
-            <span
-              ref={activateMenuTooltip.triggerRef}
-              className={clsx(
-                'collection__artist-card-menu-tooltip-wrap',
-                activateMenuTooltip.tooltipOpen && 'collection__artist-card-menu-tooltip-wrap--open'
-              )}
-              onMouseEnter={activateMenuTooltip.showTooltip}
-              onMouseLeave={activateMenuTooltip.scheduleHideTooltip}
-            >
+      {!inactiveRecoveryMode ? (
+        <DashboardAccessMenuPortal
+          menuRef={menuRef}
+          open={menuOpen}
+          portalMount={portalMount}
+          menuStyle={menuStyle}
+        >
+          {showActivateMenuItem ? (
+            activateTooltipText ? (
+              <span
+                ref={activateMenuTooltip.triggerRef}
+                className={clsx(
+                  'collection__artist-card-menu-tooltip-wrap',
+                  activateMenuTooltip.tooltipOpen &&
+                    'collection__artist-card-menu-tooltip-wrap--open'
+                )}
+                onMouseEnter={activateMenuTooltip.showTooltip}
+                onMouseLeave={activateMenuTooltip.scheduleHideTooltip}
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={clsx(
+                    'user-dashboard__track-access-menu-item',
+                    activateDisabled && 'user-dashboard__track-access-menu-item--disabled'
+                  )}
+                  disabled={activateDisabled}
+                  aria-disabled={activateDisabled}
+                  aria-describedby={activateMenuTooltip.tooltipId}
+                  tabIndex={activateDisabled ? -1 : undefined}
+                  onFocus={activateMenuTooltip.showTooltip}
+                  onBlur={activateMenuTooltip.scheduleHideTooltip}
+                  onClick={(event) => {
+                    if (activateDisabled) {
+                      activateMenuTooltip.togglePinnedTooltip(event);
+                      return;
+                    }
+                    closeMenu();
+                    onActivate?.(artist);
+                  }}
+                >
+                  <span className="user-dashboard__track-access-menu-item-icon" aria-hidden>
+                    <UserRoundPlus {...dashboardActionIconProps()} />
+                  </span>
+                  <span className="user-dashboard__track-access-menu-item-title">
+                    {menuCopy.menuActivate}
+                  </span>
+                </button>
+                {activateMenuTooltip.renderTooltipPortal(
+                  <p className="collection__lock-tooltip-primary">{activateTooltipText}</p>
+                )}
+              </span>
+            ) : (
               <button
                 type="button"
                 role="menuitem"
@@ -397,15 +502,9 @@ export function CollectionArtistCard({
                 )}
                 disabled={activateDisabled}
                 aria-disabled={activateDisabled}
-                aria-describedby={activateMenuTooltip.tooltipId}
                 tabIndex={activateDisabled ? -1 : undefined}
-                onFocus={activateMenuTooltip.showTooltip}
-                onBlur={activateMenuTooltip.scheduleHideTooltip}
-                onClick={(event) => {
-                  if (activateDisabled) {
-                    activateMenuTooltip.togglePinnedTooltip(event);
-                    return;
-                  }
+                onClick={() => {
+                  if (activateDisabled) return;
                   closeMenu();
                   onActivate?.(artist);
                 }}
@@ -417,105 +516,119 @@ export function CollectionArtistCard({
                   {menuCopy.menuActivate}
                 </span>
               </button>
-              {activateMenuTooltip.renderTooltipPortal(
-                <p className="collection__lock-tooltip-primary">{activateTooltipText}</p>
-              )}
+            )
+          ) : null}
+          <button
+            type="button"
+            role="menuitem"
+            className={clsx(
+              'user-dashboard__track-access-menu-item',
+              premiumPerksDisabled && 'user-dashboard__track-access-menu-item--disabled'
+            )}
+            disabled={premiumPerksDisabled}
+            aria-disabled={premiumPerksDisabled}
+            title={premiumPerksDisabled ? removeSubscriptionTooltip : undefined}
+            tabIndex={premiumPerksDisabled ? -1 : undefined}
+            onClick={() => {
+              if (premiumPerksDisabled) return;
+              closeMenu();
+              onGiftRequest?.(artist);
+            }}
+          >
+            <span className="user-dashboard__track-access-menu-item-icon" aria-hidden>
+              <Gift {...dashboardActionIconProps()} />
             </span>
-          ) : (
-            <button
-              type="button"
-              role="menuitem"
-              className={clsx(
-                'user-dashboard__track-access-menu-item',
-                activateDisabled && 'user-dashboard__track-access-menu-item--disabled'
-              )}
-              disabled={activateDisabled}
-              aria-disabled={activateDisabled}
-              tabIndex={activateDisabled ? -1 : undefined}
-              onClick={() => {
-                if (activateDisabled) return;
-                closeMenu();
-                onActivate?.(artist);
-              }}
-            >
-              <span className="user-dashboard__track-access-menu-item-icon" aria-hidden>
-                <UserRoundPlus {...dashboardActionIconProps()} />
-              </span>
-              <span className="user-dashboard__track-access-menu-item-title">
-                {menuCopy.menuActivate}
-              </span>
-            </button>
-          )
-        ) : null}
-        <button
-          type="button"
-          role="menuitem"
-          className={clsx(
-            'user-dashboard__track-access-menu-item',
-            premiumPerksDisabled && 'user-dashboard__track-access-menu-item--disabled'
-          )}
-          disabled={premiumPerksDisabled}
-          aria-disabled={premiumPerksDisabled}
-          title={premiumPerksDisabled ? removeSubscriptionTooltip : undefined}
-          tabIndex={premiumPerksDisabled ? -1 : undefined}
-          onClick={() => {
-            if (premiumPerksDisabled) return;
-            closeMenu();
-            onGiftRequest?.(artist);
-          }}
-        >
-          <span className="user-dashboard__track-access-menu-item-icon" aria-hidden>
-            <Gift {...dashboardActionIconProps()} />
-          </span>
-          <span className="user-dashboard__track-access-menu-item-title">{menuCopy.gift}</span>
-        </button>
-        <button
-          type="button"
-          role="menuitem"
-          className={clsx(
-            'user-dashboard__track-access-menu-item',
-            premiumPerksDisabled && 'user-dashboard__track-access-menu-item--disabled'
-          )}
-          disabled={premiumPerksDisabled}
-          aria-disabled={premiumPerksDisabled}
-          title={premiumPerksDisabled ? removeSubscriptionTooltip : undefined}
-          tabIndex={premiumPerksDisabled ? -1 : undefined}
-          onClick={() => {
-            if (premiumPerksDisabled) return;
-            closeMenu();
-            onExchangeRequest?.(artist);
-          }}
-        >
-          <span className="user-dashboard__track-access-menu-item-icon" aria-hidden>
-            <ArrowLeftRight {...dashboardActionIconProps()} />
-          </span>
-          <span className="user-dashboard__track-access-menu-item-title">{menuCopy.exchange}</span>
-        </button>
-        <button
-          type="button"
-          role="menuitem"
-          className={clsx(
-            'user-dashboard__track-access-menu-item',
-            'user-dashboard__track-access-menu-item--destructive',
-            removeDisabled && 'user-dashboard__track-access-menu-item--disabled'
-          )}
-          disabled={removeDisabled}
-          aria-disabled={removeDisabled}
-          title={undefined}
-          aria-label={removeLabel}
-          tabIndex={removeDisabled ? -1 : undefined}
-          onClick={() => {
-            closeMenu();
-            if (removeDisabled) return;
-            onRemoveRequest(artist);
-          }}
-        >
-          <span className="user-dashboard__track-access-menu-item-icon" aria-hidden>
-            <Trash2 {...dashboardActionIconProps()} />
-          </span>
-          <span className="user-dashboard__track-access-menu-item-title">{menuCopy.remove}</span>
-        </button>
-      </DashboardAccessMenuPortal>
+            <span className="user-dashboard__track-access-menu-item-title">{menuCopy.gift}</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className={clsx(
+              'user-dashboard__track-access-menu-item',
+              premiumPerksDisabled && 'user-dashboard__track-access-menu-item--disabled'
+            )}
+            disabled={premiumPerksDisabled}
+            aria-disabled={premiumPerksDisabled}
+            title={premiumPerksDisabled ? removeSubscriptionTooltip : undefined}
+            tabIndex={premiumPerksDisabled ? -1 : undefined}
+            onClick={() => {
+              if (premiumPerksDisabled) return;
+              closeMenu();
+              onExchangeRequest?.(artist);
+            }}
+          >
+            <span className="user-dashboard__track-access-menu-item-icon" aria-hidden>
+              <ArrowLeftRight {...dashboardActionIconProps()} />
+            </span>
+            <span className="user-dashboard__track-access-menu-item-title">
+              {menuCopy.exchange}
+            </span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className={clsx(
+              'user-dashboard__track-access-menu-item',
+              'user-dashboard__track-access-menu-item--destructive',
+              removeDisabled && 'user-dashboard__track-access-menu-item--disabled'
+            )}
+            disabled={removeDisabled}
+            aria-disabled={removeDisabled}
+            title={undefined}
+            aria-label={removeLabel}
+            tabIndex={removeDisabled ? -1 : undefined}
+            onClick={() => {
+              closeMenu();
+              if (removeDisabled) return;
+              onRemoveRequest(artist);
+            }}
+          >
+            <span className="user-dashboard__track-access-menu-item-icon" aria-hidden>
+              <Trash2 {...dashboardActionIconProps()} />
+            </span>
+            <span className="user-dashboard__track-access-menu-item-title">{menuCopy.remove}</span>
+          </button>
+        </DashboardAccessMenuPortal>
+      ) : null}
     </div>
+  );
+}
+
+function ReactivateControl({
+  label,
+  hint,
+  disabled,
+  loading,
+  describedBy,
+  onClick,
+}: {
+  label: string;
+  hint: string;
+  disabled: boolean;
+  loading?: boolean;
+  describedBy?: string;
+  onClick: (event: MouseEvent<HTMLButtonElement>) => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="collection__artist-card-reactivate-action"
+      disabled={disabled}
+      aria-busy={loading || undefined}
+      aria-label={label}
+      aria-describedby={describedBy}
+      onClick={(event) => {
+        event.stopPropagation();
+        onClick(event);
+      }}
+    >
+      <UserRoundPlus
+        {...dashboardActionIconProps({ size: 22 })}
+        className="collection__artist-card-reactivate-action-icon"
+        aria-hidden
+      />
+      <span className="collection__artist-card-reactivate-action-title">{label}</span>
+      <span className="collection__artist-card-reactivate-action-hint">{hint}</span>
+    </button>
   );
 }
