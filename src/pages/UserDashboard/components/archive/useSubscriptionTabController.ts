@@ -40,7 +40,8 @@ export function useSubscriptionTabController({
 }: UseSubscriptionTabControllerOptions) {
   const { lang } = useLang() as { lang: 'ru' | 'en' };
   const ui = useAppSelector((state) => selectUiDictionaryFirst(state, lang));
-  const { open: openSupportModal, startCheckout } = useArchiveAccessModal();
+  const { startCheckout } = useArchiveAccessModal();
+  const [checkoutPlansOpen, setCheckoutPlansOpen] = useState(false);
   const {
     billing,
     slotsUsed,
@@ -110,6 +111,12 @@ export function useSubscriptionTabController({
   useEffect(() => {
     hasLoadedOnceRef.current = hasLoadedOnce;
   }, [hasLoadedOnce]);
+
+  useEffect(() => {
+    if (!active) {
+      setCheckoutPlansOpen(false);
+    }
+  }, [active]);
 
   useEffect(() => {
     if (!active) return;
@@ -254,7 +261,7 @@ export function useSubscriptionTabController({
     }
 
     if (billingScreen === 'EXPIRED' || !planSlug) {
-      openSupportModal();
+      setCheckoutPlansOpen(true);
       return;
     }
 
@@ -272,15 +279,7 @@ export function useSubscriptionTabController({
     if (result.redirected === 'auth') {
       setRenewLoading(false);
     }
-  }, [
-    autoRenewPatchLoading,
-    billingScreen,
-    openSupportModal,
-    planSlug,
-    renewLoading,
-    showErrorAlert,
-    startCheckout,
-  ]);
+  }, [autoRenewPatchLoading, billingScreen, planSlug, renewLoading, showErrorAlert, startCheckout]);
 
   const handleRenewCurrentPlan = useCallback(async () => {
     if (renewLoading || autoRenewPatchLoading) return;
@@ -296,7 +295,7 @@ export function useSubscriptionTabController({
     }
 
     if (!planSlug) {
-      openSupportModal();
+      setCheckoutPlansOpen(true);
       return;
     }
 
@@ -314,15 +313,7 @@ export function useSubscriptionTabController({
     if (result.redirected === 'auth') {
       setRenewLoading(false);
     }
-  }, [
-    autoRenewPatchLoading,
-    billingScreen,
-    openSupportModal,
-    planSlug,
-    renewLoading,
-    showErrorAlert,
-    startCheckout,
-  ]);
+  }, [autoRenewPatchLoading, billingScreen, planSlug, renewLoading, showErrorAlert, startCheckout]);
 
   const handleConfirmAutoRenewPatch = useCallback(async () => {
     if (!autoRenewModal || autoRenewModal === 'enable-rebind') return;
@@ -418,12 +409,16 @@ export function useSubscriptionTabController({
   }, []);
 
   const handleChangePlan = useCallback(() => {
-    openSupportModal();
-  }, [openSupportModal]);
+    setCheckoutPlansOpen(true);
+  }, []);
 
   const handleUpgradePlan = useCallback(() => {
-    openSupportModal();
-  }, [openSupportModal]);
+    setCheckoutPlansOpen(true);
+  }, []);
+
+  const handleCloseCheckoutPlans = useCallback(() => {
+    setCheckoutPlansOpen(false);
+  }, []);
 
   const handleCancelScheduledDowngrade = useCallback(async () => {
     if (autoRenewPatchLoading || renewLoading) return;
@@ -487,6 +482,7 @@ export function useSubscriptionTabController({
     handleChangePlan,
     handleUpgradePlan,
     handleCancelScheduledDowngrade,
-    openSupportModal,
+    checkoutPlansOpen,
+    handleCloseCheckoutPlans,
   };
 }

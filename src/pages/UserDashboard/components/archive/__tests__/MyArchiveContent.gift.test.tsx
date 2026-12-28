@@ -185,7 +185,7 @@ async function openGiftSearch() {
   fireEvent.click(screen.getByRole('button', { name: 'Artist actions' }));
   fireEvent.click(screen.getByRole('menuitem', { name: 'Gift card' }));
   await waitFor(() => {
-    expect(screen.getByRole('heading', { name: 'Gift card' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Gift card' })).toBeTruthy();
     expect(
       document.querySelector('.collection__artist-card-wrap--exchange-preview-compact')
     ).toBeTruthy();
@@ -256,11 +256,11 @@ describe('MyArchiveContent gift flow', () => {
     });
     expect(screen.getByRole('button', { name: 'Send gift' })).toBeDisabled();
 
-    fireEvent.click(screen.getByText('Back'));
+    fireEvent.click(screen.getByRole('button', { name: 'Gift card' }));
     await waitFor(() => {
       expect(screen.getByText('Beatles')).toBeTruthy();
     });
-    expect(screen.queryByRole('heading', { name: 'Gift card' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Gift card' })).toBeNull();
   });
 
   test('selects one subscribed recipient and completes the gift UI flow', async () => {

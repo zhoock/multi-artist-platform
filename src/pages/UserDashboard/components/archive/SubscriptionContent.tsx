@@ -1,6 +1,9 @@
 import clsx from 'clsx';
 
 import { AlertModal } from '@shared/ui/alertModal';
+import { useAppSelector } from '@shared/lib/hooks/useAppSelector';
+import { selectUiDictionaryFirst } from '@shared/model/uiDictionary';
+import { DashboardBackButton } from '@shared/ui/dashboard';
 import { shouldShowSubscriptionCheckoutPlans } from '@features/premiumSubscription';
 import { SubscriptionPlanPicker } from '@shared/lib/archiveAccessModal/SubscriptionPlanPicker';
 
@@ -72,7 +75,14 @@ export function SubscriptionContent({
     handleChangePlan,
     handleUpgradePlan,
     handleCancelScheduledDowngrade,
+    checkoutPlansOpen,
+    handleCloseCheckoutPlans,
   } = controller;
+
+  const ui = useAppSelector((state) => selectUiDictionaryFirst(state, lang));
+  const subscriptionBackLabel =
+    ui?.dashboard?.collection?.billingBackToSubscription ??
+    (lang === 'en' ? 'Back to subscription' : 'Назад к подписке');
 
   const errorAlertModal = alertModalMessage ? (
     <AlertModal
@@ -89,15 +99,27 @@ export function SubscriptionContent({
     return errorAlertModal;
   }
 
-  if (shouldShowSubscriptionCheckoutPlans(billingScreen)) {
+  const showEmbeddedCheckoutPlans =
+    shouldShowSubscriptionCheckoutPlans(billingScreen) || checkoutPlansOpen;
+
+  if (showEmbeddedCheckoutPlans) {
     const plansTabClass =
       billingScreen === 'EXPIRED' ? 'subscription__tab--expired' : 'subscription__tab--plans';
+    const showCheckoutPlansBack =
+      checkoutPlansOpen && !shouldShowSubscriptionCheckoutPlans(billingScreen);
 
     return (
       <>
         <section className={clsx('subscription__tab', plansTabClass)}>
           <div className="user-dashboard__section">
             <div className="user-dashboard__albums-list">
+              {showCheckoutPlansBack ? (
+                <header className="collection__gift-header">
+                  <DashboardBackButton onClick={handleCloseCheckoutPlans}>
+                    {subscriptionBackLabel}
+                  </DashboardBackButton>
+                </header>
+              ) : null}
               <SubscriptionPlanPicker variant="embedded" />
             </div>
           </div>

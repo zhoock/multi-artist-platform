@@ -11,6 +11,7 @@ export {
   type DashboardRowVariant,
 } from './DashboardRow';
 export { DashboardButton, type DashboardButtonVariant } from './DashboardButton';
+export { DashboardBackButton } from './DashboardBackButton';
 export { DashboardExpandableRowTrigger } from './DashboardExpandableRowTrigger';
 export { DashboardEmptyState } from './DashboardEmptyState';
 export { DashboardSpinner, DashboardLoadingState } from './DashboardSpinner';

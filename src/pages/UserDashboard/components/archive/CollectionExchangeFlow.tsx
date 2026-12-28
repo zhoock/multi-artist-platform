@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
 import {
-  ArrowLeft,
   ArrowLeftRight,
   Calendar,
   Info,
@@ -11,7 +10,12 @@ import {
 } from 'lucide-react';
 
 import type { MyArchiveArtist } from '@shared/api/archive';
-import { DashboardButton, DashboardEmptyState, DashboardLoadingState } from '@shared/ui/dashboard';
+import {
+  DashboardBackButton,
+  DashboardButton,
+  DashboardEmptyState,
+  DashboardLoadingState,
+} from '@shared/ui/dashboard';
 import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
 
 import { CollectionExchangeArtistCard } from './CollectionExchangeArtistCard';
@@ -344,12 +348,9 @@ export function CollectionExchangeFlow({ artist, lang, copy, onExit, onSent }: P
       )}
     >
       <header className="collection__gift-header">
-        <DashboardButton variant="icon" aria-label={copy.backToCollection} onClick={goBack}>
-          <ArrowLeft {...dashboardActionIconProps()} />
-        </DashboardButton>
-        <div className="collection__gift-heading">
-          <h3 className="collection__gift-title">{copy.title}</h3>
-        </div>
+        <DashboardBackButton onClick={goBack} disabled={sending}>
+          {copy.title}
+        </DashboardBackButton>
       </header>
 
       {step === 'recipient' ? (
@@ -606,9 +607,6 @@ export function CollectionExchangeFlow({ artist, lang, copy, onExit, onSent }: P
       ) : null}
 
       <footer className="collection__gift-footer dashboard-modal-footer">
-        <DashboardButton variant="outline" onClick={goBack} disabled={sending}>
-          {copy.back}
-        </DashboardButton>
         {step === 'recipient' ? (
           <DashboardButton
             variant="primary"

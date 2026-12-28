@@ -170,7 +170,7 @@ async function openExchangeSearch() {
   fireEvent.click(screen.getByRole('button', { name: 'Artist actions' }));
   fireEvent.click(screen.getByRole('menuitem', { name: 'Exchange card' }));
   await waitFor(() => {
-    expect(screen.getByRole('heading', { name: 'Exchange card' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Exchange card' })).toBeTruthy();
     expect(
       document.querySelector('.collection__artist-card-wrap--exchange-preview-compact')
     ).toBeTruthy();
@@ -285,7 +285,7 @@ describe('MyArchiveContent exchange flow', () => {
     });
 
     fireEvent.click(screen.getByRole('button', { name: /Exchanges/ }));
-    expect(screen.queryByRole('heading', { name: 'Exchanges' })).toBeNull();
+    expect(document.querySelector('.collection__exchange-tabs')).toBeNull();
   });
 
   test('shows the exchanges entry and keeps collection chrome unchanged', async () => {
@@ -323,7 +323,7 @@ describe('MyArchiveContent exchange flow', () => {
       expect(screen.queryByText('Premium')).toBeNull();
     });
     fireEvent.click(screen.getByRole('button', { name: /David Bowie/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Exchange card' }));
     expect(screen.getByRole('radio', { name: /Artem/ })).toBeChecked();
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
     await waitFor(() => {
@@ -359,7 +359,7 @@ describe('MyArchiveContent exchange flow', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: /Exchanges/ }));
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: 'Exchanges' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Exchanges' })).toBeTruthy();
     });
     fireEvent.click(screen.getByText('Exchange offer'));
     await waitFor(() => {

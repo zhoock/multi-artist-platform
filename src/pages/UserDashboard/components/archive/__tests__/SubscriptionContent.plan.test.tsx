@@ -260,7 +260,7 @@ describe('SubscriptionContent plan display', () => {
     expect(openSupportModalMock).not.toHaveBeenCalled();
   });
 
-  test('opens plan modal when change plan button is clicked', async () => {
+  test('shows embedded plan picker when change plan button is clicked', async () => {
     getMyArchiveMock.mockResolvedValue(
       archivePayload({
         billing: billingActive({ plan: 'archivist', slotsLimit: 3 }),
@@ -275,10 +275,14 @@ describe('SubscriptionContent plan display', () => {
     });
 
     fireEvent.click(screen.getByRole('button', { name: /Change$|Сменить$/ }));
-    expect(openSupportModalMock).toHaveBeenCalledTimes(1);
+
+    await waitFor(() => {
+      expect(screen.getByText(/Choose your plan|Выберите тариф/i)).toBeTruthy();
+    });
+    expect(openSupportModalMock).not.toHaveBeenCalled();
   });
 
-  test('opens plan modal when upgrade plan button is clicked', async () => {
+  test('shows embedded plan picker when upgrade plan button is clicked', async () => {
     getMyArchiveMock.mockResolvedValue(
       archivePayload({
         billing: billingActive({
@@ -300,8 +304,11 @@ describe('SubscriptionContent plan display', () => {
     fireEvent.click(
       screen.getByRole('button', { name: /Switch to Collector|Перейти на Collector/i })
     );
-    expect(openSupportModalMock).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole('heading', { name: /Upgrade to Collector/i })).toBeNull();
+
+    await waitFor(() => {
+      expect(screen.getByText(/Choose your plan|Выберите тариф/i)).toBeTruthy();
+    });
+    expect(openSupportModalMock).not.toHaveBeenCalled();
   });
 
   test('shows cancelled banner when auto-renew is off', async () => {

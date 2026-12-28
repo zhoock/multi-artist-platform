@@ -42,6 +42,8 @@ export type SubscriptionPlanPickerVariant = 'modal' | 'embedded';
 type Props = {
   variant: SubscriptionPlanPickerVariant;
   onCheckoutClose?: (options?: CloseArchiveAccessModalOptions) => void;
+  /** Hide embedded title block when the parent screen provides its own header. */
+  hideHeading?: boolean;
 };
 
 type PendingPlanFlow = 'downgrade' | 'legacy';
@@ -57,7 +59,7 @@ function formatEffectiveDate(iso: string | null, lang: 'en' | 'ru'): string | nu
   });
 }
 
-export function SubscriptionPlanPicker({ variant, onCheckoutClose }: Props) {
+export function SubscriptionPlanPicker({ variant, onCheckoutClose, hideHeading = false }: Props) {
   const { lang } = useLang() as { lang: 'ru' | 'en' };
   const viewer = useAuthSessionUser();
   const emailCopy = useEmailVerificationCopy();
@@ -391,10 +393,12 @@ export function SubscriptionPlanPicker({ variant, onCheckoutClose }: Props) {
     <>
       {variant === 'embedded' ? (
         <div className="subscription-plan-modal subscription-plan-picker subscription-plan-picker--embedded">
-          <div className="subscription-plan-picker__heading">
-            <h2 className="subscription-plan-picker__title">{title}</h2>
-            <p className="subscription-plan-picker__subtitle">{subtitle}</p>
-          </div>
+          {hideHeading ? null : (
+            <div className="subscription-plan-picker__heading">
+              <h2 className="subscription-plan-picker__title">{title}</h2>
+              <p className="subscription-plan-picker__subtitle">{subtitle}</p>
+            </div>
+          )}
           {plans}
         </div>
       ) : (

@@ -812,6 +812,7 @@
         "giftSuccessTitle": "Подарок отправлен",
         "giftSuccessBody": "Карточка «{artist}» отправлена пользователю {name} ({nickname}).",
         "giftBackToCollection": "Вернуться в коллекцию",
+        "billingBackToSubscription": "Назад к подписке",
         "giftRecipientListAria": "Результаты поиска получателя",
         "giftSearchErrorTitle": "Не удалось выполнить поиск",
         "giftSearchErrorDescription": "Попробуйте ещё раз. Показываются только пользователи с активной подпиской.",

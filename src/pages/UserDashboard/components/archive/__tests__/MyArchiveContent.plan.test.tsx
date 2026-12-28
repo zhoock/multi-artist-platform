@@ -13,9 +13,11 @@ import { resetToastStoreForTests } from '@shared/lib/toast/toastStore';
 import { removeArtistFromArchiveApi, activateArchiveArtistsApi } from '@shared/api/archive';
 import { EMPTY_BILLING_SNAPSHOT, type BillingSnapshot } from '@shared/api/billing';
 import { PLAN_CATALOG } from '@shared/lib/payment/subscriptionPlans';
+import { SUBSCRIPTION_DASHBOARD_PATH } from '@shared/lib/accountType';
 import { MyArchiveContent } from '../MyArchiveContent';
 import type { SubscriptionCheckoutResult } from '@shared/lib/archiveAccessModal/useSubscriptionCheckout';
 
+const navigateMock = jest.fn();
 const getMyArchiveMock = jest.fn<() => Promise<unknown>>();
 const removeArtistFromArchiveApiMock = jest.mocked(removeArtistFromArchiveApi);
 const activateArchiveArtistsApiMock = jest.mocked(activateArchiveArtistsApi);
@@ -28,6 +30,14 @@ jest.mock('@shared/api/archive', () => ({
   activateArchiveArtistsApi: jest.fn(),
   ArchiveApiError: class ArchiveApiError extends Error {},
 }));
+
+jest.mock('react-router-dom', () => {
+  const actual = jest.requireActual<typeof import('react-router-dom')>('react-router-dom');
+  return {
+    ...actual,
+    useNavigate: () => navigateMock,
+  };
+});
 
 jest.mock('@shared/lib/archiveAccessModal', () => ({
   useArchiveAccessModal: () => ({
@@ -189,6 +199,7 @@ describe('MyArchiveContent collection', () => {
     removeArtistFromArchiveApiMock.mockReset();
     activateArchiveArtistsApiMock.mockReset();
     openSupportModalMock.mockReset();
+    navigateMock.mockReset();
     startCheckoutMock.mockReset();
     startCheckoutMock.mockResolvedValue({ ok: true, redirected: 'payment' });
     resetToastStoreForTests();
@@ -231,7 +242,8 @@ describe('MyArchiveContent collection', () => {
     expect(screen.getByText('Beatles')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /Choose a plan|Выбрать тариф/i }));
-    expect(openSupportModalMock).toHaveBeenCalled();
+    expect(navigateMock).toHaveBeenCalledWith(SUBSCRIPTION_DASHBOARD_PATH);
+    expect(openSupportModalMock).not.toHaveBeenCalled();
   });
 
   test('hides expired banner on empty collection', async () => {

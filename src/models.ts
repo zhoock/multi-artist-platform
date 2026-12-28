@@ -1301,6 +1301,7 @@ export interface IInterface {
       giftSuccessTitle?: string;
       giftSuccessBody?: string;
       giftBackToCollection?: string;
+      billingBackToSubscription?: string;
       giftRecipientListAria?: string;
       giftSearchErrorTitle?: string;
       giftSearchErrorDescription?: string;

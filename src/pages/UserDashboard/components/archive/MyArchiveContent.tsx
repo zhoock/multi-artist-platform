@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
+import { useNavigate } from 'react-router-dom';
 
 import { useLang } from '@app/providers/lang';
+import { SUBSCRIPTION_DASHBOARD_PATH } from '@shared/lib/accountType';
 import { useAppDispatch } from '@shared/lib/hooks/useAppDispatch';
 import { useAppSelector } from '@shared/lib/hooks/useAppSelector';
 import { selectUiDictionaryFirst } from '@shared/model/uiDictionary';
 import { EMPTY_BILLING_SNAPSHOT, type BillingSnapshot } from '@shared/api/billing';
 import { resolveCollectionBillingScreen } from '@features/premiumSubscription';
-import { useArchiveAccessModal } from '@shared/lib/archiveAccessModal';
 import { traceCollectionExpiredBanner } from '@shared/lib/archive/collectionExpiredBannerTrace';
 import { traceCollectionRemove } from '@shared/lib/archive/collectionArtistRemoveTrace';
 import {
@@ -117,7 +118,7 @@ export function MyArchiveContent({
   const dispatch = useAppDispatch();
   const ui = useAppSelector((state) => selectUiDictionaryFirst(state, lang));
   const premium = usePremiumSubscription();
-  const { open: openSupportModal } = useArchiveAccessModal();
+  const navigate = useNavigate();
   const billingNow = useRenewalCountdownClock();
 
   const [data, setData] = useState<MyArchiveData | null>(null);
@@ -464,11 +465,11 @@ export function MyArchiveContent({
           body={expiredBannerCopy.body}
           ctaLabel={expiredBannerCopy.cta}
           tone="error"
-          onAction={() => openSupportModal()}
+          onAction={() => navigate(SUBSCRIPTION_DASHBOARD_PATH)}
         />
       </div>
     );
-  }, [expiredBannerCopy, openSupportModal, showExpiredChoosePlanBanner]);
+  }, [expiredBannerCopy, navigate, showExpiredChoosePlanBanner]);
 
   const exitSelectMode = useCallback(() => {
     setIsSelectMode(false);

@@ -1,8 +1,13 @@
 import { useState } from 'react';
 import clsx from 'clsx';
-import { ArrowLeft, ArrowLeftRight, Calendar } from 'lucide-react';
+import { ArrowLeftRight, Calendar } from 'lucide-react';
 
-import { DashboardButton, DashboardEmptyState, DashboardLoadingState } from '@shared/ui/dashboard';
+import {
+  DashboardBackButton,
+  DashboardButton,
+  DashboardEmptyState,
+  DashboardLoadingState,
+} from '@shared/ui/dashboard';
 import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
 
 import { CollectionExchangeArtistCard } from './CollectionExchangeArtistCard';
@@ -177,31 +182,26 @@ export function CollectionExchangesPanel({
     return (
       <div className="collection__gift collection__exchange">
         <header className="collection__gift-header">
-          <DashboardButton
-            variant="icon"
-            aria-label={copy.backToCollection}
+          <DashboardBackButton
             onClick={() => {
               setActionError(null);
               setOpenOffer(null);
             }}
           >
-            <ArrowLeft {...dashboardActionIconProps()} />
-          </DashboardButton>
-          <div className="collection__gift-heading">
-            <h3 className="collection__gift-title">{copy.offerTitle}</h3>
-            <p className="collection__gift-subtitle">
-              {openOffer.direction === 'incoming'
-                ? copy.fromUser.replace(
-                    '{name}',
-                    openOffer.counterparty.nickname || openOffer.counterparty.name
-                  )
-                : copy.toUser.replace(
-                    '{name}',
-                    openOffer.counterparty.nickname || openOffer.counterparty.name
-                  )}
-            </p>
-          </div>
+            {copy.offerTitle}
+          </DashboardBackButton>
         </header>
+        <p className="collection__gift-subtitle">
+          {openOffer.direction === 'incoming'
+            ? copy.fromUser.replace(
+                '{name}',
+                openOffer.counterparty.nickname || openOffer.counterparty.name
+              )
+            : copy.toUser.replace(
+                '{name}',
+                openOffer.counterparty.nickname || openOffer.counterparty.name
+              )}
+        </p>
         <div className="collection__exchange-confirm-cards">
           <div className="collection__exchange-confirm-card-col">
             <div className="collection__exchange-offer-detail-card-slot">
@@ -271,12 +271,7 @@ export function CollectionExchangesPanel({
   return (
     <div className="collection__gift collection__exchange">
       <header className="collection__gift-header">
-        <DashboardButton variant="icon" aria-label={copy.backToCollection} onClick={onExit}>
-          <ArrowLeft {...dashboardActionIconProps()} />
-        </DashboardButton>
-        <div className="collection__gift-heading">
-          <h3 className="collection__gift-title">{copy.title}</h3>
-        </div>
+        <DashboardBackButton onClick={onExit}>{copy.title}</DashboardBackButton>
       </header>
 
       <div className="collection__exchange-tabs" role="tablist">

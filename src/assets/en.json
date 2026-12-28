@@ -812,6 +812,7 @@
         "giftSuccessTitle": "Gift sent",
         "giftSuccessBody": "The “{artist}” card was sent to {name} ({nickname}).",
         "giftBackToCollection": "Back to collection",
+        "billingBackToSubscription": "Back to subscription",
         "giftRecipientListAria": "Recipient search results",
         "giftSearchErrorTitle": "Search failed",
         "giftSearchErrorDescription": "Try again. Only users with an active subscription are shown.",

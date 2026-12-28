@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
-import {
-  ArrowLeft,
-  Gift,
-  Search as SearchIcon,
-  Users as UsersIcon,
-  X as XIcon,
-} from 'lucide-react';
+import { Gift, Search as SearchIcon, Users as UsersIcon, X as XIcon } from 'lucide-react';
 
 import type { MyArchiveArtist } from '@shared/api/archive';
 import { useAuthSessionUser } from '@shared/lib/hooks/useAuthSessionUser';
-import { DashboardButton, DashboardEmptyState, DashboardLoadingState } from '@shared/ui/dashboard';
+import {
+  DashboardBackButton,
+  DashboardButton,
+  DashboardEmptyState,
+  DashboardLoadingState,
+} from '@shared/ui/dashboard';
 import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
 
 import { CollectionArtistCard, type CollectionArtistCardProps } from './CollectionArtistCard';
@@ -310,16 +309,9 @@ export function CollectionGiftFlow({ artist, lang, copy, onExit }: Props) {
   return (
     <div className="collection__gift collection__exchange">
       <header className="collection__gift-header">
-        <DashboardButton
-          variant="icon"
-          aria-label={copy.backToCollection}
-          onClick={handleSearchBack}
-        >
-          <ArrowLeft {...dashboardActionIconProps()} />
-        </DashboardButton>
-        <div className="collection__gift-heading">
-          <h3 className="collection__gift-title">{copy.title}</h3>
-        </div>
+        <DashboardBackButton onClick={handleSearchBack} disabled={sending}>
+          {copy.title}
+        </DashboardBackButton>
       </header>
 
       <div className="collection__exchange-offer-preview">
@@ -473,9 +465,6 @@ export function CollectionGiftFlow({ artist, lang, copy, onExit }: Props) {
       {sendError ? <p className="collection__gift-error">{sendError}</p> : null}
 
       <footer className="collection__gift-footer dashboard-modal-footer">
-        <DashboardButton variant="outline" onClick={handleSearchBack} disabled={sending}>
-          {copy.back}
-        </DashboardButton>
         <DashboardButton
           variant="primary"
           loading={sending}
