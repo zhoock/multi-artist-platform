@@ -1354,7 +1354,13 @@ dialog {
         .collection__artist-card-wrap--exchange-preview-compact
           .universe3d-card.universe3d-card--in-flow
           .universe3d-card__body {
-          display: block;
+          display: none;
+        }
+
+        .collection__artist-card-gift-badge,
+        .collection__artist-card-toolbar,
+        .collection__artist-card-exchange-pick-check {
+          display: none;
         }
       }
 
