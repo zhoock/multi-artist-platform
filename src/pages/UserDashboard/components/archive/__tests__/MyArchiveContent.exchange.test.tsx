@@ -316,12 +316,7 @@ describe('MyArchiveContent exchange flow', () => {
     await waitFor(() => {
       expect(screen.getByText('Choose a card for the exchange')).toBeTruthy();
       expect(document.querySelector('.collection__exchange-card-grid--pick')).toBeTruthy();
-      expect(document.querySelector('.collection__exchange-summary')).toBeTruthy();
-      expect(document.querySelector('.collection__exchange-summary-card-slot')).toBeTruthy();
-      expect(document.querySelector('.collection__exchange-summary-recipient-avatar')).toBeTruthy();
-      const summary = document.querySelector('.collection__exchange-summary');
-      expect(summary?.textContent).toMatch(/Artem/);
-      expect(summary?.textContent).not.toMatch(/@artem\.music/);
+      expect(document.querySelector('.collection__exchange-summary')).toBeNull();
       expect(screen.getByText(/Choose one of Artem/i)).toBeTruthy();
       expect(screen.queryByText('Recipient')).toBeNull();
       expect(screen.queryByText('Premium')).toBeNull();

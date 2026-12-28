@@ -15,7 +15,6 @@ import { DashboardButton, DashboardEmptyState, DashboardLoadingState } from '@sh
 import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
 
 import { CollectionArtistCard, type CollectionArtistCardProps } from './CollectionArtistCard';
-import { CollectionExchangeThumb } from './CollectionExchangeCard';
 import {
   GiftRecipientAlreadyHasCardStatus,
   GiftRecipientAvatar,
@@ -157,23 +156,6 @@ type Props = {
   onSent: () => void;
 };
 
-function recipientInitial(name: string): string {
-  const trimmed = name.trim();
-  return trimmed ? trimmed.slice(0, 1).toUpperCase() : '?';
-}
-
-function offeredCardFromArtist(artist: MyArchiveArtist): CollectionExchangeCard {
-  return {
-    artistUserId: artist.artistUserId,
-    slug: artist.slug,
-    name: artist.name,
-    genreCode: artist.genreCode,
-    genreLabel: artist.genreLabel,
-    cover: artist.cover,
-    lockedUntil: artist.lockedUntil,
-  };
-}
-
 function resolveSendError(error: unknown, copy: CollectionExchangeFlowCopy): string {
   if (error instanceof CollectionExchangeApiError) {
     if (
@@ -233,7 +215,6 @@ export function CollectionExchangeFlow({ artist, lang, copy, onExit, onSent }: P
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
 
-  const offered = offeredCardFromArtist(artist);
   const recipientDisplayName = selectedRecipient?.name?.trim()
     ? selectedRecipient.name.trim()
     : selectedRecipient
@@ -582,33 +563,6 @@ export function CollectionExchangeFlow({ artist, lang, copy, onExit, onSent }: P
 
       {step === 'card' && selectedRecipient ? (
         <>
-          <div className="collection__exchange-summary">
-            <div className="collection__exchange-summary-track">
-              <div className="collection__exchange-summary-offered">
-                <p className="collection__exchange-offer-kicker">{copy.youGive}</p>
-                <div className="collection__exchange-summary-card-slot">
-                  <div className="collection__gallery">
-                    <ExchangeFlowArtistCard artist={artist} lang={lang} exchangeCardPreview />
-                  </div>
-                </div>
-              </div>
-              <span className="collection__exchange-summary-arrows" aria-hidden>
-                <ArrowLeftRight {...dashboardActionIconProps()} />
-              </span>
-              <div className="collection__exchange-summary-recipient">
-                <span className="collection__exchange-summary-recipient-avatar" aria-hidden>
-                  {selectedRecipient.avatarUrl ? (
-                    <img src={selectedRecipient.avatarUrl} alt="" />
-                  ) : (
-                    <span className="collection__exchange-summary-recipient-initial">
-                      {recipientInitial(selectedRecipient.name)}
-                    </span>
-                  )}
-                </span>
-                <span className="collection__gift-result-name">{recipientDisplayName}</span>
-              </div>
-            </div>
-          </div>
           <div className="collection__gift-heading">
             <h4 className="collection__exchange-section-title">{copy.pickCardTitle}</h4>
             <p className="collection__gift-subtitle">
@@ -672,22 +626,30 @@ export function CollectionExchangeFlow({ artist, lang, copy, onExit, onSent }: P
             </p>
           </div>
           <div className="collection__exchange-confirm-cards">
-            <CollectionExchangeThumb card={offered} lang={lang} caption={copy.youGive} />
+            <div className="collection__exchange-confirm-card-col">
+              <div className="collection__exchange-confirm-card-slot">
+                <ExchangeFlowArtistCard artist={artist} lang={lang} exchangeCardPreview />
+              </div>
+              <p className="collection__exchange-offer-kicker">{copy.youGive}</p>
+            </div>
             <span className="collection__exchange-confirm-arrows" aria-hidden>
               <ArrowLeftRight {...dashboardActionIconProps()} />
             </span>
-            <CollectionExchangeThumb card={selectedCard} lang={lang} caption={copy.youReceive} />
+            <div className="collection__exchange-confirm-card-col">
+              <div className="collection__exchange-confirm-card-slot">
+                <ExchangeFlowArtistCard
+                  artist={exchangeCardToMyArchiveArtist(selectedCard)}
+                  lang={lang}
+                  exchangeCardPreview
+                />
+              </div>
+              <p className="collection__exchange-offer-kicker">{copy.youReceive}</p>
+            </div>
           </div>
-          <div className="collection__exchange-confirm-notes">
+          <div className="collection__exchange-confirm-meta">
             <p>
               <Calendar {...dashboardActionIconProps({ size: 16 })} />
               <span>{validity}</span>
-            </p>
-            <p>
-              <UserRound {...dashboardActionIconProps({ size: 16 })} />
-              <span>
-                {copy.recipientLabel} {recipientDisplayName}
-              </span>
             </p>
             <p>
               <Info {...dashboardActionIconProps({ size: 16 })} />
