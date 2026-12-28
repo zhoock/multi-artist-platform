@@ -5,9 +5,10 @@ import { ArrowLeft, ArrowLeftRight, Calendar } from 'lucide-react';
 import { DashboardButton, DashboardEmptyState, DashboardLoadingState } from '@shared/ui/dashboard';
 import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
 
-import { CollectionExchangeThumb } from './CollectionExchangeCard';
+import { CollectionExchangeArtistCard } from './CollectionExchangeArtistCard';
 import {
   CollectionExchangeApiError,
+  exchangeCardToMyArchiveArtist,
   formatExchangeCalendarDate,
   formatExchangeValidFor,
   respondToCollectionExchange,
@@ -93,9 +94,21 @@ function OfferRow({
     <article className="collection__exchange-offer">
       <button type="button" className="collection__exchange-offer-main" onClick={onOpen}>
         <span className="collection__exchange-offer-dot" aria-hidden />
-        <CollectionExchangeThumb card={offer.offeredCard} lang={lang} />
+        <span className="collection__exchange-offer-card-slot">
+          <CollectionExchangeArtistCard
+            artist={exchangeCardToMyArchiveArtist(offer.offeredCard)}
+            lang={lang}
+            exchangeCardPreviewCompact
+          />
+        </span>
         <ArrowLeftRight {...dashboardActionIconProps({ size: 16 })} />
-        <CollectionExchangeThumb card={offer.requestedCard} lang={lang} />
+        <span className="collection__exchange-offer-card-slot">
+          <CollectionExchangeArtistCard
+            artist={exchangeCardToMyArchiveArtist(offer.requestedCard)}
+            lang={lang}
+            exchangeCardPreviewCompact
+          />
+        </span>
         <span className="collection__exchange-offer-copy">
           <span className="collection__exchange-section-title">{copy.offerTitle}</span>
           <span className="collection__gift-subtitle">{fromLabel}</span>
@@ -190,11 +203,29 @@ export function CollectionExchangesPanel({
           </div>
         </header>
         <div className="collection__exchange-confirm-cards">
-          <CollectionExchangeThumb card={openOffer.offeredCard} lang={lang} caption={undefined} />
+          <div className="collection__exchange-confirm-card-col">
+            <div className="collection__exchange-offer-detail-card-slot">
+              <CollectionExchangeArtistCard
+                artist={exchangeCardToMyArchiveArtist(openOffer.offeredCard)}
+                lang={lang}
+                exchangeCardPreview
+                exchangeCardPreviewOpenArtistPageInNewTab
+              />
+            </div>
+          </div>
           <span className="collection__exchange-confirm-arrows" aria-hidden>
             <ArrowLeftRight {...dashboardActionIconProps()} />
           </span>
-          <CollectionExchangeThumb card={openOffer.requestedCard} lang={lang} />
+          <div className="collection__exchange-confirm-card-col">
+            <div className="collection__exchange-offer-detail-card-slot">
+              <CollectionExchangeArtistCard
+                artist={exchangeCardToMyArchiveArtist(openOffer.requestedCard)}
+                lang={lang}
+                exchangeCardPreview
+                exchangeCardPreviewOpenArtistPageInNewTab
+              />
+            </div>
+          </div>
         </div>
         <p className="collection__gift-subtitle">
           {openOffer.status === 'pending'

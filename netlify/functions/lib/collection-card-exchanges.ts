@@ -823,6 +823,7 @@ export async function listCollectionExchangeRecipientCards(params: {
        JOIN users u ON u.id = ua.artist_user_id
        LEFT JOIN genres g ON g.code = u.genre_code
        WHERE ua.user_id = $1::uuid
+         AND ua.is_active = true
          AND NOT EXISTS (
            SELECT 1 FROM user_archive owned
            WHERE owned.user_id = $2::uuid AND owned.artist_user_id = ua.artist_user_id

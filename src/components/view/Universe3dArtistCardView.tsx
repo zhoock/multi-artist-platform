@@ -2,6 +2,8 @@ import clsx from 'clsx';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
+import { EXTERNAL_LINK_TARGET_ATTRS } from '@shared/lib/externalLinkTarget';
+
 import { Universe3dCardChip } from './Universe3dCardChip';
 import { requestUniverseGenreFocus } from './stageUniverseGenreFocus';
 import { ARTIST_MEDIA_PLACEHOLDER_ICON_SVG } from './universe3dArtistCardMedia';
@@ -25,6 +27,8 @@ export type Universe3dArtistCardViewProps = {
   onArtistNavigate?: (publicSlug: string) => void;
   /** Fallback: media/title link when `onArtistNavigate` is not used. */
   profileHref?: string | null;
+  /** Opens `profileHref` in a new tab (SPA `Link` when omitted). */
+  profileLinkTarget?: '_blank';
   className?: string;
   /** Overlays: toolbar, select marker, etc. */
   children?: ReactNode;
@@ -42,6 +46,7 @@ export function Universe3dArtistCardView({
   artistNavigateHref,
   onArtistNavigate,
   profileHref,
+  profileLinkTarget,
   className,
   children,
 }: Universe3dArtistCardViewProps) {
@@ -84,6 +89,28 @@ export function Universe3dArtistCardView({
     </span>
   );
 
+  const profileLink =
+    href && profileLinkTarget === '_blank' ? (
+      <a href={href} className={mediaClass} aria-label={title} {...EXTERNAL_LINK_TARGET_ATTRS}>
+        {mediaInner}
+      </a>
+    ) : href ? (
+      <Link to={href} className={mediaClass} aria-label={title}>
+        {mediaInner}
+      </Link>
+    ) : null;
+
+  const profileTitleLink =
+    href && profileLinkTarget === '_blank' ? (
+      <a href={href} className="universe3d-card__title" {...EXTERNAL_LINK_TARGET_ATTRS}>
+        {titleContent}
+      </a>
+    ) : href ? (
+      <Link to={href} className="universe3d-card__title">
+        {titleContent}
+      </Link>
+    ) : null;
+
   return (
     <div className={clsx('universe3d-card', 'universe3d-card--in-flow', className)}>
       {artistUniverseNavigate ? (
@@ -99,10 +126,8 @@ export function Universe3dArtistCardView({
         >
           {mediaInner}
         </a>
-      ) : href ? (
-        <Link to={href} className={mediaClass} aria-label={title}>
-          {mediaInner}
-        </Link>
+      ) : profileLink ? (
+        profileLink
       ) : (
         <div className={mediaClass} aria-hidden={!hasCover}>
           {mediaInner}
@@ -149,10 +174,8 @@ export function Universe3dArtistCardView({
           >
             {titleContent}
           </a>
-        ) : href ? (
-          <Link to={href} className="universe3d-card__title">
-            {titleContent}
-          </Link>
+        ) : profileTitleLink ? (
+          profileTitleLink
         ) : (
           <div className="universe3d-card__title">{titleContent}</div>
         )}

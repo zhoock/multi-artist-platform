@@ -710,6 +710,27 @@ describe('Collection card exchanges @tier1', () => {
     });
     expect(allowed.map((card) => card.artistUserId)).toContain(ARTIST_Y);
   });
+
+  dbTest('lists only active recipient cards for exchange pick', async () => {
+    assertLocalTestDatabase();
+    await seedExchangeUsers({ slotsA: 1, slotsB: 2 });
+    await seedArchiveArtists(USER_A, [
+      { artistUserId: ARTIST_X, isActive: true, lockedUntil: EXPIRES },
+    ]);
+    await seedArchiveArtists(USER_B, [
+      { artistUserId: ARTIST_Y, isActive: true, lockedUntil: EXPIRES },
+      { artistUserId: ARTIST_Z, isActive: false, lockedUntil: EXPIRES },
+    ]);
+
+    const cards = await listCollectionExchangeRecipientCards({
+      viewerUserId: USER_A,
+      recipientUserId: USER_B,
+      offeredArtistUserId: ARTIST_X,
+    });
+
+    expect(cards.map((card) => card.artistUserId)).toEqual([ARTIST_Y]);
+    expect(cards.map((card) => card.artistUserId)).not.toContain(ARTIST_Z);
+  });
 });
 
 afterAll(async () => {

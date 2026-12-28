@@ -7,6 +7,7 @@ import React from 'react';
 import { beforeEach, describe, expect, jest, test } from '@jest/globals';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 
+import { buildArtistPagePath } from '@shared/lib/seo/publicPagePaths';
 import { renderWithProviders } from '@shared/lib/test-utils';
 import { ToastProvider } from '@shared/lib/toast/ToastProvider';
 import { PremiumSubscriptionProvider } from '@features/premiumSubscription';
@@ -361,6 +362,16 @@ describe('MyArchiveContent exchange flow', () => {
       expect(screen.getByRole('heading', { name: 'Exchanges' })).toBeTruthy();
     });
     fireEvent.click(screen.getByText('Exchange offer'));
+    await waitFor(() => {
+      for (const link of screen.getAllByRole('link', { name: 'Radiohead' })) {
+        expect(link.getAttribute('href')).toBe(buildArtistPagePath('en', 'radiohead'));
+        expect(link.getAttribute('target')).toBe('_blank');
+      }
+      for (const link of screen.getAllByRole('link', { name: 'David Bowie' })) {
+        expect(link.getAttribute('href')).toBe(buildArtistPagePath('en', 'david-bowie'));
+        expect(link.getAttribute('target')).toBe('_blank');
+      }
+    });
     expect(screen.getByRole('button', { name: 'Accept' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Decline' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Accept' }));

@@ -14,7 +14,7 @@ import type { MyArchiveArtist } from '@shared/api/archive';
 import { DashboardButton, DashboardEmptyState, DashboardLoadingState } from '@shared/ui/dashboard';
 import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
 
-import { CollectionArtistCard, type CollectionArtistCardProps } from './CollectionArtistCard';
+import { CollectionExchangeArtistCard } from './CollectionExchangeArtistCard';
 import {
   GiftRecipientAlreadyHasCardStatus,
   GiftRecipientAvatar,
@@ -40,61 +40,6 @@ import {
 } from './lib/collectionCardExchanges';
 
 const SEARCH_DEBOUNCE_MS = 200;
-
-const EXCHANGE_FLOW_MENU_COPY: CollectionArtistCardProps['menuCopy'] = {
-  gift: '',
-  exchange: '',
-  remove: '',
-  moreActions: '',
-  giftBadge: 'Gift',
-};
-
-type ExchangeFlowArtistCardProps = {
-  artist: MyArchiveArtist;
-  lang: 'ru' | 'en';
-  exchangeCardPick?: boolean;
-  exchangeCardPreview?: boolean;
-  exchangeCardPreviewCompact?: boolean;
-  isSelected?: boolean;
-  onToggleSelect?: () => void;
-};
-
-function ExchangeFlowArtistCard({
-  artist,
-  lang,
-  exchangeCardPick = false,
-  exchangeCardPreview = false,
-  exchangeCardPreviewCompact = false,
-  isSelected = false,
-  onToggleSelect,
-}: ExchangeFlowArtistCardProps) {
-  return (
-    <CollectionArtistCard
-      artist={artist}
-      lang={lang}
-      hasPremiumAccess
-      autorenewCollectionHold={false}
-      removeLabel=""
-      removeSubscriptionTooltip=""
-      removeLockedPeriodHint=""
-      menuCopy={EXCHANGE_FLOW_MENU_COPY}
-      actionBusy={false}
-      isSelectMode={false}
-      isBulkSelectable={false}
-      isSelected={isSelected}
-      onToggleSelect={onToggleSelect}
-      onRemoveRequest={() => undefined}
-      activateDisabled
-      reactivateLabel=""
-      reactivateHint=""
-      menuOpen={false}
-      onMenuOpenChange={() => undefined}
-      exchangeCardPick={exchangeCardPick}
-      exchangeCardPreview={exchangeCardPreview}
-      exchangeCardPreviewCompact={exchangeCardPreviewCompact}
-    />
-  );
-}
 
 export type CollectionExchangeFlowCopy = {
   title: string;
@@ -410,7 +355,7 @@ export function CollectionExchangeFlow({ artist, lang, copy, onExit, onSent }: P
       {step === 'recipient' ? (
         <>
           <div className="collection__exchange-offer-preview">
-            <ExchangeFlowArtistCard artist={artist} lang={lang} exchangeCardPreviewCompact />
+            <CollectionExchangeArtistCard artist={artist} lang={lang} exchangeCardPreviewCompact />
             <span>
               <span className="collection__exchange-offer-kicker">{copy.offeredCaption}</span>
               <span className="collection__exchange-offer-name">{artist.name}</span>
@@ -601,7 +546,7 @@ export function CollectionExchangeFlow({ artist, lang, copy, onExit, onSent }: P
                   const cardArtist = exchangeCardToMyArchiveArtist(card);
                   const selected = selectedCard?.artistUserId === card.artistUserId;
                   return (
-                    <ExchangeFlowArtistCard
+                    <CollectionExchangeArtistCard
                       key={card.artistUserId}
                       artist={cardArtist}
                       lang={lang}
@@ -628,7 +573,7 @@ export function CollectionExchangeFlow({ artist, lang, copy, onExit, onSent }: P
           <div className="collection__exchange-confirm-cards">
             <div className="collection__exchange-confirm-card-col">
               <div className="collection__exchange-confirm-card-slot">
-                <ExchangeFlowArtistCard artist={artist} lang={lang} exchangeCardPreview />
+                <CollectionExchangeArtistCard artist={artist} lang={lang} exchangeCardPreview />
               </div>
               <p className="collection__exchange-offer-kicker">{copy.youGive}</p>
             </div>
@@ -637,7 +582,7 @@ export function CollectionExchangeFlow({ artist, lang, copy, onExit, onSent }: P
             </span>
             <div className="collection__exchange-confirm-card-col">
               <div className="collection__exchange-confirm-card-slot">
-                <ExchangeFlowArtistCard
+                <CollectionExchangeArtistCard
                   artist={exchangeCardToMyArchiveArtist(selectedCard)}
                   lang={lang}
                   exchangeCardPreview

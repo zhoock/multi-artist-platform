@@ -1186,6 +1186,11 @@ dialog {
         pointer-events: none;
       }
 
+      &__exchange-offer-detail-card-slot {
+        width: 100%;
+        min-width: 0;
+      }
+
       &__exchange-confirm-arrows {
         flex-shrink: 0;
         place-self: center center;
@@ -1340,9 +1345,16 @@ dialog {
         background: transparent;
         border: 0;
         cursor: pointer;
+      }
 
-        .collection__exchange-thumb {
-          width: 4.5rem;
+      &__exchange-offer-card-slot {
+        flex-shrink: 0;
+        pointer-events: none;
+
+        .collection__artist-card-wrap--exchange-preview-compact
+          .universe3d-card.universe3d-card--in-flow
+          .universe3d-card__body {
+          display: block;
         }
       }
 

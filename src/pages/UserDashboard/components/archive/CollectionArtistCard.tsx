@@ -140,6 +140,8 @@ export type CollectionArtistCardProps = {
   exchangeCardPreview?: boolean;
   /** Exchange recipient row: scaled-down static preview (same card, compact layout). */
   exchangeCardPreviewCompact?: boolean;
+  /** Exchange preview: link to artist hub in a new tab (`buildArtistPagePath`). */
+  exchangeCardPreviewOpenArtistPageInNewTab?: boolean;
 };
 
 export function CollectionArtistCard({
@@ -178,6 +180,7 @@ export function CollectionArtistCard({
   exchangeCardPick = false,
   exchangeCardPreview = false,
   exchangeCardPreviewCompact = false,
+  exchangeCardPreviewOpenArtistPageInNewTab = false,
 }: CollectionArtistCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const isActive = isCollectionArtistActive(artist);
@@ -255,6 +258,10 @@ export function CollectionArtistCard({
   );
 
   const exchangeStaticPreview = exchangeCardPreview || exchangeCardPreviewCompact;
+  const exchangePreviewArtistPageInNewTab =
+    exchangeCardPreviewOpenArtistPageInNewTab &&
+    exchangeStaticPreview &&
+    Boolean(collectionArtistSlug);
   const exchangePickTarget = exchangeCardPick && !exchangeStaticPreview;
   const exchangeChromeHidden = exchangePickTarget || exchangeStaticPreview;
   const isBulkSelectTarget = isBulkSelectable && !inactiveReactivateLayout && !exchangePickTarget;
@@ -267,12 +274,12 @@ export function CollectionArtistCard({
     !exchangeChromeHidden;
   const showAccessMenuToolbar =
     !inactiveRecoveryMode && !isBulkSelectTarget && !inactiveOwnedCard && !exchangeChromeHidden;
+  const artistPagePath = collectionArtistSlug
+    ? buildArtistPagePath(lang, collectionArtistSlug)
+    : null;
   const artistNavEnabled =
     isActive && !isCardPickTarget && !exchangeStaticPreview && Boolean(collectionArtistSlug);
-  const artistNavigateHref =
-    artistNavEnabled && collectionArtistSlug
-      ? buildArtistPagePath(lang, collectionArtistSlug)
-      : null;
+  const artistNavigateHref = artistNavEnabled ? artistPagePath : null;
 
   const getPortalRoot = useCallback(
     (_trigger: HTMLElement | null) => resolveDashboardAccessMenuPortalFromElement(cardRef.current),
@@ -349,12 +356,18 @@ export function CollectionArtistCard({
           title={artist.name}
           genreLabel={genreLabel}
           genreCode={artist.genreCode}
-          onGenreNavigate={isCardPickTarget || exchangeStaticPreview ? undefined : openGenreCluster}
+          onGenreNavigate={
+            isCardPickTarget || (exchangeStaticPreview && !exchangePreviewArtistPageInNewTab)
+              ? undefined
+              : openGenreCluster
+          }
           genreDotCssColor={genreDotCssColor}
           coverUrl={artist.cover}
           artistSlug={artistNavEnabled ? collectionArtistSlug : null}
           artistNavigateHref={artistNavigateHref}
           onArtistNavigate={artistNavEnabled ? openArtistOnUniverse : undefined}
+          profileHref={exchangePreviewArtistPageInNewTab ? artistPagePath : null}
+          profileLinkTarget={exchangePreviewArtistPageInNewTab ? '_blank' : undefined}
           className={clsx(isSelected && 'collection__artist-card--selected')}
         >
           {isGift && !inactiveReactivateLayout ? (
