@@ -27,6 +27,7 @@ import {
 } from '@/components/view/universe3dClusterColors';
 import type { MyArchiveArtist } from '@shared/api/archive';
 import {
+  formatCollectionArtistReplaceInLabel,
   isCollectionArtistActive,
   isCollectionArtistTimeLocked,
   isCollectionGiftArtist,
@@ -95,6 +96,7 @@ type MenuCopy = {
   remove: string;
   moreActions: string;
   giftBadge: string;
+  giftBadgeInfoTooltip: string;
 };
 
 export type CollectionArtistCardProps = {
@@ -125,7 +127,7 @@ export type CollectionArtistCardProps = {
   onTimeLockExpired?: () => void;
   activateDisabled: boolean;
   activateDisabledTooltip?: string | null;
-  /** Post–plan-change recovery: no ⋯ menu or bulk select on any card in the list. */
+  /** Post–plan-change recovery on this inactive card: reactivate UI only (no ⋯ menu). */
   inactiveRecoveryMode?: boolean;
   /** Inactive card in recovery: centered activate control only. */
   inactiveReactivateLayout?: boolean;
@@ -266,7 +268,14 @@ export function CollectionArtistCard({
   const isCardPickTarget = isBulkSelectTarget || exchangePickTarget;
   const showDirectRemoveToolbar =
     (inactiveOwnedCard || isGift) &&
+    !exchangeHoldBlocksRemove &&
     !inactiveRecoveryMode &&
+    !inactiveReactivateLayout &&
+    !isBulkSelectTarget &&
+    !exchangeChromeHidden;
+  const showDirectToolbarLock =
+    exchangeHoldBlocksRemove &&
+    (inactiveOwnedCard || isGift) &&
     !inactiveReactivateLayout &&
     !isBulkSelectTarget &&
     !exchangeChromeHidden;
@@ -303,24 +312,81 @@ export function CollectionArtistCard({
     now: lockNow,
     actionBusy,
   });
-  const showCornerLock =
-    (timeLocked || exchangeHoldBlocksRemove) && !isBulkSelectTarget && !exchangeChromeHidden;
+  const showAccessToolbarLock =
+    (timeLocked || exchangeHoldBlocksRemove) &&
+    showAccessMenuToolbar &&
+    !isBulkSelectTarget &&
+    !exchangeChromeHidden;
   const activateTooltipText =
     activateDisabled && activateDisabledTooltip?.trim() ? activateDisabledTooltip.trim() : null;
 
   const lockTooltip = useCollectionActionTooltip();
   const reactivateTooltip = useCollectionActionTooltip();
+  const giftBadgeTooltip = useCollectionActionTooltip();
 
   const lockTooltipContent = useMemo((): ReactNode => {
     if (exchangeHoldBlocksRemove) {
       return <p className="collection__lock-tooltip-primary">{removeExchangeHoldHint}</p>;
     }
     if (!timeLocked) return null;
-    return <p className="collection__lock-tooltip-primary">{artistLockCardTooltip}</p>;
-  }, [artistLockCardTooltip, exchangeHoldBlocksRemove, removeExchangeHoldHint, timeLocked]);
+    const replaceInLabel = formatCollectionArtistReplaceInLabel(artist.lockedUntil, lang, lockNow);
+    const showSubscriptionHint = !hasPremiumAccess && Boolean(replaceInLabel);
+    return (
+      <>
+        {replaceInLabel ? (
+          <p className="collection__lock-tooltip-primary">{replaceInLabel}</p>
+        ) : (
+          <p className="collection__lock-tooltip-primary">{artistLockCardTooltip}</p>
+        )}
+        {replaceInLabel ? (
+          <p className="collection__lock-tooltip-secondary">{removeLockedPeriodHint}</p>
+        ) : null}
+        {showSubscriptionHint ? (
+          <p className="collection__lock-tooltip-secondary">{removeSubscriptionTooltip}</p>
+        ) : null}
+      </>
+    );
+  }, [
+    artist.lockedUntil,
+    artistLockCardTooltip,
+    exchangeHoldBlocksRemove,
+    hasPremiumAccess,
+    lang,
+    lockNow,
+    removeExchangeHoldHint,
+    removeLockedPeriodHint,
+    removeSubscriptionTooltip,
+    timeLocked,
+  ]);
 
-  const lockHasTooltip = Boolean(lockTooltipContent);
   const lockAriaLabel = exchangeHoldBlocksRemove ? removeExchangeHoldHint : artistLockCardTooltip;
+
+  const lockHintControl = lockTooltipContent ? (
+    <span
+      className={clsx(
+        'collection__lock-action',
+        'collection__artist-card-lock-hint',
+        lockTooltip.tooltipOpen && 'collection__lock-action--open'
+      )}
+      onMouseEnter={lockTooltip.showTooltip}
+      onMouseLeave={lockTooltip.scheduleHideTooltip}
+    >
+      <button
+        type="button"
+        ref={lockTooltip.triggerRef}
+        className="universe3d-card__surface-icon-btn collection__artist-card-lock-icon"
+        aria-label={lockAriaLabel}
+        aria-describedby={lockTooltip.tooltipOpen ? lockTooltip.tooltipId : undefined}
+        onFocus={lockTooltip.showTooltip}
+        onBlur={lockTooltip.scheduleHideTooltip}
+        onClick={lockTooltip.togglePinnedTooltip}
+        onMouseDown={(event) => event.stopPropagation()}
+      >
+        <LockIcon {...dashboardActionIconProps()} aria-hidden />
+      </button>
+      {lockTooltip.renderTooltipPortal(lockTooltipContent)}
+    </span>
+  ) : null;
 
   return (
     <div
@@ -373,13 +439,29 @@ export function CollectionArtistCard({
           className={clsx(isSelected && 'collection__artist-card--selected')}
         >
           {isGift && !inactiveReactivateLayout ? (
-            <span
-              className="collection__artist-card-gift-badge"
-              role="img"
+            <button
+              type="button"
+              ref={giftBadgeTooltip.triggerRef}
+              className={clsx(
+                'collection__artist-card-gift-badge',
+                giftBadgeTooltip.tooltipOpen && 'collection__artist-card-gift-badge--tooltip-open'
+              )}
               aria-label={menuCopy.giftBadge}
+              aria-describedby={
+                giftBadgeTooltip.tooltipOpen ? giftBadgeTooltip.tooltipId : undefined
+              }
+              onMouseEnter={giftBadgeTooltip.showTooltip}
+              onMouseLeave={giftBadgeTooltip.scheduleHideTooltip}
+              onFocus={giftBadgeTooltip.showTooltip}
+              onBlur={giftBadgeTooltip.scheduleHideTooltip}
+              onClick={giftBadgeTooltip.togglePinnedTooltip}
+              onMouseDown={(event) => event.stopPropagation()}
             >
               <Gift {...dashboardActionIconProps({ size: 18 })} aria-hidden />
-            </span>
+              {giftBadgeTooltip.renderTooltipPortal(
+                <p className="collection__lock-tooltip-primary">{menuCopy.giftBadgeInfoTooltip}</p>
+              )}
+            </button>
           ) : null}
           {inactiveReactivateLayout ? (
             <div className="collection__artist-card-reactivate" aria-hidden={false}>
@@ -453,45 +535,13 @@ export function CollectionArtistCard({
                 <Trash2 {...dashboardActionIconProps()} />
               </button>
             </div>
-          ) : showAccessMenuToolbar ? (
+          ) : null}
+          {showDirectToolbarLock ? (
+            <div className="collection__artist-card-toolbar">{lockHintControl}</div>
+          ) : null}
+          {showAccessMenuToolbar ? (
             <div className="collection__artist-card-toolbar">
-              {showCornerLock ? (
-                lockHasTooltip ? (
-                  <span
-                    ref={lockTooltip.triggerRef}
-                    className={clsx(
-                      'collection__lock-action',
-                      lockTooltip.tooltipOpen && 'collection__lock-action--open'
-                    )}
-                    onMouseEnter={lockTooltip.showTooltip}
-                    onMouseLeave={lockTooltip.scheduleHideTooltip}
-                  >
-                    <button
-                      type="button"
-                      className="universe3d-card__surface-icon-btn"
-                      aria-label={lockAriaLabel}
-                      aria-describedby={lockTooltip.tooltipId}
-                      onFocus={lockTooltip.showTooltip}
-                      onBlur={lockTooltip.scheduleHideTooltip}
-                      onClick={lockTooltip.togglePinnedTooltip}
-                      onMouseDown={(event) => event.stopPropagation()}
-                    >
-                      <LockIcon {...dashboardActionIconProps()} />
-                    </button>
-                    {lockTooltip.renderTooltipPortal(lockTooltipContent)}
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    className="universe3d-card__surface-icon-btn"
-                    tabIndex={-1}
-                    disabled
-                    aria-hidden
-                  >
-                    <LockIcon {...dashboardActionIconProps()} />
-                  </button>
-                )
-              ) : null}
+              {showAccessToolbarLock ? lockHintControl : null}
               <button
                 ref={triggerRef}
                 type="button"

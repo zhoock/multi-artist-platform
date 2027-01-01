@@ -38,7 +38,7 @@ export function useCollectionActionTooltip() {
   const [tooltipPinned, setTooltipPinned] = useState(false);
   const [tooltipStyle, setTooltipStyle] = useState<CSSProperties>({});
   const [portalRoot, setPortalRoot] = useState<HTMLElement | null>(null);
-  const triggerRef = useRef<HTMLSpanElement>(null);
+  const triggerRef = useRef<HTMLElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
   const hideTimeoutRef = useRef<number | null>(null);
   const tooltipId = useId();

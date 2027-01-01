@@ -387,6 +387,34 @@ describe('MyArchiveContent gift flow', () => {
     ).toBeTruthy();
   });
 
+  test('shows gift badge info tooltip on tap and hover target', async () => {
+    getMyArchiveMock.mockResolvedValue({
+      ...archivePayload(),
+      artists: [
+        {
+          ...archivePayload().artists[0],
+          isGift: true,
+          lockedUntil: null,
+          isLocked: false,
+        },
+      ],
+    });
+
+    renderMyArchive();
+    await waitFor(() => {
+      expect(screen.getByLabelText('Gift')).toBeTruthy();
+    });
+
+    const giftBadge = screen.getByLabelText('Gift');
+    expect(screen.queryByRole('tooltip')).toBeNull();
+
+    fireEvent.click(giftBadge);
+
+    await waitFor(() => {
+      expect(screen.getByRole('tooltip')).toHaveTextContent(/collection slot|место в коллекции/i);
+    });
+  });
+
   test('shows gift badge only on received gift cards', async () => {
     const { unmount: unmountOwned } = renderMyArchive();
     await waitFor(() => {

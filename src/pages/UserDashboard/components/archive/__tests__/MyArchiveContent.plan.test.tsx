@@ -337,7 +337,7 @@ describe('MyArchiveContent collection', () => {
     expect(screen.getByRole('menuitem', { name: 'Remove' })).not.toBeDisabled();
   });
 
-  test('shows lock state for locked active artist without status badges', async () => {
+  test('shows lock tooltip on hover for locked active artist without status badges', async () => {
     const lockedUntil = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
     getMyArchiveMock.mockResolvedValue(
       archivePayload({
@@ -361,12 +361,14 @@ describe('MyArchiveContent collection', () => {
     expect(screen.queryByText(/Locked until/i)).toBeNull();
     expect(document.querySelector('.universe3d-card__surface-icon-btn')).toBeTruthy();
 
-    const lockButton = screen.getByRole('button', {
-      name: 'You can remove this artist from your collection only after the paid subscription period ends.',
-    });
-    fireEvent.click(lockButton);
-    const tooltip = screen.getByRole('tooltip');
-    expect(tooltip.textContent).toMatch(/only after the paid subscription period ends/i);
+    const lockIcon = screen.getByLabelText(
+      'You can remove this artist from your collection only after the paid subscription period ends.'
+    );
+    fireEvent.mouseEnter(lockIcon);
+    const tooltip = await screen.findByRole('tooltip');
+    expect(tooltip.textContent).toMatch(
+      /only after the paid subscription period ends|Can be replaced in/i
+    );
 
     openFirstArtistActionsMenu();
     const removeItem = screen.getByRole('menuitem', { name: 'Remove' });
@@ -674,9 +676,10 @@ describe('MyArchiveContent collection', () => {
     expect(screen.queryByRole('button', { name: 'Clear collection' })).toBeNull();
   });
 
-  test('inactive recovery shows read-only active cards and reactivate on inactive cards', async () => {
+  test('inactive recovery shows actions menu on active cards and reactivate on inactive cards', async () => {
     getMyArchiveMock.mockResolvedValue(
       archivePayload({
+        slotsUsed: 1,
         inactiveCount: 1,
         billing: billingActive({ plan: 'archivist', slotsLimit: 3 }),
         slotsLimit: 3,
@@ -693,8 +696,12 @@ describe('MyArchiveContent collection', () => {
     expect(screen.queryByRole('button', { name: 'Manage collection' })).toBeNull();
     expect(document.querySelectorAll('.collection__artist-card-wrap--selectable').length).toBe(0);
     expect(reactivateButtonForArtist('Inactive Artist')).toBeTruthy();
+    openArtistActionsMenu('Active Artist');
+    expect(screen.getByRole('menuitem', { name: /^Remove$/i })).toBeTruthy();
     expect(
-      screen.queryByRole('button', { name: /Artist actions|Действия с карточкой/i })
+      within(artistCardWrap('Inactive Artist')).queryByRole('button', {
+        name: /Artist actions|Действия с карточкой/i,
+      })
     ).toBeNull();
   });
 

@@ -776,7 +776,7 @@ export function MyArchiveContent({
   const removeLabel = t?.remove ?? 'Remove';
   const removeLockedPeriodHint =
     t?.removeLockedPeriodHint ??
-    'This artist is locked until the end of your current paid subscription period. Active support is required to remove active artists.';
+    'This artist is locked until the end of your current paid subscription period.';
   const artistLockCardTooltip =
     t?.artistLockCardTooltip ??
     'You can remove this artist from your collection only after the paid subscription period ends.';
@@ -837,6 +837,11 @@ export function MyArchiveContent({
       moreActions:
         t?.cardMoreActions ?? (lang === 'en' ? 'Artist actions' : 'Действия с карточкой'),
       giftBadge: t?.cardGiftBadge ?? (lang === 'en' ? 'Gift' : 'Подарок'),
+      giftBadgeInfoTooltip:
+        t?.cardGiftBadgeInfoTooltip ??
+        (lang === 'en'
+          ? 'A gifted artist does not use a collection slot and does not need to be activated.'
+          : 'Подаренный артист не занимает место в коллекции и не требует активации.'),
     }),
     [
       lang,
@@ -844,6 +849,7 @@ export function MyArchiveContent({
       t?.cardMenuExchange,
       t?.cardMenuGift,
       t?.cardGiftBadge,
+      t?.cardGiftBadgeInfoTooltip,
       t?.cardMenuRemove,
       t?.cardMoreActions,
     ]
@@ -1117,7 +1123,7 @@ export function MyArchiveContent({
           actionBusy={actionBusy}
           isSelectMode={isSelectMode}
           isBulkSelectable={inactiveReactivateLayout ? false : isArtistBulkSelectable(artist)}
-          inactiveRecoveryMode={isInactiveRecoveryMode}
+          inactiveRecoveryMode={inactiveReactivateLayout}
           inactiveReactivateLayout={inactiveReactivateLayout}
           reactivateLabel={activateArtistLabel}
           activateLoading={activatingId === artist.artistUserId}

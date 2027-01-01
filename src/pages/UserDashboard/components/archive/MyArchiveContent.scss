@@ -353,11 +353,20 @@ dialog {
         justify-content: center;
         width: var(--universe3d-card-surface-icon-size);
         height: var(--universe3d-card-surface-icon-size);
+        margin: 0;
+        padding: 0;
         color: var(--dark-greenish-yellow);
         line-height: 0;
-        pointer-events: none;
+        cursor: help;
+        appearance: none;
         background: rgb(var(--dark-greenish-yellow-rgb) / 20%);
+        border: 0;
         border-radius: 50%;
+
+        &:focus-visible {
+          outline: 2px solid rgb(var(--dark-greenish-yellow-rgb) / 65%);
+          outline-offset: 2px;
+        }
       }
 
       &__artist-card-toolbar {
@@ -570,6 +579,20 @@ dialog {
         justify-self: end;
         flex-shrink: 0;
         pointer-events: auto;
+      }
+
+      &__artist-card-lock-hint {
+        pointer-events: auto;
+
+        .universe3d-card__surface-icon-btn.collection__artist-card-lock-icon {
+          cursor: help;
+          pointer-events: auto;
+
+          &:active {
+            scale: 1;
+            opacity: 1;
+          }
+        }
       }
 
       &__lock-action-btn {

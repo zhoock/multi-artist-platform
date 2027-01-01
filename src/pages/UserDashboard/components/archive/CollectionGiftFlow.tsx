@@ -38,6 +38,8 @@ const GIFT_FLOW_MENU_COPY: CollectionArtistCardProps['menuCopy'] = {
   remove: '',
   moreActions: '',
   giftBadge: 'Gift',
+  giftBadgeInfoTooltip:
+    'A gifted artist does not use a collection slot and does not need to be activated.',
 };
 
 function GiftFlowArtistCard({

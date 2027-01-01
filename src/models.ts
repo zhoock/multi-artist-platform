@@ -1285,6 +1285,7 @@ export interface IInterface {
       cardMenuGift?: string;
       cardMenuActivate?: string;
       cardGiftBadge?: string;
+      cardGiftBadgeInfoTooltip?: string;
       giftTitle?: string;
       giftOfferedCaption?: string;
       giftRecipientTitle?: string;
