@@ -239,7 +239,7 @@ export function useSubscriptionTabController({
       billingPaymentMethodSection: t?.billingPaymentMethodSection ?? 'Способ оплаты',
       billingPaymentMethodChangeLink: t?.billingPaymentMethodChangeLink ?? 'Изменить способ оплаты',
       billingUnlinkPaymentLink: t?.billingUnlinkPaymentLink ?? 'Отвязать карту',
-      activeSlotsLabel: t?.activeSlotsLabel ?? 'артистов в коллекции',
+      activeSlotsLabel: t?.activeSlotsLabel ?? 'артистов активно',
     };
   }, [t]);
 

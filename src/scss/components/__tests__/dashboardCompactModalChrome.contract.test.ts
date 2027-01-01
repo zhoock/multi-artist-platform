@@ -17,4 +17,11 @@ describe('dashboard compact modal chrome height contract', () => {
     );
     expect(compactScss).toMatch(/padding-block:\s*calc\(var\(--ms-1\) - var\(--ms-02\)\)/);
   });
+
+  test('modal header title resets body h2 vertical-rhythm margin', () => {
+    const modalScss = readFileSync('src/scss/components/_modal.scss', 'utf8');
+
+    expect(modalScss).toMatch(/@if \$margin == 0/);
+    expect(modalScss).toMatch(/@mixin map-modal-header-title[\s\S]*margin:\s*0;/);
+  });
 });

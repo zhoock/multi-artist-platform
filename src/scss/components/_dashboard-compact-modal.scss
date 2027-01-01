@@ -70,6 +70,15 @@ dialog {
       @include map-modal-header-title;
     }
 
+    &__header .dashboard-compact-modal__title-row .dashboard-compact-modal__title {
+      display: flex;
+      align-items: center;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     &__close {
       @include map-modal-header-close;
     }

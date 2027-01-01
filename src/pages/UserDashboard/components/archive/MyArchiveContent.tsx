@@ -363,7 +363,7 @@ export function MyArchiveContent({
     () => ({
       sectionLabel: t?.billingCollectionUsageSection ?? 'Использование коллекции',
       usageCount: t?.billingCollectionUsageCount ?? '{used} из {limit}',
-      activeSlotsLabel: t?.activeSlotsLabel ?? 'артистов в коллекции',
+      activeSlotsLabel: t?.activeSlotsLabel ?? 'артистов активно',
       overageHint:
         t?.collectionOverageHint ??
         'Your collection has more artists than your current plan allows. Remove extra artists or choose a plan with more slots',

@@ -769,7 +769,7 @@
         "removeRequiresSubscriptionError": "Active support is required to remove artists.",
         "collectionOverageHint": "Your collection has more artists than your current plan allows. Remove extra artists or choose a plan with more slots",
         "collectionInactiveAfterPlanChangeHint": "After your plan changed, artists were deactivated. Choose which artists you want to activate again.",
-        "activeSlotsLabel": "artists in collection",
+        "activeSlotsLabel": "artists active",
         "managePlanLink": "Manage Plan →",
         "subscriptionActiveLabel": "Support active",
         "subscriptionExpiringLabel": "Support ending",
