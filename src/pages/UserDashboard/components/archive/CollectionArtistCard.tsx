@@ -130,7 +130,6 @@ export type CollectionArtistCardProps = {
   /** Inactive card in recovery: centered activate control only. */
   inactiveReactivateLayout?: boolean;
   reactivateLabel: string;
-  reactivateHint: string;
   activateLoading?: boolean;
   menuOpen: boolean;
   onMenuOpenChange: (open: boolean) => void;
@@ -173,7 +172,6 @@ export function CollectionArtistCard({
   inactiveRecoveryMode = false,
   inactiveReactivateLayout = false,
   reactivateLabel,
-  reactivateHint,
   activateLoading = false,
   menuOpen,
   onMenuOpenChange,
@@ -396,7 +394,6 @@ export function CollectionArtistCard({
                 >
                   <ReactivateControl
                     label={reactivateLabel}
-                    hint={reactivateHint}
                     disabled={activateDisabled || activateLoading}
                     loading={activateLoading}
                     describedBy={reactivateTooltip.tooltipId}
@@ -415,7 +412,6 @@ export function CollectionArtistCard({
               ) : (
                 <ReactivateControl
                   label={reactivateLabel}
-                  hint={reactivateHint}
                   disabled={activateDisabled || activateLoading}
                   loading={activateLoading}
                   onClick={() => {
@@ -594,14 +590,12 @@ export function CollectionArtistCard({
 
 function ReactivateControl({
   label,
-  hint,
   disabled,
   loading,
   describedBy,
   onClick,
 }: {
   label: string;
-  hint: string;
   disabled: boolean;
   loading?: boolean;
   describedBy?: string;
@@ -626,7 +620,6 @@ function ReactivateControl({
         aria-hidden
       />
       <span className="collection__artist-card-reactivate-action-title">{label}</span>
-      <span className="collection__artist-card-reactivate-action-hint">{hint}</span>
     </button>
   );
 }

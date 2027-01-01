@@ -1408,12 +1408,6 @@ export function MyArchiveContent({
                           reactivateLabel={
                             t?.activateArtist ?? (lang === 'en' ? 'Activate' : 'Активировать')
                           }
-                          reactivateHint={
-                            t?.reactivateOverlayHint ??
-                            (lang === 'en'
-                              ? 'Uses an active collection slot.'
-                              : 'Займёт активный слот в коллекции.')
-                          }
                           activateLoading={activatingId === artist.artistUserId}
                           isSelected={isSelected}
                           onToggleSelect={() => toggleSelected(artist.artistUserId)}

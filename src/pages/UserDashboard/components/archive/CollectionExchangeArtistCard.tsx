@@ -49,7 +49,6 @@ export function CollectionExchangeArtistCard({
       onRemoveRequest={() => undefined}
       activateDisabled
       reactivateLabel=""
-      reactivateHint=""
       menuOpen={false}
       onMenuOpenChange={() => undefined}
       exchangeCardPick={exchangeCardPick}

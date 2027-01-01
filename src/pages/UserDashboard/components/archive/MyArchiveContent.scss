@@ -465,17 +465,6 @@ dialog {
         line-height: 1.25;
       }
 
-      &__artist-card-reactivate-action-hint {
-        margin: 0;
-        max-width: 16rem;
-        padding-inline: var(--ms-01);
-        font-weight: 400;
-        color: #ffffff;
-        font-size: clamp(0.58rem, 1.85vw, var(--ms-01));
-        line-height: 1.35;
-        opacity: 0.95;
-      }
-
       &__artist-card-select {
         position: absolute;
         z-index: 4;

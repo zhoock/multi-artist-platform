@@ -1275,7 +1275,6 @@ export interface IInterface {
       removeSelected: string;
       activateSelected: string;
       activateArtist: string;
-      reactivateOverlayHint: string;
       inactiveCardTransferDisabledTooltip: string;
       activateRequiresSubscriptionTooltip: string;
       selectActivateHint: string;

@@ -66,7 +66,6 @@ function GiftFlowArtistCard({
       onRemoveRequest={() => undefined}
       activateDisabled
       reactivateLabel=""
-      reactivateHint=""
       menuOpen={false}
       onMenuOpenChange={() => undefined}
       exchangeCardPreviewCompact={exchangeCardPreviewCompact}
