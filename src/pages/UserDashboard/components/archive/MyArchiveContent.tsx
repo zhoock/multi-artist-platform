@@ -338,6 +338,16 @@ export function MyArchiveContent({
   const slotsUsed = data?.slotsUsed ?? premium.slotsUsed;
   const slotsLimit = premium.billing.slotsLimit ?? data?.slotsLimit ?? premium.slotsLimit ?? 3;
   const inactiveCount = data?.inactiveCount ?? data?.artists.filter((a) => !a.isActive).length ?? 0;
+  const { activeCollectionArtists, inactiveCollectionArtists } = useMemo(() => {
+    const artists = data?.artists ?? [];
+    const active: MyArchiveArtist[] = [];
+    const inactive: MyArchiveArtist[] = [];
+    for (const artist of artists) {
+      if (artist.isActive) active.push(artist);
+      else inactive.push(artist);
+    }
+    return { activeCollectionArtists: active, inactiveCollectionArtists: inactive };
+  }, [data?.artists]);
   const pendingExchangeHeldArtistUserIds = useMemo(
     () => collectPendingExchangeHeldArtistUserIds(exchanges),
     [exchanges]
@@ -790,6 +800,10 @@ export function MyArchiveContent({
       ? 'Renew your subscription to activate this artist'
       : 'Возобновите подписку, чтобы активировать артиста');
   const inactiveArtistsLabel = t?.inactiveArtistsCount ?? '{count} inactive artists';
+  const activeArtistsSectionTitle =
+    t?.activeArtistsSectionTitle ?? (lang === 'en' ? 'Active artists' : 'Активные артисты');
+  const inactiveArtistsSectionTitle =
+    t?.inactiveArtistsSectionTitle ?? (lang === 'en' ? 'Inactive artists' : 'Неактивные артисты');
   const removeConfirmTitle = t?.removeConfirmTitle ?? 'Remove from collection?';
   const removeConfirmMessage =
     t?.removeConfirmMessage ??
@@ -1071,6 +1085,111 @@ export function MyArchiveContent({
     }),
     [lang, t]
   );
+
+  const renderCollectionArtistCard = useCallback(
+    (artist: MyArchiveArtist) => {
+      const actionBusy = Boolean(removingId) || bulkLoading || Boolean(activatingId);
+      const isSelected = selectedIds.has(artist.artistUserId);
+      const activateRowDisabled =
+        Boolean(activatingId) ||
+        bulkLoading ||
+        Boolean(removingId) ||
+        !hasPremiumAccess ||
+        slotsRemaining <= 0;
+      const inactiveReactivateLayout = isInactiveRecoveryMode && !artist.isActive;
+
+      return (
+        <CollectionArtistCard
+          key={artist.id}
+          artist={artist}
+          lang={lang}
+          hasPremiumAccess={hasPremiumAccess}
+          autorenewCollectionHold={autorenewCollectionHold}
+          billing={premium.billing}
+          autoRenewPendingLabel={autoRenewPendingLabel}
+          removeLabel={removeLabel}
+          removeSubscriptionTooltip={removeSubscriptionTooltip}
+          removeLockedPeriodHint={removeLockedPeriodHint}
+          artistLockCardTooltip={artistLockCardTooltip}
+          heldByPendingExchange={pendingExchangeHeldArtistUserIds.has(artist.artistUserId)}
+          removeExchangeHoldHint={removeExchangeHoldHint}
+          menuCopy={cardMenuCopy}
+          actionBusy={actionBusy}
+          isSelectMode={isSelectMode}
+          isBulkSelectable={inactiveReactivateLayout ? false : isArtistBulkSelectable(artist)}
+          inactiveRecoveryMode={isInactiveRecoveryMode}
+          inactiveReactivateLayout={inactiveReactivateLayout}
+          reactivateLabel={activateArtistLabel}
+          activateLoading={activatingId === artist.artistUserId}
+          isSelected={isSelected}
+          onToggleSelect={() => toggleSelected(artist.artistUserId)}
+          onRemoveRequest={requestArtistRemove}
+          onGiftRequest={(entry) => {
+            if (entry.isGift) return;
+            setOpenMenuArtistId(null);
+            setGiftArtist(entry);
+          }}
+          onExchangeRequest={(entry) => {
+            if (entry.isGift) return;
+            setOpenMenuArtistId(null);
+            if (exchanges.pendingOfferedArtistUserIds.includes(entry.artistUserId)) {
+              setExchangesOpen(true);
+              showErrorAlert(exchangeFlowCopy.sendErrorAlreadyOffered);
+              return;
+            }
+            setExchangeArtist(entry);
+          }}
+          onActivate={(entry) => void handleActivateArtist(entry)}
+          onTimeLockExpired={() =>
+            void loadArchive({
+              silent: true,
+              traceSource: 'time-lock-expired',
+            })
+          }
+          activateDisabled={activateRowDisabled}
+          activateDisabledTooltip={activateCardDisabledTooltip}
+          menuOpen={openMenuArtistId === artist.artistUserId}
+          onMenuOpenChange={(open) => setOpenMenuArtistId(open ? artist.artistUserId : null)}
+        />
+      );
+    },
+    [
+      activateArtistLabel,
+      activateCardDisabledTooltip,
+      activatingId,
+      artistLockCardTooltip,
+      autorenewCollectionHold,
+      autoRenewPendingLabel,
+      bulkLoading,
+      cardMenuCopy,
+      exchangeFlowCopy.sendErrorAlreadyOffered,
+      exchanges.pendingOfferedArtistUserIds,
+      handleActivateArtist,
+      hasPremiumAccess,
+      isArtistBulkSelectable,
+      isInactiveRecoveryMode,
+      isSelectMode,
+      lang,
+      loadArchive,
+      openMenuArtistId,
+      pendingExchangeHeldArtistUserIds,
+      premium.billing,
+      removingId,
+      removeExchangeHoldHint,
+      removeLabel,
+      removeLockedPeriodHint,
+      removeSubscriptionTooltip,
+      requestArtistRemove,
+      selectedIds,
+      showErrorAlert,
+      slotsRemaining,
+      toggleSelected,
+    ]
+  );
+
+  const showActiveCollectionSection = activeCollectionArtists.length > 0 || slotsRemaining > 0;
+  const showActiveCollectionSectionTitle = activeCollectionArtists.length > 0;
+  const showInactiveCollectionSection = inactiveCollectionArtists.length > 0;
 
   const exchangesPanelCopy = useMemo<CollectionExchangesPanelCopy>(
     () => ({
@@ -1368,92 +1487,41 @@ export function MyArchiveContent({
                     </div>
                   ) : null}
 
-                  <div className="collection__gallery">
-                    {(data?.artists ?? []).map((artist) => {
-                      const actionBusy =
-                        Boolean(removingId) || bulkLoading || Boolean(activatingId);
-                      const isSelected = selectedIds.has(artist.artistUserId);
-                      const activateRowDisabled =
-                        Boolean(activatingId) ||
-                        bulkLoading ||
-                        Boolean(removingId) ||
-                        !hasPremiumAccess ||
-                        slotsRemaining <= 0;
+                  {showActiveCollectionSection ? (
+                    <section
+                      className="collection__artist-group"
+                      aria-label={activeArtistsSectionTitle}
+                    >
+                      {showActiveCollectionSectionTitle ? (
+                        <h3 className="collection__artist-group-title">
+                          {activeArtistsSectionTitle}
+                        </h3>
+                      ) : null}
+                      <div className="collection__gallery">
+                        {activeCollectionArtists.map(renderCollectionArtistCard)}
+                        {slotsRemaining > 0 ? (
+                          <CollectionArtistSlotPlaceholder
+                            label={addArtistSlotLabel}
+                            ariaLabel={addArtistSlotAria}
+                          />
+                        ) : null}
+                      </div>
+                    </section>
+                  ) : null}
 
-                      const inactiveReactivateLayout = isInactiveRecoveryMode && !artist.isActive;
-
-                      return (
-                        <CollectionArtistCard
-                          key={artist.id}
-                          artist={artist}
-                          lang={lang}
-                          hasPremiumAccess={hasPremiumAccess}
-                          autorenewCollectionHold={autorenewCollectionHold}
-                          billing={premium.billing}
-                          autoRenewPendingLabel={autoRenewPendingLabel}
-                          removeLabel={removeLabel}
-                          removeSubscriptionTooltip={removeSubscriptionTooltip}
-                          removeLockedPeriodHint={removeLockedPeriodHint}
-                          artistLockCardTooltip={artistLockCardTooltip}
-                          heldByPendingExchange={pendingExchangeHeldArtistUserIds.has(
-                            artist.artistUserId
-                          )}
-                          removeExchangeHoldHint={removeExchangeHoldHint}
-                          menuCopy={cardMenuCopy}
-                          actionBusy={actionBusy}
-                          isSelectMode={isSelectMode}
-                          isBulkSelectable={
-                            inactiveReactivateLayout ? false : isArtistBulkSelectable(artist)
-                          }
-                          inactiveRecoveryMode={isInactiveRecoveryMode}
-                          inactiveReactivateLayout={inactiveReactivateLayout}
-                          reactivateLabel={
-                            t?.activateArtist ?? (lang === 'en' ? 'Activate' : 'Активировать')
-                          }
-                          activateLoading={activatingId === artist.artistUserId}
-                          isSelected={isSelected}
-                          onToggleSelect={() => toggleSelected(artist.artistUserId)}
-                          onRemoveRequest={requestArtistRemove}
-                          onGiftRequest={(entry) => {
-                            if (entry.isGift) return;
-                            setOpenMenuArtistId(null);
-                            setGiftArtist(entry);
-                          }}
-                          onExchangeRequest={(entry) => {
-                            if (entry.isGift) return;
-                            setOpenMenuArtistId(null);
-                            if (
-                              exchanges.pendingOfferedArtistUserIds.includes(entry.artistUserId)
-                            ) {
-                              setExchangesOpen(true);
-                              showErrorAlert(exchangeFlowCopy.sendErrorAlreadyOffered);
-                              return;
-                            }
-                            setExchangeArtist(entry);
-                          }}
-                          onActivate={(entry) => void handleActivateArtist(entry)}
-                          onTimeLockExpired={() =>
-                            void loadArchive({
-                              silent: true,
-                              traceSource: 'time-lock-expired',
-                            })
-                          }
-                          activateDisabled={activateRowDisabled}
-                          activateDisabledTooltip={activateCardDisabledTooltip}
-                          menuOpen={openMenuArtistId === artist.artistUserId}
-                          onMenuOpenChange={(open) =>
-                            setOpenMenuArtistId(open ? artist.artistUserId : null)
-                          }
-                        />
-                      );
-                    })}
-                    {slotsRemaining > 0 ? (
-                      <CollectionArtistSlotPlaceholder
-                        label={addArtistSlotLabel}
-                        ariaLabel={addArtistSlotAria}
-                      />
-                    ) : null}
-                  </div>
+                  {showInactiveCollectionSection ? (
+                    <section
+                      className="collection__artist-group"
+                      aria-label={inactiveArtistsSectionTitle}
+                    >
+                      <h3 className="collection__artist-group-title">
+                        {inactiveArtistsSectionTitle}
+                      </h3>
+                      <div className="collection__gallery">
+                        {inactiveCollectionArtists.map(renderCollectionArtistCard)}
+                      </div>
+                    </section>
+                  ) : null}
                 </div>
 
                 {isSelectMode && isOverageSelectMode ? (

@@ -790,6 +790,8 @@
         "activateRequiresSubscriptionTooltip": "Возобновите подписку, чтобы активировать артиста",
         "selectActivateHint": "Можно выбрать до {count} артистов",
         "inactiveArtistsCount": "{count} неактивных артиста",
+        "activeArtistsSectionTitle": "Активные артисты",
+        "inactiveArtistsSectionTitle": "Неактивные артисты",
         "clearCollection": "Очистить коллекцию",
         "cardMenuGift": "Подарить карточку",
         "cardGiftBadge": "Подарок",

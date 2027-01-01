@@ -1279,6 +1279,8 @@ export interface IInterface {
       activateRequiresSubscriptionTooltip: string;
       selectActivateHint: string;
       inactiveArtistsCount: string;
+      activeArtistsSectionTitle?: string;
+      inactiveArtistsSectionTitle?: string;
       clearCollection: string;
       cardMenuGift?: string;
       cardMenuActivate?: string;

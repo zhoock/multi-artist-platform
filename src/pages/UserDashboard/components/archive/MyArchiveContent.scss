@@ -276,6 +276,24 @@ dialog {
         @include dashboard-helper-text;
       }
 
+      &__artist-group {
+        display: flex;
+        flex-direction: column;
+        gap: var(--ms-01);
+        min-width: 0;
+
+        & + & {
+          margin-block-start: var(--ms-0);
+        }
+      }
+
+      &__artist-group-title {
+        margin: 0;
+        color: rgb(255 255 255 / 82%);
+
+        @include dashboard-h2-title;
+      }
+
       &__inactive-toolbar-actions {
         display: flex;
         flex-wrap: wrap;
@@ -335,10 +353,10 @@ dialog {
         justify-content: center;
         width: var(--universe3d-card-surface-icon-size);
         height: var(--universe3d-card-surface-icon-size);
-        color: rgb(255 255 255 / 88%);
+        color: var(--dark-greenish-yellow);
         line-height: 0;
         pointer-events: none;
-        background: color-mix(in srgb, var(--button-background-color, #272a35) 52%, transparent);
+        background: rgb(var(--dark-greenish-yellow-rgb) / 20%);
         border-radius: 50%;
       }
 
@@ -379,7 +397,7 @@ dialog {
           content: '';
           position: absolute;
           z-index: 3;
-          background: rgb(0 0 0 / 44%);
+          background: rgb(0 0 0 / 72%);
           pointer-events: none;
           inset: 0;
         }

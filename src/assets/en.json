@@ -790,6 +790,8 @@
         "activateRequiresSubscriptionTooltip": "Renew your subscription to activate this artist",
         "selectActivateHint": "You can select up to {count} artists",
         "inactiveArtistsCount": "{count} inactive artists",
+        "activeArtistsSectionTitle": "Active artists",
+        "inactiveArtistsSectionTitle": "Inactive artists",
         "clearCollection": "Clear collection",
         "cardMenuGift": "Gift card",
         "cardGiftBadge": "Gift",
