@@ -69,6 +69,7 @@ import {
   resolvePlayerAmbientBackgroundGradient,
 } from '@features/player/lib/playerAmbientBackground';
 import { useMiniPlayerSeek } from '@features/player/lib/useMiniPlayerSeek';
+import { useRewind } from '@features/player/ui/AudioPlayer/hooks/useRewind';
 
 const DEFAULT_BG = 'rgba(var(--extra-background-color-rgb) / 80%)';
 
@@ -193,14 +194,6 @@ export const PlayerShell: React.FC = () => {
 
   const showAddToCollectionMenuItem =
     monetizationEnabled && archiveButtonState !== 'hidden' && Boolean(artistUserIdForArchive);
-  const rewindIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const pressStartTimeRef = useRef<number | null>(null);
-  const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const isLongPressRef = useRef(false);
-  const wasRewindingRef = useRef(false);
-  const hasLongPressTimerRef = useRef(false);
-  const shouldBlockTrackSwitchRef = useRef(false);
-  const timeRef = useRef(time);
   const isSeekingRef = useRef(isSeeking);
   const seekProtectionUntilRef = useRef<number>(0);
 
@@ -306,10 +299,6 @@ export const PlayerShell: React.FC = () => {
   }, [albumMeta?.albumId, playerBgKey]);
 
   useEffect(() => {
-    timeRef.current = time;
-  }, [time]);
-
-  useEffect(() => {
     isSeekingRef.current = isSeeking;
   }, [isSeeking]);
 
@@ -385,99 +374,23 @@ export const PlayerShell: React.FC = () => {
     dispatch(playerActions.nextTrack(playlist.length));
   }, [dispatch, playlist.length]);
 
-  const handleFastForwardStart = useCallback(() => {
-    const startTime = Date.now();
-    pressStartTimeRef.current = startTime;
-    isLongPressRef.current = false;
-    wasRewindingRef.current = false;
-    hasLongPressTimerRef.current = false;
-    shouldBlockTrackSwitchRef.current = false;
-
-    if (longPressTimerRef.current) {
-      clearTimeout(longPressTimerRef.current);
-    }
-
-    hasLongPressTimerRef.current = true;
-
-    longPressTimerRef.current = setTimeout(() => {
-      if (pressStartTimeRef.current === startTime) {
-        isLongPressRef.current = true;
-        wasRewindingRef.current = true;
-        shouldBlockTrackSwitchRef.current = true;
-        isSeekingRef.current = true;
-        seekProtectionUntilRef.current = Date.now() + 2000;
-        const step = 5;
-
-        rewindIntervalRef.current = setInterval(() => {
-          const currentTime = timeRef.current.current || 0;
-          const duration = timeRef.current.duration || 0;
-          let newTime = currentTime + step;
-
-          newTime = Math.max(0, Math.min(duration, newTime));
-          const progress = duration > 0 ? (newTime / duration) * 100 : 0;
-
-          dispatch(playerActions.setSeeking(true));
-          seekProtectionUntilRef.current = Date.now() + 2000;
-          dispatch(playerActions.setCurrentTime(newTime));
-          dispatch(playerActions.setTime({ current: newTime, duration }));
-          dispatch(playerActions.setProgress(progress));
-          audioController.setCurrentTime(newTime);
-        }, 200);
-      }
-    }, 200);
-  }, [dispatch]);
-
-  const handleFastForwardEnd = useCallback(() => {
-    const pressDuration = pressStartTimeRef.current ? Date.now() - pressStartTimeRef.current : 0;
-    const isRewindingActive = shouldBlockTrackSwitchRef.current;
-
-    if (longPressTimerRef.current) {
-      clearTimeout(longPressTimerRef.current);
-      longPressTimerRef.current = null;
-    }
-
-    if (rewindIntervalRef.current) {
-      clearInterval(rewindIntervalRef.current);
-      rewindIntervalRef.current = null;
-      dispatch(playerActions.setSeeking(false));
-      isSeekingRef.current = false;
-      seekProtectionUntilRef.current = Date.now() + 1500;
-      if (isPlaying) {
-        dispatch(playerActions.play());
-      }
-    }
-
-    if (isRewindingActive) {
-      setTimeout(() => {
-        pressStartTimeRef.current = null;
-        isLongPressRef.current = false;
-        hasLongPressTimerRef.current = false;
-        wasRewindingRef.current = false;
-        setTimeout(() => {
-          shouldBlockTrackSwitchRef.current = false;
-        }, 300);
-      }, 150);
-      return;
-    }
-
-    if (pressDuration > 0 && pressDuration < 150) {
-      handleNext();
-    }
-
-    setTimeout(() => {
-      pressStartTimeRef.current = null;
-      isLongPressRef.current = false;
-      hasLongPressTimerRef.current = false;
-      wasRewindingRef.current = false;
-    }, 150);
-  }, [dispatch, handleNext, isPlaying]);
-
   const miniPlayerSeek = useMiniPlayerSeek({
     isPlaying,
     time,
     progress,
     isSeekingRef,
     seekProtectionUntilRef,
+  });
+
+  const noopShowControls = useCallback(() => {}, []);
+
+  const { handleRewindStart, handleRewindEnd, handleRewindClick, isRewindingActive } = useRewind({
+    isPlaying,
+    time,
+    progressInputRef: miniPlayerSeek.progressInputRef,
+    isSeekingRef,
+    seekProtectionUntilRef,
+    showControls: noopShowControls,
   });
 
   const miniPlayerProgressControl = useMemo(
@@ -504,24 +417,33 @@ export const PlayerShell: React.FC = () => {
     () => ({
       onMouseDown: (event: React.MouseEvent<HTMLButtonElement>) => {
         event.preventDefault();
-        handleFastForwardStart();
+        handleRewindStart('forward');
       },
       onMouseUp: () => {
-        handleFastForwardEnd();
+        handleRewindEnd('forward', handleNext);
       },
       onMouseLeave: () => {
-        handleFastForwardEnd();
+        handleRewindEnd('forward', handleNext);
       },
       onTouchStart: (event: React.TouchEvent<HTMLButtonElement>) => {
         event.preventDefault();
-        handleFastForwardStart();
+        handleRewindStart('forward');
       },
       onTouchEnd: (event: React.TouchEvent<HTMLButtonElement>) => {
         event.preventDefault();
-        handleFastForwardEnd();
+        handleRewindEnd('forward', handleNext);
+      },
+      onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
+        if (isRewindingActive()) {
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+        handleRewindClick('forward', handleNext);
+        event.stopPropagation();
       },
     }),
-    [handleFastForwardStart, handleFastForwardEnd]
+    [handleNext, handleRewindClick, handleRewindEnd, handleRewindStart, isRewindingActive]
   );
 
   const handleExpand = useCallback(() => {
@@ -766,19 +688,6 @@ export const PlayerShell: React.FC = () => {
       dispatch(playerActions.pause());
     }
   }, [albumMeta, playlist.length, dispatch, isPlaying]);
-
-  useEffect(() => {
-    return () => {
-      if (rewindIntervalRef.current) {
-        clearInterval(rewindIntervalRef.current);
-        rewindIntervalRef.current = null;
-      }
-      if (longPressTimerRef.current) {
-        clearTimeout(longPressTimerRef.current);
-        longPressTimerRef.current = null;
-      }
-    };
-  }, []);
 
   if (!albumMeta || playlist.length === 0) {
     return null;

@@ -33,6 +33,8 @@ export function useRewind({
   const wasRewindingRef = useRef(false);
   const hasLongPressTimerRef = useRef(false);
   const shouldBlockTrackSwitchRef = useRef(false);
+  /** One skip per press — mouseup + mouseleave / mouseup + click must not double next/prev. */
+  const trackSwitchHandledForPressRef = useRef(false);
   const timeRef = useRef(time);
 
   // Обновляем ref при изменении time
@@ -54,6 +56,7 @@ export function useRewind({
       wasRewindingRef.current = false;
       hasLongPressTimerRef.current = false;
       shouldBlockTrackSwitchRef.current = false;
+      trackSwitchHandledForPressRef.current = false;
 
       // Очищаем предыдущий таймер, если он есть
       if (longPressTimerRef.current) {
@@ -150,8 +153,8 @@ export function useRewind({
       }
 
       // Если перемотка НЕ работала - проверяем, был ли это короткий клик
-      if (pressDuration > 0 && pressDuration < 150) {
-        // Очень короткое нажатие - переключаем трек
+      if (!trackSwitchHandledForPressRef.current && pressDuration > 0 && pressDuration < 150) {
+        trackSwitchHandledForPressRef.current = true;
         originalHandler();
       } else if (pressDuration >= 180) {
         // Нажатие было достаточно долгим - таймер мог сработать, не переключаем трек
@@ -174,10 +177,10 @@ export function useRewind({
   const handleRewindClick = useCallback(
     (direction: 'backward' | 'forward', originalHandler: () => void) => {
       // ПРОСТАЯ ЛОГИКА: Если перемотка работает - НЕ переключаем трек
-      if (shouldBlockTrackSwitchRef.current) {
+      if (shouldBlockTrackSwitchRef.current || trackSwitchHandledForPressRef.current) {
         return;
       }
-      // Если перемотка НЕ работает - переключаем трек
+      trackSwitchHandledForPressRef.current = true;
       originalHandler();
     },
     []

@@ -329,7 +329,8 @@ playerListenerMiddleware.startListening({
     }, 100);
 
     resetProgress(api);
-    audioController.pause();
+    api.dispatch(playerActions.setSeeking(false));
+    audioController.setCurrentTime(0);
     audioController.setSource(trackSrc, shouldContinuePlayback);
 
     if (shouldContinuePlayback) {

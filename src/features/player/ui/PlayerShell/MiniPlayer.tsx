@@ -33,6 +33,7 @@ interface ForwardHandlers {
   onMouseLeave: () => void;
   onTouchStart: (event: React.TouchEvent<HTMLButtonElement>) => void;
   onTouchEnd: (event: React.TouchEvent<HTMLButtonElement>) => void;
+  onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
 }
 
 type MiniPlayerProgressControlProps = {
@@ -207,6 +208,10 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
           onTouchStart={forwardHandlers.onTouchStart}
           onTouchEnd={forwardHandlers.onTouchEnd}
           onClick={(event) => {
+            if (forwardHandlers.onClick) {
+              forwardHandlers.onClick(event);
+              return;
+            }
             event.stopPropagation();
           }}
           aria-label={labels.nextTrack}

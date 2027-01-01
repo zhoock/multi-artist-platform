@@ -345,8 +345,8 @@ describe('playerListeners middleware', () => {
 
       await new Promise((resolve) => setTimeout(resolve, 150)); // Ждем setTimeout(100)
 
-      expect(mockAudioController.pause).toHaveBeenCalled();
       expect(mockAudioController.setSource).toHaveBeenCalledWith('track2.mp3', false);
+      expect(mockAudioController.setCurrentTime).toHaveBeenCalledWith(0);
     });
 
     test('должен продолжить воспроизведение если wasPlaying true', async () => {
@@ -365,6 +365,7 @@ describe('playerListeners middleware', () => {
       await new Promise((resolve) => setTimeout(resolve, 150));
 
       expect(mockAudioController.setSource).toHaveBeenCalledWith('track2.mp3', true);
+      expect(mockAudioController.setCurrentTime).toHaveBeenCalledWith(0);
       expect(mockAudioController.setVolume).toHaveBeenCalledWith(50);
     });
 
@@ -382,8 +383,8 @@ describe('playerListeners middleware', () => {
 
       await new Promise((resolve) => setTimeout(resolve, 150));
 
-      expect(mockAudioController.pause).toHaveBeenCalled();
       expect(mockAudioController.setSource).toHaveBeenCalledWith('track2.mp3', false);
+      expect(mockAudioController.setCurrentTime).toHaveBeenCalledWith(0);
     });
 
     test('должен обработать отсутствие источника трека', async () => {
