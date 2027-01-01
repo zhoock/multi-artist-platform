@@ -462,76 +462,47 @@ async function userHasGiftCard(
   return Boolean(gift.rows[0]);
 }
 
-async function loadParty(
-  client: Queryable,
-  userId: string
-): Promise<CollectionExchangePartyDto | null> {
-  const r = await client.query<UserPartyRow>(
-    `SELECT id, name, username, public_slug, site_name, profile_avatar_path
-     FROM users WHERE id = $1::uuid LIMIT 1`,
-    [userId]
-  );
-  const row = r.rows[0];
-  if (!row) return null;
-  const subscription = await loadSubscriptionWithClient(client, userId);
-  return {
-    userId: row.id,
-    name: displayNameFromUser(row),
-    nickname: nicknameFromUser(row),
-    avatarUrl: avatarUrlFromPath(row.profile_avatar_path),
-    hasActiveSubscription: hasPremiumAccess(subscription),
-  };
+function archiveOwnerArtistKey(ownerUserId: string, artistUserId: string): string {
+  return `${ownerUserId}:${artistUserId}`;
 }
 
-async function loadArtistCardDto(
-  client: Queryable,
+function resolveExchangeCard(
   artistUserId: string,
-  ownerUserId?: string
-): Promise<CollectionExchangeCardDto | null> {
-  const r = ownerUserId
-    ? await client.query<ArchiveCardRow>(
-        `SELECT
-           ua.id, ua.user_id, ua.artist_user_id, ua.created_at, ua.is_active, ua.locked_until,
-           u.public_slug, u.site_name, u.name, u.genre_code, g.label_en, g.label_ru, u.header_images
-         FROM user_archive ua
-         JOIN users u ON u.id = ua.artist_user_id
-         LEFT JOIN genres g ON g.code = u.genre_code
-         WHERE ua.user_id = $1::uuid AND ua.artist_user_id = $2::uuid
-         LIMIT 1`,
-        [ownerUserId, artistUserId]
-      )
-    : await client.query<ArchiveCardRow>(
-        `SELECT
-           u.id, u.id AS user_id, u.id AS artist_user_id, NOW() AS created_at,
-           true AS is_active, NULL::timestamptz AS locked_until,
-           u.public_slug, u.site_name, u.name, u.genre_code, g.label_en, g.label_ru, u.header_images
-         FROM users u
-         LEFT JOIN genres g ON g.code = u.genre_code
-         WHERE u.id = $1::uuid
-         LIMIT 1`,
-        [artistUserId]
-      );
-  const row = r.rows[0];
-  return row ? cardFromRow(row) : null;
+  ownerUserId: string,
+  archiveByPair: Map<string, CollectionExchangeCardDto>,
+  artistOnlyById: Map<string, CollectionExchangeCardDto>
+): CollectionExchangeCardDto | null {
+  return (
+    archiveByPair.get(archiveOwnerArtistKey(ownerUserId, artistUserId)) ??
+    artistOnlyById.get(artistUserId) ??
+    null
+  );
 }
 
-async function toExchangeDto(
-  client: Queryable,
+function buildExchangeDtoFromMaps(
   row: ExchangeRow,
-  viewerUserId: string
-): Promise<CollectionExchangeDto | null> {
+  viewerUserId: string,
+  archiveByPair: Map<string, CollectionExchangeCardDto>,
+  artistOnlyById: Map<string, CollectionExchangeCardDto>,
+  parties: Map<string, CollectionExchangePartyDto>
+): CollectionExchangeDto | null {
   const direction = row.sender_user_id === viewerUserId ? 'outgoing' : 'incoming';
   const counterpartyId = direction === 'outgoing' ? row.recipient_user_id : row.sender_user_id;
   const offeredOwner = row.status === 'accepted' ? row.recipient_user_id : row.sender_user_id;
   const requestedOwner = row.status === 'accepted' ? row.sender_user_id : row.recipient_user_id;
-  const [offeredCard, requestedCard, counterparty] = await Promise.all([
-    loadArtistCardDto(client, row.offered_artist_user_id, offeredOwner),
-    loadArtistCardDto(client, row.requested_artist_user_id, requestedOwner),
-    loadParty(client, counterpartyId),
-  ]);
-  const offered = offeredCard ?? (await loadArtistCardDto(client, row.offered_artist_user_id));
-  const requested =
-    requestedCard ?? (await loadArtistCardDto(client, row.requested_artist_user_id));
+  const offered = resolveExchangeCard(
+    row.offered_artist_user_id,
+    offeredOwner,
+    archiveByPair,
+    artistOnlyById
+  );
+  const requested = resolveExchangeCard(
+    row.requested_artist_user_id,
+    requestedOwner,
+    archiveByPair,
+    artistOnlyById
+  );
+  const counterparty = parties.get(counterpartyId);
   if (!offered || !requested || !counterparty) return null;
   return {
     id: row.id,
@@ -544,6 +515,150 @@ async function toExchangeDto(
     requestedCard: requested,
     counterparty,
   };
+}
+
+async function loadArchiveCardsByOwnerPairs(
+  client: Queryable,
+  pairs: Array<{ ownerUserId: string; artistUserId: string }>
+): Promise<Map<string, CollectionExchangeCardDto>> {
+  const map = new Map<string, CollectionExchangeCardDto>();
+  const seen = new Set<string>();
+  const ownerIds: string[] = [];
+  const artistIds: string[] = [];
+  for (const pair of pairs) {
+    const key = archiveOwnerArtistKey(pair.ownerUserId, pair.artistUserId);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    ownerIds.push(pair.ownerUserId);
+    artistIds.push(pair.artistUserId);
+  }
+  if (ownerIds.length === 0) return map;
+
+  const r = await client.query<ArchiveCardRow>(
+    `SELECT
+       ua.id, ua.user_id, ua.artist_user_id, ua.created_at, ua.is_active, ua.locked_until,
+       u.public_slug, u.site_name, u.name, u.genre_code, g.label_en, g.label_ru, u.header_images
+     FROM user_archive ua
+     JOIN users u ON u.id = ua.artist_user_id
+     LEFT JOIN genres g ON g.code = u.genre_code
+     JOIN unnest($1::uuid[], $2::uuid[]) AS pair(owner_id, artist_id)
+       ON ua.user_id = pair.owner_id AND ua.artist_user_id = pair.artist_id`,
+    [ownerIds, artistIds]
+  );
+  for (const row of r.rows) {
+    map.set(archiveOwnerArtistKey(row.user_id, row.artist_user_id), cardFromRow(row));
+  }
+  return map;
+}
+
+async function loadArtistOnlyCardsBatch(
+  client: Queryable,
+  artistUserIds: string[]
+): Promise<Map<string, CollectionExchangeCardDto>> {
+  const map = new Map<string, CollectionExchangeCardDto>();
+  const unique = [...new Set(artistUserIds)];
+  if (unique.length === 0) return map;
+
+  const r = await client.query<ArchiveCardRow>(
+    `SELECT
+       u.id, u.id AS user_id, u.id AS artist_user_id, NOW() AS created_at,
+       true AS is_active, NULL::timestamptz AS locked_until,
+       u.public_slug, u.site_name, u.name, u.genre_code, g.label_en, g.label_ru, u.header_images
+     FROM users u
+     LEFT JOIN genres g ON g.code = u.genre_code
+     WHERE u.id = ANY($1::uuid[])`,
+    [unique]
+  );
+  for (const row of r.rows) {
+    map.set(row.artist_user_id, cardFromRow(row));
+  }
+  return map;
+}
+
+async function loadPartiesBatch(
+  client: Queryable,
+  userIds: string[]
+): Promise<Map<string, CollectionExchangePartyDto>> {
+  const map = new Map<string, CollectionExchangePartyDto>();
+  const unique = [...new Set(userIds)];
+  if (unique.length === 0) return map;
+
+  const users = await client.query<UserPartyRow>(
+    `SELECT id, name, username, public_slug, site_name, profile_avatar_path
+     FROM users WHERE id = ANY($1::uuid[])`,
+    [unique]
+  );
+  const subscriptions = await client.query<{
+    user_id: string;
+    id: string;
+    status: SubscriptionStatus;
+    plan: string;
+    slots_limit: number;
+    provider: string | null;
+    provider_subscription_id: string | null;
+    started_at: Date | null;
+    expires_at: Date | null;
+    first_failed_at: Date | null;
+    created_at: Date;
+    updated_at: Date;
+  }>(
+    `SELECT DISTINCT ON (user_id)
+       user_id, id, status, plan, slots_limit, provider, provider_subscription_id,
+       started_at, expires_at, first_failed_at, created_at, updated_at
+     FROM subscriptions
+     WHERE user_id = ANY($1::uuid[])
+     ORDER BY user_id, created_at DESC`,
+    [unique]
+  );
+  const subscriptionByUser = new Map(subscriptions.rows.map((row) => [row.user_id, row]));
+
+  for (const row of users.rows) {
+    const subRow = subscriptionByUser.get(row.id);
+    const subscription: Subscription | null = subRow
+      ? {
+          id: subRow.id,
+          userId: subRow.user_id,
+          status: subRow.status,
+          plan: subRow.plan,
+          slotsLimit: subRow.slots_limit,
+          provider: subRow.provider,
+          providerSubscriptionId: subRow.provider_subscription_id,
+          startedAt: subRow.started_at,
+          expiresAt: subRow.expires_at,
+          firstFailedAt: subRow.first_failed_at,
+          createdAt: subRow.created_at,
+          updatedAt: subRow.updated_at,
+        }
+      : null;
+    map.set(row.id, {
+      userId: row.id,
+      name: displayNameFromUser(row),
+      nickname: nicknameFromUser(row),
+      avatarUrl: avatarUrlFromPath(row.profile_avatar_path),
+      hasActiveSubscription: hasPremiumAccess(subscription),
+    });
+  }
+  return map;
+}
+
+async function toExchangeDto(
+  client: Queryable,
+  row: ExchangeRow,
+  viewerUserId: string
+): Promise<CollectionExchangeDto | null> {
+  const direction = row.sender_user_id === viewerUserId ? 'outgoing' : 'incoming';
+  const counterpartyId = direction === 'outgoing' ? row.recipient_user_id : row.sender_user_id;
+  const offeredOwner = row.status === 'accepted' ? row.recipient_user_id : row.sender_user_id;
+  const requestedOwner = row.status === 'accepted' ? row.sender_user_id : row.recipient_user_id;
+  const [archiveByPair, artistOnlyById, parties] = await Promise.all([
+    loadArchiveCardsByOwnerPairs(client, [
+      { ownerUserId: offeredOwner, artistUserId: row.offered_artist_user_id },
+      { ownerUserId: requestedOwner, artistUserId: row.requested_artist_user_id },
+    ]),
+    loadArtistOnlyCardsBatch(client, [row.offered_artist_user_id, row.requested_artist_user_id]),
+    loadPartiesBatch(client, [counterpartyId]),
+  ]);
+  return buildExchangeDtoFromMaps(row, viewerUserId, archiveByPair, artistOnlyById, parties);
 }
 
 async function findExchangeById(
@@ -866,10 +981,31 @@ export async function listCollectionExchangesForUser(
       [userId]
     );
 
+    const pairs: Array<{ ownerUserId: string; artistUserId: string }> = [];
+    const counterpartyIds: string[] = [];
+    const artistIdsForFallback: string[] = [];
+
+    for (const row of r.rows) {
+      const direction = row.sender_user_id === userId ? 'outgoing' : 'incoming';
+      const counterpartyId = direction === 'outgoing' ? row.recipient_user_id : row.sender_user_id;
+      counterpartyIds.push(counterpartyId);
+      const offeredOwner = row.status === 'accepted' ? row.recipient_user_id : row.sender_user_id;
+      const requestedOwner = row.status === 'accepted' ? row.sender_user_id : row.recipient_user_id;
+      pairs.push({ ownerUserId: offeredOwner, artistUserId: row.offered_artist_user_id });
+      pairs.push({ ownerUserId: requestedOwner, artistUserId: row.requested_artist_user_id });
+      artistIdsForFallback.push(row.offered_artist_user_id, row.requested_artist_user_id);
+    }
+
     const client: Queryable = { query };
+    const [archiveByPair, artistOnlyById, parties] = await Promise.all([
+      loadArchiveCardsByOwnerPairs(client, pairs),
+      loadArtistOnlyCardsBatch(client, artistIdsForFallback),
+      loadPartiesBatch(client, counterpartyIds),
+    ]);
+
     const items: CollectionExchangeDto[] = [];
     for (const row of r.rows) {
-      const dto = await toExchangeDto(client, row, userId);
+      const dto = buildExchangeDtoFromMaps(row, userId, archiveByPair, artistOnlyById, parties);
       if (dto) items.push(dto);
     }
 

@@ -264,14 +264,18 @@ export function CollectionArtistCard({
   const exchangeChromeHidden = exchangePickTarget || exchangeStaticPreview;
   const isBulkSelectTarget = isBulkSelectable && !inactiveReactivateLayout && !exchangePickTarget;
   const isCardPickTarget = isBulkSelectTarget || exchangePickTarget;
-  const showInactiveOwnedRemove =
-    inactiveOwnedCard &&
+  const showDirectRemoveToolbar =
+    (inactiveOwnedCard || isGift) &&
     !inactiveRecoveryMode &&
     !inactiveReactivateLayout &&
     !isBulkSelectTarget &&
     !exchangeChromeHidden;
   const showAccessMenuToolbar =
-    !inactiveRecoveryMode && !isBulkSelectTarget && !inactiveOwnedCard && !exchangeChromeHidden;
+    !inactiveRecoveryMode &&
+    !isBulkSelectTarget &&
+    !inactiveOwnedCard &&
+    !isGift &&
+    !exchangeChromeHidden;
   const artistPagePath = collectionArtistSlug
     ? buildArtistPagePath(lang, collectionArtistSlug)
     : null;
@@ -432,7 +436,7 @@ export function CollectionArtistCard({
               <Check {...dashboardActionIconProps({ size: 14 })} />
             </span>
           ) : null}
-          {showInactiveOwnedRemove ? (
+          {showDirectRemoveToolbar ? (
             <div className="collection__artist-card-toolbar">
               <button
                 type="button"

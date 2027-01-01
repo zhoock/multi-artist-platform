@@ -414,7 +414,7 @@ describe('MyArchiveContent gift flow', () => {
     expect(screen.queryByRole('tooltip')).toBeNull();
   });
 
-  test('disables gift and exchange on a received gift card', async () => {
+  test('received gift card uses direct remove instead of transfer actions menu', async () => {
     getMyArchiveMock.mockResolvedValue({
       ...archivePayload(),
       artists: [
@@ -431,8 +431,7 @@ describe('MyArchiveContent gift flow', () => {
     await waitFor(() => {
       expect(screen.getByText('Beatles')).toBeTruthy();
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Artist actions' }));
-    expect(screen.getByRole('menuitem', { name: 'Gift card' })).toBeDisabled();
-    expect(screen.getByRole('menuitem', { name: 'Exchange card' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Artist actions' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Remove' })).toBeTruthy();
   });
 });

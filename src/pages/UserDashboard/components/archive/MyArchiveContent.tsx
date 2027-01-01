@@ -138,6 +138,7 @@ export function MyArchiveContent({
   const [exchangesOpen, setExchangesOpen] = useState(false);
   const [exchanges, setExchanges] = useState<CollectionExchangesList>(EMPTY_COLLECTION_EXCHANGES);
   const [exchangesLoading, setExchangesLoading] = useState(false);
+  const [exchangesHasLoadedOnce, setExchangesHasLoadedOnce] = useState(false);
   const [exchangesError, setExchangesError] = useState(false);
   const skipNextArchiveReloadRef = useRef(false);
   const archiveEntitlementFingerprintRef = useRef<string | null>(null);
@@ -275,6 +276,7 @@ export function MyArchiveContent({
     try {
       const next = await listCollectionExchanges();
       setExchanges(next);
+      setExchangesHasLoadedOnce(true);
       setExchangesError(false);
     } catch {
       if (!options?.silent) setExchangesError(true);
@@ -1208,7 +1210,7 @@ export function MyArchiveContent({
               }
               onOpen={() => {
                 setExchangesOpen(true);
-                void loadExchanges();
+                void loadExchanges({ silent: exchangesHasLoadedOnce });
               }}
             />
           ) : null}
@@ -1217,7 +1219,7 @@ export function MyArchiveContent({
               lang={lang}
               copy={exchangesPanelCopy}
               data={exchanges}
-              loading={exchangesLoading}
+              loading={exchangesLoading && !exchangesHasLoadedOnce}
               error={exchangesError}
               onExit={() => setExchangesOpen(false)}
               onChanged={() => {
@@ -1267,7 +1269,7 @@ export function MyArchiveContent({
                 lang={lang}
                 copy={exchangesPanelCopy}
                 data={exchanges}
-                loading={exchangesLoading}
+                loading={exchangesLoading && !exchangesHasLoadedOnce}
                 error={exchangesError}
                 onExit={() => setExchangesOpen(false)}
                 onChanged={() => {
@@ -1329,7 +1331,7 @@ export function MyArchiveContent({
                   }
                   onOpen={() => {
                     setExchangesOpen(true);
-                    void loadExchanges();
+                    void loadExchanges({ silent: exchangesHasLoadedOnce });
                   }}
                 />
               </div>
