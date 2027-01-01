@@ -389,6 +389,10 @@ export function resolvePlanChangeAction(params: {
   const midCycleSubscription = hasMidCycleSubscriptionPresence(billingStatus);
 
   if (!hasPremiumAccess) {
+    // Server still has a mid-cycle subscription row — upgrades must use intent=upgrade (I-P1).
+    if (midCycleSubscription && tierCompare < 0) {
+      return 'upgrade';
+    }
     if (billingStatus === 'past_due' && tierCompare > 0) {
       return 'blocked_downgrade';
     }

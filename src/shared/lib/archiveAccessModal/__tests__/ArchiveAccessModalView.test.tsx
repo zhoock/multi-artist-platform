@@ -620,7 +620,7 @@ describe('ArchiveAccessModalView plan change confirmation', () => {
     });
   });
 
-  test('starts checkout without upgrade when billing snapshot lacks premium access', async () => {
+  test('passes upgrade intent when billing snapshot lacks premium access but subscription is active', async () => {
     isAutoRenewClientEnabledMock.mockReturnValue(true);
     getMyArchiveMock.mockResolvedValue({
       isPremium: true,
@@ -667,14 +667,13 @@ describe('ArchiveAccessModalView plan change confirmation', () => {
       within(getPlanCard('Collector')).getByRole('button', { name: 'Switch to Collector' })
     );
 
+    fireEvent.click(screen.getByRole('button', { name: 'Proceed to payment' }));
+
     await waitFor(() => {
       expect(createSubscriptionPaymentMock).toHaveBeenCalledWith(
-        expect.objectContaining({ plan: 'collector' })
+        expect.objectContaining({ plan: 'collector', intent: 'upgrade' })
       );
     });
-    expect(createSubscriptionPaymentMock).not.toHaveBeenCalledWith(
-      expect.objectContaining({ intent: 'upgrade' })
-    );
   });
 
   test('expired subscription goes straight to checkout when switching to Collector', async () => {

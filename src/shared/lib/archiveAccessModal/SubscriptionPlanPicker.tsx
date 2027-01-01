@@ -156,6 +156,7 @@ export function SubscriptionPlanPicker({ variant, onCheckoutClose, hideHeading =
           currentPlanSlug: checkoutCurrentPlanSlug,
           targetPlanSlug: planSlug,
           billing: checkoutBilling,
+          hasPremiumAccessOverride: hasActivePremium,
           slotsLimit,
         });
 
@@ -241,7 +242,7 @@ export function SubscriptionPlanPicker({ variant, onCheckoutClose, hideHeading =
         currentPlanSlug: billingCurrentPlanSlug,
         targetPlanSlug: planSlug,
         billingStatus: billing.status,
-        hasPremiumAccess: billing.hasPremiumAccess,
+        hasPremiumAccess: hasActivePremium,
       });
 
       if (action === 'checkout') {
@@ -316,7 +317,7 @@ export function SubscriptionPlanPicker({ variant, onCheckoutClose, hideHeading =
       currentPlanSlug: billingCurrentPlanSlug,
       targetPlanSlug: planSlug,
       billingStatus: billing.status,
-      hasPremiumAccess: billing.hasPremiumAccess,
+      hasPremiumAccess: hasActivePremium,
     });
 
     setPendingPlanChange(null);

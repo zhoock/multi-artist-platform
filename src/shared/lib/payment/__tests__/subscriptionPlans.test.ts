@@ -377,6 +377,17 @@ describe('resolvePlanChangeAction', () => {
     ).toBe('checkout');
   });
 
+  test('routes upgrade without premium access while subscription row is mid-cycle', () => {
+    expect(
+      resolvePlanChangeAction({
+        currentPlanSlug: 'explorer',
+        targetPlanSlug: 'collector',
+        billingStatus: 'active',
+        hasPremiumAccess: false,
+      })
+    ).toBe('upgrade');
+  });
+
   test('routes upgrade when billing status is null but premium access is active', () => {
     expect(
       resolvePlanChangeAction({
@@ -529,7 +540,7 @@ describe('resolveSubscriptionCheckoutIntent', () => {
     ).toBe('upgrade');
   });
 
-  test('returns undefined when paid period ended on cancel_at_period_end row', () => {
+  test('returns upgrade when paid period ended on cancel_at_period_end row', () => {
     expect(
       resolveSubscriptionCheckoutIntent({
         currentPlanSlug: 'collector',
@@ -540,7 +551,7 @@ describe('resolveSubscriptionCheckoutIntent', () => {
           hasPremiumAccess: false,
         },
       })
-    ).toBeUndefined();
+    ).toBe('upgrade');
   });
 });
 
