@@ -68,7 +68,7 @@ function MiniPlayerTitleSegment({
 }
 
 export function MiniPlayerScrollingTitle({
-  hoverTitle,
+  hoverTitle: _hoverTitle,
   showTitleStack,
   artistLabel,
   trackLabel,
@@ -88,7 +88,7 @@ export function MiniPlayerScrollingTitle({
     : undefined;
 
   return (
-    <span className="mini-player__title" title={hoverTitle}>
+    <span className="mini-player__title">
       <span
         ref={viewportRef}
         className={clsx(

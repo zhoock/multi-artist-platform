@@ -17,7 +17,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--ms-0, 12px);
+  gap: 0;
   padding-block: var(--ms-01);
   padding-inline: var(--mini-player-chrome-inline);
   color: var(--mini-player-text, var(--black, #000000));
@@ -27,6 +27,7 @@
   box-shadow:
     rgb(0 0 0 / 18%) 0 8px 20px -12px,
     rgb(0 0 0 / 22%) 0 -4px 16px -12px;
+  cursor: pointer;
   inline-size: 94vi;
 
   @include breakpoint(tablet) {
@@ -68,6 +69,8 @@
     display: flex;
     align-items: center;
     gap: var(--ms-0, 12px);
+    padding-inline-start: var(--ms-0, 12px);
+    cursor: default;
   }
 
   &__title {
@@ -248,8 +251,9 @@
     }
 
     &:disabled {
-      cursor: default;
+      cursor: pointer;
       opacity: 0.5;
+      pointer-events: none;
     }
 
     @include breakpoint(tablet) {
@@ -279,6 +283,7 @@
     min-width: 0;
     margin: 0;
     padding: 0;
+    padding-inline-end: var(--ms-0, 12px);
     color: inherit;
     font: inherit;
     text-align: start;
@@ -286,6 +291,11 @@
     border: none;
     border-radius: var(--public-btn-radius);
     cursor: pointer;
+    user-select: none;
+
+    & *:not(.mini-player__progress) {
+      cursor: pointer;
+    }
 
     &:focus-visible {
       outline: 2px solid var(--outline-color);
@@ -311,6 +321,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      cursor: pointer;
     }
 
     &-glyph {
