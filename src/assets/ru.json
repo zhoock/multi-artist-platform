@@ -628,10 +628,9 @@
       },
       "managerContacts": {
         "title": "Контакты менеджера",
-        "hint": "Эти контакты отображаются в блоке «Связаться с менеджером» на публичной странице артиста.",
         "fields": {
-          "email": "Email менеджера",
-          "telegram": "Telegram менеджера"
+          "email": "Email",
+          "telegram": "Telegram"
         },
         "placeholders": {
           "email": "manager@example.com",

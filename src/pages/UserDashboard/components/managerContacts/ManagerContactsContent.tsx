@@ -211,7 +211,6 @@ export function ManagerContactsContent({
       className="manager-contacts-section"
     >
       <DashboardSection title={sectionTitle}>
-        {copy?.hint ? <p className="manager-contacts-section__hint">{copy.hint}</p> : null}
         <div className="social-links manager-contacts-section__card">
           <DashboardCard aria-busy={isSaving || undefined}>
             {!hasLoaded ? (
@@ -225,7 +224,7 @@ export function ManagerContactsContent({
                         className="manager-contacts-section__lucide-icon"
                         {...dashboardActionIconProps({ size: 16 })}
                       />
-                      {copy?.fields?.email ?? 'Manager Email'}
+                      {copy?.fields?.email ?? 'Email'}
                     </span>
                   }
                   labelFor="manager-contact-email"
@@ -253,7 +252,7 @@ export function ManagerContactsContent({
                         className="manager-contacts-section__telegram-icon"
                         size={16}
                       />
-                      {copy?.fields?.telegram ?? 'Manager Telegram'}
+                      {copy?.fields?.telegram ?? 'Telegram'}
                     </span>
                   }
                   labelFor="manager-contact-telegram"

@@ -628,10 +628,9 @@
       },
       "managerContacts": {
         "title": "Manager Contacts",
-        "hint": "These contacts appear in “Contact manager” on your public artist page.",
         "fields": {
-          "email": "Manager Email",
-          "telegram": "Manager Telegram"
+          "email": "Email",
+          "telegram": "Telegram"
         },
         "placeholders": {
           "email": "manager@example.com",

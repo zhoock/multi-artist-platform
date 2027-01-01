@@ -41,7 +41,7 @@ describe('ManagerContactsContent', () => {
             dashboard: {
               managerContacts: {
                 title: 'Manager Contacts',
-                fields: { email: 'Manager Email', telegram: 'Manager Telegram' },
+                fields: { email: 'Email', telegram: 'Telegram' },
                 placeholders: {
                   email: 'manager@example.com',
                   telegram: 'https://t.me/username',
@@ -80,7 +80,7 @@ describe('ManagerContactsContent', () => {
       expect(document.getElementById(SETTINGS_MANAGER_CONTACTS_SECTION_ID)).toBeInTheDocument();
     });
 
-    const emailInput = await screen.findByLabelText('Manager Email');
+    const emailInput = await screen.findByLabelText('Email');
     expect(emailInput).toHaveValue('saved@test.com');
 
     fireEvent.change(emailInput, { target: { value: 'manager@example.com' } });
@@ -117,7 +117,7 @@ describe('ManagerContactsContent', () => {
 
     renderWithProviders(<ManagerContactsContent active />, { preloadedState });
 
-    const telegramInput = await screen.findByLabelText('Manager Telegram');
+    const telegramInput = await screen.findByLabelText('Telegram');
     fireEvent.change(telegramInput, { target: { value: '@ShnapK' } });
     fireEvent.blur(telegramInput);
 

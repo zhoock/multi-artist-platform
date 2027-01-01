@@ -202,11 +202,12 @@
 
     &__avatar-actions {
       flex-flow: column nowrap;
-      align-items: flex-end;
+      align-items: center;
     }
 
     &__avatar-hint {
       flex: none;
+      text-align: center;
     }
 
     &__slug-control {
@@ -235,16 +236,53 @@
       max-width: 100%;
     }
 
+    // Side-by-side rows: one shared label column (widest label) so inputs align.
+    .social-links .dashboard-card {
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+    }
+
     .social-links .dashboard-row,
     .social-links .dashboard-row--start,
     .social-links .dashboard-row--action {
-      grid-template-columns: max-content minmax(0, 1fr);
+      display: grid;
+      grid-template-columns: subgrid;
+      grid-column: 1 / -1;
       align-items: center;
     }
 
-    .dashboard-row--action > .dashboard-button {
-      grid-column: auto;
-      justify-self: end;
+    .social-links .dashboard-row__label {
+      white-space: nowrap;
+    }
+
+    .dashboard-card .dashboard-row--action {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+
+      .dashboard-row__label {
+        grid-column: 1;
+        grid-row: 1;
+      }
+
+      .dashboard-row__control {
+        grid-column: 1;
+        grid-row: 2;
+        width: auto;
+      }
+
+      > .dashboard-button {
+        grid-column: 2;
+        grid-row: 1 / -1;
+        place-self: center end;
+      }
+    }
+  }
+
+  .dashboard-card .dashboard-row--action {
+    align-items: center;
+
+    > .dashboard-button {
+      align-self: center;
     }
   }
 }

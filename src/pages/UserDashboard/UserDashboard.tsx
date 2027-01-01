@@ -60,6 +60,7 @@ import { albumVisibilityToIsPublic } from './components/albums/albumVisibilityOp
 import { AlbumsTabContent } from './components/albums/AlbumsTabContent';
 import { PostsTabContent } from './components/articles/PostsTabContent';
 import { ConcertsTabContent } from './components/concerts/ConcertsTabContent';
+import { scrollDashboardNavTabIntoView } from './lib/scrollDashboardNavTabIntoView';
 import { EditConcertModal } from './components/modals/concert/EditConcertModal';
 import { AudienceTabContent } from './components/audience/AudienceTabContent';
 import {
@@ -465,6 +466,28 @@ function UserDashboard() {
     !isDashboardTabAllowed(tabFromRoute, user);
   const activeTab: DashboardTab = resolveDashboardTab(tabFromRoute, user);
   const visibleTabs = useMemo(() => getVisibleDashboardTabs(user), [user]);
+  const sidebarNavRef = useRef<HTMLElement>(null);
+
+  const scrollActiveDashboardNavTabIntoView = useCallback(() => {
+    const nav = sidebarNavRef.current;
+    if (!nav) return;
+    const activeNavItem = nav.querySelector<HTMLElement>('.user-dashboard__nav-item--active');
+    if (activeNavItem) {
+      scrollDashboardNavTabIntoView(activeNavItem, nav);
+    }
+  }, []);
+
+  useLayoutEffect(() => {
+    scrollActiveDashboardNavTabIntoView();
+  }, [activeTab, visibleTabs, scrollActiveDashboardNavTabIntoView]);
+
+  const handleDashboardNavTabClick = useCallback(
+    (tab: DashboardTab) => (event: React.MouseEvent<HTMLButtonElement>) => {
+      scrollDashboardNavTabIntoView(event.currentTarget, sidebarNavRef.current);
+      goDashboard(`${DASHBOARD_PATH}/${tab}`);
+    },
+    [goDashboard]
+  );
   const isArtist = isArtistAccount(user);
   const isListener = isListenerAccount(user);
 
@@ -2965,7 +2988,7 @@ function UserDashboard() {
                 <div className="user-dashboard__body">
                   <DashboardBillingSync />
                   {/* Sidebar navigation */}
-                  <nav className="user-dashboard__sidebar">
+                  <nav ref={sidebarNavRef} className="user-dashboard__sidebar">
                     {visibleTabs.map((tab) => (
                       <button
                         key={tab}
@@ -2974,7 +2997,7 @@ function UserDashboard() {
                           'user-dashboard__nav-item',
                           activeTab === tab && 'user-dashboard__nav-item--active'
                         )}
-                        onClick={() => goDashboard(`${DASHBOARD_PATH}/${tab}`)}
+                        onClick={handleDashboardNavTabClick(tab)}
                       >
                         <DashboardNavTabIcon tab={tab} />
                         {dashboardHeadingForTab(tab, ui)}

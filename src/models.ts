@@ -768,7 +768,7 @@ export interface IInterface {
     };
     managerContacts?: {
       title: string;
-      hint: string;
+      hint?: string;
       fields: {
         email: string;
         telegram: string;

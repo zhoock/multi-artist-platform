@@ -59,8 +59,9 @@ dialog {
       width: 100%;
       min-width: 0;
       max-width: 100%;
-      padding: var(--ms-01) var(--ms-01);
+      padding: var(--ms-01) var(--ms-0);
       overflow: auto hidden;
+      scroll-padding-inline: var(--ms-0);
       overscroll-behavior-x: contain;
       -webkit-overflow-scrolling: touch;
       border-bottom: 1px solid var(--dashboard-card-border);

@@ -838,6 +838,7 @@ $old-phones: 'width < 375px';
 $phones: 'width >= 375px';
 $tablets: 'width >= 768px';
 $desktops: 'width >= 1024px';
+$mobile: 'width < 768px';
 
 @mixin breakpoint($point) {
   /* Для очень маленьких экранов (старые телефоны, узкие экраны) */
@@ -852,6 +853,14 @@ $desktops: 'width >= 1024px';
 
   @if $point == phones {
     @media ($phones) {
+      @content;
+    }
+  }
+
+  // Viewports below tablet (phone / narrow dashboard)
+
+  @if $point == mobile {
+    @media ($mobile) {
       @content;
     }
   }
