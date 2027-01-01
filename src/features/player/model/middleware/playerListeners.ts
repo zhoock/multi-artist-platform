@@ -808,6 +808,19 @@ export const attachAudioEvents = (dispatch: AppDispatch, getState: () => RootSta
         } else {
           // repeat === 'none': переключаем на следующий трек, если он есть
           if (isLastTrack) {
+            const endedMetaDuration = playlist[currentTrackIndex]?.duration;
+            const endedDuration = getEffectiveTrackDuration(el, endedMetaDuration);
+            const keepDuration = isUsableMediaDuration(endedDuration)
+              ? endedDuration
+              : currentState.time.duration;
+            dispatch(
+              playerActions.setTime({
+                current: 0,
+                duration: keepDuration,
+              })
+            );
+            dispatch(playerActions.setProgress(0));
+            audioController.setCurrentTime(0);
             dispatch(playerActions.pause());
           } else {
             // Native pause often fires before ended; isActuallyEnded preserves advance intent.

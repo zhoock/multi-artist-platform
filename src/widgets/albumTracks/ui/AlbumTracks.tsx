@@ -12,6 +12,8 @@ import type { RootState } from '@shared/model/appStore/types';
 import { useAppDispatch } from '@shared/lib/hooks/useAppDispatch';
 import { useAppSelector } from '@shared/lib/hooks/useAppSelector';
 import { playerActions, toPlayerTracks } from '@features/player';
+import { restartCurrentTrackPlayback } from '@features/player/lib/restartCurrentTrackPlayback';
+import { normalizeTrackIdString } from '@shared/lib/tracks/normalizeTrackIdString';
 import type { AlbumDetails, TrackDetails } from '@entities/album/model/albumDetails';
 import { selectUiDictionaryFirst } from '@shared/model/uiDictionary';
 import { useLang } from '@app/providers/lang';
@@ -170,6 +172,32 @@ const AlbumTracksComponent = ({
         return;
       }
       const selectedTrack = playlist[playableIndex];
+
+      const stateBefore = store.getState().player;
+      const playerAlbumId = (stateBefore.albumMeta?.albumId ?? stateBefore.albumId ?? '').trim();
+      const currentTrack = stateBefore.playlist[stateBefore.currentTrackIndex];
+      const sameAlbumSession =
+        playerAlbumId !== '' && playerAlbumId === albumId.trim() && stateBefore.playlist.length > 0;
+      const sameTrack =
+        currentTrack &&
+        selectedTrack &&
+        normalizeTrackIdString(currentTrack.id) === normalizeTrackIdString(selectedTrack.id);
+
+      if (sameAlbumSession && sameTrack) {
+        restartCurrentTrackPlayback(dispatch, stateBefore.time.duration);
+        dispatch(playerActions.requestPlay());
+        if (options?.openFullScreen !== false) {
+          navigate(
+            {
+              pathname: location.pathname,
+              search: location.search || undefined,
+              hash: '#player',
+            },
+            { replace: false }
+          );
+        }
+        return;
+      }
 
       dispatch(
         playerActions.setPlaylist(

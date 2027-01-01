@@ -94,6 +94,7 @@ describe('attachAudioEvents ended + repeat', () => {
 
   test('B) repeat off + last track ended → playback does not restart', async () => {
     const playSpy = jest.spyOn(audioController, 'play').mockResolvedValue(undefined);
+    const setTimeSpy = jest.spyOn(audioController, 'setCurrentTime');
     const store = createStore({
       playlist: mockTracks,
       currentTrackIndex: 2,
@@ -107,7 +108,10 @@ describe('attachAudioEvents ended + repeat', () => {
     const state = store.getState().player;
     expect(state.currentTrackIndex).toBe(2);
     expect(state.isPlaying).toBe(false);
+    expect(state.progress).toBe(0);
+    expect(state.time.current).toBe(0);
     expect(playSpy).not.toHaveBeenCalled();
+    expect(setTimeSpy).toHaveBeenCalledWith(0);
   });
 
   test('C) repeat one + track ended → same track plays again', async () => {
