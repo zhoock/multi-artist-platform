@@ -33,12 +33,12 @@ function computeLockTooltipStyle(trigger: HTMLElement): CSSProperties {
   };
 }
 
-export function useCollectionActionTooltip() {
+export function useCollectionActionTooltip<TTrigger extends HTMLElement = HTMLSpanElement>() {
   const [tooltipOpen, setTooltipOpen] = useState(false);
   const [tooltipPinned, setTooltipPinned] = useState(false);
   const [tooltipStyle, setTooltipStyle] = useState<CSSProperties>({});
   const [portalRoot, setPortalRoot] = useState<HTMLElement | null>(null);
-  const triggerRef = useRef<HTMLElement>(null);
+  const triggerRef = useRef<TTrigger>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
   const hideTimeoutRef = useRef<number | null>(null);
   const tooltipId = useId();

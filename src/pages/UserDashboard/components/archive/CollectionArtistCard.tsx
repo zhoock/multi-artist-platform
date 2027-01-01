@@ -320,9 +320,9 @@ export function CollectionArtistCard({
   const activateTooltipText =
     activateDisabled && activateDisabledTooltip?.trim() ? activateDisabledTooltip.trim() : null;
 
-  const lockTooltip = useCollectionActionTooltip();
-  const reactivateTooltip = useCollectionActionTooltip();
-  const giftBadgeTooltip = useCollectionActionTooltip();
+  const lockTooltip = useCollectionActionTooltip<HTMLButtonElement>();
+  const reactivateTooltip = useCollectionActionTooltip<HTMLSpanElement>();
+  const giftBadgeTooltip = useCollectionActionTooltip<HTMLButtonElement>();
 
   const lockTooltipContent = useMemo((): ReactNode => {
     if (exchangeHoldBlocksRemove) {
