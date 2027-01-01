@@ -70,6 +70,7 @@ dialog {
       }
 
       &__accent-button {
+        margin-inline-start: auto;
         color: var(--dark-greenish-yellow) !important;
         border-color: rgb(var(--dark-greenish-yellow-rgb) / 55%) !important;
 
