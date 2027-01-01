@@ -495,6 +495,29 @@ describe('playerListeners middleware', () => {
       const state = store.getState() as RootState;
       expect(state.player.playlist).toHaveLength(3);
     });
+
+    test('clears audio and playback position when playlist becomes empty', () => {
+      const store = createTestStore({
+        player: {
+          ...initialPlayerState,
+          playlist: mockTracks,
+          currentTrackIndex: 0,
+          progress: 42,
+          time: { current: 88, duration: 200 },
+        },
+      });
+
+      store.dispatch(playerActions.setPlaylist([]));
+
+      expect(mockAudioController.pause).toHaveBeenCalled();
+      expect(mockAudioController.setSource).toHaveBeenCalledWith('', false);
+      expect(mockAudioController.setCurrentTime).toHaveBeenCalledWith(0);
+
+      const state = store.getState() as RootState;
+      expect(state.player.playlist).toEqual([]);
+      expect(state.player.progress).toBe(0);
+      expect(state.player.time.current).toBe(0);
+    });
   });
 
   describe('edge cases', () => {

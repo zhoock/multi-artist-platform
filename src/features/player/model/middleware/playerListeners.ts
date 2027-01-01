@@ -13,6 +13,7 @@ import {
 import { audioController } from '@features/player/model/lib/audioController';
 import { playerActions } from '@features/player/model/slice/playerSlice';
 import { applyPlayerQueueAvailability } from '@features/player/model/lib/playerQueueAvailability';
+import { toPlayerTracks } from '@features/player/model/lib/toPlayerTrack';
 import { clearPlayerState } from '@features/player/model/lib/playerPersist';
 import type { FetchAlbumDetailsPageResult } from '@entities/album/model/albumDetailsSlice';
 import type { RootState, AppDispatch } from '@shared/model/appStore/types';
@@ -468,12 +469,22 @@ playerListenerMiddleware.startListening({
 
 /**
  * Слушатель для смены плейлиста.
- * Когда диспатчится playerActions.setPlaylist(), сбрасывает прогресс и время трека.
+ * Пустая очередь = конец сессии: сбрасываем прогресс и отвязываем audio, иначе повторный Play
+ * продолжит с прежнего currentTime при том же src (setSource не перезагружает файл).
  */
 playerListenerMiddleware.startListening({
   actionCreator: playerActions.setPlaylist,
-  effect: (_action, api: PlayerListenerApi) => {
+  effect: (action, api: PlayerListenerApi) => {
     api.cancelActiveListeners();
+    const state = api.getState().player;
+    const albumId = state.albumMeta?.albumId ?? state.albumId;
+    const newPlaylist = toPlayerTracks(action.payload, albumId);
+    if (newPlaylist.length === 0) {
+      resetProgress(api);
+      audioController.pause();
+      audioController.setSource('', false);
+      audioController.setCurrentTime(0);
+    }
   },
 });
 

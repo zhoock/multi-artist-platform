@@ -39,6 +39,8 @@ describe('teardownPlaybackAfterAuthEnd', () => {
     expect(player.playlist).toEqual([]);
     expect(player.albumId).toBeNull();
     expect(player.albumTitle).toBeNull();
+    expect(player.progress).toBe(0);
+    expect(player.time.current).toBe(0);
     expect(clearPlayerState).toHaveBeenCalledTimes(1);
   });
 });

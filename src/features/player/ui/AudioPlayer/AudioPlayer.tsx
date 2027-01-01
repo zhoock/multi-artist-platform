@@ -38,6 +38,7 @@ import { usePlayerControls } from './hooks/usePlayerControls';
 import { useTimeDisplay } from './hooks/useTimeDisplay';
 import { useTrackNavigation } from './hooks/useTrackNavigation';
 import { usePlayerToggles } from './hooks/usePlayerToggles';
+import { playerLyricsToggleEnabled } from './lib/playerLyricsToggleEnabled';
 import { usePlayerHeaderReady } from './hooks/usePlayerHeaderReady';
 import { PlayerHeaderSkeleton } from './PlayerHeaderSkeleton';
 import { UNIVERSE_FOCUS_ARTIST_STORAGE_KEY } from '@/components/view/universe3dConstants';
@@ -647,7 +648,7 @@ export default function AudioPlayer({
   );
 
   // Canonical TrackLyricsBundle from trackLyricsSlice only (playlist no longer carries lyrics)
-  const { lyricsBundle, hasNonEmptyLyricsEntity }: UseLyricsContentResult = useLyricsContent({
+  const { lyricsBundle }: UseLyricsContentResult = useLyricsContent({
     currentTrack,
     albumId,
     lang,
@@ -699,19 +700,6 @@ export default function AudioPlayer({
     userScrolledToEndRef.current = false;
     showControls();
   }, [currentTrack, albumId, lang, showControls]);
-
-  // Авто-выключение текста для треков без текста (по результатам useLyricsContent)
-  useEffect(() => {
-    if (
-      !isLoadingSyncedLyrics &&
-      !syncedLyrics &&
-      !plainLyricsContent &&
-      currentTrack &&
-      showLyrics
-    ) {
-      setShowLyrics(false);
-    }
-  }, [isLoadingSyncedLyrics, syncedLyrics, plainLyricsContent, currentTrack, showLyrics]);
 
   // Определяем текущую строку на основе времени воспроизведения
   const currentLineIndexComputed = useCurrentLineIndex({
@@ -817,11 +805,22 @@ export default function AudioPlayer({
   // Sync availability from canonical bundle (same source as useLyricsContent / trackLyricsSlice)
   const hasSyncedLyricsHint = lyricsBundle?.state === 'synced';
 
-  const hasTextToShow =
-    hasSyncedLyricsAvailable ||
-    hasSyncedLyricsHint ||
-    hasPlainLyrics ||
-    (isLoadingSyncedLyrics && !hasNonEmptyLyricsEntity);
+  const hasTextToShow = playerLyricsToggleEnabled({
+    hasSyncedLyricsAvailable,
+    hasSyncedLyricsHint,
+    hasPlainLyrics,
+  });
+
+  // Авто-выключение текста для треков без текста (по результатам useLyricsContent)
+  useEffect(() => {
+    if (!currentTrack || !showLyrics) {
+      return;
+    }
+    if (!hasTextToShow) {
+      setShowLyrics(false);
+      dispatch(playerActions.setShowLyrics(false));
+    }
+  }, [currentTrack, showLyrics, hasTextToShow, dispatch]);
 
   // Ref для прямого доступа к элементу отображения времени
   const timeDisplayRef = useRef<HTMLDivElement | null>(null);
@@ -1488,6 +1487,9 @@ export default function AudioPlayer({
           <button
             type="button"
             onClick={() => {
+              if (!hasTextToShow) {
+                return;
+              }
               toggleLyrics();
               resetInactivityTimer();
             }}
