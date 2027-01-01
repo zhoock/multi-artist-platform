@@ -9,32 +9,20 @@ dialog {
     // Legacy non-kit controls in dashboard shell (e.g. plain EmptyState) keep compact public radius.
     --public-btn-radius: var(--ms-02);
 
-    // Header
+    // Header — same chrome as dashboard-compact-modal (MAP modal header bar).
     &__header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: var(--ms-01) var(--ms-1);
-      border-bottom: 1px solid var(--dashboard-card-border);
-
-      @include breakpoint(tablet) {
-        padding: var(--ms-1) var(--ms-2);
-      }
+      @include map-modal-header-bar($border-bottom: var(--dashboard-card-border));
     }
 
     &__close {
-      flex-shrink: 0;
-
-      @include dashboard-settings-modal-close;
+      @include map-modal-header-close;
     }
 
     &__title {
-      flex: 1;
-      min-width: 0;
-      margin: 0;
-      color: var(--dashboard-text-primary);
+      @include map-modal-header-title;
 
-      @include dashboard-h1-title;
+      // Base `.user-dashboard h2` sets margin-block-end; grid centers the margin box.
+      margin-block-end: 0;
     }
 
     // Body with sidebar and content
