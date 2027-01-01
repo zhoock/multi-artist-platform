@@ -368,7 +368,6 @@ export function MyArchiveContent({
   }, [inactiveCount, isOverPlanLimit, slotsRemaining]);
   const isInactiveRecoveryMode = collectionSelectMode === 'inactive';
   const isOverageSelectMode = collectionSelectMode === 'overage';
-  const showInactiveRecoveryCount = isInactiveRecoveryMode;
   const showOverageManageToolbar = isOverageSelectMode;
 
   const slotsIndicatorCopy = useMemo(
@@ -799,7 +798,6 @@ export function MyArchiveContent({
     (lang === 'en'
       ? 'Renew your subscription to activate this artist'
       : 'Возобновите подписку, чтобы активировать артиста');
-  const inactiveArtistsLabel = t?.inactiveArtistsCount ?? '{count} inactive artists';
   const activeArtistsSectionTitle =
     t?.activeArtistsSectionTitle ?? (lang === 'en' ? 'Active artists' : 'Активные артисты');
   const inactiveArtistsSectionTitle =
@@ -1479,20 +1477,7 @@ export function MyArchiveContent({
                   </div>
                 ) : null}
 
-                <div
-                  className={clsx(
-                    'collection__inactive-recovery-panel',
-                    showInactiveRecoveryCount && 'collection__inactive-recovery-panel--labeled'
-                  )}
-                >
-                  {showInactiveRecoveryCount ? (
-                    <div className="collection__inactive-recovery-meta">
-                      <span className="collection__inactive-toolbar-count">
-                        {inactiveArtistsLabel.replace('{count}', String(inactiveCount))}
-                      </span>
-                    </div>
-                  ) : null}
-
+                <div className="collection__inactive-recovery-panel">
                   {showActiveCollectionSection ? (
                     <section
                       className="collection__artist-group"

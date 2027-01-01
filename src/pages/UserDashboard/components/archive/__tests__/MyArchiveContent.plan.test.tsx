@@ -271,7 +271,7 @@ describe('MyArchiveContent collection', () => {
     expect(screen.queryByRole('button', { name: /Change$|Сменить$/ })).toBeNull();
   });
 
-  test('shows inactive recovery count when plan changed and inactive artists remain', async () => {
+  test('shows inactive recovery hint in usage card when plan changed and inactive artists remain', async () => {
     getMyArchiveMock.mockResolvedValue(
       archivePayload({
         slotsUsed: 0,
@@ -283,14 +283,12 @@ describe('MyArchiveContent collection', () => {
     renderMyArchive(<MyArchiveContent active />);
 
     await waitFor(() => {
-      expect(screen.getByText('2 inactive artists')).toBeTruthy();
+      expect(
+        screen.getByText(
+          /After your plan changed, artists were deactivated\. Choose which artists you want to activate again\./i
+        )
+      ).toBeTruthy();
     });
-
-    expect(
-      screen.getByText(
-        /After your plan changed, artists were deactivated\. Choose which artists you want to activate again\./i
-      )
-    ).toBeTruthy();
     expect(document.querySelector('.collection-billing__usage-hint')).toBeTruthy();
   });
 
@@ -449,7 +447,6 @@ describe('MyArchiveContent collection', () => {
     ).toBeNull();
     expect(screen.queryByRole('button', { name: 'Clear collection' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Manage collection' })).toBeNull();
-    expect(screen.getByText('1 inactive artists')).toBeTruthy();
   });
 
   test('activates inactive artist without entering select mode', async () => {
@@ -690,7 +687,7 @@ describe('MyArchiveContent collection', () => {
     renderMyArchive(<MyArchiveContent active />);
 
     await waitFor(() => {
-      expect(screen.getByText('1 inactive artists')).toBeTruthy();
+      expect(screen.getByText('Inactive Artist')).toBeTruthy();
     });
 
     expect(screen.queryByRole('button', { name: 'Manage collection' })).toBeNull();
