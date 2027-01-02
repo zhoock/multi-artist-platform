@@ -79,6 +79,7 @@ describe('ArticlePage integration tests', () => {
     });
 
     expect(screen.getByLabelText(/блок со статьёй/i)).toBeInTheDocument();
+    expect(document.querySelector('.article-skeleton')).not.toBeNull();
   });
 
   test('должен отобразить ошибку при failed статусе', () => {

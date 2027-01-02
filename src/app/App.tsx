@@ -34,6 +34,7 @@ import { platformDisplayName } from '@shared/constants/platformBranding';
 import { isHelpLoaderPath } from '@entities/help/lib/helpRouteMatch';
 import { albumsLoader } from '@routes/loaders/albumsLoader';
 import { ArtistHubDeferredContentSkeleton } from '@pages/Home/ui/ArtistHubDeferredContentSkeleton';
+import { ArticlePageSkeleton } from '@pages/Article/ui/ArticleSkeleton';
 import { AlbumSkeleton } from '@shared/ui/skeleton';
 import { useLang } from '@app/providers/lang';
 import { useAppDispatch } from '@shared/lib/hooks/useAppDispatch';
@@ -184,7 +185,7 @@ const allConcertsPageElement = (
 );
 
 const articlePageElement = (
-  <Suspense fallback={<PageLoader />}>
+  <Suspense fallback={<ArticlePageSkeleton />}>
     <ArticlePage />
   </Suspense>
 );

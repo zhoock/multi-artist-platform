@@ -395,7 +395,7 @@
       inset-inline-start: 0;
     }
 
-    figure:not(.image-carousel__figure) {
+    figure:not(.image-carousel__figure, .article-detail-figure) {
       display: flex;
       flex-direction: column;
       align-items: center;

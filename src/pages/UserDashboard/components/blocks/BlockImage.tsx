@@ -12,7 +12,7 @@ interface BlockImageProps {
   imageKey?: string;
   caption?: string;
   pendingUpload?: BlockImagePendingUpload | null;
-  onChange: (imageKey: string, caption?: string) => void;
+  onChange: (imageKey: string, caption?: string, size?: { width: number; height: number }) => void;
   onFocus?: () => void;
   onBlur?: () => void;
   isSelected?: boolean;
@@ -93,9 +93,12 @@ export function BlockImage({
     onUploadingChange?.(true);
 
     try {
-      const uploadedKey = await uploadArticleBlockImage(file);
-      if (uploadedKey) {
-        onChange(uploadedKey, captionValue || undefined);
+      const uploaded = await uploadArticleBlockImage(file);
+      if (uploaded) {
+        onChange(uploaded.imageKey, captionValue || undefined, {
+          width: uploaded.width,
+          height: uploaded.height,
+        });
         onSelect?.();
         clearLocalUpload();
       } else {

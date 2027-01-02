@@ -213,8 +213,12 @@ export function SortableBlock({
             imageKey={block.imageKey}
             caption={block.caption}
             pendingUpload={blockImagePendingUploads?.[block.id] ?? null}
-            onChange={(imageKey, caption) =>
-              onUpdate(block.id, { imageKey, caption } as Partial<Block>)
+            onChange={(imageKey, caption, size) =>
+              onUpdate(block.id, {
+                imageKey,
+                caption,
+                ...(size ? { width: size.width, height: size.height } : {}),
+              } as Partial<Block>)
             }
             onFocus={() => onFocus(block.id)}
             onBlur={onBlur}

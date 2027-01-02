@@ -10,7 +10,8 @@ jest.mock('@shared/api/albums', () => ({
   getUserImageUrl: () => 'https://example.test/article-image.jpg',
 }));
 
-const uploadArticleBlockImage = jest.fn<(file: File) => Promise<string | null>>();
+const uploadArticleBlockImage =
+  jest.fn<(file: File) => Promise<{ imageKey: string; width: number; height: number } | null>>();
 jest.mock('../uploadArticleBlockImage', () => ({
   uploadArticleBlockImage: (file: File) => uploadArticleBlockImage(file),
 }));
@@ -25,7 +26,7 @@ describe('BlockImage upload feedback', () => {
   });
 
   test('shows upload slot with spinner immediately after file select', async () => {
-    let resolveUpload!: (value: string | null) => void;
+    let resolveUpload!: (value: { imageKey: string; width: number; height: number } | null) => void;
     uploadArticleBlockImage.mockReturnValue(
       new Promise((resolve) => {
         resolveUpload = resolve;
@@ -44,9 +45,12 @@ describe('BlockImage upload feedback', () => {
       expect(container.querySelector('.edit-article-v2__carousel-edit-add-spinner')).toBeTruthy();
     });
 
-    resolveUpload('uploaded.jpg');
+    resolveUpload({ imageKey: 'uploaded.jpg', width: 1200, height: 800 });
     await waitFor(() => {
-      expect(onChange).toHaveBeenCalledWith('uploaded.jpg', undefined);
+      expect(onChange).toHaveBeenCalledWith('uploaded.jpg', undefined, {
+        width: 1200,
+        height: 800,
+      });
     });
   });
 

@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import { useEffectiveSearchParams } from '@shared/lib/hooks/useEffectiveLocation';
 import { Helmet } from 'react-helmet-async';
@@ -7,6 +7,7 @@ import { getImageUrl } from '@shared/api/albums';
 import { optionalMediaSrc } from '@shared/lib/media/optionalMediaUrl';
 import { renderMarkdownViaRichText } from '@shared/lib/richText';
 import type { ArticledetailsProps } from '@models';
+import { ArticleDetailFigure } from '@entities/article/ui/ArticleDetailFigure';
 import { ArticleSkeleton } from './ArticleSkeleton';
 import { ErrorMessage } from '@shared/ui/error-message';
 import { ImageCarousel } from '@shared/ui/image-carousel';
@@ -95,12 +96,19 @@ export function ArticlePage() {
   const navigationOrigin = useNavigationOrigin();
   const contextNavMode = resolveChildContextNavMode(navigationOrigin);
   const { formatDate } = formatDateInWords[locale];
+  const firstArticleInlineImageUsedRef = useRef(false);
+
+  useEffect(() => {
+    firstArticleInlineImageUsedRef.current = false;
+  }, [articleId]);
 
   function Block({
     title,
     subtitle,
     content,
     img,
+    imgWidth,
+    imgHeight,
     caption,
     images,
     type,
@@ -122,46 +130,70 @@ export function ArticlePage() {
               img,
             })
           : null;
+    const intrinsicFromList = imageList?.[0];
+    const inlineImageWidth = intrinsicFromList?.width ?? imgWidth;
+    const inlineImageHeight = intrinsicFromList?.height ?? imgHeight;
+
     const carouselSlides =
       carouselItems && carouselItems.length >= 2
-        ? carouselItems.map((item) => ({ src: item.imageKey, caption: item.caption }))
+        ? carouselItems.map((item) => ({
+            src: item.imageKey,
+            caption: item.caption,
+            width: item.width,
+            height: item.height,
+          }))
         : null;
+    let carouselPriority = false;
+    if (carouselSlides && carouselSlides.length > 0 && !firstArticleInlineImageUsedRef.current) {
+      carouselPriority = true;
+      firstArticleInlineImageUsedRef.current = true;
+    }
     const singleImage =
       imageList?.length === 1
         ? imageList[0].imageKey
         : !imageList && img && typeof img === 'string'
           ? img
           : null;
+    const singleImageSrc = singleImage
+      ? optionalMediaSrc(
+          getImageUrl(singleImage, '.jpg', userId ? { userId, category: 'articles' } : undefined),
+          'ArticlePage:singleImage',
+          { hasUserId: !!userId }
+        )
+      : undefined;
+    let imagePriority = false;
+    if (singleImageSrc) {
+      if (!firstArticleInlineImageUsedRef.current) {
+        imagePriority = true;
+        firstArticleInlineImageUsedRef.current = true;
+      }
+    }
 
     return (
       <>
         {title && <h3>{renderMarkdownViaRichText(title)}</h3>}
         {carouselSlides && carouselSlides.length > 0 && (
           <div className="uncollapse">
-            <ImageCarousel slides={carouselSlides} category="articles" userId={userId} />
+            <ImageCarousel
+              slides={carouselSlides}
+              category="articles"
+              userId={userId}
+              prioritizeFirstSlide={carouselPriority}
+            />
           </div>
         )}
-        {singleImage && (
+        {singleImageSrc ? (
           <div className="uncollapse">
-            <figure>
-              <img
-                src={optionalMediaSrc(
-                  getImageUrl(
-                    singleImage,
-                    '.jpg',
-                    userId ? { userId, category: 'articles' } : undefined
-                  ),
-                  'ArticlePage:singleImage',
-                  { hasUserId: !!userId }
-                )}
-                alt={contentImageAlt}
-                loading="lazy"
-                decoding="async"
-              />
-              {mediaCaption ? <figcaption>{mediaCaption}</figcaption> : null}
-            </figure>
+            <ArticleDetailFigure
+              src={singleImageSrc}
+              alt={contentImageAlt}
+              caption={mediaCaption || undefined}
+              intrinsicWidth={inlineImageWidth}
+              intrinsicHeight={inlineImageHeight}
+              priority={imagePriority}
+            />
           </div>
-        )}
+        ) : null}
         {subtitle && <h4>{renderMarkdownViaRichText(subtitle)}</h4>}
 
         {/* Разделитель */}

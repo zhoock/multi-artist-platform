@@ -1700,9 +1700,13 @@ export function EditArticleModalV2({
       setBlockImageUploadBusy(blockId, true);
 
       try {
-        const imageKey = await uploadArticleBlockImage(file);
-        if (imageKey) {
-          updateBlock(blockId, { imageKey } as Partial<Block>);
+        const uploaded = await uploadArticleBlockImage(file);
+        if (uploaded) {
+          updateBlock(blockId, {
+            imageKey: uploaded.imageKey,
+            width: uploaded.width,
+            height: uploaded.height,
+          } as Partial<Block>);
           clearBlockImagePendingUpload(blockId, previewUrl);
         } else {
           showEditorToast({ kind: 'error', message: texts.imageUploadError });

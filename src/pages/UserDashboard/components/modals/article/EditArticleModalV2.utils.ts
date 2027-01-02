@@ -46,7 +46,14 @@ export type Block =
   | { id: string; type: 'quote'; content: RichText }
   | { id: string; type: 'list'; items: ArticleListItem[] }
   | { id: string; type: 'divider' }
-  | { id: string; type: 'image'; imageKey: string; caption?: string }
+  | {
+      id: string;
+      type: 'image';
+      imageKey: string;
+      caption?: string;
+      width?: number;
+      height?: number;
+    }
   | { id: string; type: 'carousel'; images: CarouselImageItem[] };
 
 /** Минимум сохранённых изображений, при котором блок считается каруселью. */
@@ -69,6 +76,8 @@ export function blockFromCarouselSave(blockId: string, images: CarouselImageItem
       type: 'image',
       imageKey: images[0].imageKey,
       caption: images[0].caption,
+      width: images[0].width,
+      height: images[0].height,
     };
   }
   return { id: blockId, type: 'image', imageKey: '' };
@@ -84,6 +93,8 @@ function blockFromPersistedCarouselImages(id: string, images: CarouselImageItem[
       type: 'image',
       imageKey: images[0].imageKey,
       caption: images[0].caption,
+      width: images[0].width,
+      height: images[0].height,
     };
   }
   return null;
@@ -169,7 +180,14 @@ function detailWithBlockIdToBlock(detail: ArticledetailsProps): Block | null {
   if (detail.type === 'image' && detail.img) {
     const imageKey = typeof detail.img === 'string' ? detail.img : detail.img[0] || '';
     if (!imageKey) return null;
-    return { id, type: 'image', imageKey, caption: resolveDetailCaption(detail) };
+    return {
+      id,
+      type: 'image',
+      imageKey,
+      caption: resolveDetailCaption(detail),
+      width: detail.imgWidth,
+      height: detail.imgHeight,
+    };
   }
 
   if (detail.type === 'carousel') {
@@ -281,6 +299,8 @@ function blockToDetail(block: Block): ArticledetailsProps | null {
         blockKind: 'image',
         img: block.imageKey,
         caption: block.caption,
+        imgWidth: block.width,
+        imgHeight: block.height,
       };
     case 'carousel':
       if (!isSavedCarousel(block.images)) {
@@ -291,6 +311,8 @@ function blockToDetail(block: Block): ArticledetailsProps | null {
             blockKind: 'image',
             img: block.images[0].imageKey,
             caption: block.images[0].caption,
+            imgWidth: block.images[0].width,
+            imgHeight: block.images[0].height,
           };
         }
         return null;

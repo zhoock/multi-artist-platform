@@ -3,20 +3,30 @@ import { ChevronLeft as ChevronLeftIcon, ChevronRight as ChevronRightIcon } from
 import { getImageUrl } from '@shared/api/albums';
 import { optionalMediaSrc } from '@shared/lib/media/optionalMediaUrl';
 import type { ImageCategory } from '@config/user';
+import { ArticleInlineImage } from '@entities/article/ui/ArticleInlineImage';
 import './style.scss';
 
 export type ImageCarouselSlide = {
   src: string;
   caption?: string;
+  width?: number;
+  height?: number;
 };
 
 interface ImageCarouselProps {
   slides: ImageCarouselSlide[];
   category?: ImageCategory;
   userId?: string;
+  /** First slide: eager load when this carousel is the first inline image on the page. */
+  prioritizeFirstSlide?: boolean;
 }
 
-export function ImageCarousel({ slides, category = 'articles', userId }: ImageCarouselProps) {
+export function ImageCarousel({
+  slides,
+  category = 'articles',
+  userId,
+  prioritizeFirstSlide = false,
+}: ImageCarouselProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [showCounter, setShowCounter] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -202,15 +212,16 @@ export function ImageCarousel({ slides, category = 'articles', userId }: ImageCa
           return (
             <div key={`${slide.src}-${index}`} className="image-carousel__slide">
               <figure className="image-carousel__figure">
-                <img
+                <ArticleInlineImage
                   src={optionalMediaSrc(
                     getImageUrl(slide.src, '.jpg', userId ? { userId, category } : undefined),
                     'ImageCarousel:slide',
                     { index, category, hasUserId: !!userId }
                   )}
                   alt={imageAlt}
-                  loading="lazy"
-                  decoding="async"
+                  intrinsicWidth={slide.width}
+                  intrinsicHeight={slide.height}
+                  priority={prioritizeFirstSlide && index === 0}
                 />
                 {slideCaption ? (
                   <figcaption className="image-carousel__caption">{slideCaption}</figcaption>

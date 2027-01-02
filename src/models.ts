@@ -264,6 +264,9 @@ export type IArticles = {
 export interface CarouselImageItem {
   imageKey: string;
   caption?: string;
+  /** Intrinsic px size captured on upload — reserves article layout while the image loads. */
+  width?: number;
+  height?: number;
 }
 
 export interface ArticledetailsProps {
@@ -284,6 +287,9 @@ export interface ArticledetailsProps {
   type?: 'text' | 'image' | 'carousel'; // тип блока
   title?: string;
   img?: string; // для одиночного изображения
+  /** Intrinsic px size for `img` when not using `images[]`. */
+  imgWidth?: number;
+  imgHeight?: number;
   /** Карусель: объекты с ключом изображения и опциональной подписью. */
   images?: CarouselImageItem[];
   subtitle?: string;

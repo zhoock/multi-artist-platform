@@ -25,6 +25,10 @@ jest.mock('@shared/api/storage', () => ({
   uploadFile: jest.fn(),
 }));
 
+jest.mock('@shared/lib/media/readImageFileIntrinsicSize', () => ({
+  readImageFileIntrinsicSize: async () => ({ width: 1920, height: 1280 }),
+}));
+
 import { uploadFile } from '@shared/api/storage';
 import { uploadArticleBlockImage } from '../../UserDashboard/components/blocks/uploadArticleBlockImage';
 import { blocksToDetails } from '../../UserDashboard/components/modals/article/EditArticleModalV2.utils';
@@ -114,10 +118,12 @@ describe('article block image upload → public src', () => {
   test('saved article image src is the sanitized storage object on the production proxy URL', async () => {
     const file = new File([new Uint8Array([1, 2, 3])], PHOTO_NAME, { type: 'image/jpeg' });
 
-    const imageKey = await uploadArticleBlockImage(file);
+    const uploaded = await uploadArticleBlockImage(file);
 
-    expect(imageKey).toBe(STORAGE_KEY);
-    expect(imageKey).not.toBe(RAW_KEY);
+    expect(uploaded?.imageKey).toBe(STORAGE_KEY);
+    expect(uploaded?.imageKey).not.toBe(RAW_KEY);
+    expect(uploaded?.width).toBe(1920);
+    expect(uploaded?.height).toBe(1280);
     expect(uploadFile).toHaveBeenCalledWith(
       expect.objectContaining({
         category: 'articles',
@@ -126,10 +132,22 @@ describe('article block image upload → public src', () => {
     );
 
     const persisted = JSON.parse(
-      JSON.stringify(blocksToDetails([{ id: 'block-1', type: 'image', imageKey: imageKey! }]))
-    ) as { img: string }[];
+      JSON.stringify(
+        blocksToDetails([
+          {
+            id: 'block-1',
+            type: 'image',
+            imageKey: uploaded!.imageKey,
+            width: uploaded!.width,
+            height: uploaded!.height,
+          },
+        ])
+      )
+    ) as { img: string; imgWidth: number; imgHeight: number }[];
 
     expect(persisted[0].img).toBe(STORAGE_KEY);
+    expect(persisted[0].imgWidth).toBe(1920);
+    expect(persisted[0].imgHeight).toBe(1280);
 
     renderPublicArticle(persisted[0].img);
 

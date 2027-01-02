@@ -29,17 +29,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: fit-content;
+  width: 100%;
   max-width: 100%;
   margin: 0;
-
-  img {
-    display: block;
-    max-width: 100%;
-    width: auto;
-    height: auto;
-    object-fit: contain;
-  }
 }
 
 .image-carousel__caption {
