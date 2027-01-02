@@ -58,11 +58,15 @@ import {
   ARTIST_LABEL_CANVAS,
   ARTIST_LABEL_SPRITE_WORLD,
   artistLabelCenteredLineX,
+  artistLabelWorldFootprint,
+  artistPointWorldRadiusFromMeshScale,
   computeCloudArtistMinSeparationWorld,
   estimateArtistLabelScreenRectPx,
+  isPointInArtistLabelPlanetBridgePx,
   requiredDiskRadiusForLabelPack,
   resolveScreenLabelLayout,
   screenPixelDeltaToWorldOffset,
+  worldLengthToScreenPx,
   type ScreenLabelRect,
 } from './universe3dArtistLabelLayout';
 
@@ -1060,7 +1064,8 @@ export class Universe3D {
     hitLeft = Math.max(0, hitLeft - pad);
     hitRight = Math.min(ARTIST_LABEL_CANVAS_WIDTH, hitRight + pad);
     hitTop = Math.max(0, hitTop - pad);
-    hitBottom = Math.min(ARTIST_LABEL_CANVAS_HEIGHT, hitBottom + pad);
+    // Extend the text column through transparent canvas down to the sprite edge (same width).
+    hitBottom = ARTIST_LABEL_CANVAS_HEIGHT;
 
     return {
       u0: hitLeft / ARTIST_LABEL_CANVAS_WIDTH,
@@ -1337,6 +1342,14 @@ export class Universe3D {
       return true;
     }
 
+    const bridgeNode = this.pickArtistFromNamePlanetBridgeAtCanvasPx(
+      this.getPointerCanvasPxFromMouseNdc()
+    );
+    if (bridgeNode) {
+      this.handleArtistNodeActivation(bridgeNode);
+      return true;
+    }
+
     const intersects = this.raycaster.intersectObjects(this.clickableNodes, true);
 
     for (let i = 0; i < intersects.length; i++) {
@@ -1377,6 +1390,85 @@ export class Universe3D {
       }
     }
     return null;
+  }
+
+  private getPointerCanvasPxFromMouseNdc(): { px: number; py: number } {
+    const canvas = this.renderer.domElement;
+    const viewW = Math.max(1, canvas.clientWidth);
+    const viewH = Math.max(1, canvas.clientHeight);
+    return {
+      px: ((this.mouse.x + 1) / 2) * viewW,
+      py: ((1 - this.mouse.y) / 2) * viewH,
+    };
+  }
+
+  private clientToCanvasPx(clientX: number, clientY: number): { px: number; py: number } {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    return { px: clientX - rect.left, py: clientY - rect.top };
+  }
+
+  /** Screen-pixel corridor between label glyph bottom and the artist sphere (not covered by ray hits). */
+  private pickArtistFromNamePlanetBridgeAtCanvasPx(pointer: {
+    px: number;
+    py: number;
+  }): THREE.Object3D | null {
+    const { px, py } = pointer;
+    const viewH = Math.max(1, this.renderer.domElement.clientHeight);
+    const scratch = this.artistLabelLayoutScratch;
+    let best: THREE.Object3D | null = null;
+    let bestCameraDistance = Infinity;
+
+    for (const obj of this.clickableNodes) {
+      const mesh = obj as THREE.Mesh;
+      const sprite = mesh.userData.label as THREE.Sprite | null;
+      if (!sprite?.visible) continue;
+      const material = sprite.material as THREE.SpriteMaterial;
+      if (material.opacity < 0.02) continue;
+
+      mesh.getWorldPosition(scratch.anchorWorld);
+      const distance = this.camera.position.distanceTo(scratch.anchorWorld);
+      const anchorPx = this.projectWorldToCanvasPx(scratch.anchorWorld);
+      const artist = mesh.userData as SceneArtist;
+      const foot = artistLabelWorldFootprint(artist.name);
+      const spritePx = this.projectWorldToCanvasPx(sprite.position);
+      const centerXPx = worldLengthToScreenPx(foot.centerOffsetX, distance, viewH, this.camera.fov);
+      const centerYPx = worldLengthToScreenPx(foot.centerOffsetY, distance, viewH, this.camera.fov);
+      const labelHalfW = worldLengthToScreenPx(foot.halfW, distance, viewH, this.camera.fov);
+      const labelHalfH = worldLengthToScreenPx(foot.halfH, distance, viewH, this.camera.fov);
+      const spriteHalfHPx = worldLengthToScreenPx(
+        ARTIST_LABEL_SPRITE_WORLD.scaleY / 2,
+        distance,
+        viewH,
+        this.camera.fov
+      );
+      const sphereRadiusPx = worldLengthToScreenPx(
+        artistPointWorldRadiusFromMeshScale(mesh.scale.x),
+        distance,
+        viewH,
+        this.camera.fov
+      );
+
+      const hit = isPointInArtistLabelPlanetBridgePx({
+        px,
+        py,
+        labelCx: spritePx.x + centerXPx,
+        labelCy: spritePx.y - centerYPx,
+        labelHalfW,
+        labelHalfH,
+        anchorPx: anchorPx.x,
+        anchorPy: anchorPx.y,
+        spriteBottomPx: spritePx.y + spriteHalfHPx,
+        sphereRadiusPx,
+      });
+
+      if (!hit) continue;
+      if (distance < bestCameraDistance) {
+        bestCameraDistance = distance;
+        best = mesh;
+      }
+    }
+
+    return best;
   }
 
   private collectVisibleArtistLabelSprites(): THREE.Sprite[] {
@@ -2138,6 +2230,15 @@ export class Universe3D {
     const labelNode = this.pickArtistFromLabelRay();
     if (labelNode) {
       this.hoveredObject = labelNode;
+      this.renderer.domElement.style.cursor = 'pointer';
+      return;
+    }
+
+    const bridgeNode = this.pickArtistFromNamePlanetBridgeAtCanvasPx(
+      this.clientToCanvasPx(clientX, clientY)
+    );
+    if (bridgeNode) {
+      this.hoveredObject = bridgeNode;
       this.renderer.domElement.style.cursor = 'pointer';
       return;
     }

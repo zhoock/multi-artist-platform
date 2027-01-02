@@ -147,8 +147,8 @@ export function AlbumCommentComposer({
             </button>
           ) : null}
         </div>
-        <div className="album-comments__composer-meta">
-          {onCancel && cancelLabel ? (
+        {onCancel && cancelLabel ? (
+          <div className="album-comments__composer-meta">
             <button
               type="button"
               className="album-comments__text-action album-comments__text-action--muted"
@@ -156,11 +156,8 @@ export function AlbumCommentComposer({
             >
               {cancelLabel}
             </button>
-          ) : null}
-          <span className="album-comments__composer-count" aria-live="polite">
-            {value.length} / {MAX_ALBUM_COMMENT_CHARS}
-          </span>
-        </div>
+          </div>
+        ) : null}
       </div>
     </div>
   );

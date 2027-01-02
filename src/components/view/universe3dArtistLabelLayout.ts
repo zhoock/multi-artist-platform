@@ -27,6 +27,54 @@ export const ARTIST_LABEL_SPRITE_WORLD = {
 /** Extra gap between artist points after label footprint is accounted for. */
 export const ARTIST_LABEL_SEPARATION_PAD_WORLD = 0.08;
 
+/** Sphere geometry radius on artist nav points (must match Universe3D cloud placement). */
+export const ARTIST_POINT_MESH_RADIUS = 0.07;
+
+export function artistPointWorldRadiusFromMeshScale(meshScale: number): number {
+  return ARTIST_POINT_MESH_RADIUS * meshScale;
+}
+
+/**
+ * Screen-pixel hit corridor between the drawn name and the artist point,
+ * using only the horizontal overlap of label glyphs and the point sphere.
+ */
+export function isPointInArtistLabelPlanetBridgePx(options: {
+  px: number;
+  py: number;
+  labelCx: number;
+  labelCy: number;
+  labelHalfW: number;
+  labelHalfH: number;
+  anchorPx: number;
+  anchorPy: number;
+  spriteBottomPx: number;
+  sphereRadiusPx: number;
+  padPx?: number;
+}): boolean {
+  const pad = options.padPx ?? 2;
+  const bridgeTop = options.spriteBottomPx;
+  const bridgeBottom = options.anchorPy - options.sphereRadiusPx;
+  if (bridgeTop + pad >= bridgeBottom - pad) {
+    return false;
+  }
+
+  if (options.py <= bridgeTop + pad || options.py >= bridgeBottom - pad) {
+    return false;
+  }
+
+  const labelLeft = options.labelCx - options.labelHalfW;
+  const labelRight = options.labelCx + options.labelHalfW;
+  const sphereLeft = options.anchorPx - options.sphereRadiusPx;
+  const sphereRight = options.anchorPx + options.sphereRadiusPx;
+  const left = Math.max(labelLeft, sphereLeft) - pad;
+  const right = Math.min(labelRight, sphereRight) + pad;
+  if (right - left < 1) {
+    return false;
+  }
+
+  return options.px >= left && options.px <= right;
+}
+
 /** Volume-based pack coefficients (shared with Universe3D cloud placement). */
 export const CLOUD_ARTIST_PACK = {
   packFr: 0.52,

@@ -571,6 +571,63 @@ describe('Universe3D artist activation', () => {
       universe.destroy();
       container.remove();
     });
+
+    test('hovering transparent label column below glyph text keeps pointer (search highlight)', () => {
+      const { container, universe } = createUniverse();
+      universe.setSearchHighlight(['beatles']);
+      const internals = universe as unknown as {
+        animate: () => void;
+        clickableNodes: THREE.Mesh[];
+        targetX: number;
+        targetY: number;
+        targetZ: number;
+        renderer: { domElement: HTMLCanvasElement };
+      };
+
+      const canvas = internals.renderer.domElement;
+      Object.defineProperty(canvas, 'clientWidth', { value: 800, configurable: true });
+      Object.defineProperty(canvas, 'clientHeight', { value: 400, configurable: true });
+
+      const mesh = internals.clickableNodes[0]!;
+      const anchor = new THREE.Vector3();
+      mesh.getWorldPosition(anchor);
+      internals.targetX = anchor.x;
+      internals.targetY = anchor.y;
+      internals.targetZ = anchor.z + 1.7;
+
+      for (let frame = 0; frame < 45; frame++) {
+        internals.animate();
+      }
+      const sprite = mesh.userData.label as THREE.Sprite | null;
+      expect(sprite?.visible).toBe(true);
+      const hitUv = sprite!.userData.labelHitUv as { v0: number };
+      expect(hitUv.v0).toBe(0);
+
+      jest.spyOn(THREE.Raycaster.prototype, 'intersectObjects').mockImplementation(function (
+        this: THREE.Raycaster,
+        objects: THREE.Object3D[]
+      ) {
+        if (objects.includes(sprite!)) {
+          return [
+            {
+              object: sprite!,
+              distance: 1,
+              point: new THREE.Vector3(),
+              uv: new THREE.Vector2(0.5, 0.04),
+            } as THREE.Intersection,
+          ];
+        }
+        return [];
+      });
+
+      canvas.dispatchEvent(
+        new MouseEvent('mousemove', { clientX: 400, clientY: 200, bubbles: true })
+      );
+      expect(canvas.style.cursor).toBe('pointer');
+
+      universe.destroy();
+      container.remove();
+    });
   });
 
   describe('hero preview mode', () => {

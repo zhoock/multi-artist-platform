@@ -5,6 +5,7 @@ import {
   computeCloudArtistMinSeparationWorld,
   countScreenLabelOverlaps,
   estimateArtistLabelScreenRectPx,
+  isPointInArtistLabelPlanetBridgePx,
   maxArtistLabelWorldDiameter,
   measureArtistLabelCanvasExtents,
   resolveScreenLabelLayout,
@@ -128,6 +129,44 @@ describe('universe3dArtistLabelLayout', () => {
     }));
     resolveScreenLabelLayout(items, { paddingPx: 6, iterations: 24 });
     expect(countScreenLabelOverlaps(items, 6)).toBe(0);
+  });
+
+  test('name–planet bridge detects pointer between sprite bottom and sphere top', () => {
+    const base = {
+      labelCx: 200,
+      labelCy: 140,
+      labelHalfW: 72,
+      labelHalfH: 12,
+      anchorPx: 200,
+      anchorPy: 200,
+      spriteBottomPx: 156,
+      sphereRadiusPx: 10,
+    };
+    expect(isPointInArtistLabelPlanetBridgePx({ ...base, px: 200, py: 170 })).toBe(true);
+    expect(isPointInArtistLabelPlanetBridgePx({ ...base, px: 200, py: 152 })).toBe(false);
+    expect(isPointInArtistLabelPlanetBridgePx({ ...base, px: 200, py: 188 })).toBe(false);
+    expect(isPointInArtistLabelPlanetBridgePx({ ...base, px: 240, py: 170 })).toBe(false);
+  });
+
+  test('name–planet bridge ignores neighboring artist columns', () => {
+    const leftArtist = {
+      labelCx: 120,
+      labelCy: 100,
+      labelHalfW: 40,
+      labelHalfH: 10,
+      anchorPx: 120,
+      anchorPy: 160,
+      spriteBottomPx: 112,
+      sphereRadiusPx: 8,
+    };
+    const betweenPx = 170;
+    expect(
+      isPointInArtistLabelPlanetBridgePx({
+        ...leftArtist,
+        px: betweenPx,
+        py: 130,
+      })
+    ).toBe(false);
   });
 
   test('screen solver stays interactive for a dense visible set', () => {

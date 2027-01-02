@@ -842,13 +842,6 @@ a.album-comments__mention-link {
   margin-block-start: 0.35rem;
 }
 
-.album-comments__composer-count {
-  margin-inline-start: auto;
-  color: var(--time-color, #9b9b9a);
-  font-size: var(--type-meta);
-  font-variant-numeric: tabular-nums;
-}
-
 .album-comments__composer-send {
   position: absolute;
   z-index: 1;
