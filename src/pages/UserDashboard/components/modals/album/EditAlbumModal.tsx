@@ -3104,27 +3104,29 @@ export function EditAlbumModal({
                     </label>
                   </div>
 
-                  <div className="edit-album-modal__radio-wrapper">
-                    <input
-                      type="radio"
-                      id="download-preorder"
-                      name="allow-download-sale"
-                      className="edit-album-modal__radio"
-                      checked={formData.allowDownloadSale === 'preorder'}
-                      onChange={() => handleInputChange('allowDownloadSale', 'preorder')}
-                    />
-                    <label htmlFor="download-preorder" className="edit-album-modal__radio-label">
-                      {ui?.dashboard?.editAlbumModal?.radioOptions?.acceptPreorders ?? 'Предзаказ'}
-                    </label>
+                  <div className="edit-album-modal__radio-option">
+                    <div className="edit-album-modal__radio-wrapper">
+                      <input
+                        type="radio"
+                        id="download-preorder"
+                        name="allow-download-sale"
+                        className="edit-album-modal__radio"
+                        checked={formData.allowDownloadSale === 'preorder'}
+                        onChange={() => handleInputChange('allowDownloadSale', 'preorder')}
+                      />
+                      <label htmlFor="download-preorder" className="edit-album-modal__radio-label">
+                        {ui?.dashboard?.editAlbumModal?.radioOptions?.acceptPreorders ??
+                          'Предзаказ'}
+                      </label>
+                    </div>
+                    {formData.allowDownloadSale === 'preorder' ? (
+                      <p className="edit-album-modal__preorder-help">
+                        {ui?.dashboard?.editAlbumModal?.helpText?.fansCanBuyNow ??
+                          'Purchase available now. Download after release.'}
+                      </p>
+                    ) : null}
                   </div>
                 </div>
-
-                {formData.allowDownloadSale === 'preorder' && (
-                  <div className="edit-album-modal__preorder-help">
-                    {ui?.dashboard?.editAlbumModal?.helpText?.fansCanBuyNow ??
-                      'Fans can buy now, download after release date'}
-                  </div>
-                )}
               </>
             )}
           </div>

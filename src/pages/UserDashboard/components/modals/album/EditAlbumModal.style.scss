@@ -457,6 +457,12 @@ dialog {
       gap: var(--ms-01);
     }
 
+    &__radio-option {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
     &__radio-wrapper {
       display: flex;
       align-items: center;
@@ -477,10 +483,11 @@ dialog {
     }
 
     &__preorder-help {
+      margin: 2px 0 0;
+      padding-left: calc(var(--ms-0) + var(--ms-01));
       color: var(--dashboard-text-secondary);
       font-size: var(--dashboard-helper-font-size);
-      margin-top: var(--ms-01);
-      padding-left: calc(var(--ms-0) + var(--ms-01));
+      line-height: 1.3;
     }
 
     &__price-group {

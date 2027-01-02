@@ -1564,7 +1564,7 @@
         },
         "helpText": {
           "controlDownloadSale": "Control whether fans can buy/download this album.",
-          "fansCanBuyNow": "Fans can buy now, download after release date"
+          "fansCanBuyNow": "Purchase available now. Download after release."
         },
         "radioOptions": {
           "no": "Don't sell",
