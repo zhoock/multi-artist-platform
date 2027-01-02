@@ -137,6 +137,35 @@ dialog {
         &:has(.user-dashboard__track-processing) {
           grid-template-rows: auto auto auto;
         }
+
+        // Mixer track rows: no drag handle — keep chevron + number on the left (desktop order).
+        &:has(> .user-dashboard__expanded-track-chevron):not(
+            :has(.user-dashboard__expanded-track-drag)
+          ) {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+
+          > .user-dashboard__expanded-track-chevron,
+          > .user-dashboard__expanded-track-number,
+          > .user-dashboard__expanded-track-title {
+            grid-column: unset;
+            grid-row: unset;
+          }
+
+          > .user-dashboard__expanded-track-title {
+            flex: 1 1 0;
+            min-width: 0;
+            margin-inline-end: 0;
+          }
+
+          > .user-dashboard__expanded-track-access-slot {
+            flex: 0 0 100%;
+            justify-content: flex-end;
+            grid-column: unset;
+            grid-row: unset;
+          }
+        }
       }
     }
 
@@ -162,7 +191,7 @@ dialog {
 
     &__expanded-track-number {
       flex-shrink: 0;
-      min-width: 1.75rem;
+      min-width: 2ch;
       color: var(--dashboard-text-secondary);
       font-size: var(--dashboard-font-size);
       font-variant-numeric: tabular-nums;
@@ -217,6 +246,8 @@ dialog {
     }
 
     &__expanded-track-header > &__expanded-track-title {
+      padding-inline-start: var(--ms-01);
+
       @media not ($tablets) {
         grid-column: 4;
         grid-row: 1;
@@ -225,6 +256,10 @@ dialog {
         min-height: $expanded-track-title-control-height;
         margin-inline-end: 0;
       }
+    }
+
+    &__expanded-track-header &__expanded-track-title-slot &__expanded-track-title {
+      padding-inline-start: var(--ms-01);
     }
 
     &__expanded-track-title-input.dashboard-form-input {
@@ -367,6 +402,17 @@ dialog {
         grid-column: 1 / -1;
         grid-row: 2;
         justify-self: end;
+      }
+
+      &__expanded-track-header:has(> .user-dashboard__expanded-track-chevron):not(
+          :has(.user-dashboard__expanded-track-drag)
+        )
+        > &__expanded-track-access-slot {
+        flex: 0 0 100%;
+        justify-content: flex-end;
+        grid-column: unset;
+        grid-row: unset;
+        justify-self: auto;
       }
 
       &__expanded-track-header > &__track-processing-badge {
