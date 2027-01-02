@@ -47,7 +47,7 @@ const PopupComponent = ({
 
   // iOS Safari ignores overflow:hidden on body; fixed-body lock preserves scroll position.
   useBodyScrollLock(isActive);
-  useDialogVisualViewportHeight(dialogRef, publicBackdrop === true);
+  useDialogVisualViewportHeight(dialogRef, isActive);
 
   const restoreFocus = useCallback(() => {
     const target = previouslyFocusedRef.current;

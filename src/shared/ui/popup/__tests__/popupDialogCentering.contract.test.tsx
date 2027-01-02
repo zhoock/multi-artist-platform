@@ -92,6 +92,7 @@ describe('popup dialog centering contract', () => {
     expect(childSizing).not.toBeNull();
     expect(childSizing?.[1]).toContain('.popup__focus-sentinel');
     expect(childSizing?.[1]).toContain('.edit-concert-modal');
+    expect(childSizing?.[1]).toContain('.edit-album-modal');
     expect(childSizing?.[1]).toContain('.billing-modal');
   });
 
@@ -105,7 +106,7 @@ describe('popup dialog centering contract', () => {
     expect(mobileStyles).toMatch(/album-checkout-modal/);
     expect(mixinSource).toMatch(/--popup-visual-viewport-height/);
     expect(mixinSource).toMatch(/safe-area-inset-top/);
-    expect(popupSource).toMatch(/useDialogVisualViewportHeight/);
+    expect(popupSource).toMatch(/useDialogVisualViewportHeight\(dialogRef, isActive\)/);
   });
 
   test('toast top-layer dialog shell does not show focus ring', () => {

@@ -3437,14 +3437,6 @@ export function EditAlbumModal({
             <div className="edit-album-modal__actions">
               <div className="edit-album-modal__actions-bar">
                 <div className="edit-album-modal__actions-leading">
-                  <button
-                    type="button"
-                    className="edit-album-modal__button edit-album-modal__button--cancel"
-                    onClick={() => handleClose()}
-                    disabled={isSaving}
-                  >
-                    {ui?.dashboard?.cancel ?? 'Cancel'}
-                  </button>
                   {currentStep > 1 ? (
                     <button
                       type="button"

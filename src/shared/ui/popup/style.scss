@@ -116,8 +116,30 @@ dialog:not(.toast-viewport-layer, .toast-top-layer) {
       max-inline-size: none;
       min-inline-size: 0;
       margin: 0;
-      min-block-size: 100dvb;
-      block-size: 100dvb;
+      min-block-size: var(--popup-visual-viewport-height, 100dvb);
+      block-size: var(--popup-visual-viewport-height, 100dvb);
+    }
+  }
+
+  &.popup[open]:has(.edit-album-modal) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: stretch;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: var(--dashboard-card-bg);
+
+    > .edit-album-modal {
+      flex: 1 1 auto;
+      align-self: stretch;
+      inline-size: 100%;
+      max-inline-size: none;
+      min-inline-size: 0;
+      margin: 0;
+      min-block-size: var(--popup-visual-viewport-height, 100dvb);
+      block-size: var(--popup-visual-viewport-height, 100dvb);
     }
   }
 
