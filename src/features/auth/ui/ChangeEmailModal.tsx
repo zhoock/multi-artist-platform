@@ -62,12 +62,20 @@ export function ChangeEmailModal({ isOpen, onBack, onClose }: ChangeEmailModalPr
     : copy.sendVerificationEmail;
 
   return (
-    <Popup isActive={isOpen} onClose={onClose} closeBlocked={loading}>
+    <Popup
+      isActive={isOpen}
+      onClose={onClose}
+      closeBlocked={loading}
+      publicBackdrop
+      aria-labelledby="change-email-modal-title"
+    >
       <div className="dashboard-compact-modal change-email-modal">
         <form className="dashboard-compact-modal__card" onSubmit={handleSubmit} noValidate>
           <header className="dashboard-compact-modal__header">
             <div className="dashboard-compact-modal__title-row">
-              <h2 className="dashboard-compact-modal__title">{copy.changeEmailTitle}</h2>
+              <h2 id="change-email-modal-title" className="dashboard-compact-modal__title">
+                {copy.changeEmailTitle}
+              </h2>
             </div>
             <ModalCloseButton
               className="dashboard-compact-modal__close"
@@ -107,9 +115,6 @@ export function ChangeEmailModal({ isOpen, onBack, onClose }: ChangeEmailModalPr
           </div>
 
           <footer className="dashboard-modal-footer dashboard-compact-modal__footer">
-            <DashboardButton type="button" variant="outline" onClick={onBack} disabled={loading}>
-              {copy.back}
-            </DashboardButton>
             <DashboardButton
               type="submit"
               variant="primary"

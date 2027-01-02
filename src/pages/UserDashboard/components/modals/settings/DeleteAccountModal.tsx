@@ -79,13 +79,17 @@ export function DeleteAccountModal({ isOpen, onClose, onDeleted, copy }: DeleteA
       isActive={isOpen}
       onClose={handleClose}
       closeBlocked={loading}
+      publicBackdrop
+      aria-labelledby="delete-account-modal-title"
       bgColor="rgba(var(--deep-black-rgb) / 95%)"
     >
       <div className="dashboard-compact-modal delete-account-modal">
         <div className="dashboard-compact-modal__card">
           <header className="dashboard-compact-modal__header">
             <div className="dashboard-compact-modal__header-main">
-              <h2 className="dashboard-compact-modal__title">{copy.title}</h2>
+              <h2 id="delete-account-modal-title" className="dashboard-compact-modal__title">
+                {copy.title}
+              </h2>
               <p className="dashboard-compact-modal__message--secondary">
                 {copy.warningDescription}
               </p>
@@ -142,9 +146,6 @@ export function DeleteAccountModal({ isOpen, onClose, onDeleted, copy }: DeleteA
           </form>
 
           <footer className="dashboard-modal-footer dashboard-compact-modal__footer">
-            <DashboardButton as={PopupCloseButton} variant="outline" disabled={loading}>
-              {copy.cancel}
-            </DashboardButton>
             <DashboardButton
               type="submit"
               form="delete-account-form"
