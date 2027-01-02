@@ -34,9 +34,8 @@
     margin: 0 0 var(--ms-01);
     color: rgb(255 255 255 / 88%);
     line-height: 1.35;
-    text-align: center;
 
-    @include dashboard-modal.map-modal-header-title($color: rgb(255 255 255 / 88%));
+    @include dashboard-modal.map-modal-header-title($color: rgb(255 255 255 / 88%), $align: center);
   }
 
   &__site-name {

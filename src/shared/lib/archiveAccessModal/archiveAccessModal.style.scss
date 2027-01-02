@@ -56,6 +56,9 @@
   }
 
   &__heading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     min-width: 0;
     flex: 1;
     max-width: 36rem;
@@ -64,16 +67,19 @@
 
   &__title {
     margin: 0 0 var(--ms-02);
+    inline-size: 100%;
 
-    @include dashboard-modal.map-modal-header-title($color: var(--text-color));
+    @include dashboard-modal.map-modal-header-title($color: var(--text-color), $align: center);
   }
 
   &__subtitle {
-    margin: 0 auto;
+    margin: 0;
     max-width: 28rem;
+    inline-size: 100%;
     color: var(--time-color);
     font-size: var(--type-compact);
     line-height: 1.45;
+    text-align: center;
   }
 
   &__close {
@@ -270,7 +276,11 @@
   width: 100%;
 
   .subscription-plan-picker__heading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     margin-block-end: var(--ms-1);
+    text-align: center;
   }
 
   .subscription-plan-picker__title {
@@ -283,9 +293,12 @@
 
   .subscription-plan-picker__subtitle {
     margin: 0;
+    max-width: 28rem;
+    inline-size: 100%;
     color: var(--dashboard-text-secondary, var(--time-color));
     font-size: var(--type-compact);
     line-height: 1.45;
+    text-align: center;
   }
 }
 

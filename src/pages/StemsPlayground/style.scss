@@ -531,6 +531,11 @@
 
     @include button-variant($margin: 0, $padding: 0, $border-radius: 50%);
 
+    @include breakpoint(tablet) {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
     .mixer-player__wave-play-icon {
       display: inline-flex;
       align-items: center;
@@ -566,10 +571,12 @@
 
     @include breakpoint(tablet) {
       display: flex;
+      grid-column: 2;
+      grid-row: 2;
       align-items: center;
       justify-content: space-between;
       padding-block-start: var(--ms-02);
-      padding-inline: var(--ms-01);
+      padding-inline: 0;
       color: var(--text-color);
       opacity: 0.65;
       font-variant-numeric: tabular-nums;
@@ -800,17 +807,15 @@
   overflow: hidden;
 
   @include breakpoint(tablet) {
-    gap: var(--ms-0);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 0 var(--ms-0);
+    align-items: center;
   }
 
   &.is-loading {
     cursor: default;
-  }
-}
-
-.stems-page .mixer-player__waveform .stems__wave-wrap {
-  @include breakpoint(tablet) {
-    padding-block-end: var(--ms-02);
   }
 }
 
@@ -824,6 +829,11 @@
   min-inline-size: 0;
   cursor: pointer;
   touch-action: none;
+
+  @include breakpoint(tablet) {
+    grid-column: 2;
+    grid-row: 1;
+  }
 
   .stems__wave-wrap.is-loading & {
     cursor: default;

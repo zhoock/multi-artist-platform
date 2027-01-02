@@ -457,15 +457,15 @@ function MixerPlayerPanelInner(
               </>
             )}
           </div>
-        </div>
 
-        <div className="mixer-player__time">
-          <time dateTime={`PT${Math.floor(time.current)}S`}>
-            {formatTrackDuration(time.current)}
-          </time>
-          <time dateTime={`PT${Math.floor(time.duration)}S`}>
-            {formatTrackDuration(time.duration)}
-          </time>
+          <div className="mixer-player__time">
+            <time dateTime={`PT${Math.floor(time.current)}S`}>
+              {formatTrackDuration(time.current)}
+            </time>
+            <time dateTime={`PT${Math.floor(time.duration)}S`}>
+              {formatTrackDuration(time.duration)}
+            </time>
+          </div>
         </div>
       </div>
 

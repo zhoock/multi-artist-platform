@@ -188,7 +188,7 @@
   min-inline-size: 0;
 }
 
-@mixin map-modal-header-title($font-weight: null, $color: null) {
+@mixin map-modal-header-title($font-weight: null, $color: null, $align: start) {
   @include dashboard-modal-title(
     $margin: 0,
     $padding: 0,
@@ -204,11 +204,22 @@
   box-sizing: border-box;
   align-items: center;
   min-width: 0;
-  flex: 1;
   min-block-size: var(--map-modal-header-close-size, 36px);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+
+  @if $align == center {
+    flex: none;
+    align-self: stretch;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+  } @else {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 
   @if $color {
     color: $color;
