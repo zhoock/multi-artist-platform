@@ -422,7 +422,7 @@ body {
     margin-block-end: var(--ms-01);
   }
 
-  .user-dashboard h2:not(.user-dashboard__title) {
+  .user-dashboard h2:not(.user-dashboard__title, .dashboard-compact-modal__title) {
     margin-block-end: 1em;
   }
 

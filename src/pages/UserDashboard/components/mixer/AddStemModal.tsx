@@ -1,5 +1,5 @@
 // src/pages/UserDashboard/components/mixer/AddStemModal.tsx
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Upload as UploadIcon, Music as MusicIcon, X as XIcon } from 'lucide-react';
 import { dashboardActionIconProps } from '@shared/ui/icons/dashboardActionIcon';
 import { Popup, PopupCloseButton } from '@shared/ui/popup';
@@ -7,6 +7,7 @@ import { DashboardButton } from '@shared/ui/dashboard';
 import { ModalCloseIcon } from '@shared/ui/icons/ModalCloseIcon';
 import '@shared/ui/dashboard-save/dashboard-save.scss';
 import { STEM_CATEGORIES, getCategoryLabel, type StemCategory } from '@entities/stem';
+import { SettingsSelect } from '../modals/settings/SettingsSelect';
 import './AddStemModal.style.scss';
 
 export interface AddStemModalLabels {
@@ -47,6 +48,15 @@ export function AddStemModal({ isOpen, lang, labels, onClose, onSubmit }: AddSte
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const categoryOptions = useMemo(
+    () =>
+      STEM_CATEGORIES.map((item) => ({
+        value: item,
+        label: getCategoryLabel(item, lang),
+      })),
+    [lang]
+  );
+
   useEffect(() => {
     if (!isOpen) {
       setName('');
@@ -79,7 +89,13 @@ export function AddStemModal({ isOpen, lang, labels, onClose, onSubmit }: AddSte
   };
 
   return (
-    <Popup isActive={isOpen} onClose={onClose} closeBlocked={submitting}>
+    <Popup
+      isActive={isOpen}
+      onClose={onClose}
+      closeBlocked={submitting}
+      publicBackdrop
+      aria-labelledby="add-stem-modal-title"
+    >
       <div className="dashboard-compact-modal add-stem-modal">
         <form
           className={`dashboard-compact-modal__card${submitting ? ' dashboard-save-card--busy' : ''}`}
@@ -87,7 +103,11 @@ export function AddStemModal({ isOpen, lang, labels, onClose, onSubmit }: AddSte
           aria-busy={submitting}
         >
           <header className="dashboard-compact-modal__header">
-            <h2 className="dashboard-compact-modal__title">{labels.title}</h2>
+            <div className="dashboard-compact-modal__title-row">
+              <h2 id="add-stem-modal-title" className="dashboard-compact-modal__title">
+                {labels.title}
+              </h2>
+            </div>
             <PopupCloseButton
               className="dashboard-compact-modal__close"
               disabled={submitting}
@@ -167,19 +187,13 @@ export function AddStemModal({ isOpen, lang, labels, onClose, onSubmit }: AddSte
               <label className="add-stem-modal__label" htmlFor="add-stem-category">
                 {labels.categoryLabel}
               </label>
-              <select
+              <SettingsSelect
                 id="add-stem-category"
-                className="add-stem-modal__select"
                 value={category}
-                onChange={(e) => setCategory(e.target.value as StemCategory)}
+                options={categoryOptions}
+                onChange={(value) => setCategory(value as StemCategory)}
                 disabled={submitting}
-              >
-                {STEM_CATEGORIES.map((item) => (
-                  <option key={item} value={item}>
-                    {getCategoryLabel(item, lang)}
-                  </option>
-                ))}
-              </select>
+              />
             </div>
 
             {error && <p className="add-stem-modal__error">{error}</p>}

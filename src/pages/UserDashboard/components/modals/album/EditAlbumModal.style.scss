@@ -88,6 +88,12 @@ dialog {
     &__input {
       @include dashboard-form-input;
 
+      cursor: text;
+
+      &:disabled {
+        cursor: not-allowed;
+      }
+
       &--price {
         flex: 0 0 auto;
         width: 132px;
@@ -107,6 +113,12 @@ dialog {
 
     &__textarea {
       @include dashboard-form-textarea($min-height: 120px);
+
+      cursor: text;
+
+      &:disabled {
+        cursor: not-allowed;
+      }
 
       &--invalid {
         border-color: var(--pink-terracotta);
@@ -707,6 +719,11 @@ dialog {
         width: 100%;
         max-width: 100%;
         min-width: 0;
+        cursor: text;
+
+        &:has(input[type='date']:disabled) {
+          cursor: not-allowed;
+        }
 
         .edit-album-modal__list-item-input[type='date'] {
           flex: 1 1 0%;
@@ -745,6 +762,7 @@ dialog {
       border-radius: var(--ms-01);
       gap: var(--ms-0);
       min-width: 0;
+      cursor: default;
     }
 
     &__list-item-content {

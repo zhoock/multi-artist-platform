@@ -20,8 +20,12 @@ describe('dashboard compact modal chrome height contract', () => {
 
   test('modal header title resets body h2 vertical-rhythm margin', () => {
     const modalScss = readFileSync('src/scss/components/_modal.scss', 'utf8');
+    const baseScss = readFileSync('src/scss/base/_base.scss', 'utf8');
 
     expect(modalScss).toMatch(/@if \$margin == 0/);
     expect(modalScss).toMatch(/@mixin map-modal-header-title[\s\S]*margin:\s*0;/);
+    expect(baseScss).toMatch(
+      /\.user-dashboard h2:not\(\.user-dashboard__title, \.dashboard-compact-modal__title\)/
+    );
   });
 });

@@ -3,6 +3,42 @@ import React, { useEffect, useRef, useState } from 'react';
 import type { IInterface } from '@models';
 import { EditAlbumEditIcon, EditAlbumRemoveIcon } from '../steps/EditAlbumStepIcons';
 import './EditableCardField.style.scss';
+import { openNativeDatePicker } from './openNativeDatePicker';
+
+type EditAlbumDateInputProps = Omit<React.ComponentProps<'input'>, 'type'> & {
+  shellClassName?: string;
+};
+
+/** Native date field in album editor: text cursor on the field, pointer on the calendar icon, click anywhere opens the picker. */
+export function EditAlbumDateInput({
+  shellClassName,
+  className,
+  disabled,
+  onClick,
+  ...inputProps
+}: EditAlbumDateInputProps) {
+  const shellClass = shellClassName
+    ? `edit-album-modal__date-input-shell ${shellClassName}`
+    : 'edit-album-modal__date-input-shell';
+
+  const handleInputClick = (event: React.MouseEvent<HTMLInputElement>) => {
+    onClick?.(event);
+    if (disabled || event.defaultPrevented) return;
+    openNativeDatePicker(event.currentTarget);
+  };
+
+  return (
+    <div className={shellClass}>
+      <input
+        type="date"
+        className={className}
+        disabled={disabled}
+        onClick={handleInputClick}
+        {...inputProps}
+      />
+    </div>
+  );
+}
 
 export interface EditableCardFieldData {
   title: string; // Заголовок (жирный, сверху слева)

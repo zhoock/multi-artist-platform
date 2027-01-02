@@ -55,6 +55,11 @@
   border-radius: var(--ms-01) !important;
   transition: border-color 0.2s;
   box-sizing: border-box !important;
+  cursor: text;
+
+  &:disabled {
+    cursor: not-allowed;
+  }
 
   &::placeholder {
     color: var(--warm-concrete);
@@ -70,6 +75,7 @@
   }
 
   &[type='date'] {
+    color-scheme: dark;
     inline-size: 100%;
     min-inline-size: 0;
     max-inline-size: 100%;
@@ -78,6 +84,7 @@
     &::-webkit-calendar-picker-indicator {
       margin-inline-start: 0;
       opacity: 1;
+      cursor: pointer;
     }
 
     &::-webkit-datetime-edit,

@@ -18,7 +18,11 @@ import {
   updateRecordingEntryPreservingId,
 } from '../modals/album/EditAlbumModal.utils';
 import { recordingEntryEditHasChanges } from '../modals/album/recordingEntryEditHasChanges';
-import { InlineEditDiscardDialog, getInlineEditDiscardLabels } from '../shared/EditableCardField';
+import {
+  EditAlbumDateInput,
+  InlineEditDiscardDialog,
+  getInlineEditDiscardLabels,
+} from '../shared/EditableCardField';
 import {
   EditAlbumEditIcon,
   EditAlbumPlusIcon,
@@ -144,26 +148,20 @@ function RecordingEntryEditor({
         <div className="edit-album-modal__list-item edit-album-modal__list-item--editing">
           <div className="edit-album-modal__list-item-edit-wrapper">
             <div className="edit-album-modal__two-column-inputs">
-              <div className="edit-album-modal__date-input-shell">
-                <input
-                  type="date"
-                  className="edit-album-modal__list-item-input edit-album-modal__list-item-input--title"
-                  placeholder="From"
-                  value={dateFrom}
-                  onChange={(e) => onDateFromChange(e.target.value)}
-                  onKeyDown={keyHandlers}
-                />
-              </div>
-              <div className="edit-album-modal__date-input-shell">
-                <input
-                  type="date"
-                  className="edit-album-modal__list-item-input edit-album-modal__list-item-input--title"
-                  placeholder="To"
-                  value={dateTo}
-                  onChange={(e) => onDateToChange(e.target.value)}
-                  onKeyDown={keyHandlers}
-                />
-              </div>
+              <EditAlbumDateInput
+                className="edit-album-modal__list-item-input edit-album-modal__list-item-input--title"
+                placeholder="From"
+                value={dateFrom}
+                onChange={(e) => onDateFromChange(e.target.value)}
+                onKeyDown={keyHandlers}
+              />
+              <EditAlbumDateInput
+                className="edit-album-modal__list-item-input edit-album-modal__list-item-input--title"
+                placeholder="To"
+                value={dateTo}
+                onChange={(e) => onDateToChange(e.target.value)}
+                onKeyDown={keyHandlers}
+              />
             </div>
             <input
               type="text"

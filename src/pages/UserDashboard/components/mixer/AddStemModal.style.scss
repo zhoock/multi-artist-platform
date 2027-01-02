@@ -1,8 +1,15 @@
 // src/pages/UserDashboard/components/mixer/AddStemModal.style.scss
 @use '../../../../scss/abstracts/mixins' as *;
 @use '../../../../scss/components/dashboard-compact-modal';
+@use '../../../../scss/components/popup-mobile-fullscreen' as popup-mobile;
 
 .add-stem-modal {
+  @include popup-mobile.popup-mobile-fullscreen-breakpoint {
+    align-items: stretch;
+    min-height: 0;
+    padding: 0;
+  }
+
   &__field {
     @include dashboard-form-field;
   }
@@ -11,13 +18,8 @@
     @include dashboard-form-label;
   }
 
-  &__input,
-  &__select {
+  &__input {
     @include dashboard-form-input;
-  }
-
-  &__select {
-    @include dashboard-form-select;
   }
 
   &__hint {
