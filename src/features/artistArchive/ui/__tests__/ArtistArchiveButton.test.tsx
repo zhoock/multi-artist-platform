@@ -71,6 +71,17 @@ describe('ArtistArchiveButton', () => {
     expect(mockAddToArchive).not.toHaveBeenCalled();
   });
 
+  test('loading state shows a skeleton instead of an ellipsis', () => {
+    mockButtonState = 'loading';
+
+    renderWithProviders(<ArtistArchiveButton artistUserId={ARTIST_ID} monetizationEnabled />, {
+      preloadedState: { lang: { current: 'ru' } },
+    });
+
+    expect(screen.queryByText('…')).toBeNull();
+    expect(document.querySelector('.artist-archive-button__loading-skeleton')).not.toBeNull();
+  });
+
   test('hidden state renders nothing', () => {
     mockButtonState = 'hidden';
 

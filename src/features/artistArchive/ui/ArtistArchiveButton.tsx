@@ -20,6 +20,7 @@ import {
 import { useArtistArchiveStatus } from '../lib/useArtistArchiveStatus';
 import { CollectionFullModal } from './CollectionFullModal';
 
+import '@shared/ui/skeleton/skeleton.scss';
 import './style.scss';
 
 type Props = {
@@ -31,14 +32,35 @@ type Props = {
   monetizationEnabled?: boolean;
 };
 
+function ArchiveButtonSizeShell({ label }: { label: string }) {
+  return (
+    <DashboardButton type="button" variant="primary" tabIndex={-1}>
+      <span className="artist-archive-button__plus" aria-hidden>
+        <PlusIcon {...dashboardActionIconProps({ size: 14 })} />
+      </span>
+      {label}
+    </DashboardButton>
+  );
+}
+
 /** Invisible twin of the archive CTA — reserves space before artist meta loads. */
 function ArchiveButtonLayoutPlaceholder({ label }: { label: string }) {
   return (
     <div className="artist-archive-button artist-archive-button--layout-placeholder" aria-hidden>
-      <DashboardButton type="button" variant="primary" tabIndex={-1}>
-        <SubscriberContentLockIcon className="artist-archive-button__lock-icon" size={14} />
-        {label}
-      </DashboardButton>
+      <ArchiveButtonSizeShell label={label} />
+    </div>
+  );
+}
+
+function ArchiveButtonLoadingSkeleton({ label, busyLabel }: { label: string; busyLabel: string }) {
+  return (
+    <div
+      className="artist-archive-button artist-archive-button--loading-skeleton"
+      aria-busy="true"
+      aria-label={busyLabel}
+    >
+      <ArchiveButtonLayoutPlaceholder label={label} />
+      <span className="skeleton artist-archive-button__loading-skeleton" aria-hidden="true" />
     </div>
   );
 }
@@ -148,26 +170,31 @@ export function ArtistArchiveButton({ artistUserId, monetizationEnabled = false 
     return null;
   }
 
-  const isBusy =
-    buttonState === 'loading' || buttonState === 'adding' || buttonState === 'activating';
+  const labelLoading =
+    ui?.buttons?.artistArchiveLoading ??
+    (lang === 'en' ? 'Loading collection status' : 'Загрузка статуса коллекции');
+
+  if (buttonState === 'loading') {
+    return <ArchiveButtonLoadingSkeleton label={labelAdd} busyLabel={labelLoading} />;
+  }
+
+  const isBusy = buttonState === 'adding' || buttonState === 'activating';
   const variant = buttonState === 'in_collection_active' ? 'outline' : 'primary';
 
   const buttonLabel =
-    buttonState === 'loading'
-      ? '…'
-      : buttonState === 'adding'
-        ? labelAdding
-        : buttonState === 'activating'
-          ? labelActivating
-          : buttonState === 'subscription_inactive'
-            ? renewLabel
-            : buttonState === 'in_collection_inactive'
-              ? activateLabel
-              : buttonState === 'in_collection_active'
-                ? labelInCollection
-                : buttonState === 'archive_full'
-                  ? labelFull
-                  : labelAdd;
+    buttonState === 'adding'
+      ? labelAdding
+      : buttonState === 'activating'
+        ? labelActivating
+        : buttonState === 'subscription_inactive'
+          ? renewLabel
+          : buttonState === 'in_collection_inactive'
+            ? activateLabel
+            : buttonState === 'in_collection_active'
+              ? labelInCollection
+              : buttonState === 'archive_full'
+                ? labelFull
+                : labelAdd;
 
   return (
     <>

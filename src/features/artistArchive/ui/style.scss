@@ -16,6 +16,22 @@
     user-select: none;
   }
 
+  &--loading-skeleton {
+    position: relative;
+    display: inline-flex;
+    margin-block-start: 0;
+
+    .artist-archive-button--layout-placeholder {
+      margin-block-start: 0;
+    }
+  }
+
+  &__loading-skeleton {
+    position: absolute;
+    border-radius: var(--dashboard-btn-radius);
+    inset: 0;
+  }
+
   &__plus,
   &__check {
     display: inline-flex;
